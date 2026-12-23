@@ -164,7 +164,7 @@ Each release bumps the version in `package.json` and adds an entry to [CHANGELOG
 
 ## Built with AI
 
-Built with Claude Code, in a day of back and forth. I said what I wanted, listened, and pointed out what felt off. Claude wrote the code, the sounds and the songs. It cannot hear, so it measured, and I was the ears.
+Built with Claude Code. Claude wrote the code, the sounds and the songs, and they went through many iterations based on my ideas and feedback. It cannot hear the result, so it checked its work with measurements, and I listened.
 
 ## License
 
