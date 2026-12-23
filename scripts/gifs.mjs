@@ -51,7 +51,7 @@ const wait = (page, ms) => page.waitForTimeout(ms);
 const films = {
   /** The tracker playing the opening song. */
   async playing(page) {
-    await page.click('.order-slot[data-pos="4"]');
+    await page.click('.order-slot[data-pos="3"]');
     const clip = { x: 0, y: 0, width: 1100, height: 640 };
     return record(page, clip, async () => {
       await page.keyboard.press('Space');
@@ -86,7 +86,7 @@ const films = {
 
   /** Opening the filter and stretching its envelope while the song plays. */
   async shaping(page) {
-    await page.click('.order-slot[data-pos="4"]');
+    await page.click('.order-slot[data-pos="3"]');
     await page.keyboard.press('F2');
     await page.click('.inst-row:has-text("Rain City Brass")');
     await page.keyboard.press('Space');

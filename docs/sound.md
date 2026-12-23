@@ -94,6 +94,6 @@ The songs were written and mixed by an AI that cannot listen, so every decision 
 
 1. **Level by instrument.** `npm run measure-mix -- "Something Moves"` renders each instrument alone and prints its loudness in every section. This is where it showed that a pad was drowning the piano, and that the bass was more than 8 dB too quiet.
 2. **Peaks and clipping.** Every render is checked for peaks, stray DC offset and broken samples. The tests repeat this for all songs and presets.
-3. **A second opinion.** Renders were scored with Meta's [Audiobox Aesthetics](https://github.com/facebookresearch/audiobox-aesthetics), a model trained on people's ratings of audio. Changes were compared one at a time. For the suite, a quieter pad with more chorus raised the score in every section, and a brighter pad always lowered it. In "First Light", darkening the brass did more for the two loudest sections than any change of level.
+3. **A second opinion.** Renders were scored with Meta's [Audiobox Aesthetics](https://github.com/facebookresearch/audiobox-aesthetics), a model trained on people's ratings of audio. Changes were compared one at a time. For the suite, a quieter pad with more chorus raised the score in every section, and a brighter pad always lowered it.
 
 The scores are a rough guide. They notice an unbalanced mix, but react far more to the arrangement than to small changes in tone.

@@ -236,14 +236,6 @@ export const PRESETS: Preset[] = [
     cutoff: 1900, resonance: 0.25, filterEnv: 0.3, fA: 0.001, fD: 0.3, fS: 0.1, fR: 0.6, hpf: 150,
     aA: 0.001, aD: 0.9, aS: 0, aR: 0.9, lfoPitch: 0, vintage: 0.8, velCutoff: 0.7, velAmp: 0.7,
   }, { volume: 0.5, delaySend: 0.15, reverbSend: 0.6 }),
-  // Scraps of a broken recording: a few milliseconds of noise and metal. Low notes are thuds, high ones are clicks, and
-  // the filter lands somewhere else on every hit.
-  synth('Torn Signal', 'Atmosphere', CINEMA, {
-    osc1Wave: 1, osc1Level: 0.6, osc1PW: 0.2, osc2Wave: 3, osc2Oct: 2, osc2Semi: 6, osc2Detune: 40, osc2Level: 0, xmod: 0.9, noiseLevel: 1,
-    filterType: 2, filterMode: 0.4, cutoff: 3200, resonance: 0.35, filterEnv: 0.2, keyTrack: 0.8, hpf: 160, drive: 0.6,
-    fA: 0.001, fD: 0.05, fS: 0, fR: 0.03, aA: 0.001, aD: 0.16, aS: 0.3, aR: 0.03,
-    lfoRate: 17, lfoShape: 4, lfoCutoff: 0.35, lfoDelay: 0, lfoPitch: 0, spread: 1, vintage: 0.8, velAmp: 0.45, velCutoff: 0.3,
-  }, { volume: 0.7, delaySend: 0.2, reverbSend: 0.2 }),
   // A station lost between two others: thin hiss from a small speaker, fading slowly. Two voices, one on each side,
   // each with noise of its own. It keeps clear of the piano's range.
   synth('Radio Static', 'Atmosphere', HORIZON, {

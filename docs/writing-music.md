@@ -118,9 +118,7 @@ A slow filter sweep        A bass that slides       A drum roll          A lazy 
 
 To see how a finished song is put together, open one under **Demos**, solo a track and follow it. Things worth looking for:
 
-- In *First Light*, look at row `00` of the first pattern. The opening hit is kick, cymbal, scrap metal, bass, drone, brass and pad on the same row. The next hits fall on the notes of the brass line, which is what makes them sound like one player.
-- *First Light* has no steady beat. The **Drums** track lands with some of the notes of the tune, and **Hits** and **Glitch** fill the gaps with `R01` to `R03` (stutters faster than a row), `K` (cut short) and `D` (late). Where the drums get stuck, the arpeggio skips with them.
-- In *First Light* again, the *Rising* pattern has a `C` command every bar for the arpeggio. That slow opening of the filter is most of what makes it build.
+- In *First Light*, the arpeggio has a `C` command every bar. That slow opening is most of what makes the song build.
 - In *Nobody's Frequency*, the arpeggio repeats every five notes against a four-beat bar, so it never lands the same way twice.
 - In *Something Moves*, the fight is written in double time at the same tempo: only the drums and bass move twice as often.
 

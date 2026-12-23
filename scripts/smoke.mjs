@@ -201,8 +201,8 @@ const checks = {
     assert.equal(file.suggestedFilename(), 'first-light.wav');
     const bytes = await readFile(await file.path());
     assert.equal(bytes.subarray(0, 4).toString(), 'RIFF');
-    // 150 seconds of 16-bit stereo at 48 kHz.
-    assert.ok(Math.abs(bytes.length - 150 * 48000 * 4) < 48000 * 4, `${bytes.length} bytes`);
+    // 93.3 seconds of 16-bit stereo at 48 kHz.
+    assert.ok(Math.abs(bytes.length - 93.3 * 48000 * 4) < 48000 * 4, `${bytes.length} bytes`);
   },
 
   async 'remembers the song after a reload'(page) {

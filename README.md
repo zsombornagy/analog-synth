@@ -47,7 +47,7 @@ Knobs drag up and down. Hold Shift for fine control, scroll, use the arrow keys,
 
 The **Vintage** knob is the heart of it. It makes every note a little different and lets it wander while it sounds, as an old instrument does while warming up. Turn it down and the sound is steady and modern; turn it up and chords start to bloom and beat.
 
-There are 39 presets to start from: pads, brass, keys, leads, basses, plucks, atmospheres and four drum kits. **Surprise** rolls a random sound within ranges that tend to be good, and **Save** keeps your own in the browser.
+There are 38 presets to start from: pads, brass, keys, leads, basses, plucks, atmospheres and four drum kits. **Surprise** rolls a random sound within ranges that tend to be good, and **Save** keeps your own in the browser.
 
 ### An analog drum machine
 
@@ -73,14 +73,13 @@ Every instrument has pan, echo, reverb and a fader. The whole song shares a tape
 
 ![The song picker, listing four songs with their length, tempo, number of instruments and mood](docs/images/songs.jpg)
 
-They are one suite, in D minor at 80 BPM, played by the same band. All four share a motif that leaps up a fifth and steps down. What changes is where its last note goes:
+**First Light** is warm retro-futurism with a brass lead. The other three are a suite that shares one four-note motif, which leaps up a fifth and steps down. What changes is where it goes:
 
 | Song | The motif | What happens to it |
 |---|---|---|
-| **First Light** | A E D A | The whole band calls it out from the first row, over drums that stutter and tear. It lands where it began |
-| **Nobody's Frequency** | A E D G | A piano, alone. The last note falls a step below the first |
+| **Nobody's Frequency** | A E D G | Leaps up and falls back below where it began |
 | **Something Moves** | A E♭ D G | The leap falls short by a semitone, and the ground goes |
-| **Leave a Light On** | A E D B | The last note climbs a step above the first |
+| **Leave a Light On** | A E D B | The last note rises instead of falling |
 
 ### Keeping and sharing
 

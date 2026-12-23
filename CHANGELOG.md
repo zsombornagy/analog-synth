@@ -3,6 +3,12 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.9.0 — 2026-12-23
+
+- The original "First Light" is back, with its brass lead and driving drums.
+  The rewrite and its broken-up drums are gone, and so is the Torn Signal
+  preset made for them.
+
 ## 0.8.0 — 2026-12-23
 
 - The song's title is a headline over the tracker. Click it to rename the song.

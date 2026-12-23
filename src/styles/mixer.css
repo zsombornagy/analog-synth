@@ -28,6 +28,10 @@
   bottom: 12px;
   font-size: 12px;
 }
+/* The photo behind the page moves down, clear of the scope. */
+.main:has(> .mixer-view:not([hidden]))::after {
+  top: 236px;
+}
 .strips {
   display: flex;
   gap: 7px;

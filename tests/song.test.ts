@@ -54,7 +54,7 @@ describe('songs', () => {
     }
   });
 
-  it('the suite shares one motif, and each piece ends it differently', () => {
+  it('the three-piece suite shares one motif, changed the same way each time', () => {
     // Pitches of a track in one pattern, in order.
     const line = (demo: number, pattern: string, track: string) => {
       const s = SONGS[demo].make();
@@ -62,9 +62,6 @@ describe('songs', () => {
       return s.patterns.find((p) => p.name === pattern)!.cells.map((r) => r[t].note).filter((n) => n >= 0);
     };
     const [A, Eb, E, D, G, B] = ['A-3', 'D#4', 'E-4', 'D-4', 'G-3', 'B-3'].map(parseNote);
-    expect(line(0, 'Flare', 'Brass').slice(0, 4)).toEqual([A, E, D, A]);
-    // The opening song leaves its last motif unfinished, and the next one completes it.
-    expect(line(0, 'Afterglow', 'Piano')).toEqual([A, E, D, A, A, E, D]);
     expect(line(1, 'Nobody', 'Piano')).toEqual([A, E, D, G]);
     expect(line(2, 'Closer', 'Reed')).toEqual([A, Eb, D, G]);
     expect(line(3, 'Left On', 'Piano').slice(0, 4)).toEqual([A, E, D, B]);

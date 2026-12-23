@@ -102,17 +102,17 @@ A song is JSON, described in [`types.ts`](../src/song/types.ts):
 {
   "version": 1,
   "title": "First Light",
-  "bpm": 80,
+  "bpm": 88,
   "lpb": 4,                       // rows per beat
   "tpr": 6,                       // ticks per row
   "tracks": [{ "name": "Pad 1", "mute": false, "solo": false }],
   "instruments": [{
-    "name": "Night Pad", "kind": "synth",
+    "name": "Haven Pad", "kind": "synth",
     "patch": { "model": 2, "cutoff": 900 },   // every knob, by id
     "volume": 0.5, "pan": 0, "delaySend": 0.1, "reverbSend": 0.5
   }],
   "patterns": [{
-    "name": "Flare", "rows": 128,
+    "name": "Dawn", "rows": 64,
     "cells": [[{ "note": 60, "inst": 0, "vol": 100, "fx": "C", "param": 128 }]]
   }],                             // cells[row][track]; -1 is empty, note -2 is a note-off
   "order": [0],
