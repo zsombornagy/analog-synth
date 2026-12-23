@@ -23,7 +23,7 @@ Afterglow has six synth voices modelled on the character of classic analog polys
 
 - **A full analog voice.** Two band-limited oscillators (saw, pulse with PWM, triangle, sine) with hard sync and cross-modulation, a sub-oscillator and noise, a high-pass filter, two analog-curved ADSR envelopes, a delayed LFO for vibrato, wah, PWM and tremolo, poly, unison and mono modes with glide, velocity to brightness and loudness, and a Brilliance tilt.
 - **Vintage drift.** A Vintage knob makes every voice a little different on each note and lets it wander as it plays: pitch, cutoff and envelope timing. Turn it up and chords bloom and beat like an old instrument warming up; turn it down for a stable digital-control sound.
-- **Bucket-brigade chorus** on every instrument (I, II and I+II), a **tape echo** with wow, flutter and darkening repeats, a modulated **eight-line hall reverb**, and a master bus with glue compression and tape saturation.
+- **Bucket-brigade chorus** on every instrument (I, II and I+II), a **tape echo** with wow, flutter and darkening repeats, a modulated **eight-line hall reverb**, and a master bus with glue compression, tape saturation and an **Age** control that plays the mix back off an old tape (wow, flutter, softer highs and a little hiss under the music).
 - **An analog drum machine** with twelve sounds (kick, snare, clap, closed and open hats, three toms, rim, shaker, cowbell, cymbal), all built from oscillators and noise. The octave you play them in nudges their tuning.
 - **30 factory presets**: pads, brass, keys, leads, basses, plucks, atmospheres and three drum kits. Save your own (they stay in your browser), or press **Surprise** for a random patch rolled within ranges that tend to sound good.
 - **A real tracker.** Notes, instrument numbers, volumes and effect commands in hex columns; the classic two-octave computer-keyboard piano; edit mode, step size, block selection, copy and paste, transposing, mute and solo per track, up to 16 tracks and 256 rows per pattern, and a playhead that follows.
@@ -142,7 +142,7 @@ The sequencer counts ticks, six to a row. The engine splits each audio block at 
 - **Chorus:** one delay line read by a triangle LFO, the left and right taps moving in opposite directions, with a dark wet path. The three modes use the classic rates (0.5 Hz, 0.8 Hz and a fast 9.75 Hz shimmer).
 - **Tape echo:** the delay time glides when it changes, so the pitch warps like a tape machine; wow (0.6 Hz) and flutter (6.3 Hz) move the read head; each repeat passes through a low-pass, a high-pass and a soft saturator.
 - **Hall:** a predelay, four all-pass diffusers, then an eight-line feedback delay network mixed by a fast Hadamard transform. Half of the lines slowly change length, which smears the tail into a cloud instead of a metallic ring. Each line's gain is set so it falls 60 dB in the decay time.
-- **Master:** a slow glue compressor, asymmetric tape saturation (unity gain when quiet, rounder and richer when loud) and a soft limiter.
+- **Master:** a slow glue compressor, asymmetric tape saturation (unity gain when quiet, rounder and richer when loud), the Age stage (a short delay line wobbled at 0.53 Hz and 7.1 Hz, a roll-off and hiss scaled by the programme level) and a soft limiter.
 
 ### Tests
 

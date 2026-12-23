@@ -149,6 +149,7 @@ export class Tracker {
       rows,
       h('button', { class: 'btn', title: 'New empty pattern', on: { click: () => this.newPattern(false) } }, 'New'),
       h('button', { class: 'btn', title: 'Copy this pattern into a new one', on: { click: () => this.newPattern(true) } }, 'Clone'),
+      h('button', { class: 'btn', title: 'Delete this pattern (and its slots in the song order)', on: { click: () => this.deletePattern() } }, 'Delete'),
       h('span', { class: 'bar-gap' }),
       h('label', { class: 'bar-label' }, 'Tracks'),
       h('button', { class: 'btn sm', title: 'Remove the last track', on: { click: () => this.setTracks(s.tracks.length - 1) } }, '−'),
@@ -223,6 +224,20 @@ export class Tracker {
     }, '', true);
     store.orderPos += 1;
     store.selectPattern(store.song.patterns.length - 1);
+  }
+
+  private deletePattern() {
+    const s = store.song;
+    if (s.patterns.length <= 1) return store.status('A song needs at least one pattern');
+    const del = store.pattern;
+    const name = s.patterns[del].name || hex2(del);
+    store.mutate((song) => {
+      song.patterns.splice(del, 1);
+      song.order = song.order.filter((p) => p !== del).map((p) => (p > del ? p - 1 : p));
+      if (song.order.length === 0) song.order = [0];
+    }, '', true);
+    store.selectOrder(Math.min(store.orderPos, store.song.order.length - 1));
+    store.status(`Deleted pattern ${name}. Undo brings it back.`);
   }
 
   private setTracks(n: number) {
