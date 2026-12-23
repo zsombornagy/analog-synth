@@ -24,6 +24,9 @@ dialog.whats-new {
   overflow-y: auto;
   box-shadow: 8px 9px 0 var(--red);
 }
+.modal:focus {
+  outline: none;
+}
 .modal h3 {
   margin: 16px 0 8px;
   font: 21px/1.1 var(--head);

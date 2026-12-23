@@ -1,6 +1,16 @@
 import { hex2 } from '../../song/notes';
 import { store } from '../../state/store';
+import { openDialog } from '../dialogs/dialog';
 import { button, h, keepInView } from '../dom';
+
+const HELP = [
+  'The song plays this list from top to bottom. Each slot names the pattern it plays, and a pattern can be used as often as you like.',
+  'Click a slot to open its pattern. Playing starts from the slot you are on.',
+  'To change which pattern a slot plays, point at it and use − and +, or scroll. × takes the slot out of the song; the pattern itself stays.',
+  '+ Add slot repeats the pattern you are on. New and Clone above the grid make another pattern and give it a slot.',
+];
+
+const explain = () => openDialog('hint', 'Song order', HELP.map((text) => h('p', null, text)));
 
 /** The order the song plays its patterns in. */
 export class SongOrder {
@@ -8,7 +18,7 @@ export class SongOrder {
   readonly el = h('section', { class: 'song-order' },
     h('div', { class: 'side-head' },
       h('h2', null, 'Song order'),
-      h('span', { class: 'side-hint', title: 'Click a slot to edit its pattern. Scroll or use the buttons to change which pattern it plays.' }, '?'),
+      button('?', 'About the song order', explain, 'side-hint'),
     ),
     this.list,
   );

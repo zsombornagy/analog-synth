@@ -3,6 +3,19 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.6.0 — 2026-12-23
+
+- "First Light" is a new piece. It opens the suite now, with the same band,
+  tempo and motif as the other three, and it starts with the whole band at
+  once. Its motif lands where it began, the next song's falls a step below,
+  and the last song's climbs a step above. If your browser still has the old
+  one, load it again under **Demos**.
+- The pattern scrolls smoothly while it follows the song, and the yellow line
+  stays still. If your system is set to reduce motion, it moves a row at a
+  time as before.
+- **Help**, **What's new** and the other panels open at the top.
+- The **?** next to **Song order** explains the song order when you click it.
+
 ## 0.5.0 — 2026-12-23
 
 - Afterglow now works on phones and tablets. A small screen gets its own

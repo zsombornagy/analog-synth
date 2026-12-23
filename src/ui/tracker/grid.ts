@@ -3,9 +3,14 @@ import { orderRegion } from '../../song/edit';
 import { store } from '../../state/store';
 import { h } from '../dom';
 import { cellHtml } from './columns';
+import { Playhead } from './playhead';
 import { createTrackHead } from './track-head';
 
 const ROW_HEIGHT = 20;
+/** How long a finger's scrolling keeps the page to itself after it last moved. */
+const TOUCH_REST_MS = 600;
+
+const wantsStillness = matchMedia('(prefers-reduced-motion: reduce)');
 
 /** The pattern itself: rows of cells, with the cursor, the selection and the playhead. */
 export class Grid {
@@ -14,9 +19,18 @@ export class Grid {
   readonly el = h('div', { class: 'grid-scroll', tabIndex: -1 }, this.heads, this.body);
   private rows: HTMLElement[] = [];
   private playRow = -1;
+  /** The yellow line. It slides over the rows as they slide under it, so while following it stands still. */
+  private readonly line = h('div', { class: 'play-line', hidden: true });
+  private readonly playhead = new Playhead();
+  private bpm = store.song.bpm;
+  private frame = 0;
+  private touchedUntil = 0;
 
   constructor() {
     this.body.addEventListener('pointerdown', (e) => this.onPointerDown(e));
+    // The F effect can change the tempo while playing.
+    store.on('meters', (m) => (this.bpm = m.bpm));
+    this.letFingersScroll();
   }
 
   /** Builds everything again, for another pattern or a different shape. */
@@ -29,7 +43,7 @@ export class Grid {
       const alt = Math.floor(r / lpb) % 2 === 0 ? ' alt' : '';
       return h('div', { class: `row${bar}${alt}`, dataset: { r: String(r) }, innerHTML: this.rowHtml(r) });
     });
-    this.body.replaceChildren(...this.rows);
+    this.body.replaceChildren(...this.rows, this.line);
     this.playRow = -1;
     this.drawPlayhead();
     this.drawCursor();
@@ -68,12 +82,41 @@ export class Grid {
     this.rows[this.playRow]?.classList.remove('play');
     this.playRow = playing && pattern === store.patternIndex ? row : -1;
     this.rows[this.playRow]?.classList.add('play');
-    if (this.playRow >= 0 && store.follow) this.centreRow(this.playRow);
+    this.line.hidden = this.playRow < 0;
+    if (this.playRow < 0) return;
+    this.playhead.rowStarted(this.playRow, performance.now());
+    if (!this.frame) this.glide();
   }
 
-  private centreRow(row: number) {
-    const view = this.el.clientHeight - this.heads.offsetHeight;
-    this.el.scrollTop = row * ROW_HEIGHT - view / 2 + ROW_HEIGHT / 2;
+  /** Moves the line, and the page under it, once a frame for as long as the pattern plays. */
+  private glide = (now = performance.now()) => {
+    this.frame = 0;
+    if (this.playRow < 0 || store.view !== 'tracker') return;
+    this.frame = requestAnimationFrame(this.glide);
+    const position = this.playhead.advance(now, 60000 / (this.bpm * store.song.lpb));
+    const y = (wantsStillness.matches ? this.playRow : position) * ROW_HEIGHT;
+    let rounding = 0;
+    if (store.follow && now > this.touchedUntil) {
+      const view = this.el.clientHeight - this.heads.offsetHeight;
+      const top = y - view / 2 + ROW_HEIGHT / 2;
+      this.el.scrollTop = top;
+      // Browsers round this, some to whole pixels. Rounding the line the same way keeps it from trembling.
+      const off = this.el.scrollTop - top;
+      if (Math.abs(off) < 1) rounding = off;
+    }
+    this.line.style.transform = `translateY(${y + rounding}px)`;
+  };
+
+  /** Following would fight a finger, so it waits until the finger is up and the page has come to rest. */
+  private letFingersScroll() {
+    const hold = (until: () => number) => () => (this.touchedUntil = until());
+    const rest = () => performance.now() + TOUCH_REST_MS;
+    this.el.addEventListener('touchstart', hold(() => Infinity), { passive: true });
+    this.el.addEventListener('touchend', hold(rest), { passive: true });
+    this.el.addEventListener('touchcancel', hold(rest), { passive: true });
+    this.el.addEventListener('scroll', () => {
+      if (performance.now() < this.touchedUntil && this.touchedUntil !== Infinity) this.touchedUntil = rest();
+    }, { passive: true });
   }
 
   /** Scrolls just enough to show the cursor, unless the playhead is being followed. */

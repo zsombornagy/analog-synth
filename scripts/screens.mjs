@@ -19,7 +19,7 @@ await withApp(async (open) => {
   await shot('tracker');
 
   await page.keyboard.press('F2');
-  for (const [name, file] of [['Rain City Brass', 'synth'], ['Horizon Arp', 'synth-horizon'], ['Deep Machine', 'drums']]) {
+  for (const [name, file] of [['Rain City Brass', 'synth'], ['Tunnel Kit', 'drums']]) {
     await instrument(name);
     await page.waitForTimeout(400);
     await shot(file);

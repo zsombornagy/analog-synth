@@ -88,6 +88,7 @@ Plain DOM, with a small helper in [`dom.ts`](../src/ui/dom.ts): `h('div', { clas
 - [`app.ts`](../src/ui/app.ts) puts the parts together and does nothing else.
 - [`shortcuts.ts`](../src/ui/shortcuts.ts) handles keys that work everywhere and passes the rest to the tracker's [`pattern-keys.ts`](../src/ui/tracker/pattern-keys.ts).
 - [`grid.ts`](../src/ui/tracker/grid.ts) writes rows as HTML text, since a pattern can hold thousands of cells and this is much faster than building each element.
+- [`playhead.ts`](../src/ui/tracker/playhead.ts) works out where the song is between two rows, so the pattern can scroll smoothly although the audio thread only reports whole rows.
 - [`controls/`](../src/ui/controls) draws a knob or a switch from a parameter's description, so panels are lists of names rather than code.
 - Dialogs are the browser's own `<dialog>`, which handles focus and Esc.
 - Colours, fonts and the scissor-cut outlines are variables in [`tokens.css`](../src/styles/tokens.css).
@@ -101,17 +102,17 @@ A song is JSON, described in [`types.ts`](../src/song/types.ts):
 {
   "version": 1,
   "title": "First Light",
-  "bpm": 88,
+  "bpm": 80,
   "lpb": 4,                       // rows per beat
   "tpr": 6,                       // ticks per row
   "tracks": [{ "name": "Pad 1", "mute": false, "solo": false }],
   "instruments": [{
-    "name": "Haven Pad", "kind": "synth",
+    "name": "Night Pad", "kind": "synth",
     "patch": { "model": 2, "cutoff": 900 },   // every knob, by id
     "volume": 0.5, "pan": 0, "delaySend": 0.1, "reverbSend": 0.5
   }],
   "patterns": [{
-    "name": "Dawn", "rows": 64,
+    "name": "Flare", "rows": 128,
     "cells": [[{ "note": 60, "inst": 0, "vol": 100, "fx": "C", "param": 128 }]]
   }],                             // cells[row][track]; -1 is empty, note -2 is a note-off
   "order": [0],
@@ -131,5 +132,6 @@ Some things are promises to people's saved work, and must not change: the share-
 | [`instruments`](../tests/instruments.test.ts) | Every model in tune, every preset clean, voices freed, hats choking |
 | [`sequencer`](../tests/sequencer.test.ts) | Notes on the right sample, each effect, every song without clipping |
 | [`song`](../tests/song.test.ts), [`edit`](../tests/edit.test.ts), [`history`](../tests/history.test.ts) | Files and links survive a round trip, editing, undo |
+| [`playhead`](../tests/playhead.test.ts) | The pattern scrolls evenly and stays with the song |
 | [`architecture`](../tests/architecture.test.ts), [`changelog`](../tests/changelog.test.ts), [`docs`](../tests/docs.test.ts) | Layers, versions, and that these pages match the code |
 | [`npm run smoke`](../scripts/smoke.mjs) | The whole app, in a real browser |

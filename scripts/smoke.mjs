@@ -14,6 +14,25 @@ const checks = {
     await page.waitForFunction(() => !document.querySelector('.play.on'));
   },
 
+  async 'follows the song smoothly, under a line that stands still'(page) {
+    await page.keyboard.press('Space');
+    await page.waitForFunction(() => document.querySelector('.grid-scroll').scrollTop > 60);
+    const frames = await page.evaluate(() => new Promise((done) => {
+      const seen = [];
+      const look = () => {
+        seen.push([document.querySelector('.grid-scroll').scrollTop, document.querySelector('.play-line').getBoundingClientRect().top]);
+        if (seen.length < 60) requestAnimationFrame(look);
+        else done(seen);
+      };
+      look();
+    }));
+    const lines = frames.map(([, line]) => line);
+    assert.ok(Math.max(...lines) - Math.min(...lines) <= 1, 'the line moved');
+    const steps = frames.slice(1).map(([top], i) => top - frames[i][0]);
+    assert.ok(Math.max(...steps) < 15, `the page jumped by ${Math.max(...steps)}`);
+    assert.ok(steps.filter((step) => step > 0).length > 30, 'the page did not glide');
+  },
+
   async 'writes, moves and undoes notes'(page) {
     await loadSong(page, "Nobody's Frequency");
     const cell = (row, track = 0) => page.locator(`.row[data-r="${row}"] [data-t="${track}"]`);
@@ -113,9 +132,10 @@ const checks = {
   },
 
   async 'opens and closes every dialog'(page) {
-    for (const name of ['.version', '.menu >> text=Demos', '.menu >> text=?']) {
+    for (const name of ['.version', '.menu >> text=Demos', '.menu >> text=?', '.side-hint']) {
       await page.click(name);
       await page.waitForSelector('dialog[open]');
+      assert.equal(await page.locator('.modal').evaluate((el) => el.scrollTop), 0, `${name} opens at the top`);
       await page.keyboard.press('Escape');
       await page.waitForSelector('dialog', { state: 'detached' });
     }
@@ -142,8 +162,8 @@ const checks = {
     assert.equal(file.suggestedFilename(), 'first-light.wav');
     const bytes = await readFile(await file.path());
     assert.equal(bytes.subarray(0, 4).toString(), 'RIFF');
-    // 93.3 seconds of 16-bit stereo at 48 kHz.
-    assert.ok(Math.abs(bytes.length - 93.3 * 48000 * 4) < 48000 * 4, `${bytes.length} bytes`);
+    // 150 seconds of 16-bit stereo at 48 kHz.
+    assert.ok(Math.abs(bytes.length - 150 * 48000 * 4) < 48000 * 4, `${bytes.length} bytes`);
   },
 
   async 'remembers the song after a reload'(page) {
@@ -192,7 +212,7 @@ const phoneChecks = {
     await page.tap('.play');
     await page.waitForFunction(() => !document.querySelector('.play.on'));
     await page.tap('.undo');
-    assert.match(await page.locator('.inst-row').first().textContent(), /Haven Pad/);
+    assert.equal(await page.locator('.inst-row:has-text("Rain City Brass")').count(), 1);
   },
 
   async 'plays chords on the piano, an octave at a time'(page) {

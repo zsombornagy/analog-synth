@@ -19,9 +19,15 @@
   font: 17px/1 var(--head);
 }
 .side-hint {
+  padding: 0 8px;
+  border: 0;
+  background: none;
   color: var(--grey);
-  cursor: help;
+  cursor: pointer;
   font-weight: 700;
+}
+.side-hint:hover {
+  color: var(--red);
 }
 
 .inst-row {

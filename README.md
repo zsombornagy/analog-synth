@@ -8,7 +8,7 @@ Six synth voices with the character of classic analog polysynths, an analog drum
 
 ![The front cover: a big AFTERGLOW masthead over a cut-out synth, a monitor, headphones, a floppy disk and a cassette, with a red Power on starburst](docs/images/power.jpg)
 
-![The tracker playing "First Light": the playhead stays centred while rows of notes scroll past, and the scope draws the sound](docs/images/playing.gif)
+![The tracker playing "First Light": the yellow line stays still while rows of notes glide past, and the scope draws the sound](docs/images/playing.gif)
 
 ## Start here
 
@@ -67,19 +67,20 @@ Up to 16 tracks, 32 instruments and 256 rows per pattern, with block copy and pa
 
 Every instrument has pan, echo, reverb and a fader. The whole song shares a tape echo, a large hall and a master section, where **Age** plays the mix back off an old tape: wow, flutter, softer highs and a little hiss.
 
-![The mixer: seven channel strips above the song, tape echo, hall and master controls](docs/images/mixer.jpg)
+![The mixer: a channel strip for each instrument above the song, tape echo, hall and master controls](docs/images/mixer.jpg)
 
 ### Four songs to pick apart
 
 ![The song picker, listing four songs with their length, tempo, number of instruments and mood](docs/images/songs.jpg)
 
-**First Light** is warm retro-futurism with a brass lead. The other three are a suite that shares one four-note motif. What changes is where it goes:
+They are one suite, in D minor at 80 BPM, played by the same band. All four share a motif that leaps up a fifth and steps down. What changes is where its last note goes:
 
 | Song | The motif | What happens to it |
 |---|---|---|
-| **Nobody's Frequency** | A E D G | Leaps up and falls back below where it began |
+| **First Light** | A E D A | The whole band calls it out from the first beat, and it lands where it began |
+| **Nobody's Frequency** | A E D G | A piano, alone. The last note falls a step below the first |
 | **Something Moves** | A E♭ D G | The leap falls short by a semitone, and the ground goes |
-| **Leave a Light On** | A E D B | The last note rises instead of falling |
+| **Leave a Light On** | A E D B | The last note climbs a step above the first |
 
 ### Keeping and sharing
 

@@ -1,4 +1,4 @@
-// The tracks and instrument numbers the three pieces share, and how a piece is put together.
+// The tracks and instrument numbers the four pieces share, and how a piece is put together.
 
 import { findPreset } from '../../presets/factory';
 import { instrumentFromPreset } from '../../presets/preset';
@@ -25,7 +25,7 @@ export function suiteSong(title: string, names: string[], instruments: Instrumen
   };
 }
 
-// The three pieces share these tracks; "Leave a Light On" adds an organ.
+// The pieces share these tracks; "First Light" and "Leave a Light On" add an organ.
 export const T_PAD = 0; // 0..2
 export const T_BASS = 3;
 export const T_PIANO = 4;

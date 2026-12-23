@@ -123,6 +123,7 @@ input.th-name:focus {
 }
 
 .rows {
+  position: relative;
   width: max-content;
   min-width: 100%;
   padding-bottom: 50vh;
@@ -143,8 +144,18 @@ input.th-name:focus {
 .row.cur-row {
   box-shadow: inset 0 0 0 1px var(--ink);
 }
-.row.play {
-  background-color: var(--marker);
+/* A stroke of highlighter: what is printed under it shows through. */
+.play-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 20px;
+  z-index: 2;
+  background: var(--marker);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  will-change: transform;
 }
 .rn {
   width: 58px;
