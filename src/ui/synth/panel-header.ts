@@ -8,7 +8,7 @@ import { hex2 } from '../../song/notes';
 import { MODELS, defaultPatch } from '../../song/params';
 import type { Instrument } from '../../song/types';
 import { store } from '../../state/store';
-import { button, h, textField } from '../dom';
+import { ARROW_LEFT, ARROW_RIGHT, button, h, textField } from '../dom';
 
 const NAME_LENGTH = 40;
 const DRUM_HELP = 'Analog drum sounds. C kick, D snare, D# clap, E hat, F# open hat, F/G/A toms, C# rim, G# shaker, A# cowbell, B cymbal.';
@@ -56,9 +56,9 @@ function presetTools(inst: Instrument) {
     )),
   );
   return h('div', { class: 'preset-nav' },
-    button('◀', 'Previous preset', () => step(-1)),
+    button(ARROW_LEFT, 'Previous preset', () => step(-1)),
     picker,
-    button('▶', 'Next preset', () => step(1)),
+    button(ARROW_RIGHT, 'Next preset', () => step(1)),
     inst.kind === 'synth' && button('Surprise', 'Roll a random patch', () => load({ name: 'Surprise', patch: surprisePatch() })),
     button('Init', 'Back to a plain starting patch', () => load({ name: inst.kind === 'drums' ? 'Kit' : 'Init', patch: defaultPatch(inst.kind) })),
     button('Save', 'Save this sound as your own preset (kept in this browser)', () => saveAsPreset(inst)),

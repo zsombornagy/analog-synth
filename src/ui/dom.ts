@@ -1,3 +1,7 @@
+/** Arrows for buttons. The mark after each one asks for the plain character: phones would draw an emoji. */
+export const ARROW_LEFT = '◀\uFE0E';
+export const ARROW_RIGHT = '▶\uFE0E';
+
 type Child = Node | string | number | null | undefined | false;
 
 interface Props {
@@ -72,4 +76,13 @@ export function numberField(value: number, min: number, max: number, onCommit: (
     },
   });
   return el;
+}
+
+/** Scrolls a sideways list just far enough to show an item whole, as when it is a strip on a phone. */
+export function keepInView(list: HTMLElement, item: Element | undefined) {
+  if (!item || list.scrollWidth <= list.clientWidth) return;
+  const from = list.getBoundingClientRect();
+  const { left, right } = item.getBoundingClientRect();
+  if (left < from.left) list.scrollLeft += left - from.left;
+  else if (right > from.right) list.scrollLeft += right - from.right;
 }

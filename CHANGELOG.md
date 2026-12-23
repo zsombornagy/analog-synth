@@ -3,6 +3,20 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.5.0 — 2026-12-23
+
+- Afterglow now works on phones and tablets. A small screen gets its own
+  layout for listening, playing and shaping sounds: the instruments and the
+  song's patterns become strips you can swipe, and every page fits.
+- The on-screen piano plays chords with several fingers. On a phone it shows
+  about an octave, with buttons on each side to move.
+- Knobs turn with a finger on the dial, up and down or sideways, and show the
+  value above it. Drag anywhere else to scroll.
+- iPhones play sound with the silent switch on, and the sound comes back after
+  a call or a locked screen.
+- Writing patterns still needs a computer keyboard, so those controls are left
+  out on small screens.
+
 ## 0.4.0 — 2026-12-23
 
 - A new look, cut and pasted from an 80s computer music magazine. The opening

@@ -1,0 +1,415 @@
+/*
+ * Phones and other small screens: for listening, playing and shaping sounds. The sidebar becomes strips above the page,
+ * the piano shows about an octave, and what needs a computer keyboard is left out. Loaded last.
+ */
+@media (max-width: 900px), (max-height: 500px) {
+  .wide-only {
+    display: none;
+  }
+  .narrow-only {
+    display: block;
+  }
+
+  /* ── Top: the masthead and scope, then the transport and pages, then the menu ── */
+  .header {
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    min-height: 0;
+    padding: 8px 10px 12px;
+  }
+  .logo {
+    display: flex;
+    gap: 9px;
+  }
+  .logo-word {
+    font-size: 25px;
+  }
+  .logo-sub {
+    display: none;
+  }
+  .scope-wrap {
+    display: block;
+    flex: 1 1 40px;
+    margin: 0;
+  }
+  .scope {
+    width: 100%;
+    height: 32px;
+  }
+  .voices {
+    display: none;
+  }
+  .transport {
+    order: 1;
+    gap: 4px;
+  }
+  .tbtn {
+    width: 40px;
+  }
+  .tbtn.play {
+    width: 46px;
+  }
+  .tbtn.undo {
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .tabs {
+    order: 1;
+    flex: 1 0 auto;
+    gap: 0;
+    justify-content: flex-end;
+  }
+  .tab {
+    padding: 12px 6px 11px;
+    font-size: clamp(11px, 3.45vw, 15px);
+  }
+  .menu {
+    order: 2;
+    flex: 1 0 auto;
+    flex-wrap: nowrap;
+    margin: 0;
+  }
+  .menu .btn {
+    flex: 1 0 auto;
+    padding: 7px 8px;
+  }
+  /* What most people come for goes first. */
+  .menu .btn.demos-btn {
+    order: -1;
+    background: var(--red);
+  }
+
+  /* ── The sidebar, as one strip of instruments and one of the song's patterns ── */
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .sidebar {
+    padding: 8px 0 0;
+    border: 0;
+    border-bottom: 2px dashed var(--ink);
+    overflow: hidden;
+  }
+  .sidebar > section {
+    display: flex;
+    align-items: center;
+  }
+  .side-head h2,
+  .side-hint,
+  .song-order .side-head {
+    display: none;
+  }
+  .side-head {
+    margin: 0 4px 6px 12px;
+    padding: 0;
+    border: 0;
+  }
+  .side-head .btn {
+    padding: 6px 12px;
+  }
+  .inst-list,
+  .order-list {
+    display: flex;
+    min-width: 0;
+    padding: 0 12px 6px 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .order-list {
+    gap: 4px;
+    padding-left: 12px;
+  }
+  .inst-row {
+    flex: none;
+    grid-template-columns: auto auto auto;
+    margin: 0;
+    padding: 5px 9px;
+    border: 0;
+  }
+  .inst-row.on {
+    clip-path: var(--snip-a);
+  }
+  .inst-kind {
+    display: none;
+  }
+  .order-slot {
+    flex: none;
+    grid-template-columns: auto auto;
+    padding: 4px 9px;
+    background: var(--paper-2);
+  }
+  .order-pos {
+    display: none;
+  }
+  .order-slot.playing {
+    background: var(--marker);
+    color: var(--ink);
+  }
+  .order-slot.playing .order-pat {
+    color: var(--red);
+  }
+  /* The song's patterns belong to the tracker, and the mixer has every instrument on it already. */
+  .body:not(:has(> .main > .tracker-view:not([hidden]))) .song-order,
+  .body:has(> .main > .mixer-view:not([hidden])) .sidebar {
+    display: none;
+  }
+  .body:has(> .main > .mixer-view:not([hidden])) {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  /* ── Pages ── */
+  .tracker-view {
+    padding: 10px 10px 12px;
+  }
+  .rn {
+    width: 44px;
+  }
+  .synth-view,
+  .mixer-view {
+    padding: 12px 10px 20px;
+  }
+  .panel-head {
+    min-height: 128px;
+    align-content: space-between;
+    padding: 0 0 10px;
+    gap: 6px 8px;
+  }
+  .panel-photo,
+  .panel.drums .panel-photo {
+    width: 150px;
+    left: auto;
+    right: -8px;
+    top: -6px;
+    bottom: auto;
+  }
+  .brand,
+  .model-blurb {
+    padding-right: 146px;
+  }
+  .brand-model {
+    font-size: 25px;
+    text-shadow: 2px 2px 0 #fff;
+  }
+  .model-blurb {
+    font-size: 15px;
+  }
+  .inst-num,
+  input.inst-name {
+    display: none;
+  }
+  .preset-nav {
+    flex: 1 1 100%;
+    min-width: 0; /* Safari counts the longest preset name otherwise. */
+    margin-top: 6px;
+  }
+  .preset-nav .btn {
+    padding: 8px 9px;
+  }
+  .preset-select {
+    flex: 1 1 60px;
+    width: 0;
+    min-width: 0;
+    height: 34px;
+  }
+  .models {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    padding: 10px 4px;
+  }
+  .model-btn {
+    padding: 9px 8px 8px;
+  }
+  .model-name {
+    font-size: 14px;
+  }
+  .drum-pads {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .drum-pad {
+    height: 58px;
+  }
+  .pgrid {
+    gap: 12px 6px;
+  }
+
+  /* ── Bottom: the piano, with messages passing over the page above it ── */
+  .piano {
+    height: 116px;
+    padding: 0 6px 8px;
+    gap: 5px;
+  }
+  .piano-view {
+    scroll-behavior: smooth;
+  }
+  .piano-keys {
+    width: max(100%, var(--whites) * 36px);
+  }
+  .pk.black {
+    background: linear-gradient(90deg, #4b454e 3px, transparent 3px), linear-gradient(transparent 88%, #4b454e 88%), var(--ink);
+  }
+  .oct-btn {
+    width: 32px;
+    padding: 0;
+    border: 0;
+    background: #3d3840;
+    color: var(--paper);
+    font-size: 14px;
+  }
+  .statusbar {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 100%;
+    min-height: 0;
+    padding: 0 0 8px;
+    pointer-events: none;
+  }
+  .status-info {
+    display: none;
+  }
+  .status-text {
+    padding: 5px 10px;
+    background: var(--ink);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .status-text.fresh {
+    opacity: 1;
+  }
+
+  /* ── Dialogs ── */
+  .modal {
+    padding: 18px 16px 20px;
+    max-height: 86dvh;
+  }
+  .modal > h3:first-child {
+    font-size: 27px;
+  }
+  .demo {
+    grid-template-columns: 1fr;
+  }
+  .demo-meta {
+    justify-self: start;
+  }
+}
+
+/* The smallest phones. */
+@media (max-width: 900px) and (max-height: 600px) {
+  .piano {
+    height: 90px;
+  }
+}
+
+/* A phone on its side: everything a little flatter. */
+@media (max-height: 500px) {
+  .header {
+    padding: 5px 12px 9px;
+  }
+  .scope-wrap {
+    display: none;
+  }
+  .tab {
+    padding: 8px 9px;
+  }
+  .tbtn {
+    height: 32px;
+  }
+  .sidebar {
+    padding-top: 4px;
+  }
+  .side-head,
+  .inst-list,
+  .order-list {
+    margin-bottom: 0;
+    padding-bottom: 3px;
+  }
+  .tracker-view {
+    padding: 6px 10px 8px;
+  }
+  .body .sidebar .song-order {
+    display: none;
+  }
+  .panel-head {
+    min-height: 0;
+  }
+  .panel-photo,
+  .panel.drums .panel-photo {
+    width: 92px;
+  }
+  .piano {
+    height: 76px;
+    padding-bottom: 5px;
+  }
+}
+
+/* The front cover of a tall issue. */
+@media (max-aspect-ratio: 4/5) {
+  .power {
+    --u: min(1vw, 0.62vh);
+  }
+  .power-inner {
+    height: calc(150 * var(--u));
+  }
+  .power-title {
+    top: 2%;
+  }
+  .power-sub,
+  .power-version {
+    top: 12%;
+    font-size: calc(3.2 * var(--u));
+  }
+  .power-sun {
+    left: 10%;
+    top: 24%;
+    width: 80%;
+  }
+  .cover-crt {
+    width: 40%;
+    left: 4%;
+    top: 21%;
+  }
+  .cover-headphones {
+    width: 32%;
+    right: 5%;
+    top: 20%;
+  }
+  .cover-synth {
+    width: 98%;
+    left: 1%;
+    top: 36%;
+  }
+  .cover-cassette {
+    width: 38%;
+    right: 2%;
+    bottom: 5%;
+  }
+  .cover-floppy {
+    width: 24%;
+    left: 3%;
+    bottom: 3%;
+  }
+  .cover-line.one,
+  .cover-line.two {
+    font-size: calc(4.3 * var(--u));
+  }
+  .cover-line.three {
+    right: 1%;
+    bottom: 28.5%;
+    font-size: calc(3.6 * var(--u));
+  }
+  .cover-line.one {
+    left: 3%;
+    bottom: 31%;
+  }
+  .cover-line.two {
+    left: 3%;
+    bottom: 25%;
+  }
+  .power-btn {
+    left: 33%;
+    bottom: 1%;
+    width: calc(34 * var(--u));
+    height: calc(34 * var(--u));
+    font-size: calc(6 * var(--u));
+  }
+}

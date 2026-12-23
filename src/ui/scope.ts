@@ -19,6 +19,7 @@ export function createScope(): HTMLElement {
 
   const draw = () => {
     requestAnimationFrame(draw);
+    if (!canvas.clientWidth) return; // Hidden in a small window.
     g.shadowBlur = 0;
     g.fillStyle = fade;
     g.fillRect(0, 0, width, height);

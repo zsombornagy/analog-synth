@@ -4,6 +4,7 @@
   flex-direction: column;
   align-items: center;
   cursor: ns-resize;
+  -webkit-user-select: none;
   user-select: none;
   touch-action: none;
   position: relative;

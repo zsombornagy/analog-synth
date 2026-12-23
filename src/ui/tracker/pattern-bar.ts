@@ -6,7 +6,7 @@ import { button, h, numberField, textField } from '../dom';
 
 /** Which pattern is being edited, and its name, length and tracks. */
 export class PatternBar {
-  readonly el = h('div', { class: 'pattern-bar' });
+  readonly el = h('div', { class: 'pattern-bar wide-only' });
 
   constructor(private readonly toggleEffects: () => void) {}
 

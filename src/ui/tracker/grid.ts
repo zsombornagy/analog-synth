@@ -94,11 +94,15 @@ export class Grid {
     else if (right > el.scrollLeft + el.clientWidth) el.scrollLeft = right - el.clientWidth + 8;
   }
 
-  /** Click to place the cursor, drag or Shift-click to select. */
+  /** Click to place the cursor, drag or Shift-click to select. A finger only taps: dragging it scrolls. */
   private onPointerDown(e: PointerEvent) {
     const hit = this.hit(e.target as Element);
     if (!hit) return;
     const { row, track, col } = hit;
+    if (e.pointerType === 'touch') {
+      this.onTap(() => store.moveCursor({ row, track, col }));
+      return;
+    }
     if (e.shiftKey) {
       const { cursor } = store;
       store.moveCursor({}, { r0: cursor.row, t0: cursor.track, r1: row, t1: track });
@@ -112,6 +116,17 @@ export class Grid {
     };
     window.addEventListener('pointermove', drag);
     window.addEventListener('pointerup', () => window.removeEventListener('pointermove', drag), { once: true });
+  }
+
+  /** The browser cancels the pointer once a touch turns into scrolling. */
+  private onTap(run: () => void) {
+    const done = new AbortController();
+    const end = (tapped: boolean) => () => {
+      done.abort();
+      if (tapped) run();
+    };
+    window.addEventListener('pointerup', end(true), { signal: done.signal });
+    window.addEventListener('pointercancel', end(false), { signal: done.signal });
   }
 
   private hit(target: Element | null) {

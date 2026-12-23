@@ -164,15 +164,112 @@ for (const width of [1100, 1280, 1440, 1920]) {
   };
 }
 
+const PHONE = { viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true };
+
+/** Real touches, with several fingers if need be: each step is a list of [x, y], one per finger still down. */
+async function touch(page, steps) {
+  const cdp = await page.context().newCDPSession(page);
+  let down = 0;
+  for (const fingers of steps) {
+    const type = fingers.length < down ? 'touchEnd' : fingers.length > down ? 'touchStart' : 'touchMove';
+    await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: fingers.map(([x, y], id) => ({ x, y, id })) });
+    down = fingers.length;
+  }
+}
+
+const middle = async (locator) => {
+  const { x, y, width, height } = await locator.boundingBox();
+  return [x + width / 2, y + height * 0.7];
+};
+
+const phoneChecks = {
+  async 'plays a song from the tape'(page) {
+    await page.tap('.demos-btn');
+    await page.tap('.demo:has-text("Something Moves")');
+    await page.waitForSelector('dialog', { state: 'detached' });
+    await page.tap('.play');
+    await page.waitForFunction(() => document.querySelector('.row.play'));
+    await page.tap('.play');
+    await page.waitForFunction(() => !document.querySelector('.play.on'));
+    await page.tap('.undo');
+    assert.match(await page.locator('.inst-row').first().textContent(), /Haven Pad/);
+  },
+
+  async 'plays chords on the piano, an octave at a time'(page) {
+    const held = () => page.locator('.pk.held').evaluateAll((keys) => keys.map((k) => Number(k.dataset.note)));
+    const [c, e, g] = await Promise.all([60, 64, 67].map((n) => middle(page.locator(`.pk[data-note="${n}"]`))));
+    await touch(page, [[c], [c, e], [c, e, g]]);
+    assert.deepEqual((await held()).sort(), [60, 64, 67]);
+    await touch(page, [[c, e, g], []]);
+    assert.deepEqual(await held(), []);
+    await page.tap('.oct-btn >> nth=1');
+    await page.waitForFunction(() => {
+      const view = document.querySelector('.piano-view').getBoundingClientRect();
+      return Math.abs(document.querySelector('.pk[data-note="72"]').getBoundingClientRect().left - view.left) < 2;
+    });
+  },
+
+  async 'turns a knob by its dial, and scrolls the page by its label'(page) {
+    await page.tap('.tab:has-text("Synth")');
+    const knob = page.locator('.knob', { hasText: 'Width' }).first();
+    await knob.scrollIntoViewIfNeeded();
+    const value = () => knob.locator('.k-value').textContent();
+    const top = () => page.evaluate(() => document.querySelector('.synth-view').scrollTop);
+    const drag = async (locator) => {
+      const [x, y] = await middle(locator);
+      await touch(page, [[[x, y]], ...[10, 20, 30, 40, 50].map((d) => [[x, y - d]]), []]);
+      await page.waitForTimeout(100);
+    };
+    const [value0, top0] = [await value(), await top()];
+    await drag(knob.locator('svg'));
+    const value1 = await value();
+    assert.notEqual(value1, value0);
+    assert.equal(await top(), top0);
+    await drag(knob.locator('.k-label'));
+    assert.equal(await value(), value1);
+    assert.notEqual(await top(), top0);
+  },
+
+  async 'scrolls the pattern with a finger, and taps to place the cursor'(page) {
+    const [x, y] = await middle(page.locator('.row[data-r="12"] [data-t="1"]'));
+    await touch(page, [[[x, y]], ...[10, 30, 60, 90].map((d) => [[x - d, y]]), []]);
+    await page.waitForFunction(() => document.querySelector('.grid-scroll').scrollLeft > 20);
+    await touch(page, [[[x, y]], []]);
+    assert.equal(await page.locator('.cur-row').getAttribute('data-r'), '12');
+    assert.equal(await page.locator('.cell.sel').count(), 0);
+  },
+};
+
+// Every page fits, without scrolling the window or losing a button off its edge.
+for (const [width, height] of [[320, 568], [360, 640], [430, 800], [820, 1106], [844, 340]]) {
+  phoneChecks[`fits a ${width} by ${height} touch screen`] = async (page) => {
+    await page.setViewportSize({ width, height });
+    for (const view of ['Tracker', 'Synth', 'Mixer']) {
+      await page.tap(`.tab:has-text("${view}")`);
+      const lost = await page.evaluate(() => [...document.querySelectorAll('.header button, .preset-nav button, .piano button')]
+        .map((b) => [b.textContent, b.getBoundingClientRect()])
+        .filter(([, box]) => box.width && (box.left < 0 || box.right > innerWidth || box.bottom > innerHeight))
+        .map(([name]) => name));
+      assert.deepEqual(lost, [], view);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+      const main = await page.locator('.main').boundingBox();
+      assert.ok(main.height > height * 0.38, `${view} is only ${main.height} high`);
+    }
+  };
+}
+
 const AT_ONCE = 4;
 
 await withApp(async (open, url) => {
-  const queue = Object.entries(checks);
+  const queue = [
+    ...Object.entries(checks).map(([name, check]) => [name, check, {}]),
+    ...Object.entries(phoneChecks).map(([name, check]) => [`${name} (phone)`, check, PHONE]),
+  ];
   let failed = 0;
   const worker = async () => {
     for (let next = queue.shift(); next; next = queue.shift()) {
-      const [name, check] = next;
-      const page = await open();
+      const [name, check, options] = next;
+      const page = await open(options);
       page.setDefaultTimeout(8000);
       try {
         await powerOn(page);

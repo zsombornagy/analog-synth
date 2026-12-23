@@ -1,11 +1,11 @@
 import { hex2 } from '../../song/notes';
 import { store } from '../../state/store';
-import { button, h } from '../dom';
+import { button, h, keepInView } from '../dom';
 
 /** The order the song plays its patterns in. */
 export class SongOrder {
   private readonly list = h('div', { class: 'order-list' });
-  readonly el = h('section', null,
+  readonly el = h('section', { class: 'song-order' },
     h('div', { class: 'side-head' },
       h('h2', null, 'Song order'),
       h('span', { class: 'side-hint', title: 'Click a slot to edit its pattern. Scroll or use the buttons to change which pattern it plays.' }, '?'),
@@ -13,6 +13,7 @@ export class SongOrder {
     this.list,
   );
   private slots: HTMLElement[] = [];
+  private shown = -1;
 
   constructor() {
     store.on('song', (scope) => scope === 'all' && this.render());
@@ -22,7 +23,7 @@ export class SongOrder {
 
   private render() {
     this.slots = store.song.order.map((pattern, pos) => this.slot(pattern, pos));
-    this.list.replaceChildren(...this.slots, button('+ Add slot', 'Repeat the selected pattern after this slot', () => this.insert(), 'btn add-slot'));
+    this.list.replaceChildren(...this.slots, button('+ Add slot', 'Repeat the selected pattern after this slot', () => this.insert(), 'btn add-slot wide-only'));
     this.markPlaying();
   }
 
@@ -46,7 +47,7 @@ export class SongOrder {
       h('span', { class: 'order-pos' }, hex2(pos)),
       h('span', { class: 'order-pat' }, hex2(pattern)),
       h('span', { class: 'order-name' }, store.song.patterns[pattern].name),
-      h('span', { class: 'order-tools' },
+      h('span', { class: 'order-tools wide-only' },
         tool('−', 'Previous pattern', () => turn(-1)),
         tool('+', 'Next pattern', () => turn(1)),
         tool('×', 'Remove this slot', () => this.remove(pos)),
@@ -57,6 +58,8 @@ export class SongOrder {
   private markPlaying() {
     const { playing, order } = store.transport;
     this.slots.forEach((el, pos) => el.classList.toggle('playing', playing && pos === order));
+    if (playing && order !== this.shown) keepInView(this.list, this.slots[order]);
+    this.shown = playing ? order : -1;
   }
 
   private setPattern(pos: number, pattern: number) {

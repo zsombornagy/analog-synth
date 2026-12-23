@@ -3,7 +3,8 @@ import { h, svg } from '../dom';
 import { newGesture, type OnChange } from './control';
 
 // Knobs: drag up/down (Shift for fine), scroll, arrow keys when focused, double-click
-// to reset.
+// to reset. A finger can also drag sideways, and has to start on the dial: the label
+// is left for scrolling the page.
 
 const START = -135;
 const SWEEP = 270;
@@ -67,18 +68,20 @@ export function knob(spec: ParamSpec, value: number, onChange: OnChange, size: '
   }
 
   el.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0) return;
+    const touch = e.pointerType === 'touch';
+    if (e.button !== 0 || (touch && !dial.contains(e.target as Node))) return;
     e.preventDefault();
     el.focus();
     el.setPointerCapture(e.pointerId);
     el.classList.add('active');
     const gesture = newGesture();
     let norm = toNorm(spec, current);
-    let lastY = e.clientY;
+    const position = (at: PointerEvent) => (touch ? at.clientX : 0) - at.clientY;
+    let last = position(e);
     const move = (ev: PointerEvent) => {
-      const dy = lastY - ev.clientY;
-      lastY = ev.clientY;
-      norm = Math.min(1, Math.max(0, norm + dy * (ev.shiftKey ? 0.0012 : 0.006)));
+      const moved = position(ev) - last;
+      last += moved;
+      norm = Math.min(1, Math.max(0, norm + moved * (ev.shiftKey ? 0.0012 : 0.006)));
       commit(fromNorm(spec, norm), gesture);
     };
     const up = () => {

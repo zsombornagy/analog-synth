@@ -1,4 +1,4 @@
-/* Smaller windows. Loaded last, so that it can override every other file. */
+/* Smaller windows. Loaded after the files it overrides. Phones have their own, phone.css. */
 @media (max-width: 1320px) {
   .main::after {
     display: none;

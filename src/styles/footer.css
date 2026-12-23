@@ -4,8 +4,13 @@
   background: var(--ink);
 }
 .piano {
+  display: flex;
   height: 62px;
   padding: 0 14px;
+}
+.piano-view {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
 }
 .piano-keys {
@@ -15,6 +20,7 @@
   display: flex;
   height: 100%;
   touch-action: none;
+  -webkit-user-select: none;
   user-select: none;
 }
 /* Shaded with dots, like the photographs. */

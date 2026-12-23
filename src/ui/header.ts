@@ -5,7 +5,7 @@ import { exportWav } from './dialogs/export-wav';
 import { openHelp } from './dialogs/help';
 import { openSongPicker } from './dialogs/song-picker';
 import { versionButton } from './dialogs/whats-new';
-import { button, h, numberField } from './dom';
+import { ARROW_RIGHT, button, h, numberField } from './dom';
 import { createScope } from './scope';
 import { openSongFile, saveSongFile, shareLink } from './song-files';
 
@@ -19,13 +19,13 @@ export function createHeader(): HTMLElement {
     tabs(),
     createScope(),
     h('div', { class: 'menu' },
-      button('New', 'Start a new, empty song', newSong),
+      button('New', 'Start a new, empty song', newSong, 'btn wide-only'),
       button('Open', 'Open a song file', openSongFile),
       button('Save', 'Save the song as a file', saveSongFile),
       button('Export WAV', 'Render the song to a WAV file', exportWav),
       button('Share', 'Copy a link that contains the whole song', () => void shareLink()),
-      button('Demos', 'Load one of the built-in songs', openSongPicker),
-      button('?', 'Keys and effects (?)', openHelp),
+      button('Demos', 'Load one of the built-in songs', openSongPicker, 'btn demos-btn'),
+      button('?', 'Keys and effects (?)', openHelp, 'btn wide-only'),
     ),
   );
 }
@@ -35,12 +35,13 @@ function newSong() {
 }
 
 function transport() {
-  const play = button('▶', 'Play / stop (Space)', () => store.togglePlay(), 'tbtn play');
+  const play = button(ARROW_RIGHT, 'Play / stop (Space)', () => store.togglePlay(), 'tbtn play');
   const loop = button('⟲', 'Loop the current pattern instead of playing the song', () => {
     store.setLoopPattern(!store.loopPattern);
     loop.classList.toggle('on', store.loopPattern);
   }, 'tbtn loop');
-  const edit = button('●', 'Edit mode: keys write notes into the pattern (Esc)', () => store.setEditing(!store.editing), 'tbtn rec');
+  const edit = button('●', 'Edit mode: keys write notes into the pattern (Esc)', () => store.setEditing(!store.editing), 'tbtn rec wide-only');
+  const undo = button('Undo', 'Undo', () => store.undo(), 'tbtn undo narrow-only');
   const bpm = numberField(store.song.bpm, 32, 255, (n) => store.change((s) => (s.bpm = n), { merge: 'bpm' }), { class: 'bpm', title: 'Tempo in beats per minute' });
   const position = h('span', { class: 'pos', title: 'Slot · pattern · row' });
 
@@ -48,7 +49,7 @@ function transport() {
     const { playing, order, pattern, row } = store.transport;
     const at = playing ? [order, pattern, row] : [store.orderPos, store.patternIndex, store.cursor.row];
     position.textContent = at.map(hex2).join(' · ');
-    play.textContent = playing ? '■' : '▶';
+    play.textContent = playing ? '■' : ARROW_RIGHT;
     play.classList.toggle('on', playing);
     edit.classList.toggle('on', store.editing);
   };
@@ -65,7 +66,7 @@ function transport() {
   store.on('meters', (m) => store.transport.playing && showTempo(m.bpm));
   showPosition();
 
-  return h('div', { class: 'transport' }, play, loop, edit, h('label', { class: 'bpm-wrap' }, bpm, h('span', null, 'BPM')), position);
+  return h('div', { class: 'transport' }, play, loop, edit, undo, h('label', { class: 'bpm-wrap wide-only' }, bpm, h('span', null, 'BPM')), position);
 }
 
 function tabs() {

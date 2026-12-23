@@ -18,6 +18,10 @@ Six synth voices with the character of classic analog polysynths, an analog drum
 4. Play along on the computer keyboard: `Z` to `M` is one octave, `Q` to `U` the next. A MIDI keyboard works too.
 5. Click **Demos** for three more songs, or **New** to write your own.
 
+On a phone, tap **Power on**, then the red play button. **Demos** has the other songs, and the piano at the bottom plays whichever instrument is selected.
+
+![Four phone screens: the front cover, the tracker, a synth panel and the mixer, each with a one-octave piano below](docs/images/phone.jpg)
+
 Nothing you do can break anything: **⌘/Ctrl + Z** undoes everything, including knob turns and opening another song.
 
 ## What it does
@@ -147,7 +151,7 @@ Each release bumps the version in `package.json` and adds an entry to [CHANGELOG
 
 ## Limits
 
-- It is made for a desktop: the tracker wants a keyboard and a wide window.
+- Writing patterns needs a computer keyboard and a wide window. On a phone or tablet you can listen, play the piano, shape the sounds and mix.
 - The models borrow the character of the originals. They are not circuit copies, and are not connected with the companies that made them.
 - Ideas for later: a step view for drums, pitch bend and mod wheel from MIDI, a second LFO, and an instrument that plays samples.
 

@@ -1,0 +1,59 @@
+/* Fingers instead of a mouse, on a screen of any size. */
+@media (hover: none) {
+  .inst-tools,
+  .order-tools {
+    opacity: 1;
+  }
+}
+
+@media (pointer: coarse) {
+  html {
+    touch-action: manipulation; /* No zooming on a double tap. */
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+  button,
+  .inst-row,
+  .order-slot,
+  .strip-head,
+  .rows {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  /* An iPhone zooms the page into any field with smaller text than this. */
+  input[type='number'],
+  input:not([type]),
+  input.th-name,
+  select {
+    font-size: 16px;
+  }
+  .fader {
+    touch-action: none;
+  }
+  .sw-btn {
+    padding: 9px 7px;
+  }
+
+  /* The dial turns; the label under it scrolls the page. */
+  .knob {
+    touch-action: pan-x pan-y;
+  }
+  .knob svg {
+    touch-action: none;
+  }
+  /* The value moves out from under the finger. */
+  .knob.active .k-value {
+    position: absolute;
+    z-index: 3;
+    top: -30px;
+    height: auto;
+    padding: 3px 8px;
+    font-size: 15px;
+    line-height: 1.3;
+    border: 1.5px solid var(--ink);
+  }
+  .knob.active .k-label {
+    margin-bottom: 14px;
+  }
+}

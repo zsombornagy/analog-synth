@@ -17,6 +17,15 @@ export class AudioHost {
   private pendingSong: Song | null = null;
   onMessage: (m: FromWorklet) => void = () => {};
 
+  constructor() {
+    // Phones pause the sound for a call or a locked screen, and leave it paused. Coming back or tapping restarts it.
+    const wake = () => {
+      if (this.ctx && this.ctx.state !== 'running') void this.ctx.resume().catch(() => {});
+    };
+    document.addEventListener('visibilitychange', () => !document.hidden && wake());
+    document.addEventListener('pointerup', wake);
+  }
+
   get running() {
     return this.ctx?.state === 'running' && !!this.node;
   }
@@ -27,7 +36,9 @@ export class AudioHost {
       return this.starting;
     }
     this.starting = (async () => {
-      const ctx = new AudioContext({ latencyHint: 'interactive' });
+      playWhenSilenced();
+      // Phones get a little more time per block, so that a busy song does not crackle.
+      const ctx = new AudioContext({ latencyHint: matchMedia('(pointer: coarse)').matches ? 'balanced' : 'interactive' });
       this.ctx = ctx;
       await ctx.audioWorklet.addModule(workletUrl);
       const node = new AudioWorkletNode(ctx, 'afterglow', { numberOfInputs: 0, outputChannelCount: [2] });
@@ -73,4 +84,10 @@ export class AudioHost {
   noteOff(inst: number, note: number) {
     this.post({ type: 'noteOff', inst, note });
   }
+}
+
+/** Without this, an iPhone with its silent switch on plays nothing. Only Safari has it. */
+function playWhenSilenced() {
+  const { audioSession } = navigator as Navigator & { audioSession?: { type: string } };
+  if (audioSession) audioSession.type = 'playback';
 }
