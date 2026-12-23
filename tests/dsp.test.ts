@@ -98,3 +98,20 @@ describe('saturation', () => {
     expect(Math.abs(warm(3, 1))).toBeLessThan(3);
   });
 });
+
+describe('master bus', () => {
+  it('Age adds no hiss to silence, and keeps the level of the music', async () => {
+    const { Master } = await import('../src/engine/fx/master');
+    const m = new Master(SR);
+    const L = new Float32Array(SR);
+    const R = new Float32Array(SR);
+    m.process(L, R, SR, 0.3, 0.8, 1);
+    expect(rms(L)).toBe(0);
+    const tone = new Float32Array(SR).map((_, i) => 0.2 * Math.sin((2 * Math.PI * 220 * i) / SR));
+    const L2 = tone.slice();
+    const R2 = tone.slice();
+    m.process(L2, R2, SR, 0, 1, 1);
+    expect(rms(L2, SR / 2) / rms(tone, SR / 2)).toBeGreaterThan(0.8);
+    expect(rms(L2, SR / 2) / rms(tone, SR / 2)).toBeLessThan(1.6);
+  });
+});

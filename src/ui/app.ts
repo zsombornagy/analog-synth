@@ -370,10 +370,10 @@ export class App {
 }
 
 export async function boot(root: HTMLElement) {
+  new App(root);
   const linked = await songFromLink();
   if (linked) {
     store.replaceSong(linked, `Opened "${linked.title}" from the link`);
     history.replaceState(null, '', location.pathname);
   }
-  new App(root);
 }

@@ -29,6 +29,7 @@ const FX_SPECS: Record<keyof GlobalFx, ParamSpec> = {
   reverbDamp: lin('reverbDamp', 'Damping', 0, 1, 0.45),
   reverbMod: lin('reverbMod', 'Shimmer', 0, 1, 0.5, { help: 'How much the reverb tail drifts and chorus-smears' }),
   tape: lin('tape', 'Tape', 0, 1, 0.35, { help: 'Master tape saturation' }),
+  age: lin('age', 'Age', 0, 1, 0.25, { help: 'Plays the mix off an old tape: wow, flutter, softer highs and a little hiss' }),
   master: lin('master', 'Master', 0, 1, 0.8),
 };
 
@@ -146,7 +147,7 @@ export class Mixer {
       ),
       h('section', { class: 'psec' }, h('h3', null, 'Tape echo'), h('div', { class: 'pgrid' }, ...(['delayTime', 'delayFeedback', 'delayTone', 'delayWow', 'delayPingPong'] as const).map(fxKnob))),
       h('section', { class: 'psec' }, h('h3', null, 'Hall'), h('div', { class: 'pgrid' }, ...(['reverbSize', 'reverbDecay', 'reverbDamp', 'reverbMod'] as const).map(fxKnob))),
-      h('section', { class: 'psec' }, h('h3', null, 'Master'), h('div', { class: 'pgrid' }, ...(['tape', 'master'] as const).map(fxKnob),
+      h('section', { class: 'psec' }, h('h3', null, 'Master'), h('div', { class: 'pgrid' }, ...(['tape', 'age', 'master'] as const).map(fxKnob),
         h('div', { class: 'master-meter' }, h('div', { class: 'meter' }, this.masterL), h('div', { class: 'meter' }, this.masterR)))),
     );
     this.el.append(strips, fxPanel);

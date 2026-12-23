@@ -51,6 +51,7 @@ export interface GlobalFx {
   reverbDamp: number; // 0..1
   reverbMod: number; // 0..1
   tape: number; // master saturation 0..1
+  age: number; // master tape wow, flutter, softness and hiss 0..1
   master: number; // 0..1
 }
 
@@ -93,6 +94,7 @@ export const defaultFx = (): GlobalFx => ({
   reverbDamp: 0.45,
   reverbMod: 0.5,
   tape: 0.35,
+  age: 0.25,
   master: 0.8,
 });
 

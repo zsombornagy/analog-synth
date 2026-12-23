@@ -206,7 +206,7 @@ export class Engine {
       L[i] += wl[i];
       R[i] += wr[i];
     }
-    if (!this.bypassMaster) this.master.process(L, R, n, fx.tape, fx.master);
+    if (!this.bypassMaster) this.master.process(L, R, n, fx.tape, fx.master, fx.age);
   }
 
   private renderInstruments(L: Float32Array, R: Float32Array, off: number, n: number) {

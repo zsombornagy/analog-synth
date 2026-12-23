@@ -101,6 +101,7 @@ describe('engine timing', () => {
     const s = songWith(newSong(), (s) => {
       s.bpm = 120;
       s.fx.reverbDecay = 0.3;
+      s.fx.age = 0;
       s.instruments.forEach((i) => ((i.delaySend = 0), (i.reverbSend = 0)));
       s.instruments[0].patch = { ...s.instruments[0].patch, aA: 0.001 };
       Object.assign(s.patterns[0].cells[8][0], { note: 60, inst: 3, vol: 0x7f }); // kick on row 8
