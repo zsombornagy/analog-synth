@@ -3,6 +3,15 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.11.0 — 2026-12-23
+
+- The four songs use the new drum sounds, chosen to suit each: a gated snare in
+  "First Light", knocks and sand in "Nobody's Frequency", scrap and oil drums in
+  "Something Moves", brushes in "Leave a Light On". The notes, kicks and hats
+  are the same.
+- To hear a song with its old drums, pick **Deep Machine** ("First Light") or
+  **Tunnel Kit** (the others) from the presets on its drum page.
+
 ## 0.10.0 — 2026-12-23
 
 - **New drum sounds.** Every drum now has five to seven to choose from: brushes,

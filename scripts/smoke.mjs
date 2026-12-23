@@ -135,7 +135,7 @@ const checks = {
     await page.waitForFunction(() => parseInt(document.querySelector('.voices').textContent) > 0);
     assert.equal(await chosen(), 'Cellar');
     await page.keyboard.press('ControlOrMeta+z');
-    assert.equal(await chosen(), 'Machine');
+    assert.equal(await chosen(), 'Gate');
     await page.selectOption('.preset-select', { label: 'Felt Room' });
     assert.equal(await chosen(), 'Brush');
     await page.keyboard.press('F1');

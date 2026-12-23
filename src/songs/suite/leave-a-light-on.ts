@@ -1,5 +1,6 @@
 // "Leave a Light On": D Dorian. The motif's last note climbs to B instead of falling to G.
 
+import { drumSounds } from '../../song/drum-sounds';
 import { parseNote } from '../../song/notes';
 import { emptyPattern, type Pattern, type Song } from '../../song/types';
 import { KICK, SHAKER, SNARE, TOM_L, melody, off, put, type Phrase } from '../compose';
@@ -160,7 +161,8 @@ export function leaveALightOn(): Song {
       instrument('Low Reed', 0.48, { pan: 0.12 }),
       instrument('Bowed Metal', 0.54, { pan: 0.2 }, { xmod: 0.22 }),
       instrument('Clockwork', 0.72, { pan: -0.25 }),
-      instrument('Tunnel Kit', 0.6),
+      // The softest kit of the three.
+      instrument('Tunnel Kit', 0.6, {}, { ...drumSounds({ snareSound: 'Brush', tomSound: 'Skin', shakerSound: 'Sand' }), snareLevel: 0.85 }),
       instrument('Scrap Metal', 0.66, { pan: 0.35 }),
       instrument('Arc Drone', 0.3, {}, { cutoff: 260 }),
       instrument('Radio Static', 0.31),

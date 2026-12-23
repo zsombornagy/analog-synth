@@ -1,5 +1,6 @@
 // "Something Moves": the leap sours into a tritone, A Eb D G, and the middle runs in double time.
 
+import { drumSounds } from '../../song/drum-sounds';
 import { emptyPattern, type Pattern, type Song } from '../../song/types';
 import { CYMBAL, KICK, SNARE, TOM_L, TOM_M, off, put } from '../compose';
 import { instrument, suiteSong, T_PAD, T_BASS, T_PIANO, T_REED, T_METAL, T_ARP, T_KIT, T_HITS, T_AIR, T_HUM, TRACKS, PAD, BASS, PIANO, REED, METAL, ARP, KIT, SCRAP, HUM, AIR } from './band';
@@ -144,7 +145,8 @@ export function somethingMoves(): Song {
       instrument('Low Reed', 0.43, { pan: 0.1 }, { cutoff: 640, drive: 0.55 }),
       instrument('Bowed Metal', 0.5, { pan: 0.25 }, { xmod: 0.42 }),
       instrument('Clockwork', 0.72, { pan: -0.25 }),
-      instrument('Tunnel Kit', 0.66),
+      // Stones, scrap and oil drums.
+      instrument('Tunnel Kit', 0.66, {}, { ...drumSounds({ snareSound: 'Scrap', rimSound: 'Pebble', tomSound: 'Barrel', shakerSound: 'Seeds', cymbalSound: 'Gong' }) }),
       instrument('Scrap Metal', 0.78, { pan: 0.35 }),
       instrument('Arc Drone', 0.42, {}, { cutoff: 240 }),
       instrument('Radio Static', 0.32),

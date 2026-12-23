@@ -1,4 +1,5 @@
 import { CLAP, CYMBAL, HAT, KICK, OPEN_HAT, SHAKER, SNARE, TOM_H, TOM_L, TOM_M, melody, off, put, type Phrase } from './compose';
+import { drumSounds } from '../song/drum-sounds';
 import { parseNote } from '../song/notes';
 import { findPreset } from '../presets/factory';
 import { instrumentFromPreset } from '../presets/preset';
@@ -243,6 +244,11 @@ export function firstLight(): Song {
   // The brass sits inside the mix rather than on top of it: quieter, darker, chorused.
   Object.assign(instruments[BRASS].patch, { cutoff: 650, filterEnv: 0.45, chorus: 2, chorusMix: 0.5 });
   instruments[BRASS].volume = 0.51;
+  // A gated snare and a clap in a hall, for the retro half of the mood. Kick and hats stay with the machine.
+  Object.assign(instruments[DRUMS].patch, {
+    ...drumSounds({ snareSound: 'Gate', clapSound: 'Hall', tomSound: 'Skin', shakerSound: 'Sand', cymbalSound: 'Wash' }),
+    percLevel: 0.8,
+  });
   instruments[ARP].pan = -0.15;
   instruments[BELLS].pan = 0.25;
 

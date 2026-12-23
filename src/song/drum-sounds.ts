@@ -23,3 +23,12 @@ export const DRUM_SOUNDS: DrumSoundChoice[] = [
   { id: 'bellSound', label: 'Cowbell', names: ['Machine', 'Bottle', 'Rail', 'Bowl', 'Plank', 'Can'], drums: [COWBELL] },
   { id: 'cymbalSound', label: 'Cymbal', names: ['Machine', 'Wash', 'Gong', 'Steam', 'Sheet', 'Swell'], drums: [CYMBAL] },
 ];
+
+/** The settings for a kit, by name: `drumSounds({ snareSound: 'Brush' })`. Drums left out keep the machine's sound. */
+export function drumSounds(names: Partial<Record<DrumSoundId, string>>): Record<string, number> {
+  return Object.fromEntries(DRUM_SOUNDS.map(({ id, names: known }) => {
+    const index = known.indexOf(names[id] ?? 'Machine');
+    if (index < 0) throw new Error(`No ${id} called ${names[id]}`);
+    return [id, index];
+  }));
+}

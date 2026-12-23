@@ -1,5 +1,6 @@
 // "Nobody's Frequency": lonely and worn. The motif, A E D G, falls back to where it began.
 
+import { drumSounds } from '../../song/drum-sounds';
 import { emptyPattern, type Pattern, type Song } from '../../song/types';
 import { KICK, SNARE, TOM_L, melody, off, put } from '../compose';
 import { instrument, suiteSong, T_PAD, T_BASS, T_PIANO, T_LEFT, T_REED, T_METAL, T_ARP, T_KIT, T_HITS, T_AIR, T_HUM, TRACKS, PAD, BASS, PIANO, REED, METAL, ARP, KIT, SCRAP, HUM, AIR } from './band';
@@ -141,7 +142,8 @@ export function nobodysFrequency(): Song {
       instrument('Low Reed', 0.5, { pan: 0.12 }),
       instrument('Bowed Metal', 0.54, { pan: 0.25 }),
       instrument('Clockwork', 0.78, { pan: -0.25 }),
-      instrument('Tunnel Kit', 0.6),
+      // Knocks, sand and a brush: somebody was here once.
+      instrument('Tunnel Kit', 0.6, {}, { ...drumSounds({ snareSound: 'Brush', rimSound: 'Knuckle', tomSound: 'Depth', shakerSound: 'Sand' }), snareLevel: 0.85 }),
       instrument('Scrap Metal', 0.75, { pan: 0.35 }),
       instrument('Arc Drone', 0.36, {}, { cutoff: 260 }),
       instrument('Radio Static', 0.34),
