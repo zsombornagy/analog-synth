@@ -15,8 +15,8 @@ export function userPresets(): Preset[] {
   }
 }
 
-/** Saves a preset, replacing one with the same name. */
+/** Saves a preset, replacing one of the same kind and name. Throws if the browser will not store it. */
 export function saveUserPreset(preset: Omit<Preset, 'category'>) {
-  const others = userPresets().filter((p) => p.name !== preset.name);
+  const others = userPresets().filter((p) => p.name !== preset.name || p.kind !== preset.kind);
   localStorage.setItem(STORAGE_KEY, JSON.stringify([...others, { ...preset, category: USER_CATEGORY }]));
 }

@@ -37,6 +37,8 @@ export function startApp(root: HTMLElement) {
     void connectMidi({ noteOn: midiNoteOn, noteOff: (note) => store.noteOff(note) });
   });
   void openSharedSong();
+  // A link pasted over the address of the open page does not load it again.
+  window.addEventListener('hashchange', () => void openSharedSong());
 }
 
 function midiNoteOn(note: number, velocity: number) {

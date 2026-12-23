@@ -1,5 +1,5 @@
 // Uses the app in a real browser the way a person would, and checks what happens.
-// Usage: npm run smoke
+// Usage: npm run smoke [-- words in the names of the checks to run]
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { loadSong, powerOn, withApp } from './browser.mjs';
@@ -278,11 +278,119 @@ const checks = {
     assert.ok(Math.abs(bytes.length - 93.3 * 48000 * 4) < 48000 * 4, `${bytes.length} bytes`);
   },
 
-  async 'remembers the song after a reload'(page) {
+  async 'remembers the song after a reload, even at once'(page) {
     await loadSong(page, 'Leave a Light On');
-    await page.waitForTimeout(1200);
     await page.reload();
     assert.equal(await page.inputValue('.pat-name'), 'Kitchen Table');
+  },
+
+  async 'opens a link pasted into the open page'(page, url) {
+    const link = await page.evaluate(async () => {
+      const [{ encodeSong }, { SONGS }] = await Promise.all([import('/src/song/link.ts'), import('/src/songs/index.ts')]);
+      return encodeSong(SONGS[2].make());
+    });
+    await page.evaluate((song) => (location.hash = `song=${song}`), link);
+    await page.waitForFunction(() => document.querySelector('.song-headline').value === 'Something Moves');
+    assert.equal(page.url(), url);
+  },
+
+  async 'keeps a pattern name being typed while the song plays on'(page) {
+    await page.locator('.pat-rows').fill('8');
+    await page.locator('.pat-rows').blur();
+    const cells = await page.locator('.grid-scroll .rows').textContent();
+    await page.keyboard.press('Space');
+    await page.waitForFunction(() => document.querySelector('.row.play'));
+    const name = page.locator('.pat-name');
+    await name.fill('');
+    await name.pressSequentially('Verse', { delay: 60 });
+    await page.waitForFunction(() => document.querySelector('.pos').textContent.startsWith('01'));
+    assert.equal(await name.inputValue(), 'Verse');
+    await page.keyboard.press('Enter');
+    // The page turns once the name is done.
+    await page.waitForFunction(() => document.querySelector('.pat-name').value === 'Waking');
+    await page.keyboard.press('Space');
+    await page.locator('.order-slot').first().click();
+    assert.equal(await name.inputValue(), 'Verse');
+    assert.equal(await page.locator('.grid-scroll .rows').textContent(), cells);
+  },
+
+  async 'keeps its place in the song order, and never changes it by scrolling'(page) {
+    const slots = page.locator('.order-slot');
+    const order = () => page.locator('.order-pat').allTextContents();
+    const selected = () => slots.evaluateAll((all) => all.findIndex((el) => el.matches('.on')));
+    const before = await order();
+    await slots.nth(2).hover();
+    await page.mouse.wheel(0, 100);
+    await page.mouse.wheel(-60, 0);
+    assert.deepEqual(await order(), before);
+    // Taking out an earlier slot leaves the selected one selected.
+    await slots.nth(2).click();
+    await slots.nth(0).hover();
+    await slots.nth(0).locator('[title="Remove this slot"]').click();
+    assert.equal(await selected(), 1);
+    // A pattern twice in a row: the selection moves along all the same.
+    await page.locator('.pat-rows').fill('8');
+    await page.locator('.pat-rows').blur();
+    await page.click('.add-slot');
+    await slots.nth(1).locator('.order-play').click();
+    await page.waitForFunction(() => document.querySelectorAll('.order-slot')[2].matches('.on.playing'));
+    await page.keyboard.press('Space');
+  },
+
+  async 'keeps the selected instrument when an unused one above it goes'(page) {
+    await page.click('.menu >> text=New');
+    const rows = page.locator('.inst-row');
+    await rows.nth(1).click();
+    const name = await rows.nth(1).locator('.inst-label').textContent();
+    await rows.nth(0).hover();
+    await rows.nth(0).locator('[title^="Delete"]').click();
+    assert.equal(await page.locator('.inst-row.on .inst-label').textContent(), name);
+  },
+
+  async 'still takes keys after a fader was moved'(page) {
+    await page.keyboard.press('F3');
+    await page.locator('.fader').first().click();
+    await page.keyboard.press('F1');
+    assert.equal(await page.locator('.tracker-view').isVisible(), true);
+  },
+
+  async 'starts in a browser that blocks storage'(page, url) {
+    const context = await page.context().browser().newContext();
+    const visitor = await context.newPage();
+    await visitor.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('Blocked', 'SecurityError'); } }));
+    await visitor.goto(url);
+    await powerOn(visitor);
+    await visitor.click('.version');
+    await visitor.waitForSelector('dialog[open]');
+    await context.close();
+  },
+
+  async 'tries again when the sound could not load'(page, url) {
+    const context = await page.context().browser().newContext({ viewport: { width: 1440, height: 900 } });
+    const visitor = await context.newPage();
+    visitor.setDefaultTimeout(8000);
+    await visitor.addInitScript(() => {
+      // The first download of the engine fails.
+      const { addModule } = AudioWorklet.prototype;
+      AudioWorklet.prototype.addModule = async function () {
+        AudioWorklet.prototype.addModule = addModule;
+        throw new DOMException('Offline', 'AbortError');
+      };
+      const { postMessage } = MessagePort.prototype;
+      MessagePort.prototype.postMessage = function (message, ...rest) {
+        if (message?.type === 'song') window.sentSong = message.song;
+        return postMessage.call(this, message, ...rest);
+      };
+    });
+    await visitor.goto(url);
+    await powerOn(visitor);
+    await visitor.waitForFunction(() => document.querySelector('.status-text').textContent.startsWith('The sound could not start'));
+    // A knob turned meanwhile counts too.
+    await visitor.evaluate(async () => (await import('/src/state/store.ts')).store.setParam('cutoff', 321, 'test'));
+    await visitor.keyboard.press('Space');
+    await visitor.waitForFunction(() => parseInt(document.querySelector('.voices').textContent) > 0);
+    assert.equal(await visitor.evaluate(() => window.sentSong.instruments[0].patch.cutoff), 321);
+    await context.close();
   },
 };
 
@@ -413,12 +521,13 @@ for (const [width, height] of [[320, 568], [360, 640], [430, 800], [820, 1106], 
 }
 
 const AT_ONCE = 4;
+const only = process.argv.slice(2).join(' ');
 
 await withApp(async (open, url) => {
   const queue = [
     ...Object.entries(checks).map(([name, check]) => [name, check, {}]),
     ...Object.entries(phoneChecks).map(([name, check]) => [`${name} (phone)`, check, PHONE]),
-  ];
+  ].filter(([name]) => name.includes(only));
   let failed = 0;
   const worker = async () => {
     for (let next = queue.shift(); next; next = queue.shift()) {

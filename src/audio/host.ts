@@ -40,23 +40,30 @@ export class AudioHost {
       void this.ctx?.resume();
       return this.starting;
     }
-    this.starting = (async () => {
-      playWhenSilenced();
-      // Phones get a little more time per block, so that a busy song does not crackle.
-      const ctx = new AudioContext({ latencyHint: matchMedia('(pointer: coarse)').matches ? 'balanced' : 'interactive' });
-      this.ctx = ctx;
-      await ctx.audioWorklet.addModule(workletUrl);
-      const node = new AudioWorkletNode(ctx, 'afterglow', { numberOfInputs: 0, outputChannelCount: [2] });
-      node.port.onmessage = (e: MessageEvent<FromWorklet>) => {
-        this.checkAnalyser(e.data);
-        this.onMessage(e.data);
-      };
-      this.node = node;
-      this.connectAnalyser(ctx, node);
-      if (this.pendingSong) this.post({ type: 'song', song: this.pendingSong });
-      await ctx.resume();
-    })();
+    this.starting = this.open().catch((err) => {
+      // Forget the attempt, so that the next click or key makes a new one.
+      void this.ctx?.close().catch(() => {});
+      this.ctx = this.node = this.analyser = this.starting = null;
+      throw err;
+    });
     return this.starting;
+  }
+
+  private async open() {
+    playWhenSilenced();
+    // Phones get a little more time per block, so that a busy song does not crackle.
+    const ctx = new AudioContext({ latencyHint: matchMedia('(pointer: coarse)').matches ? 'balanced' : 'interactive' });
+    this.ctx = ctx;
+    await ctx.audioWorklet.addModule(workletUrl);
+    const node = new AudioWorkletNode(ctx, 'afterglow', { numberOfInputs: 0, outputChannelCount: [2] });
+    node.port.onmessage = (e: MessageEvent<FromWorklet>) => {
+      this.checkAnalyser(e.data);
+      this.onMessage(e.data);
+    };
+    this.node = node;
+    this.connectAnalyser(ctx, node);
+    if (this.pendingSong) this.post({ type: 'song', song: this.pendingSong });
+    await ctx.resume();
   }
 
   /** Puts a new analyser, for the scope, between the engine and the speakers. */
@@ -92,6 +99,9 @@ export class AudioHost {
   }
 
   setPatch(inst: number, patch: Patch) {
+    // For an engine that is still loading.
+    const waiting = this.pendingSong?.instruments[inst];
+    if (waiting) waiting.patch = patch;
     this.post({ type: 'patch', inst, patch });
   }
 

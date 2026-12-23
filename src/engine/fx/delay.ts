@@ -1,10 +1,17 @@
 import { OnePole } from '../dsp/filter';
 import { tanh } from '../dsp/util';
+import { MIN_BPM } from '../../song/types';
 import { read } from './chorus';
 
 // A tape echo: the delay time glides when changed (the pitch warps like a real tape
 // machine), wow and flutter wobble the read heads, and every repeat gets darker,
 // thinner and a little saturated. Ping-pong bounces the repeats between the sides.
+
+/** Four beats at the slowest tempo, the longest a song can ask for. */
+const LONGEST_SECONDS = (4 * 60) / MIN_BPM;
+/** Room for the wow, and for the right side's head, which sits a little later. */
+const SPARE_SECONDS = 0.02;
+const RIGHT_HEAD_SECONDS = 0.011;
 
 export class TapeDelay {
   private bufL: Float32Array;
@@ -19,7 +26,7 @@ export class TapeDelay {
   private hpR = new OnePole();
 
   constructor(private sr: number) {
-    const size = Math.ceil(sr * 2.6);
+    const size = Math.ceil(sr * (LONGEST_SECONDS + SPARE_SECONDS));
     this.bufL = new Float32Array(size);
     this.bufR = new Float32Array(size);
     this.hpL.set(140, sr);
@@ -44,7 +51,7 @@ export class TapeDelay {
   ) {
     const sr = this.sr;
     const size = this.bufL.length;
-    const target = Math.min(seconds * sr, size - 4);
+    const target = Math.min(seconds, LONGEST_SECONDS) * sr;
     if (this.time === 0) this.time = target;
     const lpf = 1200 * Math.pow(10, tone);
     this.lpL.set(lpf, sr);
@@ -62,9 +69,9 @@ export class TapeDelay {
       this.flutter += flInc;
       if (this.flutter >= 1) this.flutter -= 1;
       const mod = Math.sin(this.wow * 6.2832) * depth + Math.sin(this.flutter * 6.2832) * fdepth;
-      const d = this.time + mod;
+      const d = Math.max(1, this.time + mod);
       const yL = read(this.bufL, this.w, d, size);
-      const yR = read(this.bufR, this.w, d + (ping ? 0 : sr * 0.011), size);
+      const yR = read(this.bufR, this.w, d + (ping ? 0 : sr * RIGHT_HEAD_SECONDS), size);
       const fL = this.hpL.hp(this.lpL.lp(yL));
       const fR = this.hpR.hp(this.lpR.lp(yR));
       let xL: number;

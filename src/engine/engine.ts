@@ -215,7 +215,9 @@ export class Engine {
           reverbR[off + j] += r * rs;
         }
         const a = l > 0 ? l : -l;
+        const b = r > 0 ? r : -r;
         if (a > peak) peak = a;
+        if (b > peak) peak = b;
       }
       slot.peak = peak;
     }

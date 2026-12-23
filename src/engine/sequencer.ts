@@ -1,3 +1,4 @@
+import { isAudible, setsTempo } from '../song/song';
 import { EMPTY, NOTE_OFF, type Cell, type Song } from '../song/types';
 
 /** What the sequencer asks of the engine. */
@@ -56,6 +57,9 @@ export class Sequencer {
   bpm = 120;
   /** Samples until the next tick. */
   counter = 0;
+  /** Stop at the end of the song instead of starting it again. */
+  once = false;
+  private over = false;
   private chans: Chan[] = [];
   onRow: ((p: Position) => void) | null = null;
 
@@ -98,6 +102,8 @@ export class Sequencer {
   /** Starts playing, or jumps there if it was playing already: what was held is let go first. */
   start(mode: PlayMode, order: number, pattern: number, row = 0) {
     this.stop();
+    this.once = false;
+    this.over = false;
     this.mode = mode;
     this.order = order;
     this.pattern = mode === 'song' ? (this.song.order[order] ?? pattern) : pattern;
@@ -126,6 +132,7 @@ export class Sequencer {
   /** Processes one tick: the row on tick 0, effects on the others. */
   doTick() {
     if (!this.playing) return;
+    if (this.over) return this.stop();
     if (this.tick === 0) this.processRow();
     else this.processTick();
     this.tick++;
@@ -142,20 +149,12 @@ export class Sequencer {
     if (this.row >= rows) {
       this.row = 0;
       if (this.mode === 'song' && s.order.length > 0) {
+        this.over = this.once && this.order === s.order.length - 1;
         this.order = (this.order + 1) % s.order.length;
         this.pattern = s.order[this.order];
       }
     }
     this.clampPosition();
-  }
-
-  private audible(t: number): boolean {
-    const tracks = this.song.tracks;
-    const tr = tracks[t];
-    if (!tr) return false;
-    if (tr.mute) return false;
-    const anySolo = tracks.some((x) => x.solo);
-    return !anySolo || tr.solo;
   }
 
   private trigger(t: number, c: Chan, note: number, inst: number, vel: number, glideTicks = 0) {
@@ -197,7 +196,7 @@ export class Sequencer {
       c.cutAt = -1;
       c.retrig = 0;
       c.pending = null;
-      if (!this.audible(t)) {
+      if (!isAudible(s, t)) {
         this.release(t, c);
         continue;
       }
@@ -214,9 +213,7 @@ export class Sequencer {
         else if (fx === 'M') this.sink.setMod(inst, 'mod', pv / 255);
         else if (fx === 'P') this.sink.setMod(inst, 'pan', pv / 127.5 - 1);
       }
-      if (fx === 'F' && pv >= 0x20) {
-        this.bpm = pv;
-      }
+      if (setsTempo(cell)) this.bpm = pv;
 
       if (cell.note === NOTE_OFF) {
         this.release(t, c);

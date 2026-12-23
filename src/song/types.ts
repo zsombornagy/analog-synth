@@ -74,6 +74,10 @@ export const MAX_TRACKS = 16;
 export const MAX_INSTRUMENTS = 32;
 export const MAX_PATTERNS = 128;
 export const MAX_ROWS = 256;
+/** The most slots in the song order. */
+export const MAX_SLOTS = 256;
+/** The slowest tempo, for a song and for the F effect. */
+export const MIN_BPM = 32;
 
 export const emptyCell = (): Cell => ({ note: EMPTY, inst: EMPTY, vol: EMPTY, fx: '', param: 0 });
 

@@ -36,6 +36,12 @@ export class TrackerView {
     return store.view === 'tracker';
   }
 
+  /** Typing in a box that turning the page would replace, such as a pattern's or a track's name. */
+  private get isNaming() {
+    const at = document.activeElement;
+    return at !== this.title && at instanceof HTMLInputElement && this.el.contains(at);
+  }
+
   private build() {
     if (!this.visible) return;
     // A playing song changes pattern by itself, which must not wipe a title being typed.
@@ -47,9 +53,9 @@ export class TrackerView {
   private onTransport() {
     if (!this.visible) return;
     const { playing, pattern, order } = store.transport;
-    if (playing && store.follow && pattern !== store.patternIndex) {
+    if (playing && store.follow && !this.isNaming) {
       store.orderPos = order;
-      store.selectPattern(pattern);
+      if (pattern !== store.patternIndex) store.selectPattern(pattern);
     }
     this.grid.drawPlayhead();
   }

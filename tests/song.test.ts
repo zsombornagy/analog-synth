@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { decodeSong, encodeSong } from '../src/song/link';
 import { noteName, parseNote } from '../src/song/notes';
 import { SYNTH_PARAMS, fromNorm, normalisePatch, toNorm } from '../src/song/params';
-import { validateSong } from '../src/song/song';
+import { songSeconds, validateSong } from '../src/song/song';
 import { EMPTY, NOTE_OFF } from '../src/song/types';
 import { SONGS } from '../src/songs';
 import { blankSong } from '../src/songs/blank';
@@ -85,17 +85,29 @@ describe('songs', () => {
     expect([...new Set(hanging)]).toEqual([]);
   });
 
+  it('counts tempo changes in the length of a song, but not those on a muted track', () => {
+    const s = blankSong();
+    Object.assign(s, { bpm: 100, lpb: 4, order: [0, 0] });
+    Object.assign(s.patterns[0].cells[32][0], { fx: 'F', param: 50 });
+    // 32 rows at 100 BPM, and the other 96 at 50: a tempo stays until the next one.
+    expect(songSeconds(s)).toBeCloseTo(32 * 0.15 + 96 * 0.3, 6);
+    s.tracks[0].mute = true;
+    expect(songSeconds(s)).toBeCloseTo(128 * 0.15, 6);
+  });
+
   it('repairs a damaged song file instead of failing', () => {
     const s = JSON.parse(JSON.stringify(SONGS[0].make()));
     s.patterns[0].cells[0][0] = { note: 'loud', inst: 99, vol: 900, fx: 'Z', param: -4 };
     s.patterns[1].rows = 9999;
     s.order = [0, 42, -1];
     s.bpm = 'fast';
+    s.fx.delayTime = 0;
     const back = validateSong(s);
     expect(back.patterns[0].cells[0][0]).toEqual({ note: EMPTY, inst: EMPTY, vol: 127, fx: '', param: 0 });
     expect(back.patterns[1].rows).toBe(256);
     expect(back.order).toEqual([0, back.patterns.length - 1, 0]);
     expect(back.bpm).toBe(100);
+    expect(back.fx.delayTime).toBe(0.25);
   });
 
   it.each(SONGS)('"$title" fits in a share link and comes back unchanged', async ({ make }) => {

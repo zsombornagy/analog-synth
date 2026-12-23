@@ -3,6 +3,27 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.13.0 — 2026-12-23
+
+A round of repairs, after going through the whole project.
+
+- **Nothing gets lost.** The last change is saved even if the page is closed
+  right away. A pattern's name can be typed while the song plays on. Saving a
+  drum kit no longer replaces a synth sound of the same name. A song has room
+  for 256 slots, and now says so when it is full.
+- **WAV files** end where the song ends, without its first notes striking again,
+  and follow tempo changes made with the F effect.
+- Notes no longer hang when a stack gets smaller under them, a glide on a mono
+  sound is remembered, and arpeggios leave the fading note before them alone.
+- Long echoes at slow tempos come back on time, and a damaged song file can no
+  longer silence the app. Meters show sounds panned to the right.
+- Scrolling over the song order scrolls it. To change a slot, use − and +.
+- The selected part or instrument stays selected when one above it is removed,
+  and when a song plays the same pattern twice in a row.
+- Space and the other keys work after moving a fader. A link pasted into the
+  open page opens its song. If the sound cannot load, the app says so and tries
+  again. It also starts in browsers that block storage.
+
 ## 0.12.0 — 2026-12-23
 
 - **Jump around in a playing song.** Every part in the song order now has its

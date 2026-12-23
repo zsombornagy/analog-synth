@@ -95,6 +95,9 @@ class Store extends Emitter<Events> {
     super();
     this.audio.setSong(cloneSong(this.song));
     this.audio.onMessage = (m) => this.fromAudio(m);
+    // The page may be about to close. A phone only says that it is being hidden.
+    window.addEventListener('pagehide', () => this.saveNow());
+    document.addEventListener('visibilitychange', () => document.hidden && this.saveNow());
   }
 
   get pattern(): Pattern {
@@ -193,13 +196,19 @@ class Store extends Emitter<Events> {
 
   private queueSave() {
     clearTimeout(this.saveTimer);
-    this.saveTimer = window.setTimeout(() => {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(this.song));
-      } catch {
-        this.status('Could not autosave: browser storage is full');
-      }
-    }, AUTOSAVE_MS);
+    this.saveTimer = window.setTimeout(() => this.saveNow(), AUTOSAVE_MS);
+  }
+
+  /** Writes the changes that are waiting to be saved, if any. */
+  private saveNow() {
+    if (!this.saveTimer) return;
+    clearTimeout(this.saveTimer);
+    this.saveTimer = 0;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.song));
+    } catch {
+      this.status('Could not autosave: browser storage is full or blocked');
+    }
   }
 
   private loadAutosave(): Song | null {
@@ -286,7 +295,12 @@ class Store extends Emitter<Events> {
 
   /** Browsers allow sound only after a click or key press; this waits until it is running. */
   async ensureAudio() {
-    if (!this.audio.running) await this.audio.start();
+    if (this.audio.running) return;
+    try {
+      await this.audio.start();
+    } catch {
+      this.status('The sound could not start. Check the connection and try again.');
+    }
   }
 
   /** Plays from the selected slot of the song order, or loops the pattern if that is switched on. */

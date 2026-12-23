@@ -42,6 +42,8 @@ export class PolySynth implements InstrumentEngine {
     const oldMode = P.mode;
     P.load(patch);
     if (P.mode !== oldMode) this.allOff(true);
+    // A smaller stack lets go of the voices it no longer uses.
+    else if (P.mode !== POLY) for (const v of this.voices.slice(this.stackSize())) if (v.gated) v.release();
     for (const v of this.voices) if (v.active) v.configureEnvelopes(P);
     this.chorus.setMode(P.chorus);
   }
@@ -148,6 +150,8 @@ export class PolySynth implements InstrumentEngine {
       this.noteOn(ch, note, vel, seconds);
       return;
     }
+    const held = this.monoStack.find((e) => e.ch === ch);
+    if (held) held.note = note;
     for (const v of vs) {
       v.target = note;
       v.glideTime = Math.max(seconds, 0.001);
@@ -155,12 +159,14 @@ export class PolySynth implements InstrumentEngine {
     }
   }
 
+  // A released note keeps its channel while it fades, but these are for the one after it.
+
   setBend(ch: number, semis: number) {
-    for (const v of this.voices) if (v.channel === ch) v.bend = semis;
+    for (const v of this.voices) if (v.channel === ch && v.gated) v.bend = semis;
   }
 
   setVelocity(ch: number, vel: number) {
-    for (const v of this.voices) if (v.channel === ch) v.velocity = vel;
+    for (const v of this.voices) if (v.channel === ch && v.gated) v.velocity = vel;
   }
 
   allOff(hard = false) {

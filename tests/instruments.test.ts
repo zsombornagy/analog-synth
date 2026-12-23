@@ -66,6 +66,43 @@ describe('synth', () => {
     expect(pitchOf(late, 60, 400)).toBeCloseTo(220, -0.5);
   });
 
+  it('lets go of every voice of a stack that shrank under a held note', () => {
+    const s = new PolySynth(SR, normalisePatch('synth', { voiceMode: 1, unison: 4, aR: 0.05 }));
+    s.noteOn(0, 48, 1);
+    renderInstrument(s, 0.1);
+    expect(s.activeVoices).toBe(8);
+    s.setPatch(normalisePatch('synth', { voiceMode: 1, unison: 1, aR: 0.05 }));
+    s.noteOff(0);
+    renderInstrument(s, 1);
+    expect(s.activeVoices).toBe(0);
+  });
+
+  it('comes back to the pitch it glided to when a second note ends', () => {
+    const s = new PolySynth(SR, { ...plain(5), voiceMode: 2, glide: 0.001 });
+    s.noteOn(0, 45, 1);
+    renderInstrument(s, 0.1);
+    s.glideTo(0, 57, 0.01, 1); // up to 220 Hz
+    renderInstrument(s, 0.1);
+    s.noteOn(1, 64, 1);
+    renderInstrument(s, 0.1);
+    s.noteOff(1);
+    expect(pitchOf(renderInstrument(s, 0.8).subarray(SR * 0.3), 60, 400)).toBeCloseTo(220, -0.5);
+  });
+
+  it('bends the note that is held, not the one fading before it', () => {
+    const patch = { ...plain(0), aR: 4, aS: 1 };
+    const fading = (bend: number) => {
+      const s = new PolySynth(SR, patch);
+      s.noteOn(0, 57, 1);
+      renderInstrument(s, 0.2);
+      s.noteOff(0);
+      s.setBend(0, bend);
+      s.setVelocity(0, 0.1);
+      return renderInstrument(s, 0.2);
+    };
+    expect(fading(7)).toEqual(fading(0));
+  });
+
   it('never runs out of voices: the oldest is stolen', () => {
     const s = new PolySynth(SR, defaultPatch('synth'));
     for (let i = 0; i < 40; i++) s.noteOn(i, 40 + i, 1);

@@ -1,4 +1,5 @@
 import { hex2 } from '../../song/notes';
+import { MAX_SLOTS } from '../../song/types';
 import { store } from '../../state/store';
 import { openDialog } from '../dialogs/dialog';
 import { button, h, keepInView } from '../dom';
@@ -7,7 +8,7 @@ const HELP = [
   'The song plays this list from top to bottom. Each slot names the pattern it plays, and a pattern can be used as often as you like.',
   'Click a slot to open its pattern. If the song is playing it plays on, and Follow switches off, until you play again, so that the pattern stays open.',
   'Press ▶ on a slot to play the song from there, also while it is playing. That switches Follow on again. The Play button starts from the slot you are on.',
-  'To change which pattern a slot plays, point at it and use − and +, or scroll. × takes the slot out of the song; the pattern itself stays.',
+  'To change which pattern a slot plays, point at it and use − and +. × takes the slot out of the song; the pattern itself stays.',
   '+ Add slot repeats the pattern you are on. New and Clone above the grid make another pattern and give it a slot.',
 ];
 
@@ -47,13 +48,7 @@ export class SongOrder {
     return h('div', {
       class: `order-slot${pos === store.orderPos ? ' on' : ''}`,
       dataset: { pos: String(pos) },
-      on: {
-        click: () => store.openSlot(pos),
-        wheel: (e) => {
-          e.preventDefault();
-          turn(e.deltaY < 0 ? 1 : -1);
-        },
-      },
+      on: { click: () => store.openSlot(pos) },
     },
       tool('▶\uFE0E', 'Play from here', () => void store.playSlot(pos), 'order-play'),
       h('span', { class: 'order-pos' }, hex2(pos)),
@@ -69,7 +64,10 @@ export class SongOrder {
 
   private markPlaying() {
     const { playing, order } = store.transport;
-    this.slots.forEach((el, pos) => el.classList.toggle('playing', playing && pos === order));
+    this.slots.forEach((el, pos) => {
+      el.classList.toggle('playing', playing && pos === order);
+      el.classList.toggle('on', pos === store.orderPos);
+    });
     if (playing && order !== this.shown) keepInView(this.list, this.slots[order]);
     this.shown = playing ? order : -1;
   }
@@ -81,13 +79,16 @@ export class SongOrder {
   }
 
   private insert() {
+    if (store.song.order.length >= MAX_SLOTS) return store.status('That is the most slots a song can have');
     store.change((s) => s.order.splice(store.orderPos + 1, 0, store.patternIndex));
     store.selectOrder(store.orderPos + 1);
   }
 
   private remove(pos: number) {
     if (store.song.order.length <= 1) return store.status('The song needs at least one slot');
+    // The ones after it move up, and the selected one stays selected.
+    const selected = store.orderPos - (pos < store.orderPos ? 1 : 0);
     store.change((s) => s.order.splice(pos, 1));
-    store.selectOrder(store.orderPos);
+    store.selectOrder(selected);
   }
 }

@@ -16,13 +16,31 @@ function openWhatsNew() {
   openDialog('whats-new', "What's new", releases);
 }
 
+// A browser can block storage. Then there is no telling what was seen, and no dot.
+
+function isSeen(): boolean {
+  try {
+    return localStorage.getItem(SEEN_KEY) === VERSION;
+  } catch {
+    return true;
+  }
+}
+
+function markSeen() {
+  try {
+    localStorage.setItem(SEEN_KEY, VERSION);
+  } catch {
+    // The dot comes back next time.
+  }
+}
+
 /** The version number in the header. A dot marks changes that have not been looked at. */
 export function versionButton(): HTMLElement {
   const el = button(VERSION, `What's new in Afterglow (build ${COMMIT})`, () => {
-    localStorage.setItem(SEEN_KEY, VERSION);
+    markSeen();
     el.classList.remove('unseen');
     openWhatsNew();
   }, 'version');
-  el.classList.toggle('unseen', localStorage.getItem(SEEN_KEY) !== VERSION);
+  el.classList.toggle('unseen', !isSeen());
   return el;
 }

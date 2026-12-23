@@ -5,7 +5,9 @@ import {
   MAX_INSTRUMENTS,
   MAX_PATTERNS,
   MAX_ROWS,
+  MAX_SLOTS,
   MAX_TRACKS,
+  MIN_BPM,
   NOTE_OFF,
   defaultFx,
   emptyCell,
@@ -75,15 +77,15 @@ export function validateSong(data: unknown): Song {
   if (patterns.length === 0) patterns.push(emptyPattern(trackCount));
   const order = (Array.isArray(d.order) ? d.order : [0])
     .map((o) => Math.round(num(o, 0, patterns.length - 1, 0)))
-    .slice(0, 256);
+    .slice(0, MAX_SLOTS);
   const fxIn = (d.fx ?? {}) as Partial<Song['fx']>;
   const def = defaultFx();
   const fx = { ...def };
-  for (const k of Object.keys(def) as (keyof typeof def)[]) fx[k] = num(fxIn[k], 0, k === 'reverbDecay' ? 20 : k === 'delayTime' ? 4 : 1, def[k]);
+  for (const k of Object.keys(def) as (keyof typeof def)[]) fx[k] = num(fxIn[k], k === 'delayTime' ? 0.25 : 0, k === 'reverbDecay' ? 20 : k === 'delayTime' ? 4 : 1, def[k]);
   return {
     version: 1,
     title: typeof d.title === 'string' ? d.title.slice(0, 60) : 'Untitled',
-    bpm: Math.round(num(d.bpm, 32, 255, 100)),
+    bpm: Math.round(num(d.bpm, MIN_BPM, 255, 100)),
     lpb: Math.round(num(d.lpb, 1, 16, 4)),
     tpr: Math.round(num(d.tpr, 1, 16, 6)),
     tracks,
@@ -94,8 +96,25 @@ export function validateSong(data: unknown): Song {
   };
 }
 
-/** Length of the song in seconds, playing the order list once (tempo changes ignored). */
+/** Whether a track is heard: not muted, and soloed if any track is. */
+export function isAudible(song: Song, track: number): boolean {
+  const t = song.tracks[track];
+  return !!t && !t.mute && (t.solo || !song.tracks.some((x) => x.solo));
+}
+
+/** Whether a cell changes the tempo. Its parameter is the new one. */
+export const setsTempo = (c: Cell) => c.fx === 'F' && c.param >= MIN_BPM;
+
+/** Length of the song in seconds, playing the order list once and following its tempo changes. */
 export function songSeconds(song: Song): number {
-  const rows = song.order.reduce((a, p) => a + (song.patterns[p]?.rows ?? 0), 0);
-  return (rows * 60) / (song.bpm * song.lpb);
+  const heard = song.tracks.map((_, t) => isAudible(song, t));
+  let { bpm } = song;
+  let seconds = 0;
+  for (const p of song.order) for (const row of song.patterns[p]?.cells ?? []) {
+    row.forEach((c, t) => {
+      if (heard[t] && setsTempo(c)) bpm = c.param;
+    });
+    seconds += 60 / (bpm * song.lpb);
+  }
+  return seconds;
 }

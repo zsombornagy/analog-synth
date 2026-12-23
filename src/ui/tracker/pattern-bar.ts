@@ -1,6 +1,6 @@
 import { deletePattern, insertPattern, resizePattern, setTrackCount } from '../../song/edit';
 import { hex2 } from '../../song/notes';
-import { MAX_PATTERNS, MAX_ROWS, emptyPattern, type Pattern } from '../../song/types';
+import { MAX_PATTERNS, MAX_ROWS, MAX_SLOTS, emptyPattern, type Pattern } from '../../song/types';
 import { store } from '../../state/store';
 import { button, h, numberField, textField } from '../dom';
 
@@ -43,15 +43,17 @@ export class PatternBar {
 
   private add(pattern: Pattern) {
     if (store.song.patterns.length >= MAX_PATTERNS) return store.status('That is the most patterns a song can have');
+    if (store.song.order.length >= MAX_SLOTS) return store.status('That is the most slots a song can have');
     store.change((s) => insertPattern(s, pattern, store.orderPos));
     store.selectOrder(store.orderPos + 1);
   }
 
   private remove() {
     if (store.song.patterns.length <= 1) return store.status('A song needs at least one pattern');
-    const { patternIndex, pattern } = store;
+    const { patternIndex, pattern, orderPos } = store;
+    const gone = store.song.order.slice(0, orderPos).filter((p) => p === patternIndex).length;
     store.change((s) => deletePattern(s, patternIndex));
-    store.selectOrder(store.orderPos);
+    store.selectOrder(orderPos - gone);
     store.status(`Deleted pattern ${pattern.name || hex2(patternIndex)}. Undo brings it back.`);
   }
 }

@@ -43,7 +43,8 @@ function keydown(e: KeyboardEvent): boolean {
   return patternKeydown(e);
 }
 
-const isTyping = (target: EventTarget | null) => target instanceof HTMLElement && target.matches('input, select, textarea');
+/** A fader is an input too, but takes no letters. */
+const isTyping = (target: EventTarget | null) => target instanceof HTMLElement && target.matches('input:not([type="range"]), select, textarea');
 
 export function installShortcuts() {
   window.addEventListener('keydown', (e) => {

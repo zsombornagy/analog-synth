@@ -23,7 +23,11 @@ function load({ name, patch }: Pick<Preset, 'name' | 'patch'>) {
 function saveAsPreset(inst: Instrument) {
   const name = prompt('Name for this preset', inst.name)?.trim().slice(0, NAME_LENGTH);
   if (!name) return;
-  saveUserPreset({ name, kind: inst.kind, patch: { ...inst.patch } });
+  try {
+    saveUserPreset({ name, kind: inst.kind, patch: { ...inst.patch } });
+  } catch {
+    return store.status('Could not save the preset: browser storage is full or blocked');
+  }
   changeInstrument({ name });
   store.status(`Saved preset ${name}`);
 }

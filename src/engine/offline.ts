@@ -23,10 +23,7 @@ export function renderSeconds(engine: Engine, seconds: number, onBlock?: (render
 /** Plays a song through once and lets it ring out: the same samples playback would give. */
 export function renderSong(song: Song, sampleRate: number, onProgress?: (fraction: number) => void): [Float32Array, Float32Array] {
   const engine = new Engine(sampleRate, song);
-  const playing = songSeconds(song);
   engine.play('song', 0, 0);
-  return renderSeconds(engine, playing + TAIL_SECONDS, (pos, total) => {
-    if (engine.seq.playing && pos >= playing * sampleRate) engine.stop();
-    onProgress?.(pos / total);
-  });
+  engine.seq.once = true;
+  return renderSeconds(engine, songSeconds(song) + TAIL_SECONDS, (pos, total) => onProgress?.(pos / total));
 }

@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { Engine } from '../src/engine/engine';
-import { renderSeconds } from '../src/engine/offline';
+import { TapeDelay } from '../src/engine/fx/delay';
+import { renderSeconds, renderSong } from '../src/engine/offline';
 import { Sequencer, type SeqSink } from '../src/engine/sequencer';
 import { NOTE_OFF, type Song } from '../src/song/types';
 import { SONGS } from '../src/songs';
 import { blankSong } from '../src/songs/blank';
+import { songSeconds } from '../src/song/song';
 import { SR, allFinite, onset, peak, songWith } from './helpers';
 
 type Ev = [string, number, ...number[]];
@@ -128,6 +130,54 @@ describe('engine timing', () => {
     // 120 BPM, 4 rows per beat: a row lasts 0.125 s, so row 8 starts at 1.0 s.
     const at = onset(L, 1e-3);
     expect(Math.abs(at - SR)).toBeLessThan(48);
+  });
+
+  it('exports a song once, to its last row, whatever its tempo does', () => {
+    const s = songWith(blankSong(), (s) => {
+      s.bpm = 97; // Its end falls inside a block of samples.
+      s.fx.age = 0;
+      s.instruments.forEach((i) => ((i.delaySend = 0), (i.reverbSend = 0)));
+      const { cells } = s.patterns[0];
+      Object.assign(cells[0][0], { note: 60, inst: 3, vol: 0x7f });
+      Object.assign(cells[1][1], { fx: 'F', param: 50 });
+      Object.assign(cells[60][0], { note: 60, inst: 3, vol: 0x7f });
+    });
+    const [L] = renderSong(s, SR);
+    const row = 60 / (50 * s.lpb);
+    const end = songSeconds(s);
+    expect(end).toBeCloseTo(60 / (97 * s.lpb) + 63 * row, 6);
+    const at = (seconds: number) => Math.round(seconds * SR);
+    expect(peak(L.subarray(at(end - 4 * row) - 10, at(end - 3 * row)))).toBeGreaterThan(0.1);
+    // No first kick again in the tail.
+    expect(peak(L.subarray(at(end) - 10))).toBeLessThan(0.02);
+  });
+
+  it('meters what is panned to either side', () => {
+    const level = (pan: number) => {
+      const e = new Engine(SR, songWith(blankSong(), (s) => (s.instruments[3].pan = pan)));
+      e.liveNoteOn(3, 60, 1);
+      renderSeconds(e, 0.05);
+      return e.peaks[3];
+    };
+    expect(level(1)).toBeGreaterThan(0.1);
+    expect(level(1)).toBeCloseTo(level(-1), 1);
+  });
+
+  it('echoes on time at the slowest tempo, and survives an echo of no time at all', () => {
+    const echo = (seconds: number, wow: number, length: number) => {
+      const d = new TapeDelay(SR);
+      const n = Math.round(length * SR);
+      const [inL, inR, outL, outR] = Array.from({ length: 4 }, () => new Float32Array(n));
+      inL[0] = inR[0] = 1;
+      d.process(inL, inR, outL, outR, n, seconds, 0.9, 0.5, wow, false);
+      return [outL, outR];
+    };
+    for (const side of echo(7.5, 0, 7.6)) {
+      const first = onset(side, 1e-3) / SR;
+      expect(first).toBeGreaterThan(7.49);
+      expect(first).toBeLessThan(7.52);
+    }
+    for (const side of echo(0, 1, 3)) expect(allFinite(side)).toBe(true);
   });
 
   it.each(SONGS)('renders "$title" cleanly', ({ make }) => {
