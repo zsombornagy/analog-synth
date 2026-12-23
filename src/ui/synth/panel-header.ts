@@ -1,0 +1,64 @@
+import { PRESETS } from '../../presets/factory';
+import type { Preset } from '../../presets/preset';
+import { surprisePatch } from '../../presets/surprise';
+import { saveUserPreset, userPresets } from '../../presets/user';
+import { hex2 } from '../../song/notes';
+import { MODELS, defaultPatch } from '../../song/params';
+import type { Instrument } from '../../song/types';
+import { store } from '../../state/store';
+import { button, h, textField } from '../dom';
+
+const NAME_LENGTH = 40;
+const DRUM_HELP = 'Analog drum sounds. C kick, D snare, D# clap, E hat, F# open hat, F/G/A toms, C# rim, G# shaker, A# cowbell, B cymbal.';
+
+const changeInstrument = (changes: Partial<Instrument>) => store.change((s) => Object.assign(s.instruments[store.instrumentIndex], changes));
+
+function load({ name, patch }: Pick<Preset, 'name' | 'patch'>) {
+  changeInstrument({ name, patch: { ...patch } });
+  store.status(`Loaded ${name}`);
+}
+
+function saveAsPreset(inst: Instrument) {
+  const name = prompt('Name for this preset', inst.name)?.trim().slice(0, NAME_LENGTH);
+  if (!name) return;
+  saveUserPreset({ name, kind: inst.kind, patch: { ...inst.patch } });
+  changeInstrument({ name });
+  store.status(`Saved preset ${name}`);
+}
+
+/** The top of an instrument's panel: its name, its model, and presets. */
+export function panelHeader(inst: Instrument): HTMLElement {
+  const drums = inst.kind === 'drums';
+  const model = MODELS[inst.patch.model];
+  return h('div', { class: 'panel-head' },
+    h('div', { class: 'brand' },
+      h('span', { class: 'brand-name' }, 'AFTERGLOW'),
+      h('span', { class: 'brand-model' }, drums ? 'RHYTHM COMPOSER' : `${model.name.toUpperCase()} VOICE`),
+    ),
+    h('span', { class: 'inst-num' }, hex2(store.instrumentIndex)),
+    textField(inst.name, (name) => name && changeInstrument({ name }), { class: 'inst-name', maxLength: NAME_LENGTH, title: 'Instrument name' }),
+    presetTools(inst),
+    h('div', { class: 'model-blurb' }, drums ? DRUM_HELP : `${model.mood}. After the ${model.after}.`),
+  );
+}
+
+function presetTools(inst: Instrument) {
+  const presets = [...PRESETS, ...userPresets()].filter((p) => p.kind === inst.kind);
+  const current = presets.findIndex((p) => p.name === inst.name);
+  const step = (by: number) => load(presets[(Math.max(current, by < 0 ? 0 : -1) + by + presets.length) % presets.length]);
+  const categories = [...new Set(presets.map((p) => p.category))];
+  const picker = h('select', { class: 'preset-select', title: 'Load a preset', on: { change: () => load(presets[Number(picker.value)]) } },
+    h('option', { value: '', selected: true, disabled: true }, 'Presets…'),
+    ...categories.map((category) => h('optgroup', { label: category },
+      ...presets.flatMap((p, i) => (p.category === category ? [h('option', { value: String(i) }, p.name)] : [])),
+    )),
+  );
+  return h('div', { class: 'preset-nav' },
+    button('◀', 'Previous preset', () => step(-1)),
+    picker,
+    button('▶', 'Next preset', () => step(1)),
+    inst.kind === 'synth' && button('Surprise', 'Roll a random patch', () => load({ name: 'Surprise', patch: surprisePatch() })),
+    button('Init', 'Back to a plain starting patch', () => load({ name: inst.kind === 'drums' ? 'Kit' : 'Init', patch: defaultPatch(inst.kind) })),
+    button('Save', 'Save this sound as your own preset (kept in this browser)', () => saveAsPreset(inst)),
+  );
+}

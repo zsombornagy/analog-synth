@@ -1,0 +1,38 @@
+import { EFFECTS } from '../../song/types';
+import { COMMIT, VERSION } from '../../version';
+import { h } from '../dom';
+import { openDialog } from './dialog';
+
+const KEYS: [keys: string, action: string][] = [
+  ['Space', 'Play / stop (Shift: from the cursor row)'],
+  ['Enter', 'Play the pattern from the cursor row'],
+  ['Esc', 'Edit mode on / off (or clear the selection)'],
+  ['Z S X D C … / Q 2 W 3 E …', 'Play notes, two octaves (writes them in edit mode)'],
+  ['1 or `', 'Note off (===) in edit mode'],
+  ['[ ]', 'Octave down / up'],
+  ['Shift [ ]', 'Step size down / up (rows to move after typing)'],
+  ['0-9 A-F', 'Type instrument, volume and effect values'],
+  ['Arrows, Tab, PgUp/PgDn', 'Move around the pattern'],
+  ['Shift + arrows or drag', 'Select a block'],
+  ['⌘/Ctrl A C X V', 'Select all, copy, cut, paste'],
+  ['⌘/Ctrl ↑ ↓', 'Transpose a semitone (with Shift: an octave)'],
+  ['Delete / Backspace', 'Clear the field (Shift: whole cell)'],
+  ['Insert', 'Insert a row in this track'],
+  ['Alt ↑ ↓', 'Previous / next instrument'],
+  ['⌘/Ctrl Z, Shift ⌘/Ctrl Z', 'Undo, redo'],
+  ['⌘/Ctrl S', 'Save the song as a file'],
+  ['F1 F2 F3', 'Tracker, synth panel, mixer'],
+];
+
+const grid = (rows: [string, string][]) => h('div', { class: 'help-grid' }, ...rows.flatMap(([key, text]) => [h('kbd', null, key), h('span', null, text)]));
+
+export function openHelp() {
+  openDialog('help', 'Keys', [
+    grid(KEYS),
+    h('h3', null, 'Pattern columns'),
+    h('p', null, 'Each cell reads NOTE · INSTRUMENT · VOLUME · EFFECT. A note without a volume plays at 64 (hex). A new note in a track releases the one before it; === releases it on its own. Use several tracks for chords.'),
+    h('h3', null, 'Effects'),
+    grid(EFFECTS.map((e) => [e.usage, `${e.name}. ${e.text}`])),
+    h('p', { class: 'build' }, `Afterglow ${VERSION} (${COMMIT})`),
+  ]);
+}

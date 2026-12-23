@@ -1,12 +1,13 @@
 import type { Patch } from '../song/params';
 import type { Instrument, Song } from '../song/types';
-import { DrumMachine } from './drums';
+import { StereoBus } from './bus';
 import { TapeDelay } from './fx/delay';
 import { Master } from './fx/master';
 import { Reverb } from './fx/reverb';
-import type { InstrumentEngine } from './instrument';
+import { DrumMachine } from './instruments/drums/drum-machine';
+import type { InstrumentEngine } from './instruments/instrument';
+import { PolySynth } from './instruments/synth/poly-synth';
 import { Sequencer, type PlayMode, type Position, type SeqSink } from './sequencer';
-import { PolySynth } from './synth';
 
 /** Channels used by the live keyboard, kept clear of tracker tracks. */
 export const LIVE_CHANNEL = 1000;
@@ -30,14 +31,11 @@ export class Engine {
   private delay: TapeDelay;
   private reverb: Reverb;
   private master: Master;
-  private scratchL = new Float32Array(128);
-  private scratchR = new Float32Array(128);
-  private dlyL = new Float32Array(128);
-  private dlyR = new Float32Array(128);
-  private revL = new Float32Array(128);
-  private revR = new Float32Array(128);
-  private wetL = new Float32Array(128);
-  private wetR = new Float32Array(128);
+  /** One instrument at a time, before its volume, pan and sends. */
+  private dry = new StereoBus();
+  private toDelay = new StereoBus();
+  private toReverb = new StereoBus();
+  private wet = new StereoBus();
   /** Skips the master bus, for measuring levels in tests and scripts. */
   bypassMaster = false;
 
@@ -104,13 +102,6 @@ export class Engine {
     this.resetMods();
   }
 
-  /** Stops every sound at once. */
-  panic() {
-    this.seq.stop();
-    for (const s of this.slots) s.engine.allOff(true);
-    this.resetMods();
-  }
-
   private resetMods() {
     for (const s of this.slots) {
       s.engine.mods.cutoff = 0;
@@ -144,35 +135,24 @@ export class Engine {
     return this.slots.reduce((a, s) => a + s.engine.activeVoices, 0);
   }
 
-  private ensure(n: number) {
-    if (this.scratchL.length >= n) return;
-    const m = Math.max(n, 128);
-    this.scratchL = new Float32Array(m);
-    this.scratchR = new Float32Array(m);
-    this.dlyL = new Float32Array(m);
-    this.dlyR = new Float32Array(m);
-    this.revL = new Float32Array(m);
-    this.revR = new Float32Array(m);
-    this.wetL = new Float32Array(m);
-    this.wetR = new Float32Array(m);
-  }
-
   /** Renders n samples into L and R (overwriting them). */
   render(L: Float32Array, R: Float32Array, n: number) {
-    this.ensure(n);
     L.fill(0, 0, n);
     R.fill(0, 0, n);
-    this.dlyL.fill(0, 0, n);
-    this.dlyR.fill(0, 0, n);
-    this.revL.fill(0, 0, n);
-    this.revR.fill(0, 0, n);
+    this.toDelay.clear(n);
+    this.toReverb.clear(n);
+    this.dry.clear(n);
     for (const s of this.slots) s.peak *= 0.9;
+    this.renderPlayback(L, R, n);
+    this.renderEffects(L, R, n);
+  }
 
-    // Split the block at tracker ticks, so notes start on the exact sample.
+  /** Instruments and tracker, split at the tracker's ticks so notes start on the exact sample. */
+  private renderPlayback(L: Float32Array, R: Float32Array, n: number) {
+    const seq = this.seq;
     let pos = 0;
     while (pos < n) {
       let k = n - pos;
-      const seq = this.seq;
       if (seq.playing) {
         if (seq.counter <= 0) {
           seq.doTick();
@@ -184,34 +164,27 @@ export class Engine {
       if (seq.playing) seq.counter -= k;
       pos += k;
     }
+  }
 
-    // Effects. The delay's echoes also feed the reverb a little, for a softer tail.
+  private renderEffects(L: Float32Array, R: Float32Array, n: number) {
+    const { toDelay, toReverb, wet } = this;
     const fx = this.song.fx;
-    const wl = this.wetL;
-    const wr = this.wetR;
-    wl.fill(0, 0, n);
-    wr.fill(0, 0, n);
+    wet.clear(n);
     const delaySec = (fx.delayTime * 60) / this.seq.bpm;
-    this.delay.process(this.dlyL, this.dlyR, wl, wr, n, delaySec, fx.delayFeedback, fx.delayTone, fx.delayWow, fx.delayPingPong >= 0.5);
-    for (let i = 0; i < n; i++) {
-      L[i] += wl[i];
-      R[i] += wr[i];
-      this.revL[i] += wl[i] * 0.3;
-      this.revR[i] += wr[i] * 0.3;
-    }
-    wl.fill(0, 0, n);
-    wr.fill(0, 0, n);
-    this.reverb.process(this.revL, this.revR, wl, wr, n, fx.reverbSize, fx.reverbDecay, fx.reverbDamp, fx.reverbMod);
-    for (let i = 0; i < n; i++) {
-      L[i] += wl[i];
-      R[i] += wr[i];
-    }
+    this.delay.process(toDelay.L, toDelay.R, wet.L, wet.R, n, delaySec, fx.delayFeedback, fx.delayTone, fx.delayWow, fx.delayPingPong >= 0.5);
+    wet.addTo(L, R, n);
+    // The echoes also feed the reverb a little, for a softer tail.
+    wet.addTo(toReverb.L, toReverb.R, n, 0.3);
+    wet.clear(n);
+    this.reverb.process(toReverb.L, toReverb.R, wet.L, wet.R, n, fx.reverbSize, fx.reverbDecay, fx.reverbDamp, fx.reverbMod);
+    wet.addTo(L, R, n);
     if (!this.bypassMaster) this.master.process(L, R, n, fx.tape, fx.master, fx.age);
   }
 
   private renderInstruments(L: Float32Array, R: Float32Array, off: number, n: number) {
-    const sl = this.scratchL;
-    const sr = this.scratchR;
+    const { L: sl, R: sr } = this.dry;
+    const { L: delayL, R: delayR } = this.toDelay;
+    const { L: reverbL, R: reverbR } = this.toReverb;
     const insts = this.song.instruments;
     for (let i = 0; i < this.slots.length; i++) {
       const slot = this.slots[i];
@@ -234,12 +207,12 @@ export class Engine {
         L[off + j] += l;
         R[off + j] += r;
         if (ds > 0) {
-          this.dlyL[off + j] += l * ds;
-          this.dlyR[off + j] += r * ds;
+          delayL[off + j] += l * ds;
+          delayR[off + j] += r * ds;
         }
         if (rs > 0) {
-          this.revL[off + j] += l * rs;
-          this.revR[off + j] += r * rs;
+          reverbL[off + j] += l * rs;
+          reverbR[off + j] += r * rs;
         }
         const a = l > 0 ? l : -l;
         if (a > peak) peak = a;

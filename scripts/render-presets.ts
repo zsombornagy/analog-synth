@@ -1,11 +1,12 @@
-// Renders every preset playing a short phrase, one WAV each, for listening or scoring.
-// Usage: npx vite-node scripts/render-presets.ts <outdir> [name filter]
+// Renders every preset playing a short phrase, one WAV file each.
+// Usage: npm run render-presets -- <outdir> [name filter]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { Engine } from '../src/engine/engine';
+import { renderSeconds } from '../src/engine/offline';
 import { encodeWav } from '../src/engine/wav';
+import { PRESETS } from '../src/presets/factory';
+import { instrumentFromPreset } from '../src/presets/preset';
 import { parseNote } from '../src/song/notes';
-import { PRESETS } from '../src/song/presets';
-import { instrumentFromPreset } from '../src/song/song';
 import { NOTE_OFF, defaultFx, emptyPattern, type Song } from '../src/song/types';
 
 const out = process.argv[2] ?? 'presets';
@@ -56,22 +57,13 @@ for (const preset of PRESETS) {
   if (filter && !preset.name.toLowerCase().includes(filter.toLowerCase())) continue;
   const song = phrase(preset.category, preset.kind);
   song.instruments = [instrumentFromPreset(preset)];
-  // OVERRIDE='{"cutoff":900}' tweaks the patch, TAG names the variant, for A/B tests.
-  if (process.env.OVERRIDE) Object.assign(song.instruments[0].patch, JSON.parse(process.env.OVERRIDE));
   const engine = new Engine(sr, song);
   engine.play('pattern', 0, 0);
-  const seconds = (64 * 60) / (88 * 4) + 4;
-  const n = Math.ceil(seconds * sr);
-  const L = new Float32Array(n), R = new Float32Array(n);
-  const bl = new Float32Array(128), br = new Float32Array(128);
-  const stopAt = Math.ceil(((64 * 60) / (88 * 4)) * sr);
-  for (let pos = 0; pos < n; pos += 128) {
-    if (pos >= stopAt && engine.seq.playing) engine.stop();
-    const k = Math.min(128, n - pos);
-    engine.render(bl, br, k);
-    L.set(bl.subarray(0, k), pos); R.set(br.subarray(0, k), pos);
-  }
-  const file = `${out}/${preset.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}${process.env.TAG ? '-' + process.env.TAG : ''}.wav`;
-  writeFileSync(file, encodeWav([L, R], sr));
+  const played = renderSeconds(engine, (64 * 60) / (song.bpm * song.lpb));
+  engine.stop();
+  const tail = renderSeconds(engine, 4);
+  const channels = played.map((x, side) => Float32Array.from([...x, ...tail[side]]));
+  const file = `${out}/${preset.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.wav`;
+  writeFileSync(file, encodeWav(channels, sr));
 }
 console.log('done');

@@ -1,7 +1,7 @@
 {
   "name": "afterglow",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "A vintage analog polysynth and tracker in the browser, for warm, drifting, cinematic sounds.",
   "type": "module",
   "scripts": {
@@ -10,7 +10,10 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "render-demo": "vite-node scripts/render-demo.ts demo.wav",
+    "render-song": "vite-node scripts/render-song.ts --",
+    "render-presets": "vite-node scripts/render-presets.ts --",
+    "measure-mix": "vite-node scripts/measure-mix.ts --",
+    "smoke": "node scripts/smoke.mjs",
     "screens": "node scripts/screens.mjs"
   },
   "author": "Zsombor Nagy",

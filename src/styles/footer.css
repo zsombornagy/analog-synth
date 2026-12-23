@@ -1,0 +1,71 @@
+.footer {
+  border-top: 1px solid var(--line);
+  background: var(--bg2);
+}
+.piano {
+  height: 58px;
+  padding: 4px 12px 0;
+  overflow: hidden;
+}
+.piano-keys {
+  --wk: calc(100% / var(--whites));
+  --bk: calc(var(--wk) * 0.62);
+  position: relative;
+  display: flex;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+}
+.pk.white {
+  flex: 1;
+  background: linear-gradient(#e9dcc4, #cbbd9f);
+  border: 1px solid #5b4f40;
+  border-top: 0;
+  border-radius: 0 0 4px 4px;
+  position: relative;
+}
+.pk.white.held {
+  background: linear-gradient(#ffcf86, #f3a347);
+}
+.pk.black {
+  position: absolute;
+  top: 0;
+  width: var(--bk);
+  height: 60%;
+  background: linear-gradient(#2a241f, #0f0c0a);
+  border: 1px solid #000;
+  border-radius: 0 0 3px 3px;
+  z-index: 2;
+}
+.pk.black.held {
+  background: linear-gradient(#d07a2e, #8a4a17);
+}
+.pk-label {
+  position: absolute;
+  bottom: 2px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 10px;
+  color: #6f6150;
+  font-family: var(--mono);
+}
+.statusbar {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 14px 4px;
+  font-size: 13px;
+  color: var(--dim);
+  min-height: 24px;
+}
+.status-text {
+  transition: color 0.6s;
+}
+.status-text.fresh {
+  color: var(--amber);
+  transition: none;
+}
+.status-info {
+  font-family: var(--mono);
+  font-size: 12px;
+}

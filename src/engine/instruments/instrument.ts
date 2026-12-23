@@ -1,0 +1,31 @@
+import type { Patch } from '../../song/params';
+
+/** Live modulation from the tracker's effect commands. */
+export interface Mods {
+  /** Octaves added to the cutoff. */
+  cutoff: number;
+  /** Added to the resonance. */
+  reso: number;
+  /** Extra vibrato, 0..1. */
+  mod: number;
+}
+
+/**
+ * What the sequencer and the live keyboard can ask of any instrument. To add a new kind
+ * of instrument, implement this and create it in Engine.makeEngine().
+ *
+ * A channel (`ch`) plays one note at a time: a tracker track, or one key of a live keyboard.
+ */
+export interface InstrumentEngine {
+  readonly mods: Mods;
+  setPatch(patch: Patch): void;
+  noteOn(ch: number, note: number, vel: number, glide?: number): void;
+  noteOff(ch: number): void;
+  glideTo(ch: number, note: number, seconds: number, vel: number): void;
+  setBend(ch: number, semis: number): void;
+  setVelocity(ch: number, vel: number): void;
+  allOff(hard?: boolean): void;
+  readonly activeVoices: number;
+  /** Adds into L/R from off for n samples. */
+  render(L: Float32Array, R: Float32Array, off: number, n: number): void;
+}

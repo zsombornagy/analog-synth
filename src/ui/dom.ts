@@ -3,42 +3,73 @@ type Child = Node | string | number | null | undefined | false;
 interface Props {
   class?: string;
   title?: string;
-  style?: string;
   dataset?: Record<string, string>;
   attrs?: Record<string, string>;
+  /** CSS custom properties, such as { '--model': '#e0462f' }. */
+  vars?: Record<`--${string}`, string>;
   on?: { [K in keyof HTMLElementEventMap]?: (e: HTMLElementEventMap[K]) => void };
-  [key: string]: unknown;
+  [property: string]: unknown;
 }
 
 /** Small element builder: h('div', { class: 'x', on: { click } }, 'text', child). */
 export function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Props | null = null, ...children: Child[]): HTMLElementTagNameMap[K] {
   const el = document.createElement(tag);
-  if (props) {
-    for (const [k, v] of Object.entries(props)) {
-      if (v === undefined || v === null) continue;
-      if (k === 'class') el.className = v as string;
-      else if (k === 'style') el.setAttribute('style', v as string);
-      else if (k === 'dataset') Object.assign(el.dataset, v);
-      else if (k === 'attrs') for (const [a, av] of Object.entries(v as Record<string, string>)) el.setAttribute(a, av);
-      else if (k === 'on') for (const [ev, fn] of Object.entries(v as Record<string, EventListener>)) el.addEventListener(ev, fn);
-      else (el as unknown as Record<string, unknown>)[k] = v;
-    }
-  }
-  for (const c of children) if (c !== null && c !== undefined && c !== false) el.append(c instanceof Node ? c : String(c));
+  const { class: className, dataset, attrs, vars, on, ...rest } = props ?? {};
+  if (className) el.className = className;
+  Object.assign(el.dataset, dataset);
+  for (const [name, value] of Object.entries(attrs ?? {})) el.setAttribute(name, value);
+  for (const [name, value] of Object.entries(vars ?? {})) el.style.setProperty(name, value);
+  for (const [event, fn] of Object.entries(on ?? {})) el.addEventListener(event, fn as EventListener);
+  Object.assign(el, rest);
+  el.append(...children.filter((c) => c !== null && c !== undefined && c !== false).map((c) => (c instanceof Node ? c : String(c))));
   return el;
 }
 
-export function clear(el: Element) {
-  while (el.firstChild) el.removeChild(el.firstChild);
+/** The same for SVG, where everything is an attribute. */
+export function svg<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>, ...children: SVGElement[]): SVGElementTagNameMap[K] {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [name, value] of Object.entries(attrs)) el.setAttribute(name, String(value));
+  el.append(...children);
+  return el;
 }
 
-/** Simple topic-based event hub. */
-export class Emitter<T extends Record<string, unknown>> {
-  private handlers: { [K in keyof T]?: ((v: T[K]) => void)[] } = {};
-  on<K extends keyof T>(topic: K, fn: (v: T[K]) => void) {
-    (this.handlers[topic] ??= []).push(fn);
-  }
-  emit<K extends keyof T>(topic: K, value: T[K]) {
-    for (const fn of this.handlers[topic] ?? []) fn(value);
-  }
+export function button(label: string, title: string, onClick: (e: MouseEvent) => void, className = 'btn') {
+  return h('button', { class: className, type: 'button', title, attrs: { 'aria-label': title }, on: { click: onClick } }, label);
+}
+
+/** A single-line text box that reports its trimmed value when you leave it or press Enter. */
+export function textField(value: string, onCommit: (text: string) => void, props: Props = {}): HTMLInputElement {
+  const el: HTMLInputElement = h('input', {
+    value,
+    maxLength: 24,
+    spellcheck: false,
+    ...props,
+    on: {
+      change: () => onCommit(el.value.trim()),
+      keydown: (e) => e.key === 'Enter' && el.blur(),
+    },
+  });
+  return el;
+}
+
+/** A whole-number box, kept between min and max. */
+export function numberField(value: number, min: number, max: number, onCommit: (n: number) => void, props: Props = {}): HTMLInputElement {
+  let current = value;
+  const el: HTMLInputElement = h('input', {
+    type: 'number',
+    min: String(min),
+    max: String(max),
+    value: String(value),
+    ...props,
+    on: {
+      focus: () => (current = Number(el.value)),
+      change: () => {
+        const n = Math.round(Number(el.value));
+        if (el.value !== '' && Number.isFinite(n)) current = Math.max(min, Math.min(max, n));
+        el.value = String(current);
+        onCommit(current);
+      },
+    },
+  });
+  return el;
 }

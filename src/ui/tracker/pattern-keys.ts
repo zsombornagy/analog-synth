@@ -1,0 +1,190 @@
+import { clearCells, copyCells, insertCell, pasteCells, transposeCells, type Region } from '../../song/edit';
+import { EFFECT_KEYS, EMPTY, NOTE_OFF, emptyCell, type Cell, type Pattern } from '../../song/types';
+import { store } from '../../state/store';
+import { liveKeys } from '../live-keys';
+import { COLUMN, COLUMNS, hexFieldAt } from './columns';
+
+const PAGE_ROWS = 16;
+const MAX_VOLUME = 0x7f;
+
+let clipboard: Cell[][] = [];
+
+// ── Editing at the cursor ────────────────────────────────────────────────
+
+const editPattern = (fn: (p: Pattern) => void, merge = '') => store.change((s) => fn(s.patterns[store.patternIndex]), { merge, scope: 'cells' });
+
+const editCell = (fn: (c: Cell) => void) => editPattern((p) => fn(p.cells[store.cursor.row][store.cursor.track]));
+
+/** The selection, or just the cell under the cursor. */
+function region(): Region {
+  const { row, track } = store.cursor;
+  return store.selection ?? { r0: row, r1: row, t0: track, t1: track };
+}
+
+function copy() {
+  clipboard = copyCells(store.pattern, region());
+  store.status(`Copied ${clipboard.length} rows × ${clipboard[0].length} tracks`);
+}
+
+function cut() {
+  copy();
+  editPattern((p) => clearCells(p, region()));
+}
+
+function paste() {
+  if (clipboard.length === 0) return store.status('Nothing copied yet');
+  editPattern((p) => pasteCells(p, store.cursor.row, store.cursor.track, clipboard));
+  store.status('Pasted');
+}
+
+const selectAll = () => store.moveCursor({}, { r0: 0, t0: 0, r1: store.pattern.rows - 1, t1: store.song.tracks.length - 1 });
+
+const transpose = (semitones: number) => editPattern((p) => transposeCells(p, region(), semitones), 'transpose');
+
+function clearField() {
+  const { col } = store.cursor;
+  editCell((c) => {
+    if (col < COLUMN.vol) Object.assign(c, { note: EMPTY, inst: EMPTY });
+    else if (col < COLUMN.fx) c.vol = EMPTY;
+    else Object.assign(c, { fx: '', param: 0 });
+  });
+}
+
+function erase(e: KeyboardEvent): boolean {
+  if (!store.editing) return false;
+  if (store.selection) {
+    editPattern((p) => clearCells(p, region()));
+    return true;
+  }
+  if (e.shiftKey) editCell((c) => Object.assign(c, emptyCell()));
+  else clearField();
+  store.advance(e.code === 'Backspace' ? -1 : store.step);
+  return true;
+}
+
+// ── Moving ───────────────────────────────────────────────────────────────
+
+/** Moves by rows and tracks. Extending a selection stops at the edges; otherwise the cursor wraps. */
+function move(rows: number, tracks: number, extend: boolean) {
+  const { cursor, selection, pattern, song } = store;
+  const wrap = (v: number, n: number) => (extend ? Math.max(0, Math.min(n - 1, v)) : (v + n) % n);
+  const row = wrap(cursor.row + rows, pattern.rows);
+  const track = wrap(cursor.track + tracks, song.tracks.length);
+  const from = selection ?? { r0: cursor.row, t0: cursor.track };
+  store.moveCursor({ row, track }, extend ? { r0: from.r0, t0: from.t0, r1: row, t1: track } : null);
+}
+
+/** Moves through a cell's columns and on into the next track. */
+function moveColumn(by: 1 | -1) {
+  const col = store.cursor.col + by;
+  if (col >= 0 && col < COLUMNS) return store.moveCursor({ col });
+  move(0, by, false);
+  store.moveCursor({ col: by > 0 ? 0 : COLUMNS - 1 });
+}
+
+/** Moves by up to a page, stopping at the ends. */
+function movePage(direction: 1 | -1, extend: boolean) {
+  const { row } = store.cursor;
+  const to = Math.max(0, Math.min(store.pattern.rows - 1, row + direction * PAGE_ROWS));
+  move(to - row, 0, extend);
+}
+
+// ── Typing ───────────────────────────────────────────────────────────────
+
+function typeNote(e: KeyboardEvent): boolean {
+  if (store.editing && (e.code === 'Digit1' || e.code === 'Backquote')) {
+    editCell((c) => Object.assign(c, { note: NOTE_OFF, inst: EMPTY }));
+    store.advance();
+    return true;
+  }
+  const note = liveKeys.press(e);
+  if (note === null) return false;
+  if (store.editing && !e.repeat) writeNote(note);
+  return true;
+}
+
+/** Writes a note of the current instrument at the cursor and moves on. Without a velocity, the cell keeps its volume. */
+export function writeNote(note: number, velocity?: number) {
+  editCell((c) => {
+    c.note = note;
+    c.inst = store.instrumentIndex;
+    if (velocity !== undefined) c.vol = Math.round(velocity * MAX_VOLUME);
+  });
+  store.advance();
+}
+
+function typeEffect(key: string): boolean {
+  if (!EFFECT_KEYS.has(key)) return false;
+  if (store.editing) {
+    editCell((c) => (c.fx = key));
+    moveColumn(1);
+  }
+  return true;
+}
+
+function typeDigit(key: string): boolean {
+  const place = hexFieldAt(store.cursor.col);
+  if (!place || !/^[0-9A-F]$/.test(key)) return false;
+  if (!store.editing) return true;
+  const { field, high } = place;
+  const digit = parseInt(key, 16);
+  const limit = { inst: store.song.instruments.length - 1, vol: MAX_VOLUME, param: 0xff }[field];
+  editCell((c) => {
+    const old = Math.max(0, c[field]);
+    c[field] = Math.min(limit, high ? (digit << 4) | (old & 0x0f) : (old & 0xf0) | digit);
+    // A parameter needs an effect; cutoff is the one most often wanted.
+    if (field === 'param' && !c.fx) c.fx = 'C';
+  });
+  if (high) moveColumn(1);
+  else {
+    store.moveCursor({ col: store.cursor.col - 1 });
+    store.advance();
+  }
+  return true;
+}
+
+// ── Key map ──────────────────────────────────────────────────────────────
+
+const COMMANDS: Record<string, (e: KeyboardEvent) => void> = {
+  KeyA: selectAll,
+  KeyC: copy,
+  KeyX: cut,
+  KeyV: paste,
+  ArrowUp: (e) => transpose(e.shiftKey ? 12 : 1),
+  ArrowDown: (e) => transpose(e.shiftKey ? -12 : -1),
+};
+
+const ACTIONS: Record<string, (e: KeyboardEvent) => boolean | void> = {
+  ArrowUp: (e) => move(-1, 0, e.shiftKey),
+  ArrowDown: (e) => move(1, 0, e.shiftKey),
+  ArrowLeft: (e) => (e.shiftKey ? move(0, -1, true) : moveColumn(-1)),
+  ArrowRight: (e) => (e.shiftKey ? move(0, 1, true) : moveColumn(1)),
+  Tab: (e) => {
+    move(0, e.shiftKey ? -1 : 1, false);
+    store.moveCursor({ col: COLUMN.note });
+  },
+  PageUp: (e) => movePage(-1, e.shiftKey),
+  PageDown: (e) => movePage(1, e.shiftKey),
+  Home: () => store.moveCursor({ row: 0 }),
+  End: () => store.moveCursor({ row: store.pattern.rows - 1 }),
+  Escape: () => (store.selection ? store.moveCursor({}) : store.setEditing(!store.editing)),
+  Delete: erase,
+  Backspace: erase,
+  Insert: () => {
+    if (store.editing) editPattern((p) => insertCell(p, store.cursor.row, store.cursor.track));
+  },
+};
+
+/** Handles a key while the tracker is showing. Returns true when it used it. */
+export function patternKeydown(e: KeyboardEvent): boolean {
+  if (e.metaKey || e.ctrlKey) {
+    const command = COMMANDS[e.code];
+    command?.(e);
+    return command !== undefined;
+  }
+  const action = ACTIONS[e.code];
+  if (action) return action(e) !== false;
+  if (store.cursor.col === COLUMN.note) return typeNote(e);
+  const key = e.key.toUpperCase();
+  return store.cursor.col === COLUMN.fx ? typeEffect(key) : typeDigit(key);
+}

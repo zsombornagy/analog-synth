@@ -58,7 +58,6 @@ export class Sequencer {
   counter = 0;
   private chans: Chan[] = [];
   onRow: ((p: Position) => void) | null = null;
-  onTempo: ((bpm: number) => void) | null = null;
 
   constructor(
     private sr: number,
@@ -216,7 +215,6 @@ export class Sequencer {
       }
       if (fx === 'F' && pv >= 0x20) {
         this.bpm = pv;
-        if (this.onTempo) this.onTempo(pv);
       }
 
       if (cell.note === NOTE_OFF) {

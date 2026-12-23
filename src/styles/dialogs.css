@@ -1,0 +1,147 @@
+dialog {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  width: min(560px, 92vw);
+  max-width: none;
+}
+dialog::backdrop {
+  background: rgba(6, 4, 3, 0.72);
+}
+dialog.help {
+  width: min(760px, 94vw);
+}
+dialog.whats-new {
+  width: min(640px, 94vw);
+}
+.modal {
+  background: #1d1814;
+  border: 1px solid var(--line2);
+  border-top: 4px solid var(--amber);
+  border-radius: 8px;
+  padding: 18px 24px;
+  max-height: 88vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+}
+.modal h3 {
+  margin: 10px 0 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--amber);
+  font-size: 14px;
+}
+.modal p {
+  color: #cdbfa6;
+}
+.help-grid {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 14px;
+  font-size: 15px;
+}
+kbd {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--amber);
+  background: #120f0c;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 1px 6px;
+  align-self: start;
+}
+.build {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--faint) !important;
+}
+.progress {
+  height: 10px;
+  background: #0c0a08;
+  border-radius: 5px;
+  overflow: hidden;
+  margin: 12px 0 16px;
+}
+.progress-fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #ffb454, #e0462f);
+  transition: width 0.2s;
+}
+
+.release {
+  border-top: 1px solid var(--line);
+  padding: 10px 0 4px;
+}
+.release h4 {
+  margin: 0 0 4px;
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+}
+.rel-version {
+  font-family: var(--mono);
+  color: var(--amber);
+  font-size: 15px;
+}
+.rel-date {
+  color: var(--dim);
+  font-size: 13px;
+  font-weight: 400;
+}
+.release-body {
+  font-size: 15px;
+  color: #d8c9ae;
+}
+.release-body ul {
+  margin: 4px 0;
+  padding-left: 18px;
+}
+.release-body li {
+  margin: 3px 0;
+}
+.release-body p {
+  margin: 4px 0;
+}
+.release-body code {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--amber);
+}
+
+.demo-list {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+.demo {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  padding: 10px 14px;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 1px solid var(--line2);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.demo:hover,
+.demo:focus-visible {
+  border-color: var(--amber);
+}
+.demo b {
+  font-size: 18px;
+  color: var(--amber);
+}
+.demo-meta {
+  align-self: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--dim);
+}
+.demo-mood {
+  grid-column: 1 / -1;
+}

@@ -1,0 +1,23 @@
+:root {
+  --bg: #14110e;
+  --bg2: #1b1713;
+  --bg3: #231e19;
+  --line: #3a3129;
+  --line2: #4b4036;
+  --text: #ecdfc6;
+  --dim: #8f806b;
+  --faint: #5d5246;
+  --amber: #ffb454;
+  --orange: #ec7a3c;
+  --teal: #5fb8aa;
+  --red: #e0462f;
+  --model: var(--amber);
+  --ui: 'Barlow Condensed', 'Avenir Next Condensed', 'Arial Narrow', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Read by ui/scope.ts, which draws on a canvas. */
+  --scope-fade: rgba(16, 13, 10, 0.55);
+  --scope-trace: #ffb454;
+  --scope-glow: #ff8a2a;
+  color-scheme: dark;
+}

@@ -1,5 +1,5 @@
 import workletUrl from '../engine/worklet.ts?worker&url';
-import type { FromWorklet, ToWorklet } from '../engine/worklet';
+import type { FromWorklet, ToWorklet } from '../engine/protocol';
 import type { Patch } from '../song/params';
 import type { Song } from '../song/types';
 import type { PlayMode } from '../engine/sequencer';
@@ -64,10 +64,6 @@ export class AudioHost {
 
   stop() {
     this.post({ type: 'stop' });
-  }
-
-  panic() {
-    this.post({ type: 'panic' });
   }
 
   noteOn(inst: number, note: number, vel: number) {

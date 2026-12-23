@@ -1,0 +1,96 @@
+import { DELAY_BEATS, FX_PARAMS, FX_SECTIONS, STRIP_PARAMS, type StripParam } from '../song/mix-params';
+import { hex2 } from '../song/notes';
+import type { GlobalFx, Instrument } from '../song/types';
+import { store } from '../state/store';
+import { control, knob } from './controls';
+import { h, numberField, textField } from './dom';
+import { instrumentLook, tintClass } from './instrument-look';
+
+const meter = () => h('div', { class: 'meter-fill' });
+const setMeter = (el: HTMLElement | undefined, level: number) => el && (el.style.height = `${Math.min(100, level * 100)}%`);
+
+/** A strip per instrument, then the song's settings and shared effects. */
+export class MixerView {
+  readonly el = h('div', { class: 'mixer-view' });
+  private meters: HTMLElement[] = [];
+  private readonly master = [meter(), meter()];
+
+  constructor() {
+    store.on('song', (scope) => scope === 'all' && this.render());
+    store.on('instrument', () => this.render());
+    store.on('view', () => this.render());
+    store.on('meters', ({ peaks, master }) => {
+      if (store.view !== 'mixer') return;
+      peaks.forEach((peak, i) => setMeter(this.meters[i], Math.sqrt(peak)));
+      this.master.forEach((el, side) => setMeter(el, master[side]));
+    });
+    this.render();
+  }
+
+  private render() {
+    if (store.view !== 'mixer') return;
+    const { instruments } = store.song;
+    this.meters = instruments.map(meter);
+    this.el.replaceChildren(
+      h('div', { class: 'strips' }, ...instruments.map((inst, i) => strip(inst, i, this.meters[i]))),
+      h('div', { class: 'fx-panel' }, songSection(), ...FX_SECTIONS.map(fxSection)),
+    );
+    this.el.querySelector('.fx-panel > :last-child .pgrid')!.append(
+      h('div', { class: 'master-meter' }, ...this.master.map((fill) => h('div', { class: 'meter' }, fill))),
+    );
+  }
+}
+
+function strip(inst: Instrument, index: number, fill: HTMLElement) {
+  const set = (id: StripParam) => (value: number, gesture: string) => store.tweak((s) => (s.instruments[index][id] = value), gesture);
+  const setVolume = () => set('volume')(Number(fader.value), `fader${index}`);
+  const fader: HTMLInputElement = h('input', {
+    class: 'fader',
+    type: 'range',
+    min: '0',
+    max: '1',
+    step: '0.001',
+    title: 'Volume',
+    attrs: { 'aria-label': `${inst.name} volume` },
+    on: {
+      input: setVolume,
+      dblclick: () => {
+        fader.value = String(STRIP_PARAMS.volume.def);
+        setVolume();
+      },
+    },
+  });
+  fader.value = String(inst.volume);
+  return h('div', { class: `strip${index === store.instrumentIndex ? ' on' : ''}`, vars: { '--c': instrumentLook(inst).color } },
+    h('div', { class: 'strip-head', on: { click: () => store.selectInstrument(index) } },
+      h('span', { class: `inst-idx ${tintClass(index)}` }, hex2(index)),
+      h('span', { class: 'strip-name', title: inst.name }, inst.name),
+    ),
+    ...(['pan', 'delaySend', 'reverbSend'] as const).map((id) => knob(STRIP_PARAMS[id], inst[id], set(id), 'sm')),
+    h('div', { class: 'fader-wrap' }, fader, h('div', { class: 'meter' }, fill)),
+  );
+}
+
+function songSection() {
+  const { title, lpb } = store.song;
+  return h('section', { class: 'psec song-sec' }, h('h3', null, 'Song'),
+    h('label', { class: 'field' }, h('span', null, 'Title'),
+      textField(title, (text) => store.change((s) => (s.title = text || 'Untitled')), { class: 'song-title', maxLength: 60 }),
+    ),
+    h('label', { class: 'field' }, h('span', null, 'Rows per beat'),
+      numberField(lpb, 1, 16, (n) => store.change((s) => (s.lpb = n)), { class: 'num-input', title: 'Rows per beat: 4 makes each row a sixteenth note' }),
+    ),
+  );
+}
+
+function fxSection({ title, ids }: (typeof FX_SECTIONS)[number]) {
+  return h('section', { class: 'psec' }, h('h3', null, title), h('div', { class: 'pgrid' }, ...ids.map(fxControl)));
+}
+
+function fxControl(id: keyof GlobalFx) {
+  const value = store.song.fx[id];
+  // The song stores the echo time in beats; the switch picks one from a list.
+  const isTime = id === 'delayTime';
+  const shown = isTime ? DELAY_BEATS.indexOf(value) : value;
+  return control(FX_PARAMS[id], shown, (v, gesture) => store.tweak((s) => (s.fx[id] = isTime ? DELAY_BEATS[v] : v), gesture));
+}

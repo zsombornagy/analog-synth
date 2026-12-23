@@ -1,0 +1,120 @@
+.knob {
+  width: 62px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: ns-resize;
+  user-select: none;
+  touch-action: none;
+  outline: none;
+  position: relative;
+}
+.knob svg {
+  width: 46px;
+  height: 46px;
+  overflow: visible;
+}
+.knob-sm svg {
+  width: 36px;
+  height: 36px;
+}
+.knob-sm {
+  width: 52px;
+}
+.k-track {
+  fill: none;
+  stroke: #3a3129;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.k-arc {
+  fill: none;
+  stroke: var(--model);
+  stroke-width: 3;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--model) 60%, transparent));
+}
+.k-cap {
+  fill: #2f2822;
+  stroke: #0e0b09;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6));
+}
+.knob:hover .k-cap,
+.knob:focus .k-cap {
+  fill: #3a3129;
+}
+.k-ptr {
+  stroke: #f3e6cc;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.k-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #c9b99f;
+  margin-top: 2px;
+  text-align: center;
+  white-space: nowrap;
+}
+.k-value {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--dim);
+  height: 14px;
+  white-space: nowrap;
+}
+.knob.active .k-value,
+.knob:hover .k-value,
+.knob:focus .k-value {
+  color: var(--amber);
+}
+
+.switch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin: 0 4px;
+}
+.switch .k-label {
+  order: 2;
+}
+.sw-row {
+  display: flex;
+  gap: 2px;
+  margin-top: 6px;
+}
+.sw-btn {
+  min-width: 30px;
+  padding: 5px 5px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  background: linear-gradient(#3a322b, #2a241f);
+  border: 1px solid #0e0b09;
+  border-bottom-width: 3px;
+  border-radius: 3px;
+  cursor: pointer;
+  color: #cbbba2;
+  position: relative;
+}
+.sw-btn::before {
+  content: '';
+  display: block;
+  width: 6px;
+  height: 6px;
+  margin: 0 auto 3px;
+  border-radius: 50%;
+  background: #3b2116;
+}
+.sw-btn.on::before {
+  background: var(--model);
+  box-shadow: 0 0 6px var(--model);
+}
+.sw-btn.on {
+  color: #fff3dc;
+  transform: translateY(1px);
+  border-bottom-width: 2px;
+}

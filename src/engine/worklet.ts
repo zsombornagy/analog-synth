@@ -2,29 +2,14 @@
 // The AudioWorklet: runs the whole Engine on the audio thread, so notes start on the
 // exact sample and nothing stutters when the page is busy.
 
-import type { Patch } from '../song/params';
-import type { Song } from '../song/types';
 import { Engine } from './engine';
-import type { PlayMode } from './sequencer';
+import type { FromWorklet, ToWorklet } from './protocol';
 
 declare const sampleRate: number;
 declare function registerProcessor(name: string, ctor: unknown): void;
 declare class AudioWorkletProcessor {
   readonly port: MessagePort;
 }
-
-export type ToWorklet =
-  | { type: 'song'; song: Song }
-  | { type: 'patch'; inst: number; patch: Patch }
-  | { type: 'play'; mode: PlayMode; order: number; pattern: number; row: number }
-  | { type: 'stop' }
-  | { type: 'panic' }
-  | { type: 'noteOn'; inst: number; note: number; vel: number }
-  | { type: 'noteOff'; inst: number; note: number };
-
-export type FromWorklet =
-  | { type: 'pos'; order: number; pattern: number; row: number; playing: boolean }
-  | { type: 'meters'; peaks: number[]; master: [number, number, number]; voices: number; playing: boolean; bpm: number };
 
 class AfterglowProcessor extends AudioWorkletProcessor {
   private engine: Engine | null = null;
@@ -57,9 +42,6 @@ class AfterglowProcessor extends AudioWorkletProcessor {
       case 'stop':
         e.stop();
         this.port.postMessage({ type: 'pos', order: e.seq.order, pattern: e.seq.pattern, row: e.seq.row, playing: false } satisfies FromWorklet);
-        break;
-      case 'panic':
-        e.panic();
         break;
       case 'noteOn':
         e.liveNoteOn(m.inst, m.note, m.vel);

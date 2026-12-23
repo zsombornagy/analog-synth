@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { Engine } from '../src/engine/engine';
+import { renderSeconds } from '../src/engine/offline';
 import { Sequencer, type SeqSink } from '../src/engine/sequencer';
-import { DEMOS } from '../src/song/demos';
-import { newSong } from '../src/song/song';
 import { NOTE_OFF, type Song } from '../src/song/types';
-import { SR, allFinite, onset, peak, renderEngine, songWith } from './helpers';
+import { SONGS } from '../src/songs';
+import { blankSong } from '../src/songs/blank';
+import { SR, allFinite, onset, peak, songWith } from './helpers';
 
 type Ev = [string, number, ...number[]];
 
@@ -27,7 +28,7 @@ function record(song: Song, ticks: number): Ev[] {
 }
 
 const base = () =>
-  songWith(newSong(), (s) => {
+  songWith(blankSong(), (s) => {
     s.tpr = 6;
   });
 
@@ -98,7 +99,7 @@ describe('sequencer', () => {
 
 describe('engine timing', () => {
   it('starts a note on the exact sample of its row', () => {
-    const s = songWith(newSong(), (s) => {
+    const s = songWith(blankSong(), (s) => {
       s.bpm = 120;
       s.fx.reverbDecay = 0.3;
       s.fx.age = 0;
@@ -108,18 +109,18 @@ describe('engine timing', () => {
     });
     const e = new Engine(SR, s);
     e.play('pattern', 0, 0);
-    const [L] = renderEngine(e, 1.5);
+    const [L] = renderSeconds(e, 1.5);
     // 120 BPM, 4 rows per beat: a row lasts 0.125 s, so row 8 starts at 1.0 s.
     const at = onset(L, 1e-3);
     expect(Math.abs(at - SR)).toBeLessThan(48);
   });
 
-  it.each(DEMOS)('renders "$title" cleanly', ({ make }) => {
+  it.each(SONGS)('renders "$title" cleanly', ({ make }) => {
     const song = make();
     const e = new Engine(SR, song);
     // Start two thirds in, where each song is at its fullest.
     e.play('song', Math.floor((song.order.length * 2) / 3), 0);
-    const [L, R] = renderEngine(e, 12);
+    const [L, R] = renderSeconds(e, 12);
     expect(allFinite(L) && allFinite(R)).toBe(true);
     expect(peak(L)).toBeLessThanOrEqual(1);
     expect(peak(R)).toBeLessThanOrEqual(1);

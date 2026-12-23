@@ -1,0 +1,44 @@
+import { MODEL_FILTER, normalisePatch, type Patch } from '../song/params';
+
+/** A patch rolled at random, but within ranges that tend to sound good. */
+export function surprisePatch(): Patch {
+  const r = Math.random;
+  const pick = <T,>(a: T[]) => a[Math.floor(r() * a.length)];
+  const model = Math.floor(r() * 6);
+  const pad = r() < 0.45;
+  const pluck = !pad && r() < 0.5;
+  return normalisePatch('synth', {
+    model,
+    filterType: MODEL_FILTER[model],
+    osc1Wave: pick([0, 0, 1, 2]),
+    osc2Wave: pick([0, 1, 1, 2, 3]),
+    osc2Oct: pick([0, 0, 0, -1, 1]),
+    osc2Semi: pick([0, 0, 0, 0, 7, 5, 12]),
+    osc2Detune: (r() * 2 - 1) * 14,
+    osc1PW: 0.2 + r() * 0.3,
+    osc2PW: 0.2 + r() * 0.3,
+    osc2Level: 0.3 + r() * 0.6,
+    subLevel: r() < 0.4 ? r() * 0.5 : 0,
+    xmod: r() < 0.15 ? r() * 0.4 : 0,
+    cutoff: 300 * Math.pow(12, r()),
+    resonance: r() * 0.55,
+    filterEnv: 0.1 + r() * 0.5,
+    fA: pad ? 0.3 + r() * 2 : 0.002 + r() * 0.05,
+    fD: pluck ? 0.1 + r() * 0.4 : 0.4 + r() * 2,
+    fS: pluck ? 0 : r() * 0.7,
+    fR: pad ? 1 + r() * 3 : 0.2 + r() * 0.6,
+    aA: pad ? 0.3 + r() * 1.5 : 0.001 + r() * 0.02,
+    aD: pluck ? 0.3 + r() * 1 : 1,
+    aS: pluck ? 0 : 0.7 + r() * 0.3,
+    aR: pad ? 1.5 + r() * 3 : 0.2 + r() * 0.8,
+    lfoRate: pick([0.2, 0.5, 4.5, 5.5]),
+    lfoPitch: r() * 0.06,
+    lfoPW: r() < 0.4 ? r() * 0.6 : 0,
+    lfoCutoff: r() < 0.3 ? r() * 0.3 : 0,
+    unison: pad && r() < 0.5 ? 2 : 1,
+    spread: 0.2 + r() * 0.5,
+    vintage: 0.2 + r() * 0.6,
+    chorus: r() < 0.5 ? pick([1, 2]) : 0,
+    chorusMix: 0.3 + r() * 0.4,
+  });
+}

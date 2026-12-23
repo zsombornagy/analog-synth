@@ -1,0 +1,78 @@
+import { hex2 } from '../../song/notes';
+import { store } from '../../state/store';
+import { button, h } from '../dom';
+
+/** The order the song plays its patterns in. */
+export class SongOrder {
+  private readonly list = h('div', { class: 'order-list' });
+  readonly el = h('section', null,
+    h('div', { class: 'side-head' },
+      h('h2', null, 'Song order'),
+      h('span', { class: 'side-hint', title: 'Click a slot to edit its pattern. Scroll or use the buttons to change which pattern it plays.' }, '?'),
+    ),
+    this.list,
+  );
+  private slots: HTMLElement[] = [];
+
+  constructor() {
+    store.on('song', (scope) => scope === 'all' && this.render());
+    store.on('transport', () => this.markPlaying());
+    this.render();
+  }
+
+  private render() {
+    this.slots = store.song.order.map((pattern, pos) => this.slot(pattern, pos));
+    this.list.replaceChildren(...this.slots, button('+ Add slot', 'Repeat the selected pattern after this slot', () => this.insert(), 'btn add-slot'));
+    this.markPlaying();
+  }
+
+  private slot(pattern: number, pos: number) {
+    const tool = (icon: string, title: string, run: () => void) => button(icon, title, (e) => {
+      e.stopPropagation();
+      run();
+    }, 'icon-btn');
+    const turn = (by: number) => this.setPattern(pos, pattern + by);
+    return h('div', {
+      class: `order-slot${pos === store.orderPos ? ' on' : ''}`,
+      dataset: { pos: String(pos) },
+      on: {
+        click: () => store.selectOrder(pos),
+        wheel: (e) => {
+          e.preventDefault();
+          turn(e.deltaY < 0 ? 1 : -1);
+        },
+      },
+    },
+      h('span', { class: 'order-pos' }, hex2(pos)),
+      h('span', { class: 'order-pat' }, hex2(pattern)),
+      h('span', { class: 'order-name' }, store.song.patterns[pattern].name),
+      h('span', { class: 'order-tools' },
+        tool('−', 'Previous pattern', () => turn(-1)),
+        tool('+', 'Next pattern', () => turn(1)),
+        tool('×', 'Remove this slot', () => this.remove(pos)),
+      ),
+    );
+  }
+
+  private markPlaying() {
+    const { playing, order } = store.transport;
+    this.slots.forEach((el, pos) => el.classList.toggle('playing', playing && pos === order));
+  }
+
+  private setPattern(pos: number, pattern: number) {
+    const count = store.song.patterns.length;
+    store.change((s) => (s.order[pos] = (pattern + count) % count), { merge: `order${pos}` });
+    if (pos === store.orderPos) store.selectOrder(pos);
+  }
+
+  private insert() {
+    store.change((s) => s.order.splice(store.orderPos + 1, 0, store.patternIndex));
+    store.selectOrder(store.orderPos + 1);
+  }
+
+  private remove(pos: number) {
+    if (store.song.order.length <= 1) return store.status('The song needs at least one slot');
+    store.change((s) => s.order.splice(pos, 1));
+    store.selectOrder(store.orderPos);
+  }
+}

@@ -1,0 +1,196 @@
+import type { Patch } from '../../../song/params';
+import { Lfo } from '../../dsp/envelope';
+import { Rng, clamp } from '../../dsp/util';
+import { Chorus } from '../../fx/chorus';
+import type { InstrumentEngine, Mods } from '../instrument';
+import { Voice } from './voice';
+import { CHARACTER, VoiceParams } from './voice-params';
+
+/** Control values (pitch, cutoff, LFO) are updated every CTRL samples. */
+const CTRL = 16;
+const VOICES = 16;
+
+// The voiceMode parameter. Anything else is mono.
+const POLY = 0;
+const UNISON = 1;
+
+/** The polyphonic instrument: hands notes to voices, steals them when it runs out, and adds the chorus. */
+export class PolySynth implements InstrumentEngine {
+  private readonly voices: Voice[] = [];
+  private readonly P = new VoiceParams();
+  private readonly lfo: Lfo;
+  private readonly chorus: Chorus;
+  private readonly rng = new Rng(0x51f15e);
+  private stamp = 0;
+  /** Held notes in mono and unison modes, most recent last. */
+  private monoStack: { ch: number; note: number; vel: number }[] = [];
+  mods: Mods = { cutoff: 0, reso: 0, mod: 0 };
+
+  constructor(
+    private sr: number,
+    patch: Patch,
+    seed = 1,
+  ) {
+    for (let i = 0; i < VOICES; i++) this.voices.push(new Voice(seed * 7919 + i * 104729 + 1, sr));
+    this.lfo = new Lfo(() => this.rng.next());
+    this.chorus = new Chorus(sr);
+    this.setPatch(patch);
+  }
+
+  setPatch(patch: Patch) {
+    const P = this.P;
+    const oldMode = P.mode;
+    P.load(patch);
+    if (P.mode !== oldMode) this.allOff(true);
+    for (const v of this.voices) if (v.active) v.configureEnvelopes(P);
+    this.chorus.setMode(P.chorus);
+  }
+
+  /** How many voices one note uses, and their spread. */
+  private stackSize() {
+    const P = this.P;
+    if (P.mode === UNISON) return Math.min(VOICES, Math.max(4, P.stack * 2));
+    return P.stack;
+  }
+
+  private layout(v: Voice, i: number, count: number) {
+    const P = this.P;
+    const sp = P.spread * CHARACTER[P.model].spread;
+    if (count > 1) {
+      const t = (i / (count - 1)) * 2 - 1;
+      v.offset = t * sp * 0.22;
+      v.pan = clamp(t * sp, -1, 1);
+    } else {
+      v.offset = 0;
+      // Each voice sits in a slightly different place, like a poly with per-voice panning.
+      v.pan = clamp(this.rng.bi() * sp * 0.45, -1, 1);
+    }
+  }
+
+  private allocate(count: number): Voice[] {
+    const out: Voice[] = [];
+    const taken = new Set<Voice>();
+    for (let k = 0; k < count; k++) {
+      let best: Voice | null = null;
+      let bestScore = Infinity;
+      for (const v of this.voices) {
+        if (taken.has(v)) continue;
+        // Prefer idle voices, then quiet releasing ones, then the oldest.
+        const score = !v.active ? -1e9 + v.stamp : v.aenv.releasing ? -1e6 + v.aenv.value * 1e5 : v.stamp;
+        if (score < bestScore) {
+          bestScore = score;
+          best = v;
+        }
+      }
+      if (!best) break;
+      taken.add(best);
+      out.push(best);
+    }
+    return out;
+  }
+
+  noteOn(ch: number, note: number, vel: number, glide = -1) {
+    const P = this.P;
+    if (P.mode === POLY) {
+      this.releaseChannel(ch);
+      const count = this.stackSize();
+      const vs = this.allocate(count);
+      const stamp = ++this.stamp;
+      vs.forEach((v, i) => {
+        this.layout(v, i, count);
+        v.start(ch, note, vel, P, glide >= 0 ? glide : 0, stamp);
+      });
+      return;
+    }
+    // Mono / unison: one group of voices, last note wins, legato while keys are held.
+    this.monoStack = this.monoStack.filter((e) => e.ch !== ch);
+    this.monoStack.push({ ch, note, vel });
+    const count = this.stackSize();
+    const group = this.voices.slice(0, count);
+    const legato = group.some((v) => v.gated);
+    const g = glide >= 0 ? glide : P.glide;
+    const stamp = ++this.stamp;
+    group.forEach((v, i) => {
+      this.layout(v, i, count);
+      v.start(ch, note, vel, P, g, stamp, !legato);
+    });
+  }
+
+  private releaseChannel(ch: number) {
+    for (const v of this.voices) if (v.channel === ch && v.gated) v.release();
+  }
+
+  noteOff(ch: number) {
+    const P = this.P;
+    if (P.mode === POLY) {
+      this.releaseChannel(ch);
+      return;
+    }
+    const wasTop = this.monoStack.length > 0 && this.monoStack[this.monoStack.length - 1].ch === ch;
+    this.monoStack = this.monoStack.filter((e) => e.ch !== ch);
+    const group = this.voices.slice(0, this.stackSize());
+    if (this.monoStack.length === 0) {
+      for (const v of group) v.release();
+    } else if (wasTop) {
+      const top = this.monoStack[this.monoStack.length - 1];
+      for (const v of group) {
+        v.channel = top.ch;
+        v.target = top.note;
+        v.glideTime = P.glide;
+      }
+    }
+  }
+
+  /** Glide the channel's sounding note to a new one, without retriggering. */
+  glideTo(ch: number, note: number, seconds: number, vel: number) {
+    const vs = this.voices.filter((v) => v.channel === ch && v.gated);
+    if (vs.length === 0) {
+      this.noteOn(ch, note, vel, seconds);
+      return;
+    }
+    for (const v of vs) {
+      v.target = note;
+      v.glideTime = Math.max(seconds, 0.001);
+      v.bend = 0;
+    }
+  }
+
+  setBend(ch: number, semis: number) {
+    for (const v of this.voices) if (v.channel === ch) v.bend = semis;
+  }
+
+  setVelocity(ch: number, vel: number) {
+    for (const v of this.voices) if (v.channel === ch) v.velocity = vel;
+  }
+
+  allOff(hard = false) {
+    this.monoStack = [];
+    for (const v of this.voices) {
+      v.release();
+      if (hard) {
+        v.aenv.value = 0;
+        v.aenv.stage = 0;
+        v.channel = -1;
+      }
+    }
+  }
+
+  get activeVoices() {
+    return this.voices.reduce((a, v) => a + (v.active ? 1 : 0), 0);
+  }
+
+  render(L: Float32Array, R: Float32Array, off: number, n: number) {
+    const P = this.P;
+    let any = false;
+    for (let pos = 0; pos < n; pos += CTRL) {
+      const m = Math.min(CTRL, n - pos);
+      const lfo = this.lfo.tick(P.lfoRate, P.lfoShape, m, this.sr);
+      for (const v of this.voices) {
+        if (!v.active) continue;
+        any = true;
+        v.render(L, R, off + pos, m, P, lfo, this.mods);
+      }
+    }
+    if (P.chorus > 0 && (any || this.chorus.tail > 0)) this.chorus.process(L, R, off, n, P.chorusMix, any);
+  }
+}

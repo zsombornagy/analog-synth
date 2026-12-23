@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { DrumMachine } from '../src/engine/drums';
-import { PolySynth } from '../src/engine/synth';
+import { DrumMachine } from '../src/engine/instruments/drums/drum-machine';
+import { PolySynth } from '../src/engine/instruments/synth/poly-synth';
+import { PRESETS } from '../src/presets/factory';
+import { DRUM_NAMES } from '../src/song/drum-map';
 import { MODELS, defaultPatch, normalisePatch } from '../src/song/params';
-import { PRESETS } from '../src/song/presets';
 import { SR, allFinite, peak, pitchOf, renderInstrument, rms } from './helpers';
 
 const plain = (model: number) =>
@@ -89,7 +90,7 @@ describe('synth', () => {
 });
 
 describe('drums', () => {
-  it.each(Array.from({ length: 12 }, (_, i) => i))('drum %i sounds and dies away', (k) => {
+  it.each(DRUM_NAMES.map((name, i) => [name, i] as const))('%s sounds and dies away', (_name, k) => {
     const d = new DrumMachine(SR, defaultPatch('drums'));
     d.noteOn(0, 60 + k, 1);
     const x = renderInstrument(d, 0.3);

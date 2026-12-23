@@ -98,20 +98,20 @@ export const defaultFx = (): GlobalFx => ({
   master: 0.8,
 });
 
-/** Effect commands, shown in the help panel and used by the sequencer. */
-export const EFFECTS: { key: string; name: string; text: string }[] = [
-  { key: '0', name: 'Arpeggio', text: '0xy: cycle the note, +x and +y semitones every tick' },
-  { key: '1', name: 'Slide up', text: '1xx: bend the note up by xx/16 semitones per tick' },
-  { key: '2', name: 'Slide down', text: '2xx: bend the note down by xx/16 semitones per tick' },
-  { key: 'G', name: 'Glide', text: 'Gxx: glide to the new note over xx ticks, without retriggering' },
-  { key: 'C', name: 'Cutoff', text: 'Cxx: shift the instrument cutoff, 80 = none, 00 = 4 octaves down, FF = 4 up' },
-  { key: 'Q', name: 'Resonance', text: 'Qxx: add resonance, 00 = none, FF = maximum' },
-  { key: 'M', name: 'Mod wheel', text: 'Mxx: extra vibrato depth, 00 = none' },
-  { key: 'P', name: 'Pan', text: 'Pxx: instrument pan, 00 left, 80 centre, FF right' },
-  { key: 'D', name: 'Delay', text: 'Dxx: start the note xx ticks late' },
-  { key: 'K', name: 'Cut', text: 'Kxx: release the note after xx ticks' },
-  { key: 'R', name: 'Retrigger', text: 'Rxx: retrigger the note every xx ticks' },
-  { key: 'F', name: 'Tempo', text: 'Fxx: set tempo to xx BPM (hex, 20..FF)' },
+/** Effect commands. `usage` is how one is written in a cell, `text` is for the help. */
+export const EFFECTS: { key: string; usage: string; name: string; text: string }[] = [
+  { key: '0', usage: '0xy', name: 'Arpeggio', text: 'Cycles the note, +x and +y semitones, every tick' },
+  { key: '1', usage: '1xx', name: 'Slide up', text: 'Bends the note up by xx/16 semitones per tick' },
+  { key: '2', usage: '2xx', name: 'Slide down', text: 'Bends the note down by xx/16 semitones per tick' },
+  { key: 'G', usage: 'Gxx', name: 'Glide', text: 'Glides to the new note over xx ticks, without retriggering' },
+  { key: 'C', usage: 'Cxx', name: 'Cutoff', text: 'Shifts the instrument cutoff: 80 none, 00 four octaves down, FF four up' },
+  { key: 'Q', usage: 'Qxx', name: 'Resonance', text: 'Adds resonance: 00 none, FF maximum' },
+  { key: 'M', usage: 'Mxx', name: 'Mod wheel', text: 'Extra vibrato depth, 00 none' },
+  { key: 'P', usage: 'Pxx', name: 'Pan', text: 'Instrument pan: 00 left, 80 centre, FF right' },
+  { key: 'D', usage: 'Dxx', name: 'Delay', text: 'Starts the note xx ticks late' },
+  { key: 'K', usage: 'Kxx', name: 'Cut', text: 'Releases the note after xx ticks' },
+  { key: 'R', usage: 'Rxx', name: 'Retrigger', text: 'Retriggers the note every xx ticks' },
+  { key: 'F', usage: 'Fxx', name: 'Tempo', text: 'Sets the tempo to xx BPM (hex, 20 to FF)' },
 ];
 
 export const EFFECT_KEYS = new Set(EFFECTS.map((e) => e.key));

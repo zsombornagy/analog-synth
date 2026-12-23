@@ -1,5 +1,4 @@
-import { normalisePatch } from './params';
-import { findPreset, type Preset } from './presets';
+import { defaultPatch, normalisePatch } from './params';
 import {
   EFFECT_KEYS,
   EMPTY,
@@ -16,39 +15,6 @@ import {
   type Pattern,
   type Song,
 } from './types';
-
-export function instrumentFromPreset(preset: Preset, name = preset.name): Instrument {
-  return {
-    name,
-    kind: preset.kind,
-    patch: { ...preset.patch },
-    volume: preset.mix?.volume ?? 0.6,
-    pan: 0,
-    delaySend: preset.mix?.delaySend ?? 0,
-    reverbSend: preset.mix?.reverbSend ?? 0.2,
-  };
-}
-
-export function newSong(): Song {
-  const tracks = 8;
-  return {
-    version: 1,
-    title: 'Untitled',
-    bpm: 100,
-    lpb: 4,
-    tpr: 6,
-    tracks: Array.from({ length: tracks }, (_, i) => ({ name: `Track ${i + 1}`, mute: false, solo: false })),
-    instruments: [
-      instrumentFromPreset(findPreset('Haven Pad')),
-      instrumentFromPreset(findPreset('Bedrock Bass')),
-      instrumentFromPreset(findPreset('Horizon Arp')),
-      instrumentFromPreset(findPreset('Rhythm 78')),
-    ],
-    patterns: [emptyPattern(tracks, 64)],
-    order: [0],
-    fx: defaultFx(),
-  };
-}
 
 export const cloneSong = (s: Song): Song => structuredClone(s);
 
@@ -86,7 +52,7 @@ export function validateSong(data: unknown): Song {
       reverbSend: num(i?.reverbSend, 0, 1, 0.2),
     };
   });
-  if (instruments.length === 0) instruments.push(instrumentFromPreset(findPreset('Haven Pad')));
+  if (instruments.length === 0) instruments.push({ name: 'Instrument 1', kind: 'synth', patch: defaultPatch('synth'), volume: 0.6, pan: 0, delaySend: 0, reverbSend: 0.2 });
   const trackCount = Math.max(1, Math.min(MAX_TRACKS, Array.isArray(d.tracks) ? d.tracks.length : 8));
   const tracks = Array.from({ length: trackCount }, (_, i) => {
     const t = d.tracks?.[i];

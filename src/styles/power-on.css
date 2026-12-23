@@ -1,0 +1,106 @@
+.power {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 60%, #3a1f10 0%, #1a0f09 45%, #0b0806 100%);
+  cursor: pointer;
+  transition: opacity 0.6s, filter 0.6s;
+}
+.power::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 70vmin;
+  height: 70vmin;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 150, 60, 0.35), rgba(224, 70, 47, 0.12) 45%, transparent 70%);
+  filter: blur(10px);
+  animation: glow 6s ease-in-out infinite alternate;
+}
+@keyframes glow {
+  from {
+    transform: translate(-50%, -48%) scale(0.95);
+    opacity: 0.8;
+  }
+  to {
+    transform: translate(-50%, -52%) scale(1.05);
+    opacity: 1;
+  }
+}
+.power.gone {
+  opacity: 0;
+  filter: brightness(2);
+  pointer-events: none;
+}
+.power-inner {
+  position: relative;
+  text-align: center;
+}
+.power-title {
+  font-size: clamp(54px, 11vw, 140px);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  line-height: 0.95;
+  background: linear-gradient(180deg, #ffe0a0, #ff9a3c 55%, #c8352a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 30px rgba(255, 140, 50, 0.35));
+}
+.power-sub {
+  margin-top: 10px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #d9b98f;
+  font-size: 15px;
+}
+.power-btn {
+  margin-top: 42px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 30px;
+  border-radius: 40px;
+  border: 1px solid #ffb454;
+  background: rgba(30, 18, 10, 0.7);
+  color: #ffd9a0;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.power-btn:hover {
+  background: rgba(255, 170, 70, 0.15);
+}
+.power-led {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff5a3c;
+  box-shadow: 0 0 10px #ff5a3c;
+  animation: blink 1.6s ease-in-out infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+.power-hint {
+  margin-top: 18px;
+  color: #8f7a62;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+}
+
+.power-version {
+  margin-top: 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: #8f7a62;
+}

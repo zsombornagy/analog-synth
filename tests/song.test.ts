@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { demoSong } from '../src/song/demo';
-import { DEMOS } from '../src/song/demos';
+import { decodeSong, encodeSong } from '../src/song/link';
 import { noteName, parseNote } from '../src/song/notes';
 import { SYNTH_PARAMS, fromNorm, normalisePatch, toNorm } from '../src/song/params';
-import { newSong, validateSong } from '../src/song/song';
+import { validateSong } from '../src/song/song';
 import { EMPTY, NOTE_OFF } from '../src/song/types';
+import { SONGS } from '../src/songs';
+import { blankSong } from '../src/songs/blank';
 
 describe('notes', () => {
   it('names and parses notes the tracker way', () => {
@@ -40,14 +41,14 @@ describe('params', () => {
 
 describe('songs', () => {
   it('every built-in song and a new song survive a save and load unchanged', () => {
-    for (const s of [...DEMOS.map((d) => d.make()), newSong()]) {
+    for (const s of [...SONGS.map((d) => d.make()), blankSong()]) {
       const back = validateSong(JSON.parse(JSON.stringify(s)));
       expect(back).toEqual(s);
     }
   });
 
   it('the built-in songs are listed by their own titles and come out the same every time', () => {
-    for (const d of DEMOS) {
+    for (const d of SONGS) {
       expect(d.make().title).toBe(d.title);
       expect(d.make()).toEqual(d.make());
     }
@@ -56,7 +57,7 @@ describe('songs', () => {
   it('the three-piece suite shares one motif, changed the same way each time', () => {
     // Pitches of a track in one pattern, in order.
     const line = (demo: number, pattern: string, track: string) => {
-      const s = DEMOS[demo].make();
+      const s = SONGS[demo].make();
       const t = s.tracks.findIndex((x) => x.name === track);
       return s.patterns.find((p) => p.name === pattern)!.cells.map((r) => r[t].note).filter((n) => n >= 0);
     };
@@ -67,7 +68,7 @@ describe('songs', () => {
   });
 
   it('repairs a damaged song file instead of failing', () => {
-    const s = JSON.parse(JSON.stringify(demoSong()));
+    const s = JSON.parse(JSON.stringify(SONGS[0].make()));
     s.patterns[0].cells[0][0] = { note: 'loud', inst: 99, vol: 900, fx: 'Z', param: -4 };
     s.patterns[1].rows = 9999;
     s.order = [0, 42, -1];
@@ -77,6 +78,17 @@ describe('songs', () => {
     expect(back.patterns[1].rows).toBe(256);
     expect(back.order).toEqual([0, back.patterns.length - 1, 0]);
     expect(back.bpm).toBe(100);
+  });
+
+  it.each(SONGS)('"$title" fits in a share link and comes back unchanged', async ({ make }) => {
+    const text = await encodeSong(make());
+    expect(text).toMatch(/^[\w-]+$/);
+    expect(text.length).toBeLessThan(16_000);
+    expect(await decodeSong(text)).toEqual(make());
+  });
+
+  it('refuses a link that does not hold a song', async () => {
+    await expect(decodeSong('bm90LWEtc29uZw')).rejects.toThrow();
   });
 
   it('rejects things that are not songs', () => {

@@ -3,6 +3,16 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.3.1 — 2026-12-23
+
+- The mixer's faders are no longer cut off at the bottom, and their tracks
+  are dark in every colour.
+- A note held while you switch instrument now stops when you let go.
+- The preset list, the dialogs and the **+** menu close with Esc and can be
+  used from the keyboard.
+- Under the hood the code has been reorganised into clear layers, with many
+  more tests. Every song and preset sounds exactly as it did.
+
 ## 0.3.0 — 2026-12-23
 
 - Three new songs under **Demos**: "Nobody's Frequency" (lonely), "Something
@@ -35,7 +45,7 @@ The first version.
 - Bucket-brigade chorus on every instrument; tape echo, a hall reverb and a
   master bus with tape saturation and **Age** (wow, flutter, softer highs
   and a little hiss).
-- 30 presets, your own presets, and a **Surprise** button.
+- 29 presets, your own presets, and a **Surprise** button.
 - Undo for everything, autosave, song files, share links, WAV export and
   MIDI input.
 - The demo song, "First Light".

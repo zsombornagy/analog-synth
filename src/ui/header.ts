@@ -1,0 +1,78 @@
+import { hex2 } from '../song/notes';
+import { blankSong } from '../songs/blank';
+import { store, type View } from '../state/store';
+import { exportWav } from './dialogs/export-wav';
+import { openHelp } from './dialogs/help';
+import { openSongPicker } from './dialogs/song-picker';
+import { versionButton } from './dialogs/whats-new';
+import { button, h, numberField } from './dom';
+import { createScope } from './scope';
+import { openSongFile, saveSongFile, shareLink } from './song-files';
+
+export function createHeader(): HTMLElement {
+  return h('header', { class: 'header' },
+    h('div', { class: 'logo' },
+      h('span', { class: 'logo-row' }, h('span', { class: 'logo-word' }, 'Afterglow'), versionButton()),
+      h('span', { class: 'logo-sub' }, 'analog polysynth & tracker'),
+    ),
+    transport(),
+    tabs(),
+    createScope(),
+    h('div', { class: 'menu' },
+      button('New', 'Start a new, empty song', newSong),
+      button('Open', 'Open a song file', openSongFile),
+      button('Save', 'Save the song as a file', saveSongFile),
+      button('Export WAV', 'Render the song to a WAV file', exportWav),
+      button('Share', 'Copy a link that contains the whole song', () => void shareLink()),
+      button('Demos', 'Load one of the built-in songs', openSongPicker),
+      button('?', 'Keys and effects (?)', openHelp),
+    ),
+  );
+}
+
+function newSong() {
+  if (confirm('Start a new song? The current one can still be brought back with Undo.')) store.replaceSong(blankSong(), 'New song');
+}
+
+function transport() {
+  const play = button('▶', 'Play / stop (Space)', () => store.togglePlay(), 'tbtn play');
+  const loop = button('⟲', 'Loop the current pattern instead of playing the song', () => {
+    store.setLoopPattern(!store.loopPattern);
+    loop.classList.toggle('on', store.loopPattern);
+  }, 'tbtn loop');
+  const edit = button('●', 'Edit mode: keys write notes into the pattern (Esc)', () => store.setEditing(!store.editing), 'tbtn rec');
+  const bpm = numberField(store.song.bpm, 32, 255, (n) => store.change((s) => (s.bpm = n), { merge: 'bpm' }), { class: 'bpm', title: 'Tempo in beats per minute' });
+  const position = h('span', { class: 'pos', title: 'Slot · pattern · row' });
+
+  const showPosition = () => {
+    const { playing, order, pattern, row } = store.transport;
+    const at = playing ? [order, pattern, row] : [store.orderPos, store.patternIndex, store.cursor.row];
+    position.textContent = at.map(hex2).join(' · ');
+    play.textContent = playing ? '■' : '▶';
+    play.classList.toggle('on', playing);
+    edit.classList.toggle('on', store.editing);
+  };
+  const showTempo = (tempo: number) => {
+    if (document.activeElement !== bpm) bpm.value = String(tempo);
+  };
+  store.on('transport', showPosition);
+  store.on('cursor', showPosition);
+  store.on('song', () => {
+    showPosition();
+    showTempo(store.song.bpm);
+  });
+  // The F effect can change the tempo while playing.
+  store.on('meters', (m) => store.transport.playing && showTempo(m.bpm));
+  showPosition();
+
+  return h('div', { class: 'transport' }, play, loop, edit, h('label', { class: 'bpm-wrap' }, bpm, h('span', null, 'BPM')), position);
+}
+
+function tabs() {
+  const views: [View, string, string][] = [['tracker', 'Tracker', 'F1'], ['synth', 'Synth', 'F2'], ['mixer', 'Mixer', 'F3']];
+  const buttons = views.map(([view, label, key]) => button(label, `${label} (${key})`, () => store.setView(view), 'tab'));
+  const light = () => buttons.forEach((b, i) => b.classList.toggle('on', views[i][0] === store.view));
+  store.on('view', light);
+  light();
+  return h('div', { class: 'tabs' }, ...buttons);
+}

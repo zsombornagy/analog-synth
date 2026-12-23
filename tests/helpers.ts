@@ -1,5 +1,4 @@
-import { Engine } from '../src/engine/engine';
-import type { InstrumentEngine } from '../src/engine/instrument';
+import type { InstrumentEngine } from '../src/engine/instruments/instrument';
 import type { Song } from '../src/song/types';
 
 export const SR = 48000;
@@ -17,21 +16,6 @@ export function renderInstrument(inst: InstrumentEngine, seconds: number, onSamp
   const out = new Float32Array(n);
   for (let i = 0; i < n; i++) out[i] = (L[i] + R[i]) * 0.5;
   return out;
-}
-
-export function renderEngine(engine: Engine, seconds: number): [Float32Array, Float32Array] {
-  const n = Math.round(seconds * SR);
-  const L = new Float32Array(n);
-  const R = new Float32Array(n);
-  const bl = new Float32Array(128);
-  const br = new Float32Array(128);
-  for (let pos = 0; pos < n; pos += 128) {
-    const k = Math.min(128, n - pos);
-    engine.render(bl, br, k);
-    L.set(bl.subarray(0, k), pos);
-    R.set(br.subarray(0, k), pos);
-  }
-  return [L, R];
 }
 
 export const rms = (x: Float32Array, from = 0, to = x.length) => {
