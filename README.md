@@ -4,7 +4,7 @@
 
 Afterglow has six synth voices modelled on the character of classic analog polysynths, plus an analog drum machine. You write music with them in a tracker: patterns of notes in hex columns, an order list that arranges the song, and as many instruments as you like, each one its own synth with its own patch. Everything is synthesized live in an AudioWorklet. There are no samples.
 
-**[▶ Try it live](https://zsombornagy.github.io/afterglow/)**
+**[▶ Try it live](https://zsombornagy.github.io/analog-synth/)**
 
 ![The tracker playing the demo song: pad, bass, arpeggio, brass lead, drums and bells across ten tracks](docs/tracker.jpg)
 
