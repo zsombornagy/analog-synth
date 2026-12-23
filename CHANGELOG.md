@@ -1,0 +1,31 @@
+# Changelog
+
+The version shows next to the name in the top bar; click it to read this in
+the app. Each change bumps it, and each heading carries the day it came out.
+
+## 0.2.0 — 2026-12-23
+
+- The version number sits next to the name in the top bar and on the
+  power-on screen. Click it for **What's new**: this changelog, with the
+  newest changes first. A dot on the number means there are changes you have
+  not opened yet.
+
+## 0.1.0 — 2026-12-23
+
+The first version.
+
+- Six synth voices after the Yamaha CS-80, Sequential Prophet-5, Oberheim
+  OB-Xa, Roland Juno-60, Roland Jupiter-8 and Moog Minimoog, each with its
+  own filter and its own amount of drift, and a **Vintage** knob for how
+  far every voice wanders.
+- An analog drum machine with twelve sounds.
+- A tracker: patterns in hex columns, the computer-keyboard piano, twelve
+  effect commands, copy and paste, transposing, mute and solo, and an order
+  list. Patterns can be made, cloned and deleted.
+- Bucket-brigade chorus on every instrument; tape echo, a hall reverb and a
+  master bus with tape saturation and **Age** (wow, flutter, softer highs
+  and a little hiss).
+- 30 presets, your own presets, and a **Surprise** button.
+- Undo for everything, autosave, song files, share links, WAV export and
+  MIDI input.
+- The demo song, "First Light".

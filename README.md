@@ -168,6 +168,8 @@ npm test
 npm run build      # static site in dist/
 ```
 
+Each change bumps the version in `package.json` and adds an entry with the day's date to [CHANGELOG.md](CHANGELOG.md). The app shows the version in the top bar and the changelog under **What's new**, and a test fails if the newest entry and `package.json` disagree.
+
 Other scripts:
 
 ```sh

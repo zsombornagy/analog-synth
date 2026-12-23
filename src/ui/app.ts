@@ -11,8 +11,10 @@ import { store, type View } from './store';
 import { SynthPanel } from './synthPanel';
 import { Tracker } from './tracker';
 
-declare const __APP_VERSION__: string;
-declare const __BUILD_COMMIT__: string;
+import changelog from '../../CHANGELOG.md?raw';
+import { COMMIT, VERSION, parseChangelog, releaseHtml } from '../version';
+
+const SEEN_KEY = 'afterglow.seenVersion';
 
 export class App {
   private tracker = new Tracker();
@@ -123,7 +125,10 @@ export class App {
     );
 
     return h('header', { class: 'header' },
-      h('div', { class: 'logo' }, h('span', { class: 'logo-word' }, 'Afterglow'), h('span', { class: 'logo-sub' }, 'analog polysynth & tracker')),
+      h('div', { class: 'logo' },
+        h('span', { class: 'logo-row' }, h('span', { class: 'logo-word' }, 'Afterglow'), this.versionButton()),
+        h('span', { class: 'logo-sub' }, 'analog polysynth & tracker'),
+      ),
       h('div', { class: 'transport' }, this.playBtn, loop, rec,
         h('label', { class: 'bpm-wrap' }, this.bpmInput, h('span', null, 'BPM')),
         this.posEl,
@@ -203,6 +208,13 @@ export class App {
   // ── Keys ───────────────────────────────────────────────────────────────
   private keydown(e: KeyboardEvent) {
     const t = e.target as HTMLElement;
+    const modal = document.querySelector('.modal-back');
+    if (modal && e.key === 'Escape') {
+      e.preventDefault();
+      if (this.help) this.toggleHelp();
+      else modal.remove();
+      return;
+    }
     if (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA') return;
     const mod = e.metaKey || e.ctrlKey;
     if (mod && e.code === 'KeyZ') {
@@ -317,11 +329,46 @@ export class App {
         h('p', null, 'Each cell reads NOTE · INSTRUMENT · VOLUME · EFFECT. A note without a volume plays at 64 (hex). A new note in a track releases the one before it; === releases it on its own. Use several tracks for chords.'),
         h('h3', null, 'Effects'),
         h('div', { class: 'help-grid' }, ...EFFECTS.flatMap((fx) => [h('kbd', null, fx.key), h('span', null, `${fx.name}. ${fx.text.replace(/^\w+: /, '')}`)])),
-        h('p', { class: 'build' }, `Afterglow ${__APP_VERSION__} (${__BUILD_COMMIT__})`),
+        h('p', { class: 'build' }, `Afterglow ${VERSION}${COMMIT ? ` (${COMMIT})` : ''}`),
         h('button', { class: 'btn', on: { click: () => this.toggleHelp() } }, 'Close'),
       ),
     );
     document.body.append(this.help);
+  }
+
+  // ── Version and what's new ─────────────────────────────────────────────
+  private versionBtn: HTMLButtonElement | null = null;
+
+  private versionButton() {
+    const seen = localStorage.getItem(SEEN_KEY);
+    this.versionBtn = h('button', {
+      class: `version${seen !== VERSION ? ' unseen' : ''}`,
+      title: `What's new in Afterglow${COMMIT ? ` (build ${COMMIT})` : ''}`,
+      on: { click: () => this.whatsNew() },
+    }, VERSION);
+    return this.versionBtn;
+  }
+
+  private whatsNew() {
+    localStorage.setItem(SEEN_KEY, VERSION);
+    this.versionBtn?.classList.remove('unseen');
+    const releases = parseChangelog(changelog);
+    const back = h('div', { class: 'modal-back', on: { click: (e: MouseEvent) => e.target === back && back.remove() } });
+    const list = h('div', { class: 'releases' });
+    for (const r of releases) {
+      const body = h('div', { class: 'release-body' });
+      body.innerHTML = releaseHtml(r.body);
+      list.append(h('section', { class: 'release' },
+        h('h4', null, h('span', { class: 'rel-version' }, r.version), h('span', { class: 'rel-date' }, r.date)),
+        body,
+      ));
+    }
+    back.append(h('div', { class: 'modal whats-new' },
+      h('h3', null, "What's new"),
+      list,
+      h('button', { class: 'btn', on: { click: () => back.remove() } }, 'Close'),
+    ));
+    document.body.append(back);
   }
 
   // ── Power on ───────────────────────────────────────────────────────────
@@ -330,6 +377,7 @@ export class App {
       h('div', { class: 'power-inner' },
         h('div', { class: 'power-title' }, 'Afterglow'),
         h('div', { class: 'power-sub' }, 'A vintage analog polysynth and tracker'),
+        h('div', { class: 'power-version' }, `Version ${VERSION}`),
         h('button', { class: 'power-btn', title: 'Start' }, h('span', { class: 'power-led' }), 'Power on'),
         h('div', { class: 'power-hint' }, 'Opens with the demo song, "First Light". Press Space to play it.'),
       ),
