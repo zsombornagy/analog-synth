@@ -9,7 +9,7 @@
   .header {
     gap: 10px;
   }
-  .scope {
+  .scope-wrap .scope {
     width: 104px;
   }
   .pos {

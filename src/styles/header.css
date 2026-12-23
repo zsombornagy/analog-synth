@@ -156,7 +156,14 @@
 .scope-wrap {
   position: relative;
   margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
   filter: var(--cut-shadow);
+}
+.scope-wrap:hover {
+  transform: rotate(-1deg) scale(1.03);
 }
 .scope {
   display: block;

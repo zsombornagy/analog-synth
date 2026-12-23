@@ -14,7 +14,7 @@ Six synth voices with the character of classic analog polysynths, an analog drum
 
 1. Open it and click **Power on**. Browsers only allow sound after a click.
 2. Press **Space**. "First Light" plays.
-3. Press **F2** and turn some knobs while it plays. **F3** is the mixer, **F1** goes back to the tracker.
+3. Press **F2** and turn some knobs while it plays. **F3**, or a click on the green scope, is the mixer, **F1** goes back to the tracker.
 4. Play along on the computer keyboard: `Z` to `M` is one octave, `Q` to `U` the next. A MIDI keyboard works too.
 5. Click **Demos** for three more songs, or **New** to write your own.
 
@@ -67,7 +67,7 @@ Up to 16 tracks, 32 instruments and 256 rows per pattern, with block copy and pa
 
 Every instrument has pan, echo, reverb and a fader. The whole song shares a tape echo, a large hall and a master section, where **Age** plays the mix back off an old tape: wow, flutter, softer highs and a little hiss.
 
-![The mixer: a channel strip for each instrument above the song, tape echo, hall and master controls](docs/images/mixer.jpg)
+![The mixer: a big oscilloscope over a channel strip for each instrument, above the song, tape echo, hall and master controls](docs/images/mixer.jpg)
 
 ### Four songs to pick apart
 

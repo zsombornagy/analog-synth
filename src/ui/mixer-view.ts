@@ -5,15 +5,17 @@ import { store } from '../state/store';
 import { control, knob } from './controls';
 import { h, numberField, textField } from './dom';
 import { instrumentLook, tintClass } from './instrument-look';
+import { createBigScope } from './scope';
 
 const meter = () => h('div', { class: 'meter-fill' });
 const setMeter = (el: HTMLElement | undefined, level: number) => el && (el.style.height = `${Math.min(100, level * 100)}%`);
 
-/** A strip per instrument, then the song's settings and shared effects. */
+/** The scope, a strip per instrument, then the song's settings and shared effects. */
 export class MixerView {
   readonly el = h('div', { class: 'mixer-view' });
   private meters: HTMLElement[] = [];
   private readonly master = [meter(), meter()];
+  private readonly scope = createBigScope();
 
   constructor() {
     store.on('song', (scope) => scope === 'all' && this.render());
@@ -32,6 +34,7 @@ export class MixerView {
     const { instruments } = store.song;
     this.meters = instruments.map(meter);
     this.el.replaceChildren(
+      this.scope,
       h('div', { class: 'strips' }, ...instruments.map((inst, i) => strip(inst, i, this.meters[i]))),
       h('div', { class: 'fx-panel' }, songSection(), ...FX_SECTIONS.map(fxSection)),
     );

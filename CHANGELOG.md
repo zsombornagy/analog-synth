@@ -3,6 +3,12 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.8.0 — 2026-12-23
+
+- The song's title is a headline over the tracker. Click it to rename the song.
+- The mixer has a big oscilloscope across the top. Clicking the small one in
+  the top bar takes you there.
+
 ## 0.7.0 — 2026-12-23
 
 - "First Light" lost its rock beat. The kick lands with the tune, never the

@@ -6,7 +6,7 @@ import { openHelp } from './dialogs/help';
 import { openSongPicker } from './dialogs/song-picker';
 import { versionButton } from './dialogs/whats-new';
 import { ARROW_RIGHT, button, h, numberField } from './dom';
-import { createScope } from './scope';
+import { createScopeButton } from './scope';
 import { openSongFile, saveSongFile, shareLink } from './song-files';
 
 export function createHeader(): HTMLElement {
@@ -17,7 +17,7 @@ export function createHeader(): HTMLElement {
     ),
     transport(),
     tabs(),
-    createScope(),
+    createScopeButton(),
     h('div', { class: 'menu' },
       button('New', 'Start a new, empty song', newSong, 'btn wide-only'),
       button('Open', 'Open a song file', openSongFile),

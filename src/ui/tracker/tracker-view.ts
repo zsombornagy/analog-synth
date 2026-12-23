@@ -1,14 +1,20 @@
 import { EFFECTS } from '../../song/types';
 import { store } from '../../state/store';
-import { h } from '../dom';
+import { h, textField } from '../dom';
 import { Grid } from './grid';
 import { PatternBar } from './pattern-bar';
 
-/** The tracker page: the pattern bar, the grid, and a pull-out list of effect commands. */
+/** The tracker page: the song's title, the pattern bar, the grid, and a pull-out list of effect commands. */
 export class TrackerView {
+  private readonly title = textField('', (text) => store.change((s) => (s.title = text || 'Untitled')), {
+    class: 'song-headline',
+    maxLength: 60,
+    title: 'The song’s title. Click to change it.',
+    attrs: { 'aria-label': 'Song title' },
+  });
   private readonly bar = new PatternBar(() => this.el.classList.toggle('show-fx'));
   private readonly grid = new Grid();
-  readonly el = h('div', { class: 'tracker-view' }, this.bar.el, this.grid.el, effectList());
+  readonly el = h('div', { class: 'tracker-view' }, this.title, this.bar.el, this.grid.el, effectList());
 
   constructor() {
     store.on('view', () => this.build());
@@ -32,6 +38,8 @@ export class TrackerView {
 
   private build() {
     if (!this.visible) return;
+    // A playing song changes pattern by itself, which must not wipe a title being typed.
+    if (document.activeElement !== this.title) this.title.value = store.song.title;
     this.bar.render();
     this.grid.build();
   }

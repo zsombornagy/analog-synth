@@ -133,6 +133,43 @@ const checks = {
     await page.keyboard.press('F1');
   },
 
+  async 'opens the mixer and its big scope from the small one'(page) {
+    await page.click('.scope-wrap');
+    // Space still plays, and does not press the scope again.
+    await page.keyboard.press('Space');
+    const lit = () => page.locator('.big-scope canvas').evaluate((c) => {
+      const { data } = c.getContext('2d').getImageData(0, 0, c.width, c.height);
+      let bright = 0;
+      for (let i = 1; i < data.length; i += 4) if (data[i] > 180) bright++;
+      return bright;
+    });
+    await page.waitForFunction(() => parseInt(document.querySelector('.big-scope .voices').textContent) > 0);
+    await page.waitForTimeout(300);
+    assert.ok((await lit()) > 500, 'the big scope draws the sound');
+    await page.keyboard.press('Space');
+    await page.waitForFunction(() => !document.querySelector('.play.on'));
+    await page.keyboard.press('F1');
+  },
+
+  async 'shows the title over the tracker, and renames the song there'(page) {
+    const title = page.locator('.song-headline');
+    const before = await title.inputValue();
+    const notes = await page.locator('.grid-scroll').textContent();
+    await title.fill('');
+    await title.pressSequentially('Zebra Crossing');
+    // A song that plays on to its next pattern leaves the typing alone.
+    await page.locator('.order-slot').nth(1).dispatchEvent('click');
+    assert.equal(await title.inputValue(), 'Zebra Crossing');
+    await page.locator('.order-slot').first().dispatchEvent('click');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('F3');
+    assert.equal(await page.inputValue('.song-title'), 'Zebra Crossing');
+    await page.keyboard.press('F1');
+    assert.equal(await page.locator('.grid-scroll').textContent(), notes, 'typing a title wrote notes');
+    await page.keyboard.press('ControlOrMeta+z');
+    assert.equal(await title.inputValue(), before);
+  },
+
   async 'opens and closes every dialog'(page) {
     for (const name of ['.version', '.menu >> text=Demos', '.menu >> text=?', '.side-hint']) {
       await page.click(name);
@@ -253,11 +290,11 @@ const phoneChecks = {
   },
 
   async 'scrolls the pattern with a finger, and taps to place the cursor'(page) {
-    const [x, y] = await middle(page.locator('.row[data-r="12"] [data-t="1"]'));
+    const [x, y] = await middle(page.locator('.row[data-r="8"] [data-t="1"]'));
     await touch(page, [[[x, y]], ...[10, 30, 60, 90].map((d) => [[x - d, y]]), []]);
     await page.waitForFunction(() => document.querySelector('.grid-scroll').scrollLeft > 20);
     await touch(page, [[[x, y]], []]);
-    assert.equal(await page.locator('.cur-row').getAttribute('data-r'), '12');
+    assert.equal(await page.locator('.cur-row').getAttribute('data-r'), '8');
     assert.equal(await page.locator('.cell.sel').count(), 0);
   },
 };
