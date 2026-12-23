@@ -2,14 +2,29 @@
 
 import { parseNote } from '../../song/notes';
 import { emptyPattern, type Pattern, type Song } from '../../song/types';
-import { CYMBAL, HAT, KICK, SHAKER, SNARE, TOM_H, TOM_L, TOM_M, melody, off, put, type Phrase } from '../compose';
+import { CYMBAL, KICK, TOM_L, melody, off, put, type Phrase } from '../compose';
 import { instrument, suiteSong, T_PAD, T_BASS, T_PIANO, T_LEFT, T_REED, T_METAL, T_ARP, T_KIT, T_HITS, T_AIR, T_HUM, T_ORGAN, TRACKS, PAD, BASS, PIANO, REED, METAL, ARP, KIT, SCRAP, HUM, AIR, ORGAN } from './band';
+import { debris, skip, stutter, tear } from './glitch';
 import { WALK, motif, chords, drift, clear, sweep, human, type Four } from './technique';
 
 // Brass takes the reed's place in the band.
 const BRASS = REED;
 const T_BRASS = T_REED;
 const T_BRASS_LOW = T_ORGAN; // Shared with the organ, two tracks.
+const T_GLITCH = 15;
+const TORN = 11;
+
+/** Where the kick lands in two bars, where it comes late, and where everything gets stuck and for how long. */
+const STUMBLES = [
+  { kicks: [0, 6, 16, 24], late: 13, stuck: 9, long: 3 },
+  { kicks: [0, 6, 19], late: 21, stuck: 27, long: 2 },
+  { kicks: [0, 16, 22], late: 11, stuck: 17, long: 4 },
+  { kicks: [0, 3, 14, 20], late: 23, stuck: 7, long: 3 },
+  { kicks: [2, 6, 17], late: 9, stuck: 20, long: 5 },
+];
+
+/** The drums and the noise, as the glitch helpers want them. */
+const BROKEN = { kit: KIT, kitTrack: T_KIT, hitsTrack: T_HITS, noise: TORN, noiseTrack: T_GLITCH };
 
 /** Dm, Bb, F, C: each one opens a little wider. */
 const DAYLIGHT = [
@@ -40,7 +55,7 @@ const HOME = CALLS[0];
 const shift = (notes: Four, octaves: number) => notes.map((n) => n.slice(0, -1) + (Number(n.at(-1)) + octaves)) as Four;
 
 export function firstLight(): Song {
-  const names = [...TRACKS, 'Organ 1', 'Organ 2'];
+  const names = [...TRACKS, 'Organ 1', 'Organ 2', 'Glitch'];
   names[T_BRASS] = 'Brass';
   const pat = (name: string) => emptyPattern(names.length, 128, name);
 
@@ -59,23 +74,22 @@ export function firstLight(): Song {
         }
       }
     });
-  const beat = (p: Pattern, vol: number, from = 0, to = 8) => {
-    for (let bar = from; bar < to; bar++) {
-      const r = bar * 16;
-      put(p, r, T_KIT, KICK, KIT, vol);
-      put(p, r + 6, T_KIT, KICK, KIT, vol - 0x1a);
-      put(p, r + 10, T_KIT, KICK, KIT, vol - 0x10);
-      for (const at of [4, 12]) put(p, r + at, T_KIT, SNARE - 12, KIT, vol - 6);
-      if (bar % 2) put(p, r + 15, T_KIT, TOM_L - 12, KIT, vol - 0x24);
-      for (let i = 0; i < 16; i += 2) if (p.cells[r + i][T_HITS].note < 0) put(p, r + i, T_HITS, i % 4 ? HAT : SHAKER, KIT, i % 4 ? 0x48 : 0x34);
-    }
-  };
-  /** Toms falling into the next downbeat. */
-  const fall = (p: Pattern, at: number, vol: number) =>
-    [TOM_H, TOM_H, TOM_M, TOM_M, TOM_L, TOM_M, TOM_L, TOM_L].forEach((n, i) => put(p, at + i, T_KIT, n - (i > 5 ? 12 : 0), KIT, vol + i * 4));
   const crash = (p: Pattern, row: number, vol: number) => {
     put(p, row, T_HITS, CYMBAL, KIT, vol);
     put(p, row, T_LEFT, 'D-3', SCRAP, vol - 0x10);
+  };
+
+  /** No beat: the kick lands with some of the tune's notes, never the same ones twice running, and the rest is damaged. */
+  const broken = (p: Pattern, vol: number, seed: number, { from = 0, density = 0.5 } = {}) => {
+    for (let i = from; i < 4; i++) {
+      const at = i * 32;
+      const { kicks, late, stuck, long } = STUMBLES[(i + seed) % STUMBLES.length];
+      kicks.forEach((row, k) => put(p, at + row, T_KIT, KICK, KIT, vol - (k ? 0x0a : 0)));
+      put(p, at + late, T_KIT, KICK, KIT, vol - 0x1a, 'D', 3);
+      stutter(p, BROKEN, at + stuck, long, vol - 0x14, i % 2 ? 'rise' : 'fall');
+      skip(p, T_ARP, at + stuck, long);
+    }
+    debris(p, BROKEN, { from: from * 32, to: 120, vol, density, seed });
   };
 
   // The whole band at once, on the first row. The first two calls are played as blows, with the band
@@ -100,15 +114,19 @@ export function firstLight(): Song {
       put(flare, half + at, T_BASS, root, BASS, 0x78 - i * 4);
       if (i) put(flare, half + at, T_HITS, TOM_L - 12, KIT, 0x70);
     });
-    for (const at of [12, 20]) put(flare, half + at, T_KIT, SNARE, KIT, 0x64);
   }
+  // What breaks off between the blows.
+  stutter(flare, BROKEN, 10, 3, 0x58, 'fall');
+  stutter(flare, BROKEN, 27, 3, 0x5c, 'rise');
+  stutter(flare, BROKEN, 43, 3, 0x5c, 'fall');
+  debris(flare, BROKEN, { from: 2, to: 56, vol: 0x54, density: 0.35, seed: 17 });
   drift(flare, DAYLIGHT_ARP, { every: 1, inst: ARP, track: T_ARP, vol: 0x48, from: 8 });
   put(flare, 0, T_ARP, null, ARP, -1, 'C', 0x60);
-  fall(flare, 56, 0x58);
+  tear(flare, BROKEN, 56, 0x5c);
   crash(flare, 64, 0x64);
   drive(flare, 0x6c, 2);
-  beat(flare, 0x70, 4);
-  fall(flare, 120, 0x58);
+  broken(flare, 0x74, 29, { from: 2 });
+  tear(flare, BROKEN, 120, 0x5c);
 
   // The tune: metal carries it, and brass answers in the gaps.
   const TUNE: Phrase = [
@@ -121,19 +139,20 @@ export function firstLight(): Song {
     [22, 'A-3', 4], [26, 'C-4', 6], [54, 'A#3', 4], [58, 'D-4', 6],
     [86, 'C-4', 4], [90, 'F-4', 6], [112, 'G-3', 4], [116, 'C-4', 4], [120, 'E-4', 8],
   ];
-  const run = (name: string, vol: number) => {
+  const run = (name: string, vol: number, seed: number, density: number) => {
     const p = pat(name);
     crash(p, 0, vol);
     chords(p, DAYLIGHT, 32, PAD, T_PAD, 0x5c);
     organ(p, 0x50);
     drive(p, vol);
-    beat(p, vol);
     drift(p, DAYLIGHT_ARP, { every: 1, inst: ARP, track: T_ARP, vol: 0x44 });
-    fall(p, 120, 0x50);
+    broken(p, vol + 4, seed, { density });
+    tear(p, BROKEN, 120, 0x58);
     return p;
   };
-  const daybreak = run('Daybreak', 0x6c);
-  sweep(daybreak, T_HUM, PAD, [0x88, 0x8c, 0x90, 0x94]);
+  const daybreak = run('Daybreak', 0x6c, 101, 0.5);
+  put(daybreak, 0, T_HUM, 'D-2', HUM, 0x60);
+  sweep(daybreak, T_PAD, PAD, [0x88, 0x8c, 0x90, 0x94]);
   sweep(daybreak, T_AIR, ARP, [0x80, 0x84, 0x88, 0x8c, 0x90, 0x94, 0x98, 0x9c]);
   melody(daybreak, TUNE, METAL, T_METAL, 0x60);
   melody(daybreak, ANSWER, BRASS, T_BRASS, 0x60);
@@ -152,6 +171,7 @@ export function firstLight(): Song {
   ROOTS.forEach((n, i) => put(still, i * 32, T_LEFT, parseNote(n) + 12, PIANO, 0x44));
   drift(still, DAYLIGHT_ARP, { every: 2, inst: ARP, track: T_ARP, vol: 0x38, from: 64, rest: [4] });
   put(still, 64, T_ARP, null, ARP, -1, 'C', 0x58);
+  debris(still, BROKEN, { from: 20, to: 128, vol: 0x30, density: 0.08, seed: 9 });
   put(still, 40, T_HITS, 'D-4', SCRAP, 0x30);
   put(still, 104, T_HITS, 'G-3', SCRAP, 0x34);
 
@@ -169,17 +189,16 @@ export function firstLight(): Song {
   motif(rising, 32, HOME, WALK, BRASS, T_BRASS, 0x5c);
   motif(rising, 64, CALLS[1], WALK, BRASS, T_BRASS, 0x64);
   melody(rising, [[96, 'G-4', 8], [104, 'A-4', 8], [112, 'C-5', 16]], BRASS, T_BRASS, 0x6c);
-  for (let bar = 0; bar < 7; bar++) {
-    put(rising, bar * 16, T_KIT, KICK, KIT, 0x58 + bar * 4);
-    put(rising, bar * 16 + 3, T_KIT, KICK, KIT, 0x3c + bar * 4);
-    if (bar > 1) put(rising, bar * 16 + 8, T_KIT, TOM_L - 12, KIT, 0x44 + bar * 4);
-    if (bar > 3) put(rising, bar * 16 + 12, T_KIT, TOM_M - 12, KIT, 0x3c + bar * 4);
+  for (let i = 0; i < 4; i++) {
+    WALK.slice(0, i + 1).forEach(([row]) => put(rising, i * 32 + row, T_KIT, KICK, KIT, 0x54 + i * 7));
+    if (i) stutter(rising, BROKEN, i * 32 + [0, 28, 11, 9][i], i + 1, 0x3c + i * 8, 'rise');
   }
-  for (let i = 0; i < 8; i++) put(rising, 112 + i, T_KIT, SNARE - 12, KIT, 0x34 + i * 5);
-  fall(rising, 120, 0x5c);
+  debris(rising, BROKEN, { from: 16, to: 112, vol: 0x50, density: 0.15, until: 0.75, seed: 77 });
+  tear(rising, BROKEN, 112, 0x48);
+  tear(rising, BROKEN, 120, 0x60);
 
   // All four calls again, over the full band, with the tune on top.
-  const sun = run('Full Sun', 0x74);
+  const sun = run('Full Sun', 0x74, 1348, 0.75);
   sweep(sun, T_HUM, PAD, [0x94, 0x98, 0xa0, 0xa8]);
   sweep(sun, T_AIR, ARP, [0x90, 0x94, 0x98, 0x9c, 0xa0, 0xa0, 0xa4, 0xa8]);
   crash(sun, 64, 0x60);
@@ -204,15 +223,16 @@ export function firstLight(): Song {
   put(after, 32, T_ARP, null, ARP, -1, 'C', 0x60);
   motif(after, 4, HOME, WALK, PIANO, T_PIANO, 0x60);
   melody(after, [[68, 'A-3', 8], [76, 'E-4', 14], [90, 'D-4', 30]], PIANO, T_PIANO, 0x50);
+  debris(after, BROKEN, { from: 1, to: 96, vol: 0x48, density: 0.45, until: 0, seed: 63 });
   put(after, 64, T_LEFT, 'D-2', PIANO, 0x40);
   put(after, 64, T_AIR, 'C-4', AIR, 0x3c);
   for (let t = 0; t < 3; t++) off(after, 104, T_PAD + t);
   off(after, 108, T_HUM);
   off(after, 112, T_AIR);
 
-  clear(daybreak, T_PIANO, T_LEFT);
+  clear(daybreak, T_PIANO, T_LEFT, T_BRASS);
   clear(still, T_BASS, T_ARP, T_BRASS, T_METAL, T_ORGAN, T_ORGAN + 1);
-  clear(rising, T_PIANO, T_LEFT, T_HUM, T_AIR);
+  clear(rising, T_GLITCH, T_PIANO, T_LEFT, T_HUM, T_AIR);
   clear(after, T_BRASS, T_METAL, T_ORGAN, T_ORGAN + 1);
   const patterns = [flare, daybreak, still, rising, sun, after];
   human(patterns, [T_PIANO, T_LEFT, T_HITS], 5);
@@ -227,11 +247,13 @@ export function firstLight(): Song {
       instrument('Rain City Brass', 0.5, { pan: 0.08 }, { cutoff: 520, filterEnv: 0.4, chorus: 2, chorusMix: 0.45 }),
       instrument('Bowed Metal', 0.54, { pan: 0.2 }, { xmod: 0.22, aA: 0.3 }),
       instrument('Clockwork', 0.72, { pan: -0.25 }),
-      instrument('Tunnel Kit', 0.66),
+      // Driven and opened up, so the stutters tear.
+      instrument('Tunnel Kit', 0.66, {}, { drumDrive: 0.6, drumTone: 0.42, hatLevel: 0.5, snareSnappy: 0.8, kickDecay: 0.4 }),
       instrument('Scrap Metal', 0.7, { pan: 0.35 }),
       instrument('Arc Drone', 0.34, {}, { cutoff: 260 }),
-      instrument('Radio Static', 0.49),
+      instrument('Radio Static', 0.31),
       instrument('Rust Reed', 0.44, { pan: 0.15 }),
+      instrument('Torn Signal', 0.95),
     ],
     patterns,
     [0, 1, 2, 3, 4, 5],

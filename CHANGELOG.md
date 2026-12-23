@@ -3,6 +3,18 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.7.0 — 2026-12-23
+
+- "First Light" lost its rock beat. The kick lands with the tune, never the
+  same way twice running, and between the hits the drums stutter, noise tears
+  and the arpeggio skips like a scratched disc.
+- A new preset for that noise: **Torn Signal**.
+- **Radio Static** is quieter in every song, and stays out of the fight in
+  "Something Moves".
+- Every pattern in the songs now starts its own drones and static, so a song
+  sounds right from whichever pattern you start it. Two organ notes no longer
+  hang on through "Walking Home" in "Leave a Light On".
+
 ## 0.6.2 — 2026-12-23
 
 - The yellow line steps from row to row again, on the row that is playing.

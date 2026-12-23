@@ -55,7 +55,7 @@ export function nightBus(): Song {
 }
 ```
 
-Add it to the list in [`songs/index.ts`](../src/songs/index.ts) and it appears under **Demos**. The [suite](../src/songs/suite) shows how to go further: [`technique.ts`](../src/songs/suite/technique.ts) has the motif, drifting arpeggios, and small human errors.
+Add it to the list in [`songs/index.ts`](../src/songs/index.ts) and it appears under **Demos**. The [suite](../src/songs/suite) shows how to go further: [`technique.ts`](../src/songs/suite/technique.ts) has the motif, drifting arpeggios, and small human errors. [`glitch.ts`](../src/songs/suite/glitch.ts) has the stutters and torn noise of *First Light*.
 
 ## An effect command
 

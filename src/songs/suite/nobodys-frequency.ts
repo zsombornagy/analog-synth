@@ -46,7 +46,8 @@ export function nobodysFrequency(): Song {
 
   const walk = pat('Walking');
   chords(walk, LONELY, 32, PAD, T_PAD, 0x54);
-  sweep(walk, T_HUM, PAD, [0x68, 0x74, 0x80, 0x78]);
+  put(walk, 0, T_HUM, 'D-2', HUM, 0x50);
+  sweep(walk, T_PAD, PAD, [0x68, 0x74, 0x80, 0x78]);
   bass(walk, 0x54);
   motif(walk, 4, ['A-3', 'E-4', 'D-4', 'G-3'], WALK, PIANO, T_PIANO, 0x5c);
   put(walk, 52, T_PIANO, 'F-4', PIANO, 0x3c);
@@ -60,6 +61,7 @@ export function nobodysFrequency(): Song {
 
   // Old machines, still running.
   const machines = pat('Machines');
+  put(machines, 0, T_HUM, 'D-2', HUM, 0x50);
   chords(machines, LONELY, 32, PAD, T_PAD, 0x50);
   bass(machines, 0x5c);
   drift(machines, LONELY_ARP, { every: 2, inst: ARP, track: T_ARP, vol: 0x48 });
@@ -85,7 +87,8 @@ export function nobodysFrequency(): Song {
 
   const distance = pat('Distance');
   chords(distance, LONELY, 32, PAD, T_PAD, 0x58);
-  sweep(distance, T_HUM, PAD, [0x84, 0x88, 0x90, 0x84]);
+  put(distance, 0, T_HUM, 'D-2', HUM, 0x50);
+  sweep(distance, T_PAD, PAD, [0x84, 0x88, 0x90, 0x84]);
   bass(distance, 0x64, true);
   drift(distance, LONELY_ARP, { every: 1, inst: ARP, track: T_ARP, vol: 0x40, rest: [3] });
   sweep(distance, T_AIR, ARP, [0x74, 0x78, 0x80, 0x84, 0x88, 0x8c, 0x84, 0x7c]);
@@ -101,7 +104,8 @@ export function nobodysFrequency(): Song {
   // The motif gets an answer, but only its own echo a bar later.
   const answer = pat('Echo');
   chords(answer, LONELY, 32, PAD, T_PAD, 0x58);
-  sweep(answer, T_HUM, PAD, [0x84, 0x7c, 0x74, 0x68]);
+  put(answer, 0, T_HUM, 'D-2', HUM, 0x50);
+  sweep(answer, T_PAD, PAD, [0x84, 0x7c, 0x74, 0x68]);
   bass(answer, 0x5c, true);
   drift(answer, LONELY_ARP, { every: 1, inst: ARP, track: T_ARP, vol: 0x3a, rest: [1, 3] });
   sweep(answer, T_AIR, ARP, [0x80, 0x78, 0x70, 0x68, 0x60, 0x58, 0x50, 0x48]);
@@ -140,7 +144,7 @@ export function nobodysFrequency(): Song {
       instrument('Tunnel Kit', 0.6),
       instrument('Scrap Metal', 0.75, { pan: 0.35 }),
       instrument('Arc Drone', 0.36, {}, { cutoff: 260 }),
-      instrument('Radio Static', 0.54),
+      instrument('Radio Static', 0.34),
     ],
     patterns,
     [0, 1, 2, 3, 4, 5],

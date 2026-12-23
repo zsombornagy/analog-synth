@@ -46,10 +46,11 @@ export function somethingMoves(): Song {
 
   const closer = pat('Closer');
   put(closer, 0, T_HUM, 'D-2', HUM, 0x50);
+  put(closer, 0, T_AIR, 'C-4', AIR, 0x48);
   chords(closer, [['D-3', 'A-3'], ['D#3', 'A#3'], ['D-3', 'A-3'], ['D#3', 'A#3']], 32, PAD, T_PAD, 0x54);
   pulse(closer, 0, 128, 0x38, 0x64);
   drift(closer, [THREAT_ARP[0], THREAT_ARP[1], THREAT_ARP[2], THREAT_ARP[1]], { every: 1, inst: ARP, track: T_ARP, vol: 0x3c, rest: [1], from: 32 });
-  sweep(closer, T_AIR, ARP, [0x40, 0x48, 0x50, 0x58, 0x64, 0x70, 0x7c, 0x88]);
+  sweep(closer, T_ARP, ARP, [0x40, 0x48, 0x50, 0x58, 0x64, 0x70, 0x7c, 0x88]);
   motif(closer, 16, ['A-2', 'D#3', 'D-3', 'G-2'], WALK, PIANO, T_PIANO, 0x60);
   motif(closer, 80, ['A-2', 'D#3', 'D-3', 'G-2'], WALK, PIANO, T_PIANO, 0x6c);
   motif(closer, 80, ['A-3', 'D#4', 'D-4', 'G-3'], WALK, REED, T_REED, 0x54);
@@ -77,7 +78,10 @@ export function somethingMoves(): Song {
       else put(p, r + 6, T_KIT, KICK, KIT, o.drums - 0x20);
     }
     drift(p, THREAT_ARP, { every: 1, inst: ARP, track: T_ARP, vol: 0x44 });
-    sweep(p, T_AIR, ARP, [0x80, 0x88, 0x84, 0x90]);
+    // No room for static in here.
+    off(p, 0, T_AIR);
+    put(p, 0, T_HUM, 'D-2', HUM, 0x54);
+    sweep(p, T_ARP, ARP, [0x80, 0x88, 0x84, 0x90]);
     if (o.motif) {
       motif(p, 0, ['A-3', 'D#4', 'D-4', 'G-3'], RUN, REED, T_REED, 0x70);
       motif(p, 32, ['A-3', 'E-4', 'D-4', 'G-3'], RUN, REED, T_REED, 0x70);
@@ -98,6 +102,7 @@ export function somethingMoves(): Song {
   // Behind cover: nearly everything stops, and the motif is itself for a moment.
   const cover = pat('Cover', 64);
   put(cover, 0, T_HUM, 'D-2', HUM, 0x64);
+  put(cover, 0, T_AIR, 'C-4', AIR, 0x44);
   chords(cover, [['D-3', 'A-3', 'E-4'], ['D#3', 'A#3', 'G-4']], 32, PAD, T_PAD, 0x48);
   motif(cover, 4, ['A-3', 'E-4', 'D-4', 'G-3'], WALK, PIANO, T_PIANO, 0x60);
   for (let r = 0; r < 64; r += 16) {
@@ -106,7 +111,7 @@ export function somethingMoves(): Song {
   }
   pulse(cover, 32, 64, 0x30, 0x68);
   drift(cover, [THREAT_ARP[0], THREAT_ARP[1]], { every: 1, inst: ARP, track: T_ARP, vol: 0x3c, from: 32 });
-  sweep(cover, T_AIR, ARP, [0x40, 0x40, 0x58, 0x74]);
+  sweep(cover, T_ARP, ARP, [0x40, 0x40, 0x58, 0x74]);
   [58, 60, 61, 62, 63].forEach((r, i) => put(cover, r, T_KIT, TOM_L - 12, KIT, 0x44 + i * 8));
   ticks(cover, T_KIT, KIT, 0.08, 0.3, 0x34, 77);
 
@@ -142,7 +147,7 @@ export function somethingMoves(): Song {
       instrument('Tunnel Kit', 0.66),
       instrument('Scrap Metal', 0.78, { pan: 0.35 }),
       instrument('Arc Drone', 0.42, {}, { cutoff: 240 }),
-      instrument('Radio Static', 0.51),
+      instrument('Radio Static', 0.32),
     ],
     patterns,
     [0, 1, 2, 3, 4, 3, 5, 6],

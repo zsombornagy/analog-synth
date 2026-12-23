@@ -145,6 +145,8 @@ export function leaveALightOn(): Song {
 
   clear(table, T_ARP, T_REED, T_METAL, T_BASS);
   clear(window, T_AIR, T_LEFT);
+  clear(home, T_ORGAN, T_ORGAN + 1);
+  clear(lit, T_REED);
   clear(left, T_ARP, T_REED, T_METAL);
   const patterns = [table, window, home, lit, lit2, left];
   human(patterns, [T_PIANO, T_LEFT, T_REED], 41);
@@ -161,7 +163,7 @@ export function leaveALightOn(): Song {
       instrument('Tunnel Kit', 0.6),
       instrument('Scrap Metal', 0.66, { pan: 0.35 }),
       instrument('Arc Drone', 0.3, {}, { cutoff: 260 }),
-      instrument('Radio Static', 0.49),
+      instrument('Radio Static', 0.31),
       instrument('Rust Reed', 0.44, { pan: 0.15 }),
     ],
     patterns,

@@ -70,6 +70,24 @@ describe('songs', () => {
     expect(line(3, 'Left On', 'Piano').slice(0, 4)).toEqual([A, E, D, B]);
   });
 
+  it.each(SONGS)('every pattern of "$title" starts the sounds it holds, so the song can start anywhere', ({ make }) => {
+    const s = make();
+    const sustains = (inst: number) => s.instruments[inst].kind === 'synth' && s.instruments[inst].patch.aS > 0.2;
+    const held = s.tracks.map(() => -1);
+    const hanging: string[] = [];
+    // Twice round, since the song loops.
+    for (const p of [...s.order, ...s.order].map((i) => s.patterns[i])) {
+      held.forEach((inst, t) => {
+        if (inst >= 0 && sustains(inst) && p.cells[0][t].note === EMPTY) hanging.push(`${p.name}: ${s.tracks[t].name}`);
+      });
+      for (const row of p.cells) row.forEach((c, t) => {
+        if (c.note >= 0) held[t] = c.inst;
+        else if (c.note === NOTE_OFF || (c.fx === 'K' && c.param === 0)) held[t] = -1;
+      });
+    }
+    expect([...new Set(hanging)]).toEqual([]);
+  });
+
   it('repairs a damaged song file instead of failing', () => {
     const s = JSON.parse(JSON.stringify(SONGS[0].make()));
     s.patterns[0].cells[0][0] = { note: 'loud', inst: 99, vol: 900, fx: 'Z', param: -4 };
