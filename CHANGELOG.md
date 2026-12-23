@@ -3,6 +3,13 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.4.0 — 2026-12-23
+
+- A new look, cut and pasted from an 80s computer music magazine. The opening
+  screen is the front cover, the tracker is a program listing on green-striped
+  printer paper, and the panels are coupons with dashed lines to cut along.
+- The photos are real pictures of 3D models, printed in four inks with dots.
+
 ## 0.3.1 — 2026-12-23
 
 - The mixer's faders are no longer cut off at the bottom, and their tracks

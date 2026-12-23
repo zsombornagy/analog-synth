@@ -25,8 +25,9 @@ export class Grid {
     const { lpb } = song;
     this.heads.replaceChildren(h('span', { class: 'rn' }), ...song.tracks.map(createTrackHead));
     this.rows = pattern.cells.map((_, r) => {
-      const accent = r % (lpb * 4) === 0 ? ' bar' : r % lpb === 0 ? ' beat' : '';
-      return h('div', { class: `row${accent}`, dataset: { r: String(r) }, innerHTML: this.rowHtml(r) });
+      const bar = r % (lpb * 4) === 0 ? ' bar' : '';
+      const alt = Math.floor(r / lpb) % 2 === 0 ? ' alt' : '';
+      return h('div', { class: `row${bar}${alt}`, dataset: { r: String(r) }, innerHTML: this.rowHtml(r) });
     });
     this.body.replaceChildren(...this.rows);
     this.playRow = -1;

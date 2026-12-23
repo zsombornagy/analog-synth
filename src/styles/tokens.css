@@ -1,23 +1,33 @@
+/* The look of an 80s computer music magazine: four inks on cheap paper, cut up and pasted down. */
 :root {
-  --bg: #14110e;
-  --bg2: #1b1713;
-  --bg3: #231e19;
-  --line: #3a3129;
-  --line2: #4b4036;
-  --text: #ecdfc6;
-  --dim: #8f806b;
-  --faint: #5d5246;
-  --amber: #ffb454;
-  --orange: #ec7a3c;
-  --teal: #5fb8aa;
-  --red: #e0462f;
-  --model: var(--amber);
+  --paper: #faf6e9;
+  --paper-2: #ece5d0;
+  --ink: #18151a;
+  --grey: #6b6459;
+  --hair: #b9b09c;
+  --red: #e0201b;
+  --yellow: #ffd600;
+  --cyan: #0092c8;
+  --pink: #e41c64;
+  --green: #00794a;
+  --marker: #fff14a;
+  --model: var(--red);
+
+  --head: 'Bowlby One', 'Arial Black', sans-serif;
+  --serif: 'Besley', 'Rockwell', Georgia, serif;
   --ui: 'Barlow Condensed', 'Avenir Next Condensed', 'Arial Narrow', sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
+  /* Outlines left by scissors: nearly straight, never quite. */
+  --snip-a: polygon(0 4%, 38% 0, 100% 3%, 99% 96%, 55% 100%, 1% 97%);
+  --snip-b: polygon(1% 0, 62% 3%, 100% 0, 100% 97%, 40% 100%, 0 95%);
+  --snip-c: polygon(0 0, 100% 5%, 99% 100%, 30% 96%, 1% 100%);
+  --cut-shadow: drop-shadow(1px 2px 0 rgba(24, 21, 26, 0.28));
+  --dots: url('../assets/print/dots.webp');
+
   /* Read by ui/scope.ts, which draws on a canvas. */
-  --scope-fade: rgba(16, 13, 10, 0.55);
-  --scope-trace: #ffb454;
-  --scope-glow: #ff8a2a;
-  color-scheme: dark;
+  --scope-fade: rgba(10, 20, 15, 0.5);
+  --scope-trace: #6dff9a;
+  --scope-glow: #2be06a;
+  color-scheme: light;
 }

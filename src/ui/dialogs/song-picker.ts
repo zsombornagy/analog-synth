@@ -1,3 +1,4 @@
+import cassette from '../../assets/print/cassette.webp';
 import { songSeconds } from '../../song/song';
 import { SONGS } from '../../songs';
 import { store } from '../../state/store';
@@ -19,5 +20,5 @@ export function openSongPicker() {
       h('span', { class: 'demo-mood' }, mood),
     );
   });
-  const close = openDialog('demos', 'Built-in songs', [h('div', { class: 'demo-list' }, ...cards)]);
+  const close = openDialog('demos', 'On the tape', [h('img', { class: 'tape', src: cassette, alt: '' }), h('div', { class: 'demo-list' }, ...cards)]);
 }

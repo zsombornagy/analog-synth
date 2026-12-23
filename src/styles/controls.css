@@ -1,74 +1,64 @@
 .knob {
-  width: 62px;
+  width: 64px;
   display: flex;
   flex-direction: column;
   align-items: center;
   cursor: ns-resize;
   user-select: none;
   touch-action: none;
-  outline: none;
   position: relative;
 }
+/* The knob is a photo; the arc and pointer are drawn over it. */
 .knob svg {
-  width: 46px;
-  height: 46px;
+  width: 50px;
+  height: 50px;
   overflow: visible;
+  background: url('../assets/print/panel-knob.webp') center / 72% no-repeat;
 }
 .knob-sm svg {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
 }
 .knob-sm {
-  width: 52px;
+  width: 54px;
 }
-.k-track {
-  fill: none;
-  stroke: #3a3129;
-  stroke-width: 3;
-  stroke-linecap: round;
-}
+.k-track,
 .k-arc {
   fill: none;
+  stroke-width: 3.4;
+}
+.k-track {
+  stroke: #d6cdb8;
+}
+.k-arc {
   stroke: var(--model);
-  stroke-width: 3;
-  stroke-linecap: round;
-  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--model) 60%, transparent));
 }
 .k-cap {
-  fill: #2f2822;
-  stroke: #0e0b09;
-  stroke-width: 1.5;
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6));
-}
-.knob:hover .k-cap,
-.knob:focus .k-cap {
-  fill: #3a3129;
+  fill: none;
 }
 .k-ptr {
-  stroke: #f3e6cc;
-  stroke-width: 2.4;
-  stroke-linecap: round;
+  stroke: #fff;
+  stroke-width: 3.2;
 }
 .k-label {
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #c9b99f;
-  margin-top: 2px;
-  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 1px;
+  line-height: 1.15;
   white-space: nowrap;
 }
 .k-value {
-  font-family: var(--mono);
-  font-size: 10.5px;
-  color: var(--dim);
+  font: 11px/14px var(--mono);
+  color: var(--grey);
   height: 14px;
+  padding: 0 3px;
   white-space: nowrap;
 }
 .knob.active .k-value,
 .knob:hover .k-value,
 .knob:focus .k-value {
-  color: var(--amber);
+  color: var(--ink);
+  background: var(--marker);
 }
 
 .switch {
@@ -83,38 +73,27 @@
 }
 .sw-row {
   display: flex;
-  gap: 2px;
-  margin-top: 6px;
+  margin-top: 9px;
+  border: 1.5px solid var(--ink);
 }
 .sw-btn {
-  min-width: 30px;
-  padding: 5px 5px 4px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  background: linear-gradient(#3a322b, #2a241f);
-  border: 1px solid #0e0b09;
-  border-bottom-width: 3px;
-  border-radius: 3px;
+  min-width: 29px;
+  padding: 6px 6px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.1;
+  background: #fff;
+  border: 0;
+  border-left: 1.5px solid var(--ink);
   cursor: pointer;
-  color: #cbbba2;
-  position: relative;
 }
-.sw-btn::before {
-  content: '';
-  display: block;
-  width: 6px;
-  height: 6px;
-  margin: 0 auto 3px;
-  border-radius: 50%;
-  background: #3b2116;
+.sw-btn:first-child {
+  border-left: 0;
 }
-.sw-btn.on::before {
-  background: var(--model);
-  box-shadow: 0 0 6px var(--model);
+.sw-btn:hover {
+  background: var(--marker);
 }
 .sw-btn.on {
-  color: #fff3dc;
-  transform: translateY(1px);
-  border-bottom-width: 2px;
+  background: var(--ink);
+  color: #fff;
 }

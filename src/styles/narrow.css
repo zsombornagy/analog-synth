@@ -1,19 +1,31 @@
 /* Smaller windows. Loaded last, so that it can override every other file. */
-@media (max-width: 1140px) {
+@media (max-width: 1320px) {
+  .main::after {
+    display: none;
+  }
+  .model-blurb {
+    padding-right: 0;
+  }
   .header {
     gap: 10px;
+  }
+  .scope {
+    width: 104px;
   }
   .pos {
     display: none;
   }
-  .menu {
-    max-width: 200px;
+}
+
+@media (max-width: 1140px) {
+  .scope-wrap {
+    display: none;
   }
-  .scope {
-    width: 160px;
+  .menu {
+    margin-left: auto;
   }
   .body {
-    grid-template-columns: 200px 1fr;
+    grid-template-columns: 210px 1fr;
   }
   .models {
     grid-template-columns: repeat(3, 1fr);

@@ -1,142 +1,153 @@
+/* A page of cut-out coupons, one for each part of the instrument. */
 .synth-view {
   height: 100%;
   overflow: auto;
-  display: grid;
-  grid-template-columns: 26px minmax(0, 1fr) 26px;
-  padding: 16px;
-  background: radial-gradient(ellipse at top, #1d1813, var(--bg));
-}
-.cheek {
-  border-radius: 6px;
-  background: repeating-linear-gradient(176deg, rgba(0, 0, 0, 0) 0 7px, rgba(0, 0, 0, 0.13) 7px 9px, rgba(255, 220, 180, 0.03) 9px 13px),
-    linear-gradient(90deg, #4a2a14, #6b3f1f 40%, #50301a);
-  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.5);
+  padding: 14px 18px 24px;
 }
 .panel {
-  background: linear-gradient(180deg, #2a241f, #1d1915);
-  border-top: 5px solid var(--model);
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  position: relative;
   min-width: 0;
-  align-self: start;
 }
 .panel-head {
+  position: relative;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
-  padding: 12px 18px;
-  border-bottom: 1px solid #120f0c;
-  background: linear-gradient(#25201b, #201b17);
+  gap: 10px 12px;
+  min-height: 176px;
+  align-content: flex-end;
+  padding: 0 0 14px 322px;
+}
+/* The photo hangs over the edge of the page below it. */
+.panel-photo {
+  position: absolute;
+  left: -14px;
+  bottom: -18px;
+  width: 318px;
+  z-index: 2;
+  pointer-events: none;
+  filter: var(--cut-shadow);
+  transform: rotate(-4deg);
+}
+.panel.drums .panel-photo {
+  width: 290px;
+  transform: rotate(3deg);
 }
 .brand {
+  flex-basis: 100%;
   display: flex;
-  flex-direction: column;
-  line-height: 1;
-}
-.brand-name {
-  font-weight: 700;
-  letter-spacing: 0.3em;
-  font-size: 13px;
-  color: var(--model);
+  align-items: baseline;
+  gap: 14px;
 }
 .brand-model {
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  font-size: 22px;
-  color: #f3e6cc;
+  font: 42px/0.95 var(--head);
+  letter-spacing: -0.02em;
+  text-shadow: 3px 2.5px 0 #fff;
+}
+.model-blurb {
+  order: -1;
+  flex-basis: 100%;
+  padding-right: 230px;
+  font: italic 500 17px/1.25 var(--serif);
+}
+.brand {
+  order: -2;
 }
 .inst-num {
-  font-family: var(--mono);
-  color: var(--dim);
-  margin-left: 10px;
+  font: 600 18px var(--mono);
 }
-.inst-name {
-  font-size: 18px !important;
-  width: 210px;
-  background: #120f0c !important;
+input.inst-name {
+  font-size: 19px;
+  font-weight: 600;
+  width: 200px;
 }
 .preset-nav {
   display: flex;
   align-items: center;
   gap: 4px;
-  margin-left: auto;
 }
 .preset-select {
-  width: 170px;
-}
-.model-blurb {
-  flex-basis: 100%;
-  color: var(--dim);
-  font-size: 14px;
-  letter-spacing: 0.03em;
+  width: 160px;
+  height: 28px;
+  font-weight: 600;
 }
 
 .panel-body {
   display: flex;
   flex-wrap: wrap;
-  gap: 1px;
-  background: #13100d;
-  padding: 1px;
+  background: var(--paper);
+  padding: 8px;
+  clip-path: polygon(0 0.3%, 35% 0, 100% 0.5%, 99.7% 99.6%, 60% 100%, 0.3% 99.5%);
 }
 .models {
   flex-basis: 100%;
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: 6px;
-  padding: 12px;
-  background: #221d18;
+  gap: 8px;
+  padding: 14px 8px 12px;
 }
 .model-btn {
-  --c: var(--amber);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: 7px 10px 6px;
-  background: linear-gradient(#2d2620, #221c17);
-  border: 1px solid var(--line);
-  border-bottom: 3px solid color-mix(in srgb, var(--c) 35%, #000);
-  border-radius: 4px;
+  padding: 9px 12px 8px;
+  background: color-mix(in srgb, var(--c) 22%, var(--paper));
+  border: 0;
   cursor: pointer;
   text-align: left;
+  clip-path: var(--snip-a);
+}
+.model-btn:nth-child(even) {
+  clip-path: var(--snip-b);
 }
 .model-btn:hover {
-  border-color: var(--c);
+  background: color-mix(in srgb, var(--c) 55%, var(--paper));
 }
 .model-btn.on {
-  border-color: var(--c);
-  border-bottom-color: var(--c);
-  background: linear-gradient(color-mix(in srgb, var(--c) 22%, #221c17), #221c17);
-  box-shadow: 0 0 16px color-mix(in srgb, var(--c) 25%, transparent);
+  background: var(--ink);
+  color: var(--paper);
 }
 .model-name {
-  font-weight: 700;
-  font-size: 17px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 17px/1.1 var(--head);
+}
+.model-btn.on .model-name {
   color: var(--c);
 }
 .model-after {
-  font-size: 12px;
-  color: var(--dim);
+  font-weight: 600;
+  opacity: 0.85;
 }
 
 .psec {
-  background: #221d18;
-  padding: 10px 14px 12px;
-  flex: 1 1 300px;
   position: relative;
+  flex: 1 1 300px;
+  padding: 12px 12px 14px;
+  margin: 0 -2px -2px 0;
+  border: 2px dashed var(--ink);
 }
 .psec.wide {
-  flex: 2 1 400px;
+  flex: 2 1 410px;
+}
+/* Scissors on the cutting lines. */
+.psec:nth-of-type(3n + 1)::after {
+  content: '✂\FE0E';
+  position: absolute;
+  top: -13px;
+  right: 34px;
+  padding: 0 2px;
+  font-size: 18px;
+  line-height: 1.3;
+  background: var(--paper);
+  transform: scaleX(-1);
 }
 .psec h3 {
+  display: inline-block;
   margin: 0 0 8px;
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.22em;
-  color: var(--model);
-  opacity: 0.9;
+  padding: 3px 10px 2px 20px;
+  font: 14px/1.15 var(--head);
+  background: linear-gradient(90deg, var(--model) 13px, var(--ink) 13px);
+  color: var(--paper);
+  clip-path: var(--snip-c);
 }
 .pgrid {
   display: flex;
@@ -148,21 +159,17 @@
 .env-graph {
   display: block;
   width: 100%;
-  height: 40px;
-  margin-top: 6px;
+  height: 46px;
+  margin-top: 8px;
 }
 .env-line {
   fill: none;
-  stroke: var(--model);
-  stroke-width: 1.5;
+  stroke: var(--ink);
+  stroke-width: 2;
   vector-effect: non-scaling-stroke;
 }
 .env-fill {
-  fill: color-mix(in srgb, var(--model) 12%, transparent);
-}
-
-.psec.mix {
-  background: #1f1a16;
+  fill: var(--model);
 }
 
 .drum-pads {
@@ -171,18 +178,27 @@
   gap: 6px;
 }
 .drum-pad {
-  height: 46px;
+  height: 48px;
   white-space: nowrap;
-  border-radius: 6px;
-  border: 1px solid #0e0b09;
-  background: linear-gradient(#3b312a, #2a221d);
-  color: #e9d7b8;
-  font-weight: 600;
-  letter-spacing: 0.05em;
+  border: 0;
+  background: var(--red);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
   cursor: pointer;
-  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.4);
+  clip-path: var(--snip-b);
 }
+.drum-pad:nth-child(3n + 2) {
+  background: #ff7a00;
+  color: var(--ink);
+  clip-path: var(--snip-a);
+}
+.drum-pad:nth-child(3n) {
+  background: var(--yellow);
+  color: var(--ink);
+}
+.drum-pad:hover,
 .drum-pad.hit {
-  background: linear-gradient(#ff9b6a, #d9534f);
-  color: #1a0d08;
+  background: var(--ink);
+  color: #fff;
 }

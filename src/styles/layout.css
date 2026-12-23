@@ -1,6 +1,6 @@
 .body {
   display: grid;
-  grid-template-columns: 250px 1fr;
+  grid-template-columns: 262px 1fr;
   min-height: 0;
 }
 
@@ -8,4 +8,42 @@
   min-width: 0;
   min-height: 0;
   position: relative;
+}
+
+/* Each page has its own ink, shaded with dots towards the foot, and a photo pasted on it. */
+.main {
+  --page: var(--cyan);
+  --shade: #00639c;
+  isolation: isolate;
+  background: var(--page);
+}
+.main:has(> .synth-view:not([hidden])) {
+  --page: var(--yellow);
+  --shade: #ff9d00;
+  --photo: url('../assets/print/cassette.webp');
+}
+.main:has(> .mixer-view:not([hidden])) {
+  --page: var(--pink);
+  --shade: #a80f58;
+  --photo: url('../assets/print/headphones.webp');
+}
+.main::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: var(--shade);
+  mask: var(--dots) 0 100% / auto 90% repeat-x;
+}
+.main::after {
+  content: '';
+  position: absolute;
+  top: 24px;
+  right: 26px;
+  width: 200px;
+  height: 220px;
+  z-index: -1;
+  background: var(--photo, none) center top / contain no-repeat;
+  filter: var(--cut-shadow);
+  transform: rotate(7deg);
 }

@@ -90,7 +90,7 @@ Plain DOM, with a small helper in [`dom.ts`](../src/ui/dom.ts): `h('div', { clas
 - [`grid.ts`](../src/ui/tracker/grid.ts) writes rows as HTML text, since a pattern can hold thousands of cells and this is much faster than building each element.
 - [`controls/`](../src/ui/controls) draws a knob or a switch from a parameter's description, so panels are lists of names rather than code.
 - Dialogs are the browser's own `<dialog>`, which handles focus and Esc.
-- Colours and sizes are variables in [`tokens.css`](../src/styles/tokens.css).
+- Colours, fonts and the scissor-cut outlines are variables in [`tokens.css`](../src/styles/tokens.css).
 
 ## The song format
 

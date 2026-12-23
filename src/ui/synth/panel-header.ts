@@ -1,3 +1,5 @@
+import drumPhoto from '../../assets/print/drum-machine.webp';
+import synthPhoto from '../../assets/print/synth.webp';
 import { PRESETS } from '../../presets/factory';
 import type { Preset } from '../../presets/preset';
 import { surprisePatch } from '../../presets/surprise';
@@ -31,9 +33,9 @@ export function panelHeader(inst: Instrument): HTMLElement {
   const drums = inst.kind === 'drums';
   const model = MODELS[inst.patch.model];
   return h('div', { class: 'panel-head' },
+    h('img', { class: 'panel-photo', src: drums ? drumPhoto : synthPhoto, alt: '' }),
     h('div', { class: 'brand' },
-      h('span', { class: 'brand-name' }, 'AFTERGLOW'),
-      h('span', { class: 'brand-model' }, drums ? 'RHYTHM COMPOSER' : `${model.name.toUpperCase()} VOICE`),
+      h('span', { class: 'brand-model' }, drums ? 'Rhythm Composer' : `The ${model.name} voice`),
     ),
     h('span', { class: 'inst-num' }, hex2(store.instrumentIndex)),
     textField(inst.name, (name) => name && changeInstrument({ name }), { class: 'inst-name', maxLength: NAME_LENGTH, title: 'Instrument name' }),

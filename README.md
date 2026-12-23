@@ -6,6 +6,8 @@ Six synth voices with the character of classic analog polysynths, an analog drum
 
 **[▶ Try it live](https://zsombornagy.github.io/analog-synth/)** · [Write a song](docs/writing-music.md) · [How the sound works](docs/sound.md) · [How the code works](docs/architecture.md) · [Add your own sounds and songs](docs/extending.md)
 
+![The front cover: a big AFTERGLOW masthead over a cut-out synth, a monitor, headphones, a floppy disk and a cassette, with a red Power on starburst](docs/images/power.jpg)
+
 ![The tracker playing "First Light": the playhead stays centred while rows of notes scroll past, and the scope draws the sound](docs/images/playing.gif)
 
 ## Start here
@@ -33,7 +35,7 @@ Each voice starts from a different classic, with its own filter and its own amou
 | **Horizon** | Roland Jupiter-8 | Rich, expansive, retro-futuristic | 24 dB OTA cascade |
 | **Bedrock** | Moog Minimoog | Deep, earthy, powerful | 24 dB ladder, driven harder |
 
-![The Cinema panel: model buttons, oscillators, filter, envelopes, LFO and voice controls between wooden cheeks](docs/images/synth.jpg)
+![The Cinema panel: model buttons, oscillators, filter, envelopes, LFO and voice controls, laid out as coupons with dashed cutting lines](docs/images/synth.jpg)
 
 Knobs drag up and down. Hold Shift for fine control, scroll, use the arrow keys, or double-click to reset. The envelope curves redraw as you turn.
 
@@ -79,6 +81,12 @@ Every instrument has pan, echo, reverb and a fader. The whole song shares a tape
 
 Songs save themselves in the browser. You can also save them to a file, render them to a **WAV**, or press **Share** for a link that contains the entire song. Nothing is uploaded: the song is the link.
 
+## The look
+
+It looks like a computer music magazine from the 80s that someone has been at with scissors. The tracker is a type-in program listing on green-striped printer paper, and each panel is a page of coupons.
+
+The photos started as 3D models. [`art/photograph.py`](art/photograph.py) builds a synth, a cassette, a monitor and the rest in Blender and photographs them under a hard studio light. [`art/reproduce.py`](art/reproduce.py) then prints them: it separates each picture into cyan, magenta, yellow and black, screens every ink into dots at its own angle, shifts the plates slightly out of line, and cuts the result out in short straight snips.
+
 ## How it works, briefly
 
 ```mermaid
@@ -96,7 +104,7 @@ flowchart LR
 - **The engine is plain TypeScript.** It takes a song and fills arrays with samples, and knows nothing about browsers. So the same code plays live in an AudioWorklet, renders WAV files in a Web Worker, and runs in Node for the tests.
 - **A song is plain data.** The tracker edits it, the engine plays it, and files and links are just ways of writing it down.
 - **Timing is exact.** The engine splits its work at each tick of the sequencer, so notes start on the right sample however busy the page is.
-- **No framework, and no runtime dependencies** beyond two fonts.
+- **No framework, and no runtime dependencies** beyond four fonts.
 
 [Architecture](docs/architecture.md) goes through the layers and what happens when you press a key. [Sound](docs/sound.md) explains the oscillators, filters, drift and effects, and how the songs were mixed.
 
@@ -131,6 +139,8 @@ src/
   state/     the store: current song, undo, autosave
   ui/        everything on screen
   styles/    one stylesheet per part of the screen
+  assets/    the printed photos
+art/         the 3D models behind the photos, and how they are printed
 ```
 
 Each release bumps the version in `package.json` and adds an entry to [CHANGELOG.md](CHANGELOG.md), which the app shows when you click its version number. A push to `main` runs the tests and publishes the site with GitHub Pages.

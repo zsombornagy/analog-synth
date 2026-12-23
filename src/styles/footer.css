@@ -1,10 +1,11 @@
 .footer {
-  border-top: 1px solid var(--line);
-  background: var(--bg2);
+  position: relative;
+  z-index: 4;
+  background: var(--ink);
 }
 .piano {
-  height: 58px;
-  padding: 4px 12px 0;
+  height: 62px;
+  padding: 0 14px;
   overflow: hidden;
 }
 .piano-keys {
@@ -16,56 +17,56 @@
   touch-action: none;
   user-select: none;
 }
+/* Shaded with dots, like the photographs. */
 .pk.white {
   flex: 1;
-  background: linear-gradient(#e9dcc4, #cbbd9f);
-  border: 1px solid #5b4f40;
-  border-top: 0;
-  border-radius: 0 0 4px 4px;
   position: relative;
+  margin-right: 2px;
+  background: var(--paper);
 }
-.pk.white.held {
-  background: linear-gradient(#ffcf86, #f3a347);
+.pk.white::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #5c554c;
+  mask: var(--dots) 0 0 / 5px 267px repeat-x;
+  transform: scaleY(-1);
 }
 .pk.black {
   position: absolute;
   top: 0;
   width: var(--bk);
-  height: 60%;
-  background: linear-gradient(#2a241f, #0f0c0a);
-  border: 1px solid #000;
-  border-radius: 0 0 3px 3px;
+  height: 62%;
+  margin-left: -1px;
   z-index: 2;
+  background: linear-gradient(90deg, #4b454e 3px, transparent 3px), linear-gradient(transparent 32px, #4b454e 32px), var(--ink);
+  border: 1.5px solid var(--ink);
 }
-.pk.black.held {
-  background: linear-gradient(#d07a2e, #8a4a17);
+.pk.held {
+  background: var(--red);
+}
+.pk.white.held::before {
+  background: #8c0010;
 }
 .pk-label {
   position: absolute;
   bottom: 2px;
-  left: 0;
-  right: 0;
-  text-align: center;
-  font-size: 10px;
-  color: #6f6150;
-  font-family: var(--mono);
+  left: 5px;
+  font: 600 11px var(--mono);
+}
+.pk.held .pk-label {
+  color: #fff;
 }
 .statusbar {
   display: flex;
   justify-content: space-between;
-  padding: 3px 14px 4px;
-  font-size: 13px;
-  color: var(--dim);
-  min-height: 24px;
-}
-.status-text {
-  transition: color 0.6s;
+  padding: 4px 16px 5px;
+  color: #cfc7b5;
+  min-height: 26px;
 }
 .status-text.fresh {
-  color: var(--amber);
-  transition: none;
+  color: var(--marker);
 }
 .status-info {
-  font-family: var(--mono);
-  font-size: 12px;
+  font: 12px/1.4 var(--mono);
 }

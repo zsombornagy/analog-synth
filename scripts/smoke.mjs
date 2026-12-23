@@ -83,7 +83,7 @@ const checks = {
     await page.selectOption('.preset-select', { label: 'Dust Choir' });
     assert.equal(await page.inputValue('.inst-name'), 'Dust Choir');
     await page.click('.model-btn:has-text("Bedrock")');
-    assert.match(await page.locator('.brand-model').textContent(), /BEDROCK/);
+    assert.match(await page.locator('.brand-model').textContent(), /Bedrock/);
   },
 
   async 'plays live and never leaves a note hanging'(page) {

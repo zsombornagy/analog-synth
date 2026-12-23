@@ -1,7 +1,7 @@
 {
   "name": "afterglow",
   "private": true,
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "A vintage analog polysynth and tracker in the browser, for warm, drifting, cinematic sounds.",
   "type": "module",
   "scripts": {
@@ -21,6 +21,8 @@
   "license": "MIT",
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/besley": "^5.3.1",
+    "@fontsource/bowlby-one": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.2"
   },
   "devDependencies": {

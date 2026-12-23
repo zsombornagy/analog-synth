@@ -31,7 +31,6 @@ export class SynthView {
     const inst = store.instrument;
     this.graphs = [];
     this.el.replaceChildren(
-      h('div', { class: 'cheek left' }),
       h('div', { class: `panel ${inst.kind}`, vars: { '--model': instrumentLook(inst).color } },
         panelHeader(inst),
         h('div', { class: 'panel-body' },
@@ -40,7 +39,6 @@ export class SynthView {
           outputSection(inst),
         ),
       ),
-      h('div', { class: 'cheek right' }),
     );
   }
 
