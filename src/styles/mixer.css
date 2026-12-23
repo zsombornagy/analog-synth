@@ -31,13 +31,25 @@
 }
 .big-scope .voices {
   right: 14px;
-  bottom: 10px;
+  top: 26px;
+  bottom: auto;
 }
-.readout.top {
+.readout {
   top: 10px;
 }
-.readout.bottom {
-  bottom: 10px;
+/* Each sits in the corner of its two lines. */
+.mark {
+  position: absolute;
+  padding: 1px 4px;
+  font: 10px var(--mono);
+  color: #6fae86;
+  opacity: 0.75;
+}
+.mark.left {
+  bottom: 8px;
+}
+.mark.top {
+  left: 0;
 }
 .readout.left {
   left: 14px;

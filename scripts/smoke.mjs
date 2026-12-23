@@ -160,8 +160,8 @@ const checks = {
       return bright;
     });
     await page.waitForFunction(() => parseInt(document.querySelector('.big-scope .voices').textContent) > 0);
-    await page.waitForFunction(() => /^peak −\d+\.\d dB$/.test(document.querySelector('.readout.top.right').textContent));
-    await page.waitForFunction(() => /^loudest tone [\d.]+ Hz · [A-G][-#]\d$/.test(document.querySelector('.readout.bottom').textContent));
+    await page.waitForFunction(() => /^peak −\d+\.\d dB$/.test(document.querySelector('.readout.right').textContent));
+    await page.waitForFunction(() => /^loudest [\d.]+ Hz · [A-G][-#]\d$/.test(document.querySelector('.readout.left').textContent));
     await page.waitForTimeout(300);
     assert.ok((await lit()) > 500, 'the big scope draws the sound');
     await page.keyboard.press('Space');
@@ -169,29 +169,26 @@ const checks = {
     await page.keyboard.press('F1');
   },
 
-  async 'brings back a scope that has gone deaf'(page) {
-    await page.keyboard.press('Space');
-    await page.waitForFunction(() => document.querySelector('.row.play'));
-    // Every analyser made so far hears nothing from here on.
-    await page.evaluate(() => {
-      const { prototype } = AnalyserNode;
-      const read = prototype.getFloatTimeDomainData;
-      const make = AudioContext.prototype.createAnalyser;
-      const alive = new Set();
-      AudioContext.prototype.createAnalyser = function () {
-        const analyser = make.call(this);
-        alive.add(analyser);
-        return analyser;
-      };
-      prototype.getFloatTimeDomainData = function (data) {
-        if (!alive.has(this)) return void data.fill(0);
-        read.call(this, data);
-        window.scopeHears = data.some((v) => v !== 0);
+  async 'draws the scope even if the stylesheet arrives after the app'(page, url) {
+    const context = await page.context().browser().newContext();
+    const visitor = await context.newPage();
+    visitor.setDefaultTimeout(8000);
+    // What Safari answers until then.
+    await visitor.addInitScript(() => {
+      const { getPropertyValue } = CSSStyleDeclaration.prototype;
+      CSSStyleDeclaration.prototype.getPropertyValue = function (name) {
+        return window.styled ? getPropertyValue.call(this, name) : '';
       };
     });
-    await page.waitForFunction(() => window.scopeHears, null, { timeout: 5000 });
-    await page.keyboard.press('Space');
-    await page.waitForFunction(() => !document.querySelector('.play.on'));
+    await visitor.goto(url);
+    await powerOn(visitor);
+    await visitor.evaluate(() => (window.styled = true));
+    await visitor.keyboard.press('Space');
+    await visitor.waitForFunction(() => {
+      const c = document.querySelector('.scope');
+      return c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 1 && v > 180);
+    });
+    await context.close();
   },
 
   async 'shows the title over the tracker, and renames the song there'(page) {

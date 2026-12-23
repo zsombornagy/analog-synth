@@ -3,8 +3,9 @@ import { noteName } from '../song/notes';
 import { store } from '../state/store';
 import { h } from './dom';
 
-/** The width of the screen: ten squares of 2 ms. */
+/** The width of the screen, and how many squares it has. The grid itself is in mixer.css. */
 const SECONDS = 0.02;
+const SQUARES = 10;
 const READOUT_MS = 200;
 const MAX_SHARPNESS = 2;
 
@@ -21,14 +22,22 @@ export function createScopeButton(): HTMLElement {
 
 export function createBigScope(): HTMLElement {
   const { corners, measure } = createReadouts();
-  return h('div', { class: 'big-scope' }, ...createScope(2.4, measure), ...corners);
+  return h('div', { class: 'big-scope' }, ...createScope(2.4, measure), ...scale(), ...corners);
+}
+
+/** Numbers along the grid: milliseconds from left to right, and level up and down. */
+function scale(): HTMLElement[] {
+  const mark = (text: string, side: 'left' | 'top', percent: number) => h('span', { class: `mark ${side}`, style: `${side}: ${percent}%` }, text);
+  const step = (SECONDS * 1000) / SQUARES;
+  const times = Array.from({ length: SQUARES - 1 }, (_, i) => mark(`${(i + 1) * step}${i ? '' : ' ms'}`, 'left', ((i + 1) * 100) / SQUARES));
+  // Half of full scale, to either side of the middle.
+  return [...times, mark('−6 dB', 'top', 25), mark('−6 dB', 'top', 75)];
 }
 
 /** The numbers in the corners of the big scope, all measured from the sound that goes to the speakers. */
 function createReadouts() {
-  const time = h('span', { class: 'readout top left' }, `${(SECONDS * 1000) / 10} ms per square`);
-  const level = h('span', { class: 'readout top right', title: 'The highest peak, below the loudest a file can hold' });
-  const tone = h('span', { class: 'readout bottom left', title: 'The loudest single tone in the mix, and the note nearest to it' });
+  const level = h('span', { class: 'readout right', title: 'The highest peak, below the loudest a file can hold' });
+  const tone = h('span', { class: 'readout left', title: 'The loudest single tone in the mix, and the note nearest to it' });
   let peak = 0;
   let shownAt = -Infinity;
   let spectrum = new Float32Array(0);
@@ -42,10 +51,10 @@ function createReadouts() {
     analyser.getFloatFrequencyData(spectrum);
     const hz = loudestTone(spectrum, analyser.context.sampleRate / analyser.fftSize);
     level.textContent = peak > 0.0001 ? `peak ${(20 * Math.log10(peak)).toFixed(1).replace('-', '−')} dB` : 'silence';
-    tone.textContent = hz ? `loudest tone ${hz.toFixed(hz < 1000 ? 1 : 0)} Hz · ${noteName(Math.round(69 + 12 * Math.log2(hz / 440)))}` : '';
+    tone.textContent = hz ? `loudest ${hz.toFixed(hz < 1000 ? 1 : 0)} Hz · ${noteName(Math.round(69 + 12 * Math.log2(hz / 440)))}` : '';
     peak = 0;
   };
-  return { corners: [time, level, tone], measure };
+  return { corners: [level, tone], measure };
 }
 
 /** An oscilloscope of the master output, and a voice count. Colours come from CSS, so themes can change them. */
@@ -56,19 +65,12 @@ function createScope(lineWidth: number, onWave: (wave: Float32Array, analyser: A
 
   const g = canvas.getContext('2d')!;
   let data = new Float32Array(0);
-  const css = getComputedStyle(document.documentElement);
-  const fade = css.getPropertyValue('--scope-fade');
-  const trace = css.getPropertyValue('--scope-trace');
-  const glow = css.getPropertyValue('--scope-glow');
+  let colours: { fade: string; trace: string; glow: string } | null = null;
   const sharpness = Math.min(MAX_SHARPNESS, devicePixelRatio);
-  const resize = () => {
+  new ResizeObserver(() => {
     canvas.width = canvas.clientWidth * sharpness;
     canvas.height = canvas.clientHeight * sharpness;
-  };
-  new ResizeObserver(resize).observe(canvas);
-  // A phone short of memory drops the canvas of a page in the background. Setting its size makes a new one.
-  canvas.addEventListener('contextrestored', resize);
-  document.addEventListener('visibilitychange', () => !document.hidden && resize());
+  }).observe(canvas);
 
   const stroke = (colour: string, width: number, alpha: number) => {
     g.globalAlpha = alpha;
@@ -80,8 +82,10 @@ function createScope(lineWidth: number, onWave: (wave: Float32Array, analyser: A
   const draw = () => {
     requestAnimationFrame(draw);
     if (!canvas.clientWidth) return; // On another page, or hidden in a small window.
+    colours ??= readColours();
+    if (!colours) return;
     const { width, height } = canvas;
-    g.fillStyle = fade;
+    g.fillStyle = colours.fade;
     g.fillRect(0, 0, width, height);
     const { analyser } = store.audio;
     if (!analyser) return;
@@ -98,11 +102,18 @@ function createScope(lineWidth: number, onWave: (wave: Float32Array, analyser: A
       g.lineTo(x, (height / 2) * (1 - v));
     }
     g.lineJoin = 'round';
-    stroke(glow, lineWidth * 4, 0.22);
-    stroke(trace, lineWidth, 1);
+    stroke(colours.glow, lineWidth * 4, 0.22);
+    stroke(colours.trace, lineWidth, 1);
   };
   draw();
   return [canvas, voices];
+}
+
+/** Null until the stylesheet is there: Safari can run the app before it arrives. */
+function readColours() {
+  const css = getComputedStyle(document.documentElement);
+  const [fade, trace, glow] = ['--scope-fade', '--scope-trace', '--scope-glow'].map((name) => css.getPropertyValue(name));
+  return fade && trace && glow ? { fade, trace, glow } : null;
 }
 
 /** Where the wave first crosses zero going up. Starting there makes the trace stand still. */

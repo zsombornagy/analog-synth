@@ -4,9 +4,6 @@ import type { Patch } from '../song/params';
 import type { Song } from '../song/types';
 import type { PlayMode } from '../engine/sequencer';
 
-/** About a second of level reports. */
-const DEAF_REPORTS = 30;
-
 /**
  * The main thread's side of the audio: owns the AudioContext and the worklet node,
  * and passes messages both ways. Browsers only allow sound after a click or key
@@ -18,8 +15,6 @@ export class AudioHost {
   private node: AudioWorkletNode | null = null;
   private starting: Promise<void> | null = null;
   private pendingSong: Song | null = null;
-  private readonly heard = new Float32Array(256);
-  private deafReports = 0;
   onMessage: (m: FromWorklet) => void = () => {};
 
   constructor() {
@@ -56,37 +51,17 @@ export class AudioHost {
     this.ctx = ctx;
     await ctx.audioWorklet.addModule(workletUrl);
     const node = new AudioWorkletNode(ctx, 'afterglow', { numberOfInputs: 0, outputChannelCount: [2] });
-    node.port.onmessage = (e: MessageEvent<FromWorklet>) => {
-      this.checkAnalyser(e.data);
-      this.onMessage(e.data);
-    };
+    node.port.onmessage = (e: MessageEvent<FromWorklet>) => this.onMessage(e.data);
     this.node = node;
-    this.connectAnalyser(ctx, node);
-    if (this.pendingSong) this.post({ type: 'song', song: this.pendingSong });
-    await ctx.resume();
-  }
-
-  /** Puts a new analyser, for the scope, between the engine and the speakers. */
-  private connectAnalyser(ctx: AudioContext, node: AudioWorkletNode) {
+    // The scope listens in between the engine and the speakers.
     const analyser = ctx.createAnalyser();
     analyser.fftSize = 8192; // Long enough to tell bass notes apart.
     analyser.smoothingTimeConstant = 0;
-    analyser.connect(ctx.destination);
-    node.disconnect();
-    this.analyser?.disconnect();
     node.connect(analyser);
+    analyser.connect(ctx.destination);
     this.analyser = analyser;
-  }
-
-  /** An analyser that hears nothing while the engine reports sound has died, and is replaced. */
-  private checkAnalyser(m: FromWorklet) {
-    if (m.type !== 'meters' || !this.ctx || !this.node || !this.analyser) return;
-    const sounding = Math.max(m.master[0], m.master[1]) > 0.01;
-    if (sounding) this.analyser.getFloatTimeDomainData(this.heard);
-    this.deafReports = sounding && this.heard.every((v) => v === 0) ? this.deafReports + 1 : 0;
-    if (this.deafReports < DEAF_REPORTS) return;
-    this.deafReports = 0;
-    this.connectAnalyser(this.ctx, this.node);
+    if (this.pendingSong) this.post({ type: 'song', song: this.pendingSong });
+    await ctx.resume();
   }
 
   private post(m: ToWorklet) {

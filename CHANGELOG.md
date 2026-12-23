@@ -3,6 +3,13 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.13.1 — 2026-12-23
+
+- The oscilloscope no longer stays black in Safari, which happened when the app
+  was ready before its colours had loaded. A refresh used to bring it back.
+- The big oscilloscope has a scale along its lines: time in milliseconds, and
+  level in decibels.
+
 ## 0.13.0 — 2026-12-23
 
 A round of repairs, after going through the whole project.
