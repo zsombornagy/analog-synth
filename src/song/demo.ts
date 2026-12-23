@@ -175,6 +175,13 @@ const LEAD_B: Phrase = [
   [60, 'C-5', 4],
 ];
 
+const OUTRO_LEAD: Phrase = [
+  [0, 'D-5', 24],
+  [24, 'C-5', 8, 'G', 4],
+  [32, 'A-4', 16],
+  [48, 'D-5', 12],
+];
+
 const BELLS_A: Phrase = [
   [0, 'A-5', 12],
   [20, 'F-5', 10],
@@ -237,6 +244,14 @@ export function demoSong(): Song {
   put(outro, 0, T_HAT, CYM, DRUMS, 0x50);
   put(outro, 0, T_DRONE, 'D-3', DRONE, 0x58);
   melody(outro, BELLS_B, BELLS, T_BELL, 0x48);
+  // A last, quiet reprise of the brass over soft half-time drums.
+  melody(outro, OUTRO_LEAD, BRASS, T_LEAD, 0x5c);
+  for (let bar = 0; bar < 3; bar++) {
+    const r = bar * 16;
+    if (bar > 0) put(outro, r, T_KICK, K, DRUMS, 0x68);
+    put(outro, r + 8, T_KICK, SN, DRUMS, 0x50);
+    for (let i = 4; i < 16; i += 4) put(outro, r + i, T_HAT, SHAKER, DRUMS, 0x30);
+  }
   // Let everything ring out over the last bar.
   for (let t = 0; t < 3; t++) put(outro, 48, T_PAD + t, ['F-3', 'A-3', 'D-4'][t], PAD, 0x4c);
   put(outro, 48, T_BASS, 'D-2', BASS, 0x48);
@@ -258,6 +273,9 @@ export function demoSong(): Song {
   // The demo's own mix, balanced by measuring each instrument alone.
   const volumes = [0.38, 0.92, 0.83, 0.68, 0.59, 0.8, 0.36];
   volumes.forEach((v, i) => (instruments[i].volume = v));
+  // The brass sits inside the mix rather than on top of it: quieter, darker, chorused.
+  Object.assign(instruments[BRASS].patch, { cutoff: 650, filterEnv: 0.45, chorus: 2, chorusMix: 0.5 });
+  instruments[BRASS].volume = 0.51;
   instruments[ARP].pan = -0.15;
   instruments[BELLS].pan = 0.25;
 
