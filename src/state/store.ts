@@ -1,7 +1,7 @@
 import { AudioHost } from '../audio/host';
 import type { FromWorklet } from '../engine/protocol';
 import type { Region } from '../song/edit';
-import { cloneSong } from '../song/song';
+import { cloneSong, isInstrumentAudible } from '../song/song';
 import type { Instrument, Pattern, Song } from '../song/types';
 import { SONGS } from '../songs';
 import { Emitter } from './emitter';
@@ -496,6 +496,7 @@ class Store extends Emitter<Events> {
     this.noteOff(note);
     const instrument = this.instrumentIndex;
     this.held.set(note, instrument);
+    if (!isInstrumentAudible(this.song, instrument)) this.status(`${this.instrument.name} is silent: see its M and S buttons in the mixer`);
     this.emit('notes');
     await this.ensureAudio();
     // The key may have come up while the audio was starting.

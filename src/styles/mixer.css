@@ -110,6 +110,20 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* As on the tracks, but easier to hit. */
+.strip-switches {
+  display: flex;
+  gap: 5px;
+  margin: 2px 0;
+}
+.strip-switches .th-btn {
+  width: 33px;
+  height: 23px;
+  font-size: 14px;
+}
+.strip.silent > :not(.strip-head, .strip-switches) {
+  opacity: 0.4;
+}
 .fader-wrap {
   display: flex;
   gap: 8px;

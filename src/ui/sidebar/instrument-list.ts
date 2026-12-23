@@ -2,6 +2,7 @@ import { PRESETS, PRESET_CATEGORIES } from '../../presets/factory';
 import { instrumentFromPreset, type Preset } from '../../presets/preset';
 import { deleteInstrument, isInstrumentUsed } from '../../song/edit';
 import { hex2 } from '../../song/notes';
+import { isInstrumentAudible } from '../../song/song';
 import { MAX_INSTRUMENTS, type Instrument } from '../../song/types';
 import { store } from '../../state/store';
 import { button, h, keepInView } from '../dom';
@@ -41,7 +42,7 @@ export class InstrumentList {
       run();
     }, 'icon-btn');
     return h('div', {
-      class: `inst-row${i === store.instrumentIndex ? ' on' : ''}`,
+      class: `inst-row${i === store.instrumentIndex ? ' on' : ''}${isInstrumentAudible(store.song, i) ? '' : ' silent'}`,
       title: 'Click to select. Double-click to open its panel.',
       on: {
         click: () => store.selectInstrument(i),

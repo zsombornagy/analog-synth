@@ -137,10 +137,10 @@ A slow filter sweep        A bass that slides       A drum roll          A lazy 
 - **+ Add slot** repeats a pattern. Point at a slot and use − and + to change which pattern it plays.
 - Press ▶ on any part in the song order to play from there, also while the song plays. Clicking the part itself opens it and switches **Follow** off, so you can work on one part while another sounds.
 - ⟲ in the top bar loops the current pattern while you work on it. **Shift + Space** starts from the cursor.
-- **M** on a track mutes it. **S** plays it solo, with the others silent.
+- **M** on a track mutes it. **S** plays it solo, with the others silent. The mixer has the same buttons for each instrument, whichever tracks it is on. A note sounds if both its track and its instrument are on.
 - **Alt + ↑ ↓** changes instrument without leaving the grid.
 
-To see how a finished song is put together, open one from the demo tape under **Songs**, solo a track and follow it. Your own song stays as it is, and **Back to** returns you to it. Things worth looking for:
+To see how a finished song is put together, open one from the demo tape under **Songs**, solo a track, or an instrument in the mixer, and follow it. Your own song stays as it is, and **Back to** returns you to it. Things worth looking for:
 
 - In *First Light*, the arpeggio has a `C` command every bar, which opens its filter bit by bit. That slow brightening is most of what makes the song build.
 - In *Nobody's Frequency*, the arpeggio repeats every five notes against a four-beat bar, so it never lands the same way twice.

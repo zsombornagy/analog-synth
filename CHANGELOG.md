@@ -3,6 +3,16 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.15.0 — 2026-12-23
+
+- **M** and **S** in the mixer mute an instrument or play it solo, on whichever
+  tracks it is. They work together with the ones on the tracks: a note sounds
+  if both its track and its instrument are on. On a demo they count as
+  listening, so they do not make a copy.
+- Silent instruments are faded in the mixer and in the list, and playing one on
+  the keyboard says why you hear nothing.
+- The mixer stays where you scrolled it.
+
 ## 0.14.0 — 2026-12-23
 
 **Keep as many songs as you like, on cassettes.**

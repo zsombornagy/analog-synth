@@ -3,7 +3,7 @@ import { Engine } from '../src/engine/engine';
 import { TapeDelay } from '../src/engine/fx/delay';
 import { renderSeconds, renderSong } from '../src/engine/offline';
 import { Sequencer, type SeqSink } from '../src/engine/sequencer';
-import { NOTE_OFF, type Song } from '../src/song/types';
+import { emptyCell, NOTE_OFF, type Song } from '../src/song/types';
 import { SONGS } from '../src/songs';
 import { blankSong } from '../src/songs/blank';
 import { songSeconds } from '../src/song/song';
@@ -111,6 +111,51 @@ describe('sequencer', () => {
     seq.start('song', 0, 0);
     for (let i = 0; i < 6 * 6; i++) seq.doTick();
     expect(positions).toEqual([0, 1, 10, 11, 0, 1]);
+  });
+});
+
+describe('mute and solo in the mixer', () => {
+  /** The bass and the drums, each on a track of its own. */
+  const duo = (f: (s: Song) => void) => songWith(blankSong(), (s) => {
+    s.fx.reverbDecay = 0.3;
+    s.fx.age = 0;
+    s.instruments.forEach((i) => ((i.delaySend = 0), (i.reverbSend = 0)));
+    Object.assign(s.patterns[0].cells[0][0], { note: 36, inst: 1 });
+    for (let r = 0; r < 16; r += 2) Object.assign(s.patterns[0].cells[r][1], { note: 60, inst: 3 });
+    f(s);
+  });
+  const play = (s: Song) => {
+    const e = new Engine(SR, s);
+    e.bypassMaster = true;
+    e.play('pattern', 0, 0);
+    return { e, sound: renderSeconds(e, 1)[0] };
+  };
+
+  it('leaves out a muted instrument, and all but the soloed ones', () => {
+    const drums = play(duo((s) => (s.patterns[0].cells[0][0] = emptyCell()))).sound;
+    expect(peak(drums)).toBeGreaterThan(0.01);
+    expect(play(duo((s) => (s.instruments[1].mute = true))).sound).toEqual(drums);
+    expect(play(duo((s) => (s.instruments[3].solo = true))).sound).toEqual(drums);
+    expect(peak(play(duo((s) => Object.assign(s.instruments[3], { solo: true, mute: true }))).sound)).toBe(0);
+  });
+
+  it('needs the track as well', () => {
+    expect(peak(play(duo((s) => ((s.instruments[3].solo = true), (s.tracks[1].mute = true)))).sound)).toBe(0);
+  });
+
+  it('brings a held note back when it is switched off, without a click', () => {
+    const held = duo((s) => s.patterns[0].cells.forEach((row) => (row[1] = emptyCell())));
+    const { e } = play(held);
+    const step = (x: Float32Array) => x.reduce((most, v, i) => (i ? Math.max(most, Math.abs(v - x[i - 1])) : 0), 0);
+    const usual = step(renderSeconds(e, 0.5)[0]);
+    e.setSong(songWith(held, (s) => (s.instruments[1].mute = true)));
+    const off = renderSeconds(e, 0.2)[0];
+    expect(step(off)).toBeLessThan(usual * 1.5);
+    expect(peak(off.subarray(SR * 0.01))).toBe(0);
+    e.setSong(held);
+    const on = renderSeconds(e, 0.2)[0];
+    expect(step(on)).toBeLessThan(usual * 1.5);
+    expect(peak(on)).toBeGreaterThan(0.01);
   });
 });
 

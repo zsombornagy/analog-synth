@@ -71,7 +71,7 @@ It looks like a spreadsheet and works like a very patient band. There is room fo
 
 ### A mixer with tape and a hall
 
-Every instrument has a fader, a place between left and right, and its own share of the echo and the hall. The song as a whole can be played back off an old tape with **Age**, which makes the pitch waver, softens the highs and adds a little hiss. The green oscilloscope draws the sound as it leaves for the speakers.
+Every instrument has a fader, a place between left and right, its own share of the echo and the hall, and buttons to mute it or hear it alone. The song as a whole can be played back off an old tape with **Age**, which makes the pitch waver, softens the highs and adds a little hiss. The green oscilloscope draws the sound as it leaves for the speakers.
 
 ![The mixer: a big oscilloscope over a channel strip for each instrument, above the song, tape echo, hall and master controls](docs/images/mixer.jpg)
 

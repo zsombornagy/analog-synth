@@ -1,10 +1,12 @@
 import { DELAY_BEATS, FX_PARAMS, FX_SECTIONS, STRIP_PARAMS, type StripParam } from '../song/mix-params';
 import { hex2 } from '../song/notes';
+import { isInstrumentAudible } from '../song/song';
 import type { GlobalFx, Instrument } from '../song/types';
 import { store } from '../state/store';
 import { control, knob } from './controls';
 import { h, numberField, textField } from './dom';
 import { instrumentLook, tintClass } from './instrument-look';
+import { muteAndSolo } from './mute-solo';
 import { createBigScope } from './scope';
 
 const meter = () => h('div', { class: 'meter-fill' });
@@ -33,11 +35,13 @@ export class MixerView {
     if (store.view !== 'mixer') return;
     const { instruments } = store.song;
     this.meters = instruments.map(meter);
+    const scrolled = this.el.querySelector('.strips')?.scrollLeft ?? 0;
     this.el.replaceChildren(
       this.scope,
       h('div', { class: 'strips' }, ...instruments.map((inst, i) => strip(inst, i, this.meters[i]))),
       h('div', { class: 'fx-panel' }, songSection(), ...FX_SECTIONS.map(fxSection)),
     );
+    this.el.querySelector('.strips')!.scrollLeft = scrolled;
     this.el.querySelector('.fx-panel > :last-child .pgrid')!.append(
       h('div', { class: 'master-meter' }, ...this.master.map((fill) => h('div', { class: 'meter' }, fill))),
     );
@@ -64,11 +68,13 @@ function strip(inst: Instrument, index: number, fill: HTMLElement) {
     },
   });
   fader.value = String(inst.volume);
-  return h('div', { class: `strip${index === store.instrumentIndex ? ' on' : ''}`, vars: { '--c': instrumentLook(inst).color } },
+  const silent = !isInstrumentAudible(store.song, index);
+  return h('div', { class: `strip${index === store.instrumentIndex ? ' on' : ''}${silent ? ' silent' : ''}`, vars: { '--c': instrumentLook(inst).color } },
     h('div', { class: 'strip-head', on: { click: () => store.selectInstrument(index) } },
       h('span', { class: `inst-idx ${tintClass(index)}` }, hex2(index)),
       h('span', { class: 'strip-name', title: inst.name }, inst.name),
     ),
+    h('div', { class: 'strip-switches' }, ...muteAndSolo(inst, (s) => s.instruments[index])),
     ...(['pan', 'delaySend', 'reverbSend'] as const).map((id) => knob(STRIP_PARAMS[id], inst[id], set(id), 'sm')),
     h('div', { class: 'fader-wrap' }, fader, h('div', { class: 'meter' }, fill)),
   );

@@ -1,4 +1,5 @@
 import type { Patch } from '../song/params';
+import { isInstrumentAudible } from '../song/song';
 import type { Instrument, Song } from '../song/types';
 import { StereoBus } from './bus';
 import { TapeDelay } from './fx/delay';
@@ -12,11 +13,16 @@ import { Sequencer, type PlayMode, type Position, type SeqSink } from './sequenc
 /** Channels used by the live keyboard, kept clear of tracker tracks. */
 export const LIVE_CHANNEL = 1000;
 
+/** Mute and solo fade this fast, in seconds, so that they do not click. */
+const GATE_TIME = 0.005;
+
 interface Slot {
   kind: string;
   engine: InstrumentEngine;
   /** Pan set by the P effect, or null to use the instrument's own. */
   panMod: number | null;
+  /** 1 while the mixer lets it through, 0 while it is muted or another is soloed. */
+  gate: number;
   peak: number;
 }
 
@@ -78,7 +84,7 @@ export class Engine {
         next.push(old);
       } else {
         old?.engine.allOff(true);
-        next.push({ kind: inst.kind, engine: this.makeEngine(inst, i), panMod: null, peak: 0 });
+        next.push({ kind: inst.kind, engine: this.makeEngine(inst, i), panMod: null, gate: isInstrumentAudible(song, i) ? 1 : 0, peak: 0 });
       }
     });
     this.slots = next;
@@ -186,6 +192,7 @@ export class Engine {
     const { L: delayL, R: delayR } = this.toDelay;
     const { L: reverbL, R: reverbR } = this.toReverb;
     const insts = this.song.instruments;
+    const gateStep = 1 / (GATE_TIME * this.sr);
     for (let i = 0; i < this.slots.length; i++) {
       const slot = this.slots[i];
       const inst = insts[i];
@@ -200,10 +207,12 @@ export class Engine {
       const gr = vol * Math.min(1, 1 + pan);
       const ds = inst.delaySend;
       const rs = inst.reverbSend;
-      let peak = slot.peak;
+      const open = isInstrumentAudible(this.song, i);
+      let { peak, gate } = slot;
       for (let j = 0; j < n; j++) {
-        const l = sl[j] * gl;
-        const r = sr[j] * gr;
+        if (open ? gate < 1 : gate > 0) gate = open ? Math.min(1, gate + gateStep) : Math.max(0, gate - gateStep);
+        const l = sl[j] * gl * gate;
+        const r = sr[j] * gr * gate;
         L[off + j] += l;
         R[off + j] += r;
         if (ds > 0) {
@@ -220,6 +229,7 @@ export class Engine {
         if (b > peak) peak = b;
       }
       slot.peak = peak;
+      slot.gate = gate;
     }
   }
 }

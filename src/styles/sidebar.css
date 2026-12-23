@@ -195,3 +195,7 @@
 .picker-item:focus-visible {
   background: var(--marker);
 }
+.inst-row.silent .inst-label,
+.inst-row.silent .inst-kind {
+  opacity: 0.45;
+}

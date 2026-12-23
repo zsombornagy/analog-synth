@@ -143,7 +143,7 @@ A song is JSON, described in [`types.ts`](../src/song/types.ts):
   "instruments": [{
     "name": "Haven Pad", "kind": "synth",
     "patch": { "model": 2, "cutoff": 900 },   // every knob, by id
-    "volume": 0.5, "pan": 0, "delaySend": 0.1, "reverbSend": 0.5
+    "volume": 0.5, "pan": 0, "delaySend": 0.1, "reverbSend": 0.5   // and "mute" or "solo", if on
   }],
   "patterns": [{
     "name": "Dawn", "rows": 64,

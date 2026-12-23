@@ -38,6 +38,9 @@ export interface Instrument {
   pan: number; // -1..1
   delaySend: number; // 0..1
   reverbSend: number; // 0..1
+  /** Set by the mixer's buttons, and left out when off. */
+  mute?: boolean;
+  solo?: boolean;
 }
 
 export interface GlobalFx {

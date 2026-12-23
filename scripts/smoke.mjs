@@ -167,6 +167,36 @@ const checks = {
     await page.keyboard.press('F1');
   },
 
+  async 'mutes and solos instruments in the mixer, as part of listening'(page) {
+    await rename(page, 'Zebra Crossing');
+    await loadSong(page, 'Something Moves');
+    await page.keyboard.press('F3');
+    const strip = (n) => page.locator('.strip').nth(n);
+    const silent = () => page.locator('.strip.silent').count();
+    const all = await page.locator('.strip').count();
+    await strip(1).locator('text=/^M$/').click();
+    assert.equal(await silent(), 1);
+    assert.equal(await page.locator('.inst-row.silent').count(), 1);
+    await strip(1).locator('text=/^M$/').click();
+    assert.equal(await silent(), 0);
+    // The strips stay where they were scrolled to.
+    await page.setViewportSize({ width: 1000, height: 800 });
+    const place = () => page.evaluate(() => document.querySelector('.strips').scrollLeft);
+    await strip(all - 1).scrollIntoViewIfNeeded();
+    const before = await place();
+    assert.ok(before > 0);
+    await strip(all - 1).locator('text=/^S$/').click();
+    assert.equal(await place(), before);
+    assert.equal(await silent(), all - 1);
+    // Playing a silent one says why there is no sound.
+    await page.locator('.strip-head').nth(all - 2).click();
+    await page.keyboard.press('KeyZ');
+    assert.match(await page.locator('.status-text').textContent(), /is silent/);
+    assert.equal(await page.locator('.way-back .btn').isVisible(), true, 'it made a copy');
+    await page.keyboard.press('ControlOrMeta+z');
+    assert.equal(await silent(), 0);
+  },
+
   async 'opens the mixer and its big scope from the small one'(page) {
     await page.click('.scope-wrap');
     // Space still plays, and does not press the scope again.

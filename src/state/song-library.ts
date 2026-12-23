@@ -147,7 +147,8 @@ export class SongLibrary {
   private entry(id: string, song: Song, tape: string): SavedSong {
     const now = this.now();
     const { deleted: _, ...before } = this.find(id) ?? { id, tape, created: now };
-    return { ...before, updated: now, song: packSong(song) };
+    // In the same form as one that was read back, so that the two can be compared.
+    return { ...before, updated: now, song: packSong(validateSong(song)) };
   }
 
   /** Adds a song that came from elsewhere, and returns its id. If the same music is already here, that is the one. */

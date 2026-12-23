@@ -52,6 +52,8 @@ export function validateSong(data: unknown): Song {
       pan: num(i?.pan, -1, 1, 0),
       delaySend: num(i?.delaySend, 0, 1, 0),
       reverbSend: num(i?.reverbSend, 0, 1, 0.2),
+      ...(i?.mute && { mute: true }),
+      ...(i?.solo && { solo: true }),
     };
   });
   if (instruments.length === 0) instruments.push({ name: 'Instrument 1', kind: 'synth', patch: defaultPatch('synth'), volume: 0.6, pan: 0, delaySend: 0, reverbSend: 0.2 });
@@ -96,11 +98,17 @@ export function validateSong(data: unknown): Song {
   };
 }
 
-/** Whether a track is heard: not muted, and soloed if any track is. */
-export function isAudible(song: Song, track: number): boolean {
-  const t = song.tracks[track];
-  return !!t && !t.mute && (t.solo || !song.tracks.some((x) => x.solo));
+/** Not muted, and soloed if any of them is. */
+function isHeard(all: { mute?: boolean; solo?: boolean }[], index: number): boolean {
+  const one = all[index];
+  return !!one && !one.mute && (!!one.solo || !all.some((x) => x.solo));
 }
+
+/** Whether a track's notes are played. */
+export const isAudible = (song: Song, track: number) => isHeard(song.tracks, track);
+
+/** Whether the mixer lets an instrument through. */
+export const isInstrumentAudible = (song: Song, instrument: number) => isHeard(song.instruments, instrument);
 
 /** Whether a cell changes the tempo. Its parameter is the new one. */
 export const setsTempo = (c: Cell) => c.fx === 'F' && c.param >= MIN_BPM;

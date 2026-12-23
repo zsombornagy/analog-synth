@@ -180,6 +180,13 @@ describe('a backup', () => {
     expect(library.restoreBackup(backup)).toEqual({ added: 0, already: 1, broken: 0, noRoom: 0 });
   });
 
+  it('knows a song again after a mute was switched on and off', () => {
+    const played = song('Rain');
+    played.instruments[0].mute = false;
+    library.save('a', played);
+    expect(library.restoreBackup(file()).already).toBe(1);
+  });
+
   it('brings back a copy that is the same music', () => {
     library.save('a', song('Rain'));
     library.copy('a');
