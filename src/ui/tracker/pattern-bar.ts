@@ -18,10 +18,7 @@ export class PatternBar {
     const picker = h('select', { class: 'pat-select', title: 'Pattern to edit', on: { change: () => store.selectPattern(Number(picker.value)) } },
       ...song.patterns.map((p, i) => h('option', { value: String(i), selected: i === patternIndex }, `${hex2(i)} ${p.name}`)),
     );
-    const follow = button('Follow', 'Follow the playhead', () => {
-      store.follow = !store.follow;
-      follow.classList.toggle('on', store.follow);
-    }, `btn toggle${store.follow ? ' on' : ''}`);
+    const follow = button('Follow', 'Follow the playhead', () => store.setFollow(!store.follow), `btn toggle${store.follow ? ' on' : ''}`);
     const tracks = song.tracks.length;
 
     this.el.replaceChildren(

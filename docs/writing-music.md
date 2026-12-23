@@ -112,6 +112,7 @@ A slow filter sweep        A bass that slides       A drum roll          A lazy 
 
 - **Clone** copies the pattern you are in and puts the copy next in the song order. Change it a little and you have a second verse.
 - **+ Add slot** repeats a pattern. Scroll on a slot to change which pattern it plays.
+- Press ▶ on any part in the song order to play from there, also while the song plays. Clicking the part itself opens it and switches **Follow** off, so you can work on one part while another sounds.
 - ⟲ in the top bar loops the current pattern while you work on it. **Shift + Space** starts from the cursor.
 - **M** and **S** on each track mute and solo it.
 - **Alt + ↑ ↓** changes instrument without leaving the grid.

@@ -3,6 +3,18 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.12.0 — 2026-12-23
+
+- **Jump around in a playing song.** Every part in the song order now has its
+  own ▶: press it to play from there, at any time.
+- Clicking a part while the song plays opens it and switches **Follow** off, so
+  it stays open instead of flipping back. ▶ or Play switches Follow on again.
+- **Numbers on the big oscilloscope** in the mixer: the peak level, and the
+  loudest tone with its frequency and note. Each square is 2 ms wide.
+- "Something Moves": the rim is quieter.
+- The oscilloscope repairs itself if a phone cuts it off while a song plays.
+- Jumping no longer leaves a held note from the old part hanging.
+
 ## 0.11.0 — 2026-12-23
 
 - The four songs use the new drum sounds, chosen to suit each: a gated snare in

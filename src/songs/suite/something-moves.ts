@@ -21,6 +21,9 @@ const THREAT_ARP = [
   ['C-4', 'G-3', 'E-4', 'C-4', 'D-4', 'G-4'],
 ];
 
+/** The fight is thick with ticks, and a pebble cuts through more than its size. */
+const SOFT_RIM = 0.6;
+
 export function somethingMoves(): Song {
   const pat = (name: string, rows = 128) => emptyPattern(TRACKS.length, rows, name);
 
@@ -36,7 +39,7 @@ export function somethingMoves(): Song {
   }
   put(listen, 64, T_HITS, 'G#3', SCRAP, 0x34);
   put(listen, 116, T_HITS, 'D-4', SCRAP, 0x3c);
-  ticks(listen, T_KIT, KIT, 0.03, 0.2, 0x38, 333);
+  ticks(listen, T_KIT, KIT, 0.03, 0.2, 0x38, 333, SOFT_RIM);
 
   const pulse = (p: Pattern, from: number, to: number, v0: number, v1: number, note = 'D-2') => {
     for (let r = from; r < to; r += 2) {
@@ -63,7 +66,7 @@ export function somethingMoves(): Song {
   [120, 122, 124, 125, 126, 127].forEach((r, i) => put(closer, r, T_KIT, i % 2 ? TOM_M - 12 : TOM_L - 12, KIT, 0x48 + i * 7));
   put(closer, 60, T_HITS, 'G#3', SCRAP, 0x3c);
   put(closer, 124, T_HITS, 'D-3', SCRAP, 0x58);
-  ticks(closer, T_KIT, KIT, 0.15, 0.3, 0x38, 808);
+  ticks(closer, T_KIT, KIT, 0.15, 0.3, 0x38, 808, SOFT_RIM);
 
   // Double time: every half bar is a bar of 160.
   const fight = (name: string, o: { drums: number; motif: boolean; high?: boolean; fill?: boolean }) => {
@@ -92,7 +95,7 @@ export function somethingMoves(): Song {
     put(p, 16, T_HITS, 'D-3', SCRAP, 0x54);
     put(p, 44, T_HITS, 'G#3', SCRAP, 0x44);
     if (o.fill) [56, 57, 58, 60, 61, 62, 63].forEach((r, i) => put(p, r, T_KIT, i % 3 ? TOM_L - 12 : TOM_M - 12, KIT, 0x50 + i * 5));
-    ticks(p, T_KIT, KIT, 0.6, 0.6, 0x34, 55 + name.length);
+    ticks(p, T_KIT, KIT, 0.6, 0.6, 0x34, 55 + name.length, SOFT_RIM);
     return p;
   };
   const contact = fight('Contact', { drums: 0x6c, motif: false });
@@ -114,7 +117,7 @@ export function somethingMoves(): Song {
   drift(cover, [THREAT_ARP[0], THREAT_ARP[1]], { every: 1, inst: ARP, track: T_ARP, vol: 0x3c, from: 32 });
   sweep(cover, T_ARP, ARP, [0x40, 0x40, 0x58, 0x74]);
   [58, 60, 61, 62, 63].forEach((r, i) => put(cover, r, T_KIT, TOM_L - 12, KIT, 0x44 + i * 8));
-  ticks(cover, T_KIT, KIT, 0.08, 0.3, 0x34, 77);
+  ticks(cover, T_KIT, KIT, 0.08, 0.3, 0x34, 77, SOFT_RIM);
 
   const gone = pat('Gone');
   put(gone, 0, T_HUM, 'D-2', HUM, 0x60);
@@ -130,7 +133,7 @@ export function somethingMoves(): Song {
   for (let t = 0; t < 3; t++) off(gone, 104, T_PAD + t);
   off(gone, 96, T_HUM);
   off(gone, 88, T_AIR);
-  ticks(gone, T_KIT, KIT, 0.16, 0, 0x30, 1207);
+  ticks(gone, T_KIT, KIT, 0.16, 0, 0x30, 1207, SOFT_RIM);
 
   for (const p of [listen, cover, gone]) clear(p, T_ARP, T_REED, T_METAL, T_BASS);
   const patterns = [listen, closer, contact, contact2, cover, contact3, gone];

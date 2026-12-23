@@ -65,13 +65,15 @@ export function human(patterns: Pattern[], loose: number[], seed: number) {
   });
 }
 
-/** Irregular ticks, like a counter or a cooling engine. Density runs from a to b over the pattern. */
-export function ticks(p: Pattern, track: number, inst: number, a: number, b: number, vol: number, seed: number) {
+/** Irregular ticks, like a counter or a cooling engine. Density runs from a to b over the pattern; rim scales the rim's loudness. */
+export function ticks(p: Pattern, track: number, inst: number, a: number, b: number, vol: number, seed: number, rim = 1) {
   let s = seed;
   const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
   for (let r = 0; r < p.rows; r++) {
     const hit = rnd() < a + ((b - a) * r) / p.rows;
     const level = vol * (0.5 + rnd() * 0.5);
-    if (hit && p.cells[r][track].note === EMPTY) put(p, r, track, rnd() < 0.7 ? RIM : SHAKER, inst, Math.round(level));
+    if (!hit || p.cells[r][track].note !== EMPTY) continue;
+    const isRim = rnd() < 0.7;
+    put(p, r, track, isRim ? RIM : SHAKER, inst, Math.round(isRim ? level * rim : level));
   }
 }

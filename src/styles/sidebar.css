@@ -92,10 +92,10 @@
 .order-slot {
   position: relative;
   display: grid;
-  grid-template-columns: 22px 24px 1fr auto;
+  grid-template-columns: 20px 18px 24px 1fr auto;
   gap: 6px;
   align-items: baseline;
-  padding: 3px 6px 3px 12px;
+  padding: 3px 6px 3px 0;
   cursor: pointer;
 }
 .order-slot:hover {
@@ -105,11 +105,30 @@
   background: var(--ink);
   color: var(--paper);
 }
-.order-slot.playing .order-pos::before {
-  content: '▶\FE0E';
-  position: absolute;
-  left: 1px;
-  font-size: 9px;
+.order-play {
+  align-self: stretch;
+  margin: -3px -6px -3px 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 10px;
+  color: var(--grey);
+  cursor: pointer;
+}
+.order-slot.on .order-play {
+  color: var(--hair);
+}
+/* On a touch screen, hovering would stick after a tap. */
+@media (hover: hover) {
+  .order-slot .order-play:hover {
+    color: var(--red);
+  }
+  .order-slot.on .order-play:hover {
+    color: var(--yellow);
+  }
+}
+.order-slot.playing .order-play {
+  font-size: 13px;
   color: var(--marker);
   -webkit-text-stroke: 0.5px var(--ink);
 }

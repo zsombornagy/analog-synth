@@ -5,7 +5,8 @@ import { button, h, keepInView } from '../dom';
 
 const HELP = [
   'The song plays this list from top to bottom. Each slot names the pattern it plays, and a pattern can be used as often as you like.',
-  'Click a slot to open its pattern. Playing starts from the slot you are on.',
+  'Click a slot to open its pattern. If the song is playing it plays on, and Follow switches off, until you play again, so that the pattern stays open.',
+  'Press ▶ on a slot to play the song from there, also while it is playing. That switches Follow on again. The Play button starts from the slot you are on.',
   'To change which pattern a slot plays, point at it and use − and +, or scroll. × takes the slot out of the song; the pattern itself stays.',
   '+ Add slot repeats the pattern you are on. New and Clone above the grid make another pattern and give it a slot.',
 ];
@@ -38,22 +39,23 @@ export class SongOrder {
   }
 
   private slot(pattern: number, pos: number) {
-    const tool = (icon: string, title: string, run: () => void) => button(icon, title, (e) => {
+    const tool = (icon: string, title: string, run: () => void, className = 'icon-btn') => button(icon, title, (e) => {
       e.stopPropagation();
       run();
-    }, 'icon-btn');
+    }, className);
     const turn = (by: number) => this.setPattern(pos, pattern + by);
     return h('div', {
       class: `order-slot${pos === store.orderPos ? ' on' : ''}`,
       dataset: { pos: String(pos) },
       on: {
-        click: () => store.selectOrder(pos),
+        click: () => store.openSlot(pos),
         wheel: (e) => {
           e.preventDefault();
           turn(e.deltaY < 0 ? 1 : -1);
         },
       },
     },
+      tool('▶\uFE0E', 'Play from here', () => void store.playSlot(pos), 'order-play'),
       h('span', { class: 'order-pos' }, hex2(pos)),
       h('span', { class: 'order-pat' }, hex2(pattern)),
       h('span', { class: 'order-name' }, store.song.patterns[pattern].name),

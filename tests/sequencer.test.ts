@@ -43,6 +43,21 @@ describe('sequencer', () => {
     expect(ev).toContainEqual(['off', 24, 0, 0]);
   });
 
+  it('lets go of held notes when it jumps to another part', () => {
+    const s = songWith(base(), (s) => Object.assign(s.patterns[0].cells[0][2], { note: 60, inst: 1 }));
+    const released: number[][] = [];
+    const nothing = () => {};
+    const seq = new Sequencer(SR, s, {
+      noteOn: nothing, glideTo: nothing, setBend: nothing, setVelocity: nothing, setMod: nothing,
+      noteOff: (inst, ch) => released.push([inst, ch]),
+    });
+    seq.start('song', 0, 0);
+    seq.doTick();
+    seq.start('song', 0, 0, 8);
+    expect(released).toEqual([[1, 2]]);
+    expect(seq.playing).toBe(true);
+  });
+
   it('delays, cuts, retriggers and arpeggiates', () => {
     const s = songWith(base(), (s) => {
       Object.assign(s.patterns[0].cells[0][0], { note: 60, inst: 0, fx: 'D', param: 3 });

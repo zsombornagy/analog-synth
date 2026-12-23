@@ -160,11 +160,38 @@ const checks = {
       return bright;
     });
     await page.waitForFunction(() => parseInt(document.querySelector('.big-scope .voices').textContent) > 0);
+    await page.waitForFunction(() => /^peak −\d+\.\d dB$/.test(document.querySelector('.readout.top.right').textContent));
+    await page.waitForFunction(() => /^loudest tone [\d.]+ Hz · [A-G][-#]\d$/.test(document.querySelector('.readout.bottom').textContent));
     await page.waitForTimeout(300);
     assert.ok((await lit()) > 500, 'the big scope draws the sound');
     await page.keyboard.press('Space');
     await page.waitForFunction(() => !document.querySelector('.play.on'));
     await page.keyboard.press('F1');
+  },
+
+  async 'brings back a scope that has gone deaf'(page) {
+    await page.keyboard.press('Space');
+    await page.waitForFunction(() => document.querySelector('.row.play'));
+    // Every analyser made so far hears nothing from here on.
+    await page.evaluate(() => {
+      const { prototype } = AnalyserNode;
+      const read = prototype.getFloatTimeDomainData;
+      const make = AudioContext.prototype.createAnalyser;
+      const alive = new Set();
+      AudioContext.prototype.createAnalyser = function () {
+        const analyser = make.call(this);
+        alive.add(analyser);
+        return analyser;
+      };
+      prototype.getFloatTimeDomainData = function (data) {
+        if (!alive.has(this)) return void data.fill(0);
+        read.call(this, data);
+        window.scopeHears = data.some((v) => v !== 0);
+      };
+    });
+    await page.waitForFunction(() => window.scopeHears, null, { timeout: 5000 });
+    await page.keyboard.press('Space');
+    await page.waitForFunction(() => !document.querySelector('.play.on'));
   },
 
   async 'shows the title over the tracker, and renames the song there'(page) {
@@ -184,6 +211,36 @@ const checks = {
     assert.equal(await page.locator('.grid-scroll').textContent(), notes, 'typing a title wrote notes');
     await page.keyboard.press('ControlOrMeta+z');
     assert.equal(await title.inputValue(), before);
+  },
+
+  async 'opens and plays any part of a playing song'(page) {
+    const slot = (pos) => page.locator(`.order-slot[data-pos="${pos}"]`);
+    const at = (order) => page.waitForFunction((start) => document.querySelector('.pos').textContent.startsWith(start), `0${order} · `);
+    const follows = () => page.locator('.btn.toggle.on:text-is("Follow")').count();
+    // With nothing playing, a click only opens the part.
+    await slot(1).click();
+    assert.equal(await follows(), 1);
+    await slot(0).click();
+    await page.keyboard.press('Space');
+    await at(0);
+    // The song plays on, and the part stays open.
+    await slot(3).click();
+    await page.waitForTimeout(600);
+    assert.match(await slot(3).getAttribute('class'), / on/);
+    assert.match(await slot(0).getAttribute('class'), / playing/);
+    assert.equal(await follows(), 0);
+    await slot(2).locator('.order-play').click();
+    await at(2);
+    assert.match(await slot(2).getAttribute('class'), / on.* playing/);
+    assert.equal(await page.locator('.row.play').count(), 1);
+    assert.equal(await follows(), 1);
+    await page.keyboard.press('Space');
+    await page.waitForFunction(() => !document.querySelector('.play.on'));
+    // It also starts a stopped song.
+    await slot(1).locator('.order-play').click();
+    await at(1);
+    await page.keyboard.press('Space');
+    await page.waitForFunction(() => !document.querySelector('.play.on'));
   },
 
   async 'opens and closes every dialog'(page) {
@@ -268,6 +325,25 @@ const phoneChecks = {
     await page.waitForFunction(() => !document.querySelector('.play.on'));
     await page.tap('.undo');
     assert.equal(await page.locator('.inst-row:has-text("Rain City Brass")').count(), 1);
+  },
+
+  async 'jumps to a part of a playing song'(page) {
+    await page.tap('.play');
+    await page.waitForFunction(() => document.querySelector('.row.play'));
+    await page.tap('.order-slot[data-pos="2"] .order-play');
+    await page.waitForFunction(() => document.querySelector('.order-slot[data-pos="2"]').matches('.on.playing'));
+    // Tapping a part opens it. The next start follows the song again.
+    await page.tap('.order-slot[data-pos="3"] .order-name');
+    await page.waitForTimeout(400);
+    assert.match(await page.locator('.order-slot[data-pos="3"]').getAttribute('class'), / on/);
+    await page.tap('.play');
+    await page.waitForFunction(() => !document.querySelector('.play.on'));
+    const top = () => page.evaluate(() => document.querySelector('.grid-scroll').scrollTop);
+    const before = await top();
+    await page.tap('.play');
+    await page.waitForFunction((from) => document.querySelector('.grid-scroll').scrollTop > from + 40, before);
+    await page.tap('.play');
+    await page.waitForFunction(() => !document.querySelector('.play.on'));
   },
 
   async 'plays chords on the piano, an octave at a time'(page) {

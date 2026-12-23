@@ -95,7 +95,9 @@ export class Sequencer {
     if (this.row >= rows) this.row = 0;
   }
 
+  /** Starts playing, or jumps there if it was playing already: what was held is let go first. */
   start(mode: PlayMode, order: number, pattern: number, row = 0) {
+    this.stop();
     this.mode = mode;
     this.order = order;
     this.pattern = mode === 'song' ? (this.song.order[order] ?? pattern) : pattern;
@@ -103,7 +105,6 @@ export class Sequencer {
     this.tick = 0;
     this.counter = 0;
     this.bpm = this.song.bpm;
-    this.chans = [];
     this.clampPosition();
     this.playing = true;
   }

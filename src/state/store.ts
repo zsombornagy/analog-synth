@@ -80,6 +80,8 @@ class Store extends Emitter<Events> {
   // Playback.
   transport: Transport = { playing: false, order: 0, pattern: 0, row: 0 };
   follow = true;
+  /** Opening a part of a playing song switched following off, until the next start. */
+  private strayed = false;
   loopPattern = false;
 
   /** Live notes being held, and the instrument each one started on. */
@@ -264,6 +266,22 @@ class Store extends Emitter<Events> {
     this.selectPattern(this.song.order[this.orderPos]);
   }
 
+  setFollow(on: boolean) {
+    this.follow = on;
+    this.strayed = false;
+    this.emit('song', 'all');
+  }
+
+  /** Opens a slot of the song order to look at. A playing song goes on by itself, and no longer turns the page. */
+  openSlot(pos: number) {
+    if (this.transport.playing && this.follow) {
+      this.setFollow(false);
+      this.strayed = true;
+      this.status('Follow is off: this part stays open while the song plays on');
+    }
+    this.selectOrder(pos);
+  }
+
   // ── Playing ────────────────────────────────────────────────────────────
 
   /** Browsers allow sound only after a click or key press; this waits until it is running. */
@@ -273,8 +291,16 @@ class Store extends Emitter<Events> {
 
   /** Plays from the selected slot of the song order, or loops the pattern if that is switched on. */
   async play() {
+    if (this.strayed && !this.transport.playing) this.setFollow(true);
     await this.ensureAudio();
     this.audio.play(this.loopPattern ? 'pattern' : 'song', this.orderPos, this.patternIndex);
+  }
+
+  /** Plays from a slot of the song order, also in the middle of a song, and follows along. */
+  playSlot(pos: number) {
+    this.setFollow(true);
+    this.selectOrder(pos);
+    return this.play();
   }
 
   async playFromCursor() {

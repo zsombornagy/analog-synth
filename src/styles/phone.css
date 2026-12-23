@@ -134,9 +134,18 @@
   }
   .order-slot {
     flex: none;
-    grid-template-columns: auto auto;
-    padding: 4px 9px;
+    grid-template-columns: auto auto auto;
+    padding: 4px 9px 4px 0;
     background: var(--paper-2);
+  }
+  .order-play,
+  .order-slot.playing .order-play {
+    width: 32px;
+    margin: -4px -6px -4px 0;
+    font-size: 13px;
+  }
+  .order-slot.playing .order-play {
+    color: var(--ink);
   }
   .order-pos {
     display: none;
