@@ -2,7 +2,7 @@ import drumPhoto from '../../assets/print/drum-machine.webp';
 import synthPhoto from '../../assets/print/synth.webp';
 import { PRESETS } from '../../presets/factory';
 import type { Preset } from '../../presets/preset';
-import { surprisePatch } from '../../presets/surprise';
+import { surpriseKit, surprisePatch } from '../../presets/surprise';
 import { saveUserPreset, userPresets } from '../../presets/user';
 import { hex2 } from '../../song/notes';
 import { MODELS, defaultPatch } from '../../song/params';
@@ -11,7 +11,7 @@ import { store } from '../../state/store';
 import { ARROW_LEFT, ARROW_RIGHT, button, h, textField } from '../dom';
 
 const NAME_LENGTH = 40;
-const DRUM_HELP = 'Analog drum sounds. C kick, D snare, D# clap, E hat, F# open hat, F/G/A toms, C# rim, G# shaker, A# cowbell, B cymbal.';
+const DRUM_HELP = 'Try a sound for each drum, while a song plays or alone. On the keys: C kick, D snare, D# clap, E hat, F# open hat, F/G/A toms, C# rim, G# shaker, A# cowbell, B cymbal.';
 
 const changeInstrument = (changes: Partial<Instrument>) => store.change((s) => Object.assign(s.instruments[store.instrumentIndex], changes));
 
@@ -59,7 +59,9 @@ function presetTools(inst: Instrument) {
     button(ARROW_LEFT, 'Previous preset', () => step(-1)),
     picker,
     button(ARROW_RIGHT, 'Next preset', () => step(1)),
-    inst.kind === 'synth' && button('Surprise', 'Roll a random patch', () => load({ name: 'Surprise', patch: surprisePatch() })),
+    inst.kind === 'synth'
+      ? button('Surprise', 'Roll a random patch', () => load({ name: 'Surprise', patch: surprisePatch() }))
+      : button('Surprise', 'Roll a random sound for every drum', () => load({ name: 'Surprise', patch: surpriseKit(inst.patch) })),
     button('Init', 'Back to a plain starting patch', () => load({ name: inst.kind === 'drums' ? 'Kit' : 'Init', patch: defaultPatch(inst.kind) })),
     button('Save', 'Save this sound as your own preset (kept in this browser)', () => saveAsPreset(inst)),
   );

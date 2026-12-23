@@ -1,3 +1,5 @@
+import { DRUM_SOUNDS } from './drum-sounds';
+
 // Every sound parameter is described once here. The engine reads patches as plain
 // number records, and the panel builds its knobs and switches from these specs.
 
@@ -110,6 +112,7 @@ export const SYNTH_PARAMS: ParamSpec[] = [
 ];
 
 export const DRUM_PARAMS: ParamSpec[] = [
+  ...DRUM_SOUNDS.map(({ id, label, names }) => param(id, label, 0, names.length - 1, 0, 'int', { options: names })),
   param('kickTune', 'Tune', 30, 90, 48, 'log', { unit: 'hz' }),
   param('kickDecay', 'Decay', 0.1, 1.5, 0.5, 'log', { unit: 's' }),
   param('kickPunch', 'Punch', 0, 1, 0.5),

@@ -1,5 +1,6 @@
 // The sounds that come with Afterglow, by category.
 
+import { DRUM_SOUNDS, type DrumSoundId } from '../song/drum-sounds';
 import { MODEL_FILTER, normalisePatch, type Patch } from '../song/params';
 import type { Preset } from './preset';
 
@@ -24,6 +25,11 @@ function synth(
     patch: normalisePatch('synth', { model, filterType: MODEL_FILTER[model], ...values }),
     mix,
   };
+}
+
+/** Picks drum sounds by name: `sounds({ snareSound: 'Brush' })`. */
+function sounds(names: Partial<Record<DrumSoundId, string>>): Partial<Patch> {
+  return Object.fromEntries(DRUM_SOUNDS.map((s) => [s.id, Math.max(0, s.names.indexOf(names[s.id] ?? 'Machine'))]));
 }
 
 function drums(name: string, values: Partial<Patch>, mix?: Preset['mix']): Preset {
@@ -259,6 +265,31 @@ export const PRESETS: Preset[] = [
     kickTune: 44, kickDecay: 0.55, kickPunch: 0.3, snareTune: 140, snareSnappy: 0.35, snareDecay: 0.2, snareLevel: 0.6,
     hatTone: 0.25, hatDecay: 0.03, hatLevel: 0.3, tomTune: 84, tomDecay: 0.5, drumDrive: 0.4, drumTone: 0.22, drumRoom: 0.12,
   }, { volume: 0.75, reverbSend: 0 }),
+  // Kits of things that are not machines. They keep the machine's kick unless it would stand out.
+  drums('Felt Room', {
+    ...sounds({ snareSound: 'Brush', clapSound: 'Hands', rimSound: 'Knuckle', hatSound: 'Dust', tomSound: 'Skin', shakerSound: 'Sand', bellSound: 'Bottle', cymbalSound: 'Wash' }),
+    kickTune: 46, kickPunch: 0.35, drumDrive: 0.2, drumTone: 0.5, drumRoom: 0.3,
+  }, { volume: 0.72, reverbSend: 0.14 }),
+  drums('Dust Road', {
+    ...sounds({ kickSound: 'Felt', snareSound: 'Dust', clapSound: 'Slap', rimSound: 'Stick', hatSound: 'Paper', tomSound: 'Carton', shakerSound: 'Seeds', bellSound: 'Plank', cymbalSound: 'Steam' }),
+    drumDrive: 0.4, drumTone: 0.4, drumRoom: 0.15,
+  }, { volume: 0.72, reverbSend: 0.08 }),
+  drums('The Cellar', {
+    ...sounds({ snareSound: 'Cellar', clapSound: 'Hall', rimSound: 'Pipe', hatSound: 'Breath', tomSound: 'Depth', shakerSound: 'Tide', bellSound: 'Bowl', cymbalSound: 'Gong' }),
+    kickTune: 42, kickDecay: 0.8, drumDrive: 0.3, drumTone: 0.35, drumRoom: 0.35,
+  }, { volume: 0.72, reverbSend: 0.2 }),
+  drums('Rust Yard', {
+    ...sounds({ kickSound: 'Boulder', snareSound: 'Scrap', clapSound: 'Boards', rimSound: 'Pipe', hatSound: 'Rust', tomSound: 'Barrel', shakerSound: 'Chain', bellSound: 'Rail', cymbalSound: 'Sheet' }),
+    drumDrive: 0.35, drumTone: 0.45, drumRoom: 0.25,
+  }, { volume: 0.72, reverbSend: 0.15 }),
+  drums('Night Broadcast', {
+    ...sounds({ snareSound: 'Gate', clapSound: 'Hall', rimSound: 'Stick', hatSound: 'Tick', tomSound: 'Skin', shakerSound: 'Sand', bellSound: 'Can', cymbalSound: 'Wash' }),
+    kickTune: 46, tomDecay: 0.7, tomTune: 95, drumDrive: 0.3, drumTone: 0.6, drumRoom: 0.25,
+  }, { volume: 0.72, reverbSend: 0.15 }),
+  drums('Dry Leaves', {
+    ...sounds({ kickSound: 'Door', snareSound: 'Canvas', clapSound: 'Embers', rimSound: 'Pebble', hatSound: 'Dust', tomSound: 'Log', shakerSound: 'Leaves', bellSound: 'Plank', cymbalSound: 'Swell' }),
+    drumDrive: 0.15, drumTone: 0.55, drumRoom: 0.3,
+  }, { volume: 0.72, reverbSend: 0.14 }),
 ];
 
 export const PRESET_CATEGORIES = [...new Set(PRESETS.map((p) => p.category))];

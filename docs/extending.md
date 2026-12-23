@@ -6,6 +6,7 @@ Recipes for the most likely changes, from easiest to largest. Run `npm test` aft
 - [A song](#a-song)
 - [An effect command](#an-effect-command)
 - [A knob](#a-knob)
+- [A drum sound](#a-drum-sound)
 - [A new kind of instrument](#a-new-kind-of-instrument)
 - [A release](#a-release)
 
@@ -71,6 +72,13 @@ Add it to the list in [`songs/index.ts`](../src/songs/index.ts) and it appears u
 3. Put its id in a section of [`layout.ts`](../src/ui/synth/layout.ts). The panel draws it from the description.
 
 Saving, sharing, undo and presets need no changes.
+
+## A drum sound
+
+1. Add its name to the end of a drum's list in [`drum-sounds.ts`](../src/song/drum-sounds.ts). Songs save a sound by its place in the list, so the order must not change.
+2. Add its recipe, in the same place, to [`recipes.ts`](../src/engine/instruments/drums/recipes.ts).
+
+The panel gets its button, and the tests check that it sounds, stays in range and dies away.
 
 ## A new kind of instrument
 

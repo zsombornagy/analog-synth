@@ -1,4 +1,5 @@
 import { DRUM_NAMES } from '../../song/drum-map';
+import { DRUM_SOUNDS } from '../../song/drum-sounds';
 import { STRIP_PARAMS, type StripParam } from '../../song/mix-params';
 import { noteName, parseNote } from '../../song/notes';
 import { MODELS, MODEL_FILTER, type Patch } from '../../song/params';
@@ -34,7 +35,7 @@ export class SynthView {
       h('div', { class: `panel ${inst.kind}`, vars: { '--model': instrumentLook(inst).color } },
         panelHeader(inst),
         h('div', { class: 'panel-body' },
-          inst.kind === 'drums' ? drumPads() : modelButtons(inst),
+          ...(inst.kind === 'drums' ? [drumPads(), drumSounds(inst)] : [modelButtons(inst)]),
           ...SECTIONS[inst.kind].map((section) => this.section(section)),
           outputSection(inst),
         ),
@@ -82,14 +83,29 @@ function outputSection(inst: Instrument) {
   return h('section', { class: 'psec mix' }, h('h3', null, 'Output'), h('div', { class: 'pgrid' }, ...knobs));
 }
 
+/** Plays a drum of the current kit once. */
+function strike(drum: number) {
+  const note = parseNote('C-4') + drum;
+  void store.noteOn(note, 0.9);
+  setTimeout(() => store.noteOff(note), PAD_NOTE_MS);
+}
+
+/** A row of sounds for each drum. Clicking one picks it and plays it, and clicking it again plays it again. */
+function drumSounds(inst: Instrument) {
+  const rows = DRUM_SOUNDS.map(({ id, drums }) => control(SPECS[id], inst.patch[id], (value, gesture) => {
+    store.setParam(id, value, gesture);
+    strike(drums[0]);
+  }));
+  return h('section', { class: 'psec sounds-sec' }, h('h3', null, 'Sounds'), h('div', { class: 'drum-sounds' }, ...rows));
+}
+
 function drumPads() {
   const pads = DRUM_NAMES.map((name, i) => {
     const note = parseNote('C-4') + i;
     const pad = button(name, `${name}: plays note ${noteName(note)}`, () => {}, 'drum-pad');
     pad.addEventListener('pointerdown', () => {
-      void store.noteOn(note, 0.9);
+      strike(i);
       pad.classList.add('hit');
-      setTimeout(() => store.noteOff(note), PAD_NOTE_MS);
       setTimeout(() => pad.classList.remove('hit'), PAD_FLASH_MS);
     });
     return pad;

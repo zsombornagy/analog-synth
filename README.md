@@ -2,7 +2,7 @@
 
 **A vintage analog polysynth and a tracker in your browser, for warm, drifting, cinematic sound.**
 
-Six synth voices with the character of classic analog polysynths, an analog drum machine, and a tracker to write music with them. Everything you hear is calculated live, sample by sample. There are no recordings in it.
+Six synth voices with the character of classic analog polysynths, a drum machine, and a tracker to write music with them. Everything you hear is calculated live, sample by sample. There are no recordings in it.
 
 **[▶ Try it live](https://zsombornagy.github.io/analog-synth/)** · [Write a song](docs/writing-music.md) · [How the sound works](docs/sound.md) · [How the code works](docs/architecture.md) · [Add your own sounds and songs](docs/extending.md)
 
@@ -47,13 +47,15 @@ Knobs drag up and down. Hold Shift for fine control, scroll, use the arrow keys,
 
 The **Vintage** knob is the heart of it. It makes every note a little different and lets it wander while it sounds, as an old instrument does while warming up. Turn it down and the sound is steady and modern; turn it up and chords start to bloom and beat.
 
-There are 38 presets to start from: pads, brass, keys, leads, basses, plucks, atmospheres and four drum kits. **Surprise** rolls a random sound within ranges that tend to be good, and **Save** keeps your own in the browser.
+There are 44 presets to start from: pads, brass, keys, leads, basses, plucks, atmospheres and ten drum kits. **Surprise** rolls a random sound within ranges that tend to be good, and **Save** keeps your own in the browser.
 
-### An analog drum machine
+### A drum machine you can take apart
 
-Twelve sounds built from oscillators and noise. Playing them an octave higher or lower shifts their tuning.
+Twelve drums, each with five to seven sounds. **Machine** is the classic analog box. The others are things you might find lying around: a door, an oil drum, a cardboard box, dry leaves, a steel rail. Click a name to hear it, even while a song plays, and mix your own kit. **Surprise** rolls one for you.
 
-![The Rhythm Composer panel with twelve pads and controls for kick, snare, hats, toms and the whole kit](docs/images/drums.jpg)
+Playing a drum an octave higher or lower shifts its tuning.
+
+![The Rhythm Composer panel: twelve pads, a row of sounds to choose from for each drum, and knobs for kick, snare and hats](docs/images/drums.jpg)
 
 ### A tracker
 

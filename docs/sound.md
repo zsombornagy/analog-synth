@@ -66,7 +66,19 @@ The **Vintage** knob scales the first two together. On top of that, **Chorus** r
 
 ## Drums
 
-Twelve sounds in [`drum-voice.ts`](../src/engine/instruments/drums/drum-voice.ts), each a small recipe. The kick is a sine that falls quickly in pitch. The snare is two tones and a burst of noise. Hats and the cymbal are clashing square waves through a high-pass. The clap is several bursts of noise in quick succession. A closed hat cuts off an open one, as on a real kit. The whole kit then goes through its own drive, tone and small room.
+Each of the twelve drums has several sounds, listed in [`drum-sounds.ts`](../src/song/drum-sounds.ts).
+
+**Machine** is the first of each, in [`drum-voice.ts`](../src/engine/instruments/drums/drum-voice.ts), built like the classic boxes. The kick is a sine that falls quickly in pitch. The snare is two tones and a burst of noise. Hats and the cymbal are clashing square waves through a high-pass. The clap is several bursts of noise in quick succession.
+
+**The others** describe an object being struck, as short [recipes](../src/engine/instruments/drums/recipes.ts) that [`struck-voice.ts`](../src/engine/instruments/drums/struck-voice.ts) plays:
+
+- **The body** is up to eight tones that ring and fade, each at its own speed. Their spacing is what tells the ear the material. The tones of a drum skin are 1, 1.59, 2.14 and 2.3 times the lowest. A steel bar's are 1, 2.76 and 5.4, which is why *Rail* and *Pipe* sound like metal.
+- **The noise** is up to two layers, for the stick, the wires or the air. A layer can darken as it fades, strike several times (*Hands*), or fall apart into single grains (*Seeds*, *Embers*).
+- **Every hit differs** a little in the balance of its tones, as if struck in a slightly different place. A soft hit is also darker, not just quieter.
+
+The new sounds were set to equal loudness by measurement, except where the machine itself was out of balance: its clap and rim are louder than its snare, and its shaker is hard to hear.
+
+The knobs work on all of them. A closed hat cuts off an open one, as on a real kit. The whole kit then goes through its own drive, tone and small room.
 
 ## Effects
 

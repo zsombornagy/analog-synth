@@ -125,6 +125,22 @@ const checks = {
     assert.equal(await page.locator('.picker').count(), 0);
   },
 
+  async 'tries drum sounds, and undoes them'(page) {
+    await loadSong(page, 'First Light');
+    await page.click('.inst-row:has-text("Deep Machine")');
+    await page.keyboard.press('F2');
+    const snare = page.locator('.drum-sounds .switch', { hasText: 'Brush' });
+    const chosen = () => snare.locator('.on').textContent();
+    await snare.locator('text=Cellar').click();
+    await page.waitForFunction(() => parseInt(document.querySelector('.voices').textContent) > 0);
+    assert.equal(await chosen(), 'Cellar');
+    await page.keyboard.press('ControlOrMeta+z');
+    assert.equal(await chosen(), 'Machine');
+    await page.selectOption('.preset-select', { label: 'Felt Room' });
+    assert.equal(await chosen(), 'Brush');
+    await page.keyboard.press('F1');
+  },
+
   async 'mixes'(page) {
     await page.keyboard.press('F3');
     assert.equal(await page.locator('.strip').count(), await page.locator('.inst-row').count());
@@ -303,6 +319,7 @@ const phoneChecks = {
 for (const [width, height] of [[320, 568], [360, 640], [430, 800], [820, 1106], [844, 340]]) {
   phoneChecks[`fits a ${width} by ${height} touch screen`] = async (page) => {
     await page.setViewportSize({ width, height });
+    await page.tap('.inst-row:has-text("Deep Machine")');
     for (const view of ['Tracker', 'Synth', 'Mixer']) {
       await page.tap(`.tab:has-text("${view}")`);
       const lost = await page.evaluate(() => [...document.querySelectorAll('.header button, .preset-nav button, .piano button')]
@@ -311,6 +328,8 @@ for (const [width, height] of [[320, 568], [360, 640], [430, 800], [820, 1106], 
         .map(([name]) => name));
       assert.deepEqual(lost, [], view);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+      const wide = await page.evaluate(() => [...document.querySelectorAll('.main .psec')].filter((s) => s.offsetParent && s.scrollWidth > s.clientWidth + 1).map((s) => s.textContent.slice(0, 20)));
+      assert.deepEqual(wide, [], `${view} sections`);
       const main = await page.locator('.main').boundingBox();
       assert.ok(main.height > height * 0.38, `${view} is only ${main.height} high`);
     }

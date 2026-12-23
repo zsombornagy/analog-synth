@@ -1,17 +1,26 @@
 import { HAT, OPEN_HAT } from '../../../song/drum-map';
+import { DRUM_SOUNDS } from '../../../song/drum-sounds';
 import type { Patch } from '../../../song/params';
 import { OnePole } from '../../dsp/filter';
 import { Rng, warm } from '../../dsp/util';
 import { Room } from '../../fx/room';
 import type { InstrumentEngine } from '../instrument';
 import { DrumVoice } from './drum-voice';
+import { RECIPES } from './recipes';
+import { StruckVoice } from './struck-voice';
 
 // Fixed stereo placement, like a mixed drum machine.
 const PAN = [0, 0.1, 0, -0.05, 0.25, -0.35, 0.25, 0.05, -0.3, 0.4, 0.15, -0.2];
 
-/** An analog drum machine: every sound is built from oscillators and noise, like the classic boxes. */
+/** Which choice of sound each drum follows, by pitch class. */
+const CHOICE = PAN.map((_, kind) => DRUM_SOUNDS.find((s) => s.drums.includes(kind))!.id);
+const VOICES = 14;
+
+/** A drum machine: every sound is calculated, either like the classic boxes or from a recipe of something struck. */
 export class DrumMachine implements InstrumentEngine {
-  private voices: DrumVoice[] = [];
+  private classic: DrumVoice[] = [];
+  private struck: StruckVoice[] = [];
+  private voices: (DrumVoice | StruckVoice)[];
   private P: Patch;
   private rng = new Rng(0xd2a3);
   private bufL: Float32Array;
@@ -26,7 +35,11 @@ export class DrumMachine implements InstrumentEngine {
     private sr: number,
     patch: Patch,
   ) {
-    for (let i = 0; i < 14; i++) this.voices.push(new DrumVoice(sr, this.rng));
+    for (let i = 0; i < VOICES; i++) {
+      this.classic.push(new DrumVoice(sr, this.rng));
+      this.struck.push(new StruckVoice(sr, this.rng));
+    }
+    this.voices = [...this.classic, ...this.struck];
     this.P = patch;
     this.bufL = new Float32Array(1024);
     this.bufR = new Float32Array(1024);
@@ -45,9 +58,11 @@ export class DrumMachine implements InstrumentEngine {
     if (kind === HAT || kind === OPEN_HAT) {
       for (const v of this.voices) if (!v.done && v.kind === OPEN_HAT) v.chokeIt();
     }
-    let voice = this.voices.find((v) => v.done);
-    if (!voice) voice = this.voices.reduce((a, b) => (a.t > b.t ? a : b));
-    voice.start(kind, Math.max(0.05, vel), ch, this.P, shift);
+    const id = CHOICE[kind];
+    const recipe = RECIPES[id][this.P[id] - 1];
+    const loud = Math.max(0.05, vel);
+    if (recipe) freeOrOldest(this.struck).start(recipe, kind, loud, ch, this.P, shift);
+    else freeOrOldest(this.classic).start(kind, loud, ch, this.P, shift);
   }
 
   noteOff() {
@@ -90,4 +105,8 @@ export class DrumMachine implements InstrumentEngine {
       R[off + i] += warm(this.toneR.lp(br[i]), drive) * 0.8;
     }
   }
+}
+
+function freeOrOldest<V extends { done: boolean; t: number }>(voices: V[]): V {
+  return voices.find((v) => v.done) ?? voices.reduce((a, b) => (a.t > b.t ? a : b));
 }

@@ -3,6 +3,15 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.10.0 — 2026-12-23
+
+- **New drum sounds.** Every drum now has five to seven to choose from: brushes,
+  a cellar, an oil drum, a cardboard box, dry leaves, a gong and more. Open the
+  drums on the Synth page and click a name to hear it, even while a song plays.
+- Six new kits made of them: Felt Room, Dust Road, The Cellar, Rust Yard, Night
+  Broadcast and Dry Leaves. **Surprise** rolls a random one.
+- Songs keep the drums they had. The originals are called "Machine".
+
 ## 0.9.0 — 2026-12-23
 
 - The original "First Light" is back, with its brass lead and driving drums.

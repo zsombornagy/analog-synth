@@ -172,6 +172,35 @@ input.inst-name {
   fill: var(--model);
 }
 
+/* Every drum with its sounds, like a page of type samples: the drum on the left, its sounds in a row. */
+.sounds-sec {
+  flex: 1 1 100%;
+}
+.drum-sounds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+  gap: 8px 26px;
+}
+.drum-sounds .switch {
+  display: grid;
+  grid-template-columns: 62px 1fr;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.drum-sounds .k-label {
+  order: 0;
+  text-align: left;
+  font-size: 15px;
+}
+.drum-sounds .sw-row {
+  margin: 0;
+}
+.drum-sounds .sw-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 8px 4px;
+}
 .drum-pads {
   display: grid;
   grid-template-columns: repeat(6, 1fr);

@@ -1,3 +1,4 @@
+import { DRUM_SOUNDS } from '../song/drum-sounds';
 import { MODEL_FILTER, normalisePatch, type Patch } from '../song/params';
 
 /** A patch rolled at random, but within ranges that tend to sound good. */
@@ -41,4 +42,9 @@ export function surprisePatch(): Patch {
     chorus: r() < 0.5 ? pick([1, 2]) : 0,
     chorusMix: 0.3 + r() * 0.4,
   });
+}
+
+/** A kit with a random sound for every drum. The knobs stay where they are. */
+export function surpriseKit(patch: Patch): Patch {
+  return { ...patch, ...Object.fromEntries(DRUM_SOUNDS.map((s) => [s.id, Math.floor(Math.random() * s.names.length)])) };
 }
