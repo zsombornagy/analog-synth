@@ -4,8 +4,12 @@ type Handler<T> = (value: T) => void;
 export class Emitter<T extends object> {
   private handlers: { [K in keyof T]?: Handler<T[K]>[] } = {};
 
-  on<K extends keyof T>(topic: K, fn: Handler<T[K]>) {
+  /** Returns a function that stops listening. */
+  on<K extends keyof T>(topic: K, fn: Handler<T[K]>): () => void {
     (this.handlers[topic] ??= []).push(fn);
+    return () => {
+      this.handlers[topic] = this.handlers[topic]?.filter((other) => other !== fn);
+    };
   }
 
   emit<K extends keyof T>(topic: K, ...value: T[K] extends void ? [] : [T[K]]) {

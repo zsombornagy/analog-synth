@@ -1,11 +1,12 @@
 import { AudioHost } from '../audio/host';
 import type { FromWorklet } from '../engine/protocol';
 import type { Region } from '../song/edit';
-import { cloneSong, validateSong } from '../song/song';
+import { cloneSong } from '../song/song';
 import type { Instrument, Pattern, Song } from '../song/types';
 import { SONGS } from '../songs';
 import { Emitter } from './emitter';
 import { History } from './history';
+import { MY_SONGS, SongLibrary, newId, type Backup } from './song-library';
 
 export type View = 'tracker' | 'synth' | 'mixer';
 
@@ -35,6 +36,8 @@ export interface Meters {
 interface Events {
   /** The song changed. `cells` means only notes in the current pattern did. */
   song: 'all' | 'cells';
+  /** Another song was opened, or the saved songs and cassettes changed. */
+  library: void;
   /** The cursor, selection, edit mode, octave or step moved. */
   cursor: void;
   instrument: void;
@@ -51,9 +54,17 @@ interface ChangeOptions {
   merge?: string;
   /** Pass 'cells' when only notes in the current pattern change, for a cheaper redraw. */
   scope?: Events['song'];
+  /** Part of listening, such as muting a track: it does not turn a built-in song into one of your own. */
+  listening?: boolean;
 }
 
-const STORAGE_KEY = 'afterglow.song.v1';
+/** Where someone was in a song they left. */
+interface Place extends Pick<Store, 'instrumentIndex' | 'patternIndex' | 'orderPos' | 'cursor'> {
+  id: string;
+  history: History<Song>;
+}
+
+const NO_ROOM = 'There is no room left in the browser to save this song. Press Save to keep it as a file, or empty the trash under Songs.';
 const AUTOSAVE_MS = 800;
 
 const clampIndex = (i: number, length: number) => Math.max(0, Math.min(i, length - 1));
@@ -63,7 +74,10 @@ const clampIndex = (i: number, length: number) => Math.max(0, Math.min(i, length
  * methods, and redraw on its events. It keeps the audio engine and autosave up to date.
  */
 class Store extends Emitter<Events> {
-  song: Song = this.loadAutosave() ?? SONGS[0].make();
+  song: Song = SONGS[0].make();
+  /** Which saved song this is. Null for a built-in or new one that has not been changed yet, and is not kept. */
+  songId: string | null = null;
+  readonly library = new SongLibrary();
   readonly audio = new AudioHost();
 
   // What is being looked at and edited.
@@ -87,17 +101,34 @@ class Store extends Emitter<Events> {
   /** Live notes being held, and the instrument each one started on. */
   readonly held = new Map<number, number>();
 
-  private readonly history = new History<Song>();
+  private history = new History<Song>();
   private syncQueued = false;
   private saveTimer = 0;
+  private unsaved = false;
+  /** The changes that the browser has no room for are in a file. */
+  private inFile = false;
+  /** The cassette the open song goes on, if it is not saved yet. */
+  private tape = MY_SONGS.id;
+  /** Whether the open song is the one being worked on, rather than looked at or listened to. */
+  private workingHere = false;
+  /** The song being worked on, while another is open. */
+  private workingOn: Place | null = null;
 
   constructor() {
     super();
+    this.library.importOld((song) => SONGS.some(({ make }) => JSON.stringify(make()) === JSON.stringify(song)));
+    this.songId = this.library.lastOpen();
+    if (this.songId) {
+      this.song = this.library.load(this.songId)!;
+      this.workingHere = true;
+      this.library.rememberOpen(this.songId);
+    }
     this.audio.setSong(cloneSong(this.song));
     this.audio.onMessage = (m) => this.fromAudio(m);
     // The page may be about to close. A phone only says that it is being hidden.
     window.addEventListener('pagehide', () => this.saveNow());
     document.addEventListener('visibilitychange', () => document.hidden && this.saveNow());
+    window.addEventListener('storage', (e) => this.changedInAnotherTab(e.key));
   }
 
   get pattern(): Pattern {
@@ -115,7 +146,8 @@ class Store extends Emitter<Events> {
   // ── Changing the song ──────────────────────────────────────────────────
 
   /** Changes the song, with undo, and redraws. */
-  change(fn: (s: Song) => void, { merge = '', scope = 'all' }: ChangeOptions = {}) {
+  change(fn: (s: Song) => void, { merge = '', scope = 'all', listening = false }: ChangeOptions = {}) {
+    if (!listening) this.workHere();
     this.history.record(this.song, merge);
     fn(this.song);
     this.songChanged(scope);
@@ -123,6 +155,7 @@ class Store extends Emitter<Events> {
 
   /** A change from a knob or fader being dragged: undoable, but views are not redrawn under the pointer. */
   tweak(fn: (s: Song) => void, gesture: string) {
+    this.workHere();
     this.history.record(this.song, gesture);
     fn(this.song);
     this.queueSync();
@@ -131,6 +164,7 @@ class Store extends Emitter<Events> {
 
   /** A sound parameter of the current instrument. Goes straight to the engine, without resending the song. */
   setParam(id: string, value: number, gesture: string) {
+    this.workHere();
     this.history.record(this.song, gesture);
     this.instrument.patch = { ...this.instrument.patch, [id]: value };
     this.audio.setPatch(this.instrumentIndex, this.instrument.patch);
@@ -152,20 +186,130 @@ class Store extends Emitter<Events> {
     this.status(done);
   }
 
-  /** Opens another song. Undo brings the old one back. */
-  replaceSong(song: Song, message: string) {
+  // ── Opening songs ──────────────────────────────────────────────────────
+
+  /** Opens a built-in or empty song to look at. The first change makes it one of your own, on `tape`. */
+  visit(song: Song, message: string, tape = MY_SONGS.id): boolean {
+    if (!this.leave()) return false;
+    this.tape = tape;
+    this.show(song, null, message);
+    return true;
+  }
+
+  /** Opens one of the saved songs. */
+  openSaved(id: string, message = ''): boolean {
+    if (id === this.songId) {
+      this.status(message);
+      return true;
+    }
+    const song = this.library.load(id);
+    if (!song) this.status('That song is no longer here');
+    if (!song || !this.leave()) return false;
+    this.show(song, id, message || `Opened "${song.title}"`);
+    return true;
+  }
+
+  /** Keeps a song from a file or a link, next to the others, and opens it. `findTape` may make the cassette for it. */
+  openNew(song: Song, findTape: () => string, message: string): boolean {
+    let id: string;
+    try {
+      id = this.library.add(song, findTape());
+    } catch {
+      return this.visit(song, 'There is no room in the browser to keep this song, but you can listen to it');
+    }
+    const opened = this.openSaved(id, message);
+    this.emit('library');
+    return opened;
+  }
+
+  /** The song being worked on, while another one is open to listen to. */
+  get songToReturnTo(): { id: string; title: string } | null {
+    const saved = this.workingOn && this.library.find(this.workingOn.id);
+    return saved && !saved.deleted ? { id: saved.id, title: saved.song.title } : null;
+  }
+
+  /** Moves a song to the trash. If it is open, another one opens. One with changes that there is no room for stays. */
+  trashSong(id: string) {
+    if (id === this.songId && !this.saveNow() && !this.inFile) return;
+    this.library.trash(id);
+    if (id === this.workingOn?.id) this.workingOn = null;
+    if (id === this.songId) {
+      this.settled();
+      this.songId = null;
+      this.workingHere = false;
+      const next = this.songToReturnTo?.id ?? this.library.songs().find((s) => this.library.load(s.id))?.id;
+      if (next) this.openSaved(next, 'Moved to the trash');
+      else this.visit(SONGS[0].make(), 'Moved to the trash');
+    }
+    this.emit('library');
+  }
+
+  /** Saves the open song and remembers the place in it. Returns false if it would be lost. */
+  private leave(): boolean {
+    if (!this.saveNow()) {
+      if (!this.inFile) return false;
+      // The file has the changes. What is stored here is older, and not a place to return to.
+      this.settled();
+      this.workingOn = null;
+      return true;
+    }
+    const { songId: id, history, instrumentIndex, patternIndex, orderPos, cursor } = this;
+    if (id && this.workingHere) this.workingOn = { id, history, instrumentIndex, patternIndex, orderPos, cursor };
+    return true;
+  }
+
+  private show(song: Song, id: string | null, message: string) {
     this.stop();
-    this.history.record(this.song);
+    const back = id !== null && id === this.workingOn?.id ? this.workingOn : null;
+    if (back) this.workingOn = null;
+    this.workingHere = back !== null;
     this.song = song;
-    this.instrumentIndex = 0;
-    this.orderPos = 0;
-    this.patternIndex = song.order[0];
-    this.cursor = { row: 0, track: 0, col: 0 };
+    this.songId = id;
+    this.history = back?.history ?? new History();
+    this.instrumentIndex = back?.instrumentIndex ?? 0;
+    this.orderPos = back?.orderPos ?? 0;
+    this.patternIndex = back?.patternIndex ?? song.order[0];
+    this.cursor = back?.cursor ?? { row: 0, track: 0, col: 0 };
     this.selection = null;
-    this.songChanged('all');
+    if (id) this.library.rememberOpen(id);
+    this.clampPosition();
+    this.queueSync();
+    this.emit('library');
+    this.emit('song', 'all');
     this.emit('instrument');
     this.emit('cursor');
     this.status(message);
+  }
+
+  /** The open song is being changed: it is the one being worked on now, and is kept from here on. */
+  private workHere() {
+    if (this.workingHere) return;
+    this.workingHere = true;
+    this.workingOn = null;
+    if (!this.songId) {
+      this.songId = newId();
+      this.song.title = this.library.freeTitle(this.song.title);
+      this.library.rememberOpen(this.songId);
+      this.status(`"${this.song.title}" is now one of your songs, and saves itself`);
+    }
+    this.emit('library');
+  }
+
+  /** Another tab has saved something. If it was this song, shows how it is now, unless it was just changed here too. */
+  private changedInAnotherTab(key: string | null) {
+    const { songId } = this;
+    if (songId && !this.unsaved && this.library.isEntryOf(key, songId)) {
+      const song = this.library.load(songId);
+      if (song) {
+        this.history.record(this.song);
+        this.song = song;
+        this.clampPosition();
+        this.queueSync();
+        this.emit('song', 'all');
+        this.status('This song was changed in another tab');
+      }
+    }
+    this.emit('library');
   }
 
   private songChanged(scope: Events['song']) {
@@ -195,29 +339,40 @@ class Store extends Emitter<Events> {
   }
 
   private queueSave() {
+    this.unsaved = this.songId !== null;
+    this.inFile = false;
     clearTimeout(this.saveTimer);
     this.saveTimer = window.setTimeout(() => this.saveNow(), AUTOSAVE_MS);
   }
 
-  /** Writes the changes that are waiting to be saved, if any. */
-  private saveNow() {
-    if (!this.saveTimer) return;
-    clearTimeout(this.saveTimer);
-    this.saveTimer = 0;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.song));
-    } catch {
-      this.status('Could not autosave: browser storage is full or blocked');
-    }
+  /** The open song was saved as a file, so it may be left even if there is no room for it here. */
+  savedAsFile() {
+    this.inFile = true;
   }
 
-  private loadAutosave(): Song | null {
+  /** All songs, for a backup file, with the open one as it is now. */
+  backup(): Backup {
+    const { songId: id, song, tape } = this;
+    return this.library.backup(this.saveNow() || !id ? undefined : { id, song, tape });
+  }
+
+  private settled() {
+    clearTimeout(this.saveTimer);
+    this.unsaved = false;
+  }
+
+  /** Writes the changes that are waiting to be saved, if any. Returns false if there is no room for them. */
+  saveNow(): boolean {
+    if (!this.unsaved || !this.songId) return true;
+    clearTimeout(this.saveTimer);
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      return saved ? validateSong(JSON.parse(saved)) : null;
+      this.library.save(this.songId, this.song, this.tape);
     } catch {
-      return null;
+      this.status(NO_ROOM);
+      return false;
     }
+    this.settled();
+    return true;
   }
 
   // ── Moving around ──────────────────────────────────────────────────────

@@ -1,0 +1,370 @@
+// The songs people make, kept in this browser on cassettes. Nothing here deletes a song except `purge`, and that takes
+// only songs that are in the trash.
+
+import { packSong, unpackSong, type PackedSong } from '../song/pack';
+import { validateSong } from '../song/song';
+import type { Song } from '../song/types';
+
+/** A folder of songs. */
+export interface Tape {
+  id: string;
+  name: string;
+  created: number;
+}
+
+export interface SavedSong {
+  id: string;
+  /** The cassette it is on. */
+  tape: string;
+  created: number;
+  updated: number;
+  /** When it went to the trash. */
+  deleted?: number;
+  song: PackedSong;
+}
+
+/** A file with every song and cassette in it. */
+export interface Backup {
+  app: 'afterglow';
+  kind: 'backup';
+  format: number;
+  exported: string;
+  tapes: Tape[];
+  songs: SavedSong[];
+}
+
+/** The cassette that is always there. A song whose own cassette is gone is on this one. */
+export const MY_SONGS: Tape = { id: 'mine', name: 'My songs', created: 0 };
+/** Appears with the first song opened from a link. */
+export const FROM_FRIENDS: Omit<Tape, 'created'> = { id: 'friends', name: 'From friends' };
+
+// One entry per song, so that two open tabs with different songs leave each other's alone.
+const SONG_KEY = 'afterglow.songs.v1.';
+const TAPE_KEY = 'afterglow.tapes.v1.';
+const OPEN_KEY = 'afterglow.open.v1';
+const BACKUP_KEY = 'afterglow.lastBackup.v1';
+/** The only song that versions before 0.14 kept. */
+const OLD_KEY = 'afterglow.song.v1';
+const BACKUP_FORMAT = 1;
+
+type Store = Pick<Storage, 'length' | 'key' | 'getItem' | 'setItem' | 'removeItem'>;
+
+/** Stands in where the browser blocks storage: everything works, until the page is closed. */
+export class MemoryStorage implements Store {
+  private readonly items = new Map<string, string>();
+  get length() {
+    return this.items.size;
+  }
+  key = (index: number) => [...this.items.keys()][index] ?? null;
+  getItem = (key: string) => this.items.get(key) ?? null;
+  setItem = (key: string, value: string) => void this.items.set(key, value);
+  removeItem = (key: string) => void this.items.delete(key);
+}
+
+/** The browser's storage, or null if it is blocked, in which case even looking at it fails. */
+function allowed(which: 'localStorage' | 'sessionStorage'): Storage | null {
+  try {
+    return window[which];
+  } catch {
+    return null;
+  }
+}
+
+/** `title`, or `title 2`, `title 3`… whichever is free. */
+export function uniqueTitle(title: string, taken: Iterable<string>): string {
+  const titles = new Set(taken);
+  if (!titles.has(title)) return title;
+  const stem = title.replace(/ \d+$/, '');
+  for (let n = 2; ; n++) if (!titles.has(`${stem} ${n}`)) return `${stem} ${n}`;
+}
+
+export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+const isTape = (t: Tape | null): t is Tape => typeof t?.id === 'string' && typeof t.name === 'string';
+const isSavedSong = (s: SavedSong | null): s is SavedSong =>
+  typeof s?.id === 'string' && typeof s.song?.title === 'string' && Array.isArray(s.song.patterns) && Array.isArray(s.song.instruments);
+export const isBackup = (data: unknown): data is Backup => {
+  const d = data as Partial<Backup> | null;
+  return d?.app === 'afterglow' && d.kind === 'backup';
+};
+
+/** The same music, whatever it is called. */
+const sameMusic = (a: PackedSong, b: PackedSong) => JSON.stringify({ ...a, title: '' }) === JSON.stringify({ ...b, title: '' });
+
+/** Methods that store something throw if the browser has no room for it. */
+export class SongLibrary {
+  /** False when nothing is left after the page closes. */
+  readonly durable: boolean;
+  private readonly storage: Store;
+
+  constructor(
+    storage: Store | null = allowed('localStorage'),
+    /** What this tab alone remembers. */
+    private readonly tab: Store | null = allowed('sessionStorage'),
+    private readonly now: () => number = Date.now,
+  ) {
+    this.durable = storage !== null;
+    this.storage = storage ?? new MemoryStorage();
+  }
+
+  // ── Songs ──────────────────────────────────────────────────────────────
+
+  /** All songs outside the trash, the last changed first. */
+  songs(): SavedSong[] {
+    return this.everySong().filter((s) => !s.deleted).sort((a, b) => b.updated - a.updated);
+  }
+
+  /** The songs in the trash, the last deleted first. */
+  trashed(): SavedSong[] {
+    return this.everySong().filter((s) => s.deleted).sort((a, b) => b.deleted! - a.deleted!);
+  }
+
+  private everySong(): SavedSong[] {
+    return this.all<SavedSong>(SONG_KEY).filter(isSavedSong);
+  }
+
+  find(id: string): SavedSong | null {
+    const saved = this.read<SavedSong>(SONG_KEY + id);
+    return isSavedSong(saved) ? saved : null;
+  }
+
+  /** The song itself, or null if it is gone, in the trash or damaged. */
+  load(id: string): Song | null {
+    const saved = this.find(id);
+    if (!saved || saved.deleted) return null;
+    try {
+      return unpackSong(saved.song);
+    } catch {
+      return null;
+    }
+  }
+
+  /** Stores a song as it is now. One that is not there, or no longer, is added to `tape`. */
+  save(id: string, song: Song, tape = MY_SONGS.id) {
+    this.write(this.entry(id, song, tape));
+  }
+
+  private entry(id: string, song: Song, tape: string): SavedSong {
+    const now = this.now();
+    const { deleted: _, ...before } = this.find(id) ?? { id, tape, created: now };
+    return { ...before, updated: now, song: packSong(song) };
+  }
+
+  /** Adds a song that came from elsewhere, and returns its id. If the same music is already here, that is the one. */
+  add(song: Song, tape = MY_SONGS.id): string {
+    const packed = packSong(song);
+    const same = this.songs().find((s) => sameMusic(s.song, packed));
+    if (same) return same.id;
+    const id = newId();
+    this.save(id, { ...song, title: this.freeTitle(song.title) }, tape);
+    return id;
+  }
+
+  copy(id: string) {
+    const saved = this.find(id);
+    if (!saved) return;
+    const now = this.now();
+    this.write({ ...saved, id: newId(), created: now, updated: now, song: { ...saved.song, title: this.freeTitle(saved.song.title) } });
+  }
+
+  move(id: string, tape: string) {
+    const saved = this.find(id);
+    if (saved) this.write({ ...saved, tape });
+  }
+
+  trash(id: string) {
+    const saved = this.find(id);
+    if (saved) this.write({ ...saved, deleted: this.now() });
+  }
+
+  restore(id: string) {
+    const saved = this.find(id);
+    if (!saved) return;
+    const { deleted: _, ...rest } = saved;
+    this.write({ ...rest, song: { ...saved.song, title: this.freeTitle(saved.song.title) } });
+  }
+
+  /** Deletes a song in the trash for good. */
+  purge(id: string) {
+    if (this.find(id)?.deleted) this.storage.removeItem(SONG_KEY + id);
+  }
+
+  freeTitle(title: string): string {
+    return uniqueTitle(title, this.songs().map((s) => s.song.title));
+  }
+
+  // ── Cassettes ──────────────────────────────────────────────────────────
+
+  tapes(): Tape[] {
+    const stored = this.all<Tape>(TAPE_KEY).filter(isTape).sort((a, b) => a.created - b.created);
+    return stored.some((t) => t.id === MY_SONGS.id) ? stored : [MY_SONGS, ...stored];
+  }
+
+  /** The id of the cassette a song is on. */
+  tapeOf(saved: SavedSong, tapes = this.tapes()): string {
+    return tapes.some((t) => t.id === saved.tape) ? saved.tape : MY_SONGS.id;
+  }
+
+  addTape(name: string, id = newId()): string {
+    this.writeTape({ id, name: uniqueTitle(name, this.tapes().map((t) => t.name)), created: this.now() });
+    return id;
+  }
+
+  renameTape(id: string, name: string) {
+    const tape = this.tapes().find((t) => t.id === id);
+    if (tape && name && name !== tape.name) this.writeTape({ ...tape, name });
+  }
+
+  /** Removes a cassette. Its songs are then on My songs. */
+  removeTape(id: string) {
+    if (id === MY_SONGS.id) return;
+    const songs = this.everySong().filter((s) => s.tape === id);
+    for (const s of songs) this.write({ ...s, tape: MY_SONGS.id });
+    this.storage.removeItem(TAPE_KEY + id);
+  }
+
+  /** The cassette for songs from links. */
+  friendsTape(): string {
+    const { id, name } = FROM_FRIENDS;
+    return this.tapes().some((t) => t.id === id) ? id : this.addTape(name, id);
+  }
+
+  // ── Which song was open ────────────────────────────────────────────────
+
+  /** The song to start with: this tab's last one, else the last one of any tab, else the last changed. */
+  lastOpen(): string | null {
+    let mine: string | null = null;
+    try {
+      mine = this.tab?.getItem(OPEN_KEY) ?? null;
+    } catch {
+      // Blocked.
+    }
+    const candidates = [mine, this.storage.getItem(OPEN_KEY), ...this.songs().map((s) => s.id)];
+    return candidates.find((id) => id !== null && this.load(id)) ?? null;
+  }
+
+  rememberOpen(id: string) {
+    for (const storage of [this.tab, this.storage]) {
+      try {
+        storage?.setItem(OPEN_KEY, id);
+      } catch {
+        // It only decides which song opens first next time.
+      }
+    }
+  }
+
+  /** Whether a change in the browser's storage, made by another tab, was to this song. */
+  isEntryOf(key: string | null, id: string): boolean {
+    return key === SONG_KEY + id;
+  }
+
+  // ── Backups ────────────────────────────────────────────────────────────
+
+  /** Everything, the trash included. A song that there was no room to save can come along as it is now. */
+  backup(unsaved?: { id: string; song: Song; tape: string }): Backup {
+    let songs = this.everySong();
+    if (unsaved) songs = [...songs.filter((s) => s.id !== unsaved.id), this.entry(unsaved.id, unsaved.song, unsaved.tape)];
+    return { app: 'afterglow', kind: 'backup', format: BACKUP_FORMAT, exported: new Date(this.now()).toISOString(), tapes: this.tapes(), songs };
+  }
+
+  /** When the last backup was made, or 0. */
+  get lastBackup(): number {
+    return Number(this.storage.getItem(BACKUP_KEY)) || 0;
+  }
+
+  backupMade() {
+    this.storage.setItem(BACKUP_KEY, String(this.now()));
+  }
+
+  /**
+   * Adds what is in a backup and not here yet, and takes songs back out of the trash. A song that is here but different
+   * comes in next to it. Opening the same backup again adds nothing.
+   */
+  restoreBackup(backup: Backup): { added: number; already: number; broken: number; noRoom: number } {
+    if (!(backup.format <= BACKUP_FORMAT)) throw new Error('it was made with a newer version. Reload the page to update');
+    if (!Array.isArray(backup.songs) || !Array.isArray(backup.tapes)) throw new Error('the backup is damaged');
+    const here = new Set(this.tapes().map((t) => t.id));
+    for (const t of backup.tapes) {
+      if (!isTape(t)) continue;
+      try {
+        if (!here.has(t.id)) this.addTape(t.name.slice(0, 24), t.id);
+        // My songs is always here, but may have got its name there.
+        else if (t.id === MY_SONGS.id && this.tapes().some((mine) => mine.id === t.id && mine.name === MY_SONGS.name)) this.renameTape(t.id, t.name.slice(0, 24));
+      } catch {
+        // No room for a label. The songs then go on My songs.
+      }
+    }
+    const count = { added: 0, already: 0, broken: 0, noRoom: 0 };
+    for (const s of backup.songs) {
+      let song: PackedSong;
+      try {
+        if (!isSavedSong(s)) throw new Error('Not a song');
+        song = packSong(unpackSong(s.song));
+      } catch {
+        count.broken++;
+        continue;
+      }
+      const sameId = this.find(s.id);
+      // It may have come in next to a changed one before, under an id of its own.
+      const same = sameId && [sameId, ...this.songs(), ...this.trashed()].find((other) => sameMusic(other.song, song));
+      if (same && (!same.deleted || s.deleted)) {
+        count.already++;
+        continue;
+      }
+      const time = (t: unknown) => (typeof t === 'number' && Number.isFinite(t) ? t : this.now());
+      try {
+        if (same) this.restore(same.id);
+        else this.write({
+          id: sameId ? newId() : s.id,
+          tape: String(s.tape),
+          created: time(s.created),
+          updated: time(s.updated),
+          ...(s.deleted ? { deleted: time(s.deleted) } : {}),
+          song: s.deleted ? song : { ...song, title: this.freeTitle(song.title) },
+        });
+        count.added++;
+      } catch {
+        count.noRoom++;
+      }
+    }
+    return count;
+  }
+
+  /** Brings in the one song that earlier versions kept, unless it is one of the built-in ones. Returns its id. */
+  importOld(isBuiltIn: (song: Song) => boolean): string | null {
+    const old = this.storage.getItem(OLD_KEY);
+    if (!old) return null;
+    try {
+      const song = validateSong(JSON.parse(old));
+      const id = isBuiltIn(song) ? null : this.add(song);
+      this.storage.removeItem(OLD_KEY);
+      return id;
+    } catch {
+      // Unreadable, or no room: it stays where it is.
+      return null;
+    }
+  }
+
+  // ── Storage ────────────────────────────────────────────────────────────
+
+  private read<T>(key: string): T | null {
+    try {
+      return JSON.parse(this.storage.getItem(key) ?? 'null') as T | null;
+    } catch {
+      return null;
+    }
+  }
+
+  private all<T>(prefix: string): (T | null)[] {
+    const keys = Array.from({ length: this.storage.length }, (_, i) => this.storage.key(i));
+    return keys.filter((k) => k?.startsWith(prefix)).map((k) => this.read<T>(k!));
+  }
+
+  private write(saved: SavedSong) {
+    this.storage.setItem(SONG_KEY + saved.id, JSON.stringify(saved));
+  }
+
+  private writeTape(tape: Tape) {
+    this.storage.setItem(TAPE_KEY + tape.id, JSON.stringify(tape));
+  }
+}

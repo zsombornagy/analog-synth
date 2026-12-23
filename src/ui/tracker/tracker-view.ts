@@ -18,6 +18,8 @@ export class TrackerView {
 
   constructor() {
     store.on('view', () => this.build());
+    // A copy of a built-in song may get a new title.
+    store.on('library', () => this.showTitle());
     store.on('song', (scope) => {
       if (scope === 'all') this.build();
       else if (this.visible) this.grid.refresh();
@@ -44,10 +46,14 @@ export class TrackerView {
 
   private build() {
     if (!this.visible) return;
-    // A playing song changes pattern by itself, which must not wipe a title being typed.
-    if (document.activeElement !== this.title) this.title.value = store.song.title;
+    this.showTitle();
     this.bar.render();
     this.grid.build();
+  }
+
+  private showTitle() {
+    // A playing song changes pattern by itself, which must not wipe a title being typed.
+    if (document.activeElement !== this.title) this.title.value = store.song.title;
   }
 
   private onTransport() {

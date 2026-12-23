@@ -34,7 +34,7 @@ export function exportWav() {
     if (data.type === 'progress') bar.style.width = `${Math.round(data.value * 100)}%`;
     else if (data.type === 'error') finish(`Export failed: ${data.message}`);
     else {
-      download(data.wav as BlobPart, 'wav', 'audio/wav');
+      download(song.title, data.wav as BlobPart, 'wav', 'audio/wav');
       finish('WAV file ready');
     }
   };

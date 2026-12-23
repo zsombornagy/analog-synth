@@ -8,6 +8,29 @@
   min-width: 0;
   min-height: 0;
   position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+.main > :not(.way-back) {
+  grid-row: 2;
+}
+
+/* Shown while someone listens to another song than the one they are working on. */
+.way-back {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  background: var(--marker);
+  border-bottom: 2px solid var(--ink);
+}
+.way-back .btn {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.way-back-note {
+  flex: none;
 }
 
 /* Each page has its own ink, shaded with dots towards the foot, and a photo pasted on it. */

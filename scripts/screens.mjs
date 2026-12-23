@@ -29,8 +29,32 @@ await withApp(async (open) => {
   await shot('mixer');
   await page.keyboard.press('Space');
 
-  await loadSong(page, "Nobody's Frequency");
-  await page.click('.menu >> text=Demos');
+  // A shelf that has been in use for a while.
+  const make = async (title, from) => {
+    if (from) await loadSong(page, from);
+    else await page.click('.menu >> text=New');
+    await page.keyboard.press('F1');
+    await page.fill('.song-headline', title);
+    await page.press('.song-headline', 'Enter');
+    await page.click('.menu >> text=Songs');
+  };
+  const tape = async (name) => {
+    await page.click('.cassette.blank');
+    await page.keyboard.type(name);
+    await page.keyboard.press('Enter');
+  };
+  await make('Kitchen Sketch', 'Leave a Light On');
+  await tape('Night drives');
+  await page.keyboard.press('Escape');
+  for (const [title, from] of [['Last Bus Home', "Nobody's Frequency"], ['Sodium Lights', 'Something Moves'], ['Wet Asphalt', 'First Light']]) {
+    await make(title, from);
+    await page.click('.song-tools-btn');
+    await page.selectOption('.song-tools select', { label: 'Night drives' });
+    await page.keyboard.press('Escape');
+  }
+  await page.click('.menu >> text=Songs');
+  await tape('Drum ideas');
+  await page.click('.cassette:has-text("Night drives")');
   await page.waitForTimeout(200);
   await shot('songs');
 

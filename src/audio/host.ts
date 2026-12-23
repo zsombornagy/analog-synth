@@ -15,6 +15,8 @@ export class AudioHost {
   private node: AudioWorkletNode | null = null;
   private starting: Promise<void> | null = null;
   private pendingSong: Song | null = null;
+  /** Stops that the audio thread has not answered yet. */
+  private stopping = 0;
   onMessage: (m: FromWorklet) => void = () => {};
 
   constructor() {
@@ -51,7 +53,8 @@ export class AudioHost {
     this.ctx = ctx;
     await ctx.audioWorklet.addModule(workletUrl);
     const node = new AudioWorkletNode(ctx, 'afterglow', { numberOfInputs: 0, outputChannelCount: [2] });
-    node.port.onmessage = (e: MessageEvent<FromWorklet>) => this.onMessage(e.data);
+    this.stopping = 0;
+    node.port.onmessage = (e: MessageEvent<FromWorklet>) => this.receive(e.data);
     this.node = node;
     // The scope listens in between the engine and the speakers.
     const analyser = ctx.createAnalyser();
@@ -62,6 +65,15 @@ export class AudioHost {
     this.analyser = analyser;
     if (this.pendingSong) this.post({ type: 'song', song: this.pendingSong });
     await ctx.resume();
+  }
+
+  /** Leaves out what was sent before a stop arrived there: it is about a song that may no longer be open. */
+  private receive(m: FromWorklet) {
+    if (this.stopping > 0) {
+      if (m.type !== 'pos' || m.playing) return;
+      if (--this.stopping > 0) return;
+    }
+    this.onMessage(m);
   }
 
   private post(m: ToWorklet) {
@@ -85,6 +97,7 @@ export class AudioHost {
   }
 
   stop() {
+    if (this.node) this.stopping++;
     this.post({ type: 'stop' });
   }
 

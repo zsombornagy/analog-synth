@@ -140,7 +140,7 @@ A slow filter sweep        A bass that slides       A drum roll          A lazy 
 - **M** on a track mutes it. **S** plays it solo, with the others silent.
 - **Alt + ↑ ↓** changes instrument without leaving the grid.
 
-To see how a finished song is put together, open one under **Demos**, solo a track and follow it. Things worth looking for:
+To see how a finished song is put together, open one from the demo tape under **Songs**, solo a track and follow it. Your own song stays as it is, and **Back to** returns you to it. Things worth looking for:
 
 - In *First Light*, the arpeggio has a `C` command every bar, which opens its filter bit by bit. That slow brightening is most of what makes the song build.
 - In *Nobody's Frequency*, the arpeggio repeats every five notes against a four-beat bar, so it never lands the same way twice.

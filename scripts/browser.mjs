@@ -36,7 +36,9 @@ export async function powerOn(page) {
   await page.waitForSelector('.power', { state: 'detached' });
 }
 
+/** Opens a built-in song. */
 export async function loadSong(page, title) {
-  await page.click('.menu >> text=Demos');
-  await page.click(`.demo:has-text("${title}")`);
+  await page.click('.menu >> text=Songs');
+  await page.click('.cassette:has-text("Demo tape")');
+  await page.click(`.song:has-text("${title}")`);
 }

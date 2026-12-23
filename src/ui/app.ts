@@ -13,6 +13,7 @@ import { createStatusBar } from './status-bar';
 import { SynthView } from './synth/synth-view';
 import { writeNote } from './tracker/pattern-keys';
 import { TrackerView } from './tracker/tracker-view';
+import { createWayBack } from './way-back';
 
 /** Puts the interface together and starts it. */
 export function startApp(root: HTMLElement) {
@@ -27,7 +28,7 @@ export function startApp(root: HTMLElement) {
     createHeader(),
     h('div', { class: 'body' },
       h('aside', { class: 'sidebar' }, new InstrumentList().el, new SongOrder().el),
-      h('main', { class: 'main' }, ...Object.values(views)),
+      h('main', { class: 'main' }, createWayBack(), ...Object.values(views)),
     ),
     h('footer', { class: 'footer' }, createPiano(), createStatusBar()),
   );

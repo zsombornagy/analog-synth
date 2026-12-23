@@ -6,7 +6,7 @@ Afterglow is an instrument and a place to write music with it. It has six synth 
 
 It is also an experiment in [making things with AI](#built-with-ai).
 
-**[▶ Try it live](https://zsombornagy.github.io/analog-synth/)** · [Synths, from the beginning](docs/synth-basics.md) · [Write a song](docs/writing-music.md) · [How the sound works](docs/sound.md) · [How the code works](docs/architecture.md) · [Add your own sounds and songs](docs/extending.md)
+**[▶ Try it live](https://zsombornagy.github.io/analog-synth/)** · [Synths, from the beginning](docs/synth-basics.md) · [Write a song](docs/writing-music.md) · [Your songs](docs/your-songs.md) · [How the sound works](docs/sound.md) · [How the code works](docs/architecture.md) · [Add your own sounds and songs](docs/extending.md)
 
 ![The front cover: a big AFTERGLOW masthead over a cut-out synth, a monitor, headphones, a floppy disk and a cassette, with a red Power on starburst](docs/images/power.jpg)
 
@@ -18,13 +18,13 @@ It is also an experiment in [making things with AI](#built-with-ai).
 2. Press **Space**. "First Light" plays.
 3. Press **F2** and turn some knobs while it plays. **F3**, or a click on the green scope, is the mixer, **F1** goes back to the tracker.
 4. Play along on the computer keyboard: `Z` to `M` is one octave, `Q` to `U` the next. A MIDI keyboard works too.
-5. Click **Demos** for three more songs, or **New** to write your own.
+5. Click **Songs** for three more songs on the demo tape, or **New** to write your own.
 
-On a phone, tap **Power on**, then the red play button. **Demos** has the other songs, and the piano at the bottom plays whichever instrument is selected.
+On a phone, tap **Power on**, then the red play button. **Songs** has the other songs, and the piano at the bottom plays whichever instrument is selected.
 
 ![Four phone screens: the front cover, the tracker, a synth panel and the mixer, each with a one-octave piano below](docs/images/phone.jpg)
 
-Nothing you do can break anything: **⌘/Ctrl + Z** undoes everything, including knob turns and opening another song.
+Nothing you do can break anything: **⌘/Ctrl + Z** undoes every change, including knob turns, and opening another song never replaces yours.
 
 ## What it does
 
@@ -77,9 +77,7 @@ Every instrument has a fader, a place between left and right, and its own share 
 
 ### Four songs to pick apart
 
-![The song picker, listing four songs with their length, tempo, number of instruments and mood](docs/images/songs.jpg)
-
-**First Light** is warm retro-futurism with a brass lead. The other three belong together: they share one short tune of four notes, a *motif*, that leaps up and steps back down. What changes is where it ends up:
+They are on the demo tape, under **Songs**. **First Light** is warm retro-futurism with a brass lead. The other three belong together: they share one short tune of four notes, a *motif*, that leaps up and steps back down. What changes is where it ends up:
 
 | Song | The motif | What happens to it |
 |---|---|---|
@@ -89,7 +87,13 @@ Every instrument has a fader, a place between left and right, and its own share 
 
 ### Keeping and sharing
 
-Songs save themselves in the browser. You can also save them to a file, render them to a **WAV**, or press **Share** for a link that contains the entire song. Nothing is uploaded: the song is the link.
+Songs save themselves in the browser, as many as you like, sorted onto cassettes. **Songs** in the top bar has them all, next to the demo tape.
+
+![The Songs window: a shelf of cassettes with names on their labels, and the songs on the chosen one](docs/images/songs.jpg)
+
+You can listen to another song in the middle of writing one: **Back to** your song returns you to the same spot. Changing a demo gives you your own copy of it. Deleted songs wait in a trash, and **Back up all** puts everything into one file, to keep safe or to open on another device. [Your songs](docs/your-songs.md) has the details.
+
+A song can also be saved as a file, rendered to a **WAV**, or shared: **Share** copies a link that contains the entire song. Nothing is uploaded: the song is the link.
 
 ## The look
 
@@ -146,7 +150,7 @@ src/
   presets/   factory sounds, your own, and Surprise
   songs/     the built-in songs, written in code
   audio/     connects the engine to the browser, and MIDI
-  state/     the store: current song, undo, autosave
+  state/     the store: current song, undo, autosave, and the saved songs
   ui/        everything on screen
   styles/    one stylesheet per part of the screen
   assets/    the printed photos

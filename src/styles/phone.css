@@ -74,7 +74,7 @@
     padding: 7px 8px;
   }
   /* What most people come for goes first. */
-  .menu .btn.demos-btn {
+  .menu .btn.songs-btn {
     order: -1;
     background: var(--red);
   }
@@ -302,11 +302,21 @@
   .modal > h3:first-child {
     font-size: 27px;
   }
-  .demo {
+  .shelf {
+    grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+    gap: 10px;
+  }
+  .song {
     grid-template-columns: 1fr;
   }
-  .demo-meta {
+  .song-meta {
     justify-self: start;
+  }
+  .song-tools label {
+    margin-left: 0;
+  }
+  .way-back {
+    padding: 4px 10px;
   }
 }
 

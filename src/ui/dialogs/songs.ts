@@ -1,0 +1,188 @@
+import { songSeconds } from '../../song/song';
+import type { Song } from '../../song/types';
+import { SONGS } from '../../songs';
+import { blankSong } from '../../songs/blank';
+import { MY_SONGS, type SavedSong, type Tape } from '../../state/song-library';
+import { store } from '../../state/store';
+import { button, h, textField } from '../dom';
+import { backUpSongs, openSongFile, saveSongFile } from '../song-files';
+import { openDialog } from './dialog';
+
+const DEMO_TAPE = 'demos';
+const TRASH = 'trash';
+const TAPE_COLOURS = ['var(--cyan)', 'var(--yellow)', 'var(--pink)', 'var(--green)', '#ff7a00'];
+
+const minutes = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.round(seconds) % 60).padStart(2, '0')}`;
+const facts = (song: Song) => `${minutes(songSeconds(song))} · ${song.bpm} BPM · ${song.instruments.length} instruments`;
+const count = (n: number) => `${n} ${n === 1 ? 'song' : 'songs'}`;
+
+/** "today 14:05", "yesterday 9:30" or "3 Dec 2026". */
+function when(at: number): string {
+  const midnight = new Date().setHours(0, 0, 0, 0);
+  const time = new Date(at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  if (at >= midnight) return `today ${time}`;
+  if (at >= midnight - 24 * 3600 * 1000) return `yesterday ${time}`;
+  return new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+export function newSong(tape = MY_SONGS.id) {
+  const song = blankSong();
+  song.title = store.library.freeTitle(song.title);
+  store.visit(song, 'New song. It saves itself from the first note.', tape);
+}
+
+/** Changes the saved songs, and says so if the browser has no room. */
+function change(fn: () => void) {
+  try {
+    fn();
+  } catch {
+    store.status('There is no room left in the browser. Empty the trash, or save songs as files and delete them.');
+  }
+  store.emit('library');
+}
+
+/** Every song: a shelf of cassettes, and what is on the chosen one. */
+export function openSongs() {
+  const { library } = store;
+  store.saveNow();
+  const open = store.songId ? library.find(store.songId) : null;
+  let chosen = open ? library.tapeOf(open) : DEMO_TAPE;
+  /** The song whose buttons are showing. */
+  let unfolded = '';
+
+  const note = h('p', { class: 'songs-note', attrs: { role: 'status' } });
+  const content = h('div');
+
+  const choose = (tape: string) => {
+    chosen = tape;
+    unfolded = '';
+    note.textContent = '';
+    render();
+  };
+
+  const cassette = (id: string, name: string, songs: number, colour: string) =>
+    h('button', { class: `cassette${id === chosen ? ' on' : ''}`, type: 'button', attrs: { 'aria-pressed': String(id === chosen) }, vars: { '--stripe': colour }, on: { click: () => choose(id) } },
+      h('span', { class: 'cassette-name' }, name),
+      h('span', { class: 'cassette-reels' }),
+      h('span', { class: 'cassette-count' }, count(songs)),
+    );
+
+  const addTape = () => {
+    change(() => (chosen = library.addTape('New cassette')));
+    content.querySelector<HTMLInputElement>('.tape-name')?.select();
+  };
+
+  /** Changes only the label: redrawing everything would swallow the click that ended the typing. */
+  const renameTape = (tape: Tape, field: HTMLInputElement) => {
+    try {
+      library.renameTape(tape.id, field.value.trim());
+    } catch {
+      store.status('There is no room left in the browser to rename it');
+    }
+    field.value = library.tapes().find((t) => t.id === tape.id)?.name ?? tape.name;
+    content.querySelector('.cassette.on .cassette-name')!.textContent = field.value;
+  };
+
+  const removeTape = (tape: Tape, songs: number) => {
+    if (songs && !confirm(`Remove the cassette "${tape.name}"? What is on it moves to ${library.tapes().find((t) => t.id === MY_SONGS.id)!.name}.`)) return;
+    chosen = MY_SONGS.id;
+    change(() => library.removeTape(tape.id));
+  };
+
+  const songButton = (title: string, meta: string, more: string, isOpen: boolean, run: () => void) =>
+    h('button', { class: `song${isOpen ? ' open' : ''}`, type: 'button', on: { click: () => {
+      close();
+      run();
+    } } },
+      h('b', null, title),
+      h('span', { class: 'song-meta' }, meta),
+      h('span', { class: 'song-more' }, more),
+    );
+
+  const demos = () => SONGS.map(({ title, mood, make }) => {
+    const song = make();
+    return songButton(title, facts(song), mood, false, () => store.visit(song, `Listening to "${title}". If you change it, you get a copy of your own.`));
+  });
+
+  const savedSong = (saved: SavedSong, tapes: Tape[]) => {
+    const song = library.load(saved.id);
+    const { title } = saved.song;
+    const isOpen = saved.id === store.songId;
+    const move = h('select', { title: 'Move to another cassette', on: { change: () => change(() => library.move(saved.id, move.value)) } },
+      ...tapes.map((t) => h('option', { value: t.id }, t.name)));
+    move.value = library.tapeOf(saved, tapes);
+    return h('div', { class: 'song-row' },
+      songButton(title, song ? facts(song) : 'This song is damaged', `${isOpen ? 'Open now · ' : ''}changed ${when(saved.updated)}`, isOpen, () => store.openSaved(saved.id)),
+      button('•••', `More for ${title}`, () => {
+        unfolded = unfolded === saved.id ? '' : saved.id;
+        render();
+      }, 'icon-btn song-tools-btn'),
+      unfolded === saved.id && h('div', { class: 'song-tools' },
+        button('Copy', 'Make a copy', () => change(() => library.copy(saved.id))),
+        song && button('Save', 'Save as a file', () => saveSongFile(isOpen ? store.song : song)),
+        button('Delete', 'Move to the trash', () => change(() => store.trashSong(saved.id))),
+        h('label', null, 'On cassette ', move),
+      ),
+    );
+  };
+
+  const trashedSong = (saved: SavedSong) => h('div', { class: 'song-row' },
+    h('div', { class: 'song' }, h('b', null, saved.song.title), h('span', { class: 'song-more' }, `deleted ${when(saved.deleted!)}`)),
+    h('div', { class: 'song-tools' },
+      button('Bring back', 'Take it out of the trash', () => change(() => library.restore(saved.id))),
+      button('Delete for good', 'Delete for good', () => {
+        if (confirm(`Delete "${saved.song.title}" for good? This cannot be undone.`)) change(() => library.purge(saved.id));
+      }),
+    ),
+  );
+
+  const render = () => {
+    const tapes = library.tapes();
+    const songs = library.songs();
+    const trashed = library.trashed();
+    const on = (id: string) => songs.filter((s) => library.tapeOf(s, tapes) === id);
+    if (chosen === TRASH ? !trashed.length : chosen !== DEMO_TAPE && !tapes.some((t) => t.id === chosen)) chosen = MY_SONGS.id;
+    const tape = tapes.find((t) => t.id === chosen);
+
+    const nameField: HTMLInputElement | undefined = tape && textField(tape.name, () => renameTape(tape, nameField!), { class: 'tape-name', title: 'The cassette’s name. Click to change it.', attrs: { 'aria-label': 'Cassette name' } });
+    const heading = tape
+      ? h('div', { class: 'tape-head' },
+          nameField,
+          tape.id !== MY_SONGS.id && button('Remove', 'Remove this cassette and keep its songs', () => removeTape(tape, on(tape.id).length), 'btn sm'),
+        )
+      : h('h3', null, chosen === TRASH ? 'Trash' : 'Demo tape');
+    const list = tape ? on(tape.id).map((s) => savedSong(s, tapes)) : chosen === TRASH ? trashed.map(trashedSong) : demos();
+    const hint = tape ? (list.length ? '' : 'Nothing on this cassette yet.')
+      : chosen === TRASH ? '' : 'Songs that come with Afterglow. Listen as much as you like: your own song stays as it is.';
+    const target = tape?.id ?? MY_SONGS.id;
+
+    content.replaceChildren(
+      h('div', { class: 'shelf' },
+        ...tapes.map((t, i) => cassette(t.id, t.name, on(t.id).length, TAPE_COLOURS[i % TAPE_COLOURS.length])),
+        cassette(DEMO_TAPE, 'Demo tape', SONGS.length, 'var(--red)'),
+        h('button', { class: 'cassette blank', type: 'button', on: { click: addTape } }, '+ New cassette'),
+      ),
+      heading,
+      hint && h('p', null, hint),
+      h('div', { class: 'song-list' }, ...list),
+      h('div', { class: 'songs-actions' },
+        button('New song', tape ? 'Start a new song on this cassette' : 'Start a new song', () => {
+          close();
+          newSong(target);
+        }),
+        button('Open file', 'Open a song file or a backup', () => openSongFile(target, () => close())),
+        songs.length + trashed.length > 0 && button('Back up all', 'Save all your songs in one file', backUpSongs),
+        trashed.length > 0 && button(`Trash (${trashed.length})`, 'See deleted songs', () => choose(TRASH), 'btn'),
+      ),
+      h('p', { class: 'songs-kept' }, library.durable
+        ? `Your songs save themselves, but only in this browser, which may clear them if you stay away for long. A backup keeps them safe, and takes them to another device. Last backup: ${library.lastBackup ? when(library.lastBackup) : 'never'}.`
+        : 'This browser does not let Afterglow store anything: your songs are gone when you close the page. Back them up to keep them.'),
+    );
+  };
+
+  const stopListening = [store.on('library', render), store.on('status', (text) => (note.textContent = text))];
+  render();
+  const close = openDialog('songs', 'Songs', [content, note], { onClose: () => stopListening.forEach((stop) => stop()) });
+  // Asks the browser not to clear the songs when it runs short of space.
+  if (library.songs().length) void navigator.storage?.persist?.().catch(() => false);
+}

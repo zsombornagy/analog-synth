@@ -3,6 +3,23 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.14.0 — 2026-12-23
+
+**Keep as many songs as you like, on cassettes.**
+
+- **Songs**, in the top bar, has all of them. Each saves itself, and opening
+  another one, starting a new one or following a link never replaces the one
+  you had. The song you had before this version is there too.
+- Listen to anything without losing your place: **Back to** your song returns
+  you to the same spot, with undo as you left it. The demos have a tape of
+  their own, and stay as they are. Change one, and you get your own copy.
+- Sort songs onto cassettes with names of your own. Songs from links go on one
+  called From friends.
+- Copy a song, or delete it. Deleted songs wait in the trash until you delete
+  them for good.
+- **Back up all** saves every song and cassette in one file. Open it with
+  **Open file**, here or on another device.
+
 ## 0.13.2 — 2026-12-23
 
 - Every knob now says what it does, in plain words: point at one to read it.

@@ -4,6 +4,24 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { loadSong, powerOn, withApp } from './browser.mjs';
 
+const rename = async (page, title) => {
+  await page.fill('.song-headline', title);
+  await page.press('.song-headline', 'Enter');
+};
+
+/** From here on the browser has no room to store anything. */
+const fillStorage = (page) => page.evaluate(() => {
+  Storage.prototype.setItem = () => {
+    throw new DOMException('Full', 'QuotaExceededError');
+  };
+});
+
+/** What a link to "Something Moves" holds. */
+const songLink = (page) => page.evaluate(async () => {
+  const [{ encodeSong }, { SONGS }] = await Promise.all([import('/src/song/link.ts'), import('/src/songs/index.ts')]);
+  return encodeSong(SONGS[2].make());
+});
+
 const checks = {
   async 'plays the opening song, and the playhead moves'(page) {
     await page.keyboard.press('Space');
@@ -241,7 +259,7 @@ const checks = {
   },
 
   async 'opens and closes every dialog'(page) {
-    for (const name of ['.version', '.menu >> text=Demos', '.menu >> text=?', '.side-hint']) {
+    for (const name of ['.version', '.menu >> text=Songs', '.menu >> text=?', '.side-hint']) {
       await page.click(name);
       await page.waitForSelector('dialog[open]');
       assert.equal(await page.locator('.modal').evaluate((el) => el.scrollTop), 0, `${name} opens at the top`);
@@ -277,15 +295,198 @@ const checks = {
 
   async 'remembers the song after a reload, even at once'(page) {
     await loadSong(page, 'Leave a Light On');
+    await rename(page, 'Zebra Crossing');
     await page.reload();
+    assert.equal(await page.inputValue('.song-headline'), 'Zebra Crossing');
     assert.equal(await page.inputValue('.pat-name'), 'Kitchen Table');
+    // Listening to something else is not worth remembering.
+    await powerOn(page);
+    await loadSong(page, 'Something Moves');
+    await page.reload();
+    assert.equal(await page.inputValue('.song-headline'), 'Zebra Crossing');
+  },
+
+  async 'listens to a demo and goes back to the same place, with undo'(page) {
+    const back = page.locator('.way-back .btn');
+    const title = () => page.inputValue('.song-headline');
+    await rename(page, 'Zebra Crossing');
+    await page.locator('.order-slot').nth(2).click();
+    await page.locator('.row[data-r="6"] [data-t="1"] [data-c="0"]').click();
+    assert.equal(await back.isVisible(), false);
+    await loadSong(page, 'Something Moves');
+    // Playing and muting are listening.
+    await page.click('.th-btn.m >> nth=0');
+    await page.keyboard.press('Space');
+    await page.waitForFunction(() => document.querySelector('.row.play'));
+    assert.match(await back.textContent(), /Zebra Crossing/);
+    await loadSong(page, 'Leave a Light On');
+    await back.click();
+    assert.equal(await title(), 'Zebra Crossing');
+    assert.equal(await back.isVisible(), false);
+    assert.match(await page.locator('.order-slot').nth(2).getAttribute('class'), / on/);
+    assert.equal(await page.locator('.cur-row').getAttribute('data-r'), '6');
+    await page.keyboard.press('ControlOrMeta+z');
+    assert.equal(await title(), 'First Light');
+    await page.click('.menu >> text=Songs');
+    assert.equal(await page.locator('.song').count(), 1, 'listening kept something');
+  },
+
+  async 'makes a copy of a demo with the first change'(page) {
+    const title = () => page.inputValue('.song-headline');
+    await rename(page, 'Zebra Crossing');
+    for (const expected of ['Something Moves', 'Something Moves 2']) {
+      await loadSong(page, 'Something Moves');
+      await page.click('.pattern-bar >> text=Clone');
+      assert.equal(await title(), expected);
+      assert.equal(await page.locator('.way-back .btn').isVisible(), false);
+    }
+    await page.click('.menu >> text=Songs');
+    assert.deepEqual(await page.locator('.song b').allTextContents(), ['Something Moves 2', 'Something Moves', 'Zebra Crossing']);
+    await page.click('.song:has-text("Zebra Crossing")');
+    assert.equal(await title(), 'Zebra Crossing');
+  },
+
+  async 'keeps songs on cassettes, and gives them back from the trash'(page) {
+    const songs = () => page.locator('.song b').allTextContents();
+    const cassette = (name) => page.locator('.cassette', { hasText: name });
+    await rename(page, 'Zebra Crossing');
+    await page.click('.menu >> text=Songs');
+    await page.click('.cassette.blank');
+    await page.keyboard.type('Night drives');
+    // The click that ends the typing counts.
+    await page.click('.songs-actions >> text=New song');
+    await rename(page, 'Owl');
+    await page.click('.menu >> text=Songs');
+    assert.deepEqual(await songs(), ['Owl']);
+    assert.match(await page.locator('.cassette.on').textContent(), /Night drives1 song/);
+    await page.click('.song-tools-btn');
+    await page.selectOption('.song-tools select', { label: 'My songs' });
+    assert.deepEqual(await songs(), []);
+    await cassette('My songs').click();
+    assert.deepEqual(await songs(), ['Owl', 'Zebra Crossing']);
+    await page.click('.song-row:has-text("Owl") .song-tools-btn');
+    await page.click('.song-tools >> text=Delete');
+    assert.deepEqual(await songs(), ['Zebra Crossing']);
+    assert.equal(await page.inputValue('.song-headline'), 'Zebra Crossing');
+    await page.click('.songs-actions >> text=Trash (1)');
+    await page.click('text=Bring back');
+    assert.deepEqual((await songs()).sort(), ['Owl', 'Zebra Crossing']);
+    await page.click('.song-row:has-text("Owl") .song-tools-btn');
+    await page.click('.song-tools >> text=Delete');
+    await page.click('.songs-actions >> text=Trash (1)');
+    await page.click('text=Delete for good');
+    assert.deepEqual(await songs(), ['Zebra Crossing']);
+    assert.equal(await page.locator('text=Trash (').count(), 0);
+  },
+
+  async 'takes all songs to another browser in one file'(page, url) {
+    await rename(page, 'Zebra Crossing');
+    await page.click('.menu >> text=New');
+    await rename(page, 'Owl');
+    await page.click('.menu >> text=Songs');
+    const [file] = await Promise.all([page.waitForEvent('download'), page.click('text=Back up all')]);
+    const context = await page.context().browser().newContext();
+    const other = await context.newPage();
+    other.setDefaultTimeout(8000);
+    await other.goto(url);
+    await powerOn(other);
+    await other.click('.menu >> text=Songs');
+    const [chooser] = await Promise.all([other.waitForEvent('filechooser'), other.click('text=Open file')]);
+    await chooser.setFiles(await file.path());
+    await other.click('.cassette:has-text("My songs2 songs")');
+    assert.deepEqual(await other.locator('.song b').allTextContents(), ['Owl', 'Zebra Crossing']);
+    await context.close();
+  },
+
+  async 'shows a song as another tab leaves it'(page, url) {
+    await rename(page, 'Zebra Crossing');
+    // Saved now, not when the first tab happens to get to it.
+    await page.click('.menu >> text=Songs');
+    await page.keyboard.press('Escape');
+    const other = await page.context().newPage();
+    await other.goto(url);
+    await powerOn(other);
+    assert.equal(await other.inputValue('.song-headline'), 'Zebra Crossing');
+    await rename(other, 'Owl');
+    await page.waitForFunction(() => document.querySelector('.song-headline').value === 'Owl');
+    await other.close();
+  },
+
+  async 'does not lose a song that it has no room to save'(page) {
+    const title = () => page.inputValue('.song-headline');
+    await rename(page, 'Zebra Crossing');
+    await page.click('.menu >> text=Songs');
+    await page.keyboard.press('Escape');
+    await fillStorage(page);
+    await rename(page, 'Owl');
+    await loadSong(page, 'Something Moves');
+    assert.equal(await title(), 'Owl');
+    assert.match(await page.locator('.status-text').textContent(), /no room/);
+    // It cannot be deleted without its last changes either.
+    await page.click('.menu >> text=Songs');
+    await page.click('.song-tools-btn');
+    await page.click('.song-tools >> text=Delete');
+    assert.equal(await title(), 'Owl');
+    // A backup has it as it is now.
+    const [file] = await Promise.all([page.waitForEvent('download'), page.click('text=Back up all')]);
+    assert.deepEqual(JSON.parse(await readFile(await file.path(), 'utf8')).songs.map((s) => s.song.title), ['Owl']);
+    await page.keyboard.press('Escape');
+    await rename(page, 'Barn Owl');
+    await loadSong(page, 'Something Moves');
+    assert.equal(await title(), 'Barn Owl');
+    // Once it is in a file, it can be left.
+    await Promise.all([page.waitForEvent('download'), page.click('.menu >> text=Save')]);
+    await loadSong(page, 'Something Moves');
+    assert.equal(await title(), 'Something Moves');
+  },
+
+  async 'opens a link even if there is no room to keep it'(page) {
+    const link = await songLink(page);
+    await fillStorage(page);
+    await page.evaluate((song) => (location.hash = `song=${song}`), link);
+    await page.waitForFunction(() => document.querySelector('.song-headline').value === 'Something Moves');
+    assert.match(await page.locator('.status-text').textContent(), /no room/);
+  },
+
+  async 'moves a fader of a demo without a jump'(page) {
+    await rename(page, 'Zebra Crossing');
+    await loadSong(page, 'Something Moves');
+    await page.keyboard.press('F3');
+    const fader = page.locator('.fader').first();
+    const { x, y, width, height } = await fader.boundingBox();
+    const seen = [];
+    await page.mouse.move(x + width / 2, y + height * 0.6);
+    await page.mouse.down();
+    for (let up = 2; up <= 20; up += 2) {
+      await page.mouse.move(x + width / 2, y + height * 0.6 - up);
+      seen.push(Number(await fader.inputValue()));
+    }
+    const { y: held } = await fader.boundingBox();
+    await page.mouse.up();
+    assert.ok(seen.every((v, i) => !i || v >= seen[i - 1]), `went ${seen}`);
+    assert.equal(held, y, 'the page moved under the pointer');
+    await page.waitForFunction(() => document.querySelector('.way-back').hidden);
+  },
+
+  async 'goes back to the right place from a playing demo, even if busy'(page) {
+    await rename(page, 'Zebra Crossing');
+    await page.locator('.order-slot').nth(2).click();
+    for (let i = 0; i < 3; i++) {
+      await loadSong(page, 'Something Moves');
+      await page.locator('.order-slot').nth(5).locator('.order-play').click();
+      await page.waitForFunction(() => document.querySelector('.row.play'));
+      await page.evaluate(() => {
+        const busy = performance.now() + 300;
+        while (performance.now() < busy);
+        document.querySelector('.way-back .btn').click();
+      });
+      await page.waitForFunction(() => !document.querySelector('.play.on'));
+      assert.match(await page.locator('.order-slot').nth(2).getAttribute('class'), / on/);
+    }
   },
 
   async 'opens a link pasted into the open page'(page, url) {
-    const link = await page.evaluate(async () => {
-      const [{ encodeSong }, { SONGS }] = await Promise.all([import('/src/song/link.ts'), import('/src/songs/index.ts')]);
-      return encodeSong(SONGS[2].make());
-    });
+    const link = await songLink(page);
     await page.evaluate((song) => (location.hash = `song=${song}`), link);
     await page.waitForFunction(() => document.querySelector('.song-headline').value === 'Something Moves');
     assert.equal(page.url(), url);
@@ -421,15 +622,15 @@ const middle = async (locator) => {
 
 const phoneChecks = {
   async 'plays a song from the tape'(page) {
-    await page.tap('.demos-btn');
-    await page.tap('.demo:has-text("Something Moves")');
+    await page.tap('.songs-btn');
+    await page.tap('.song:has-text("Something Moves")');
     await page.waitForSelector('dialog', { state: 'detached' });
     await page.tap('.play');
     await page.waitForFunction(() => document.querySelector('.row.play'));
     await page.tap('.play');
     await page.waitForFunction(() => !document.querySelector('.play.on'));
-    await page.tap('.undo');
-    assert.equal(await page.locator('.inst-row:has-text("Rain City Brass")').count(), 1);
+    // Nothing was being worked on, so there is nothing to go back to.
+    assert.equal(await page.locator('.way-back').isVisible(), false);
   },
 
   async 'jumps to a part of a playing song'(page) {
@@ -499,11 +700,13 @@ const phoneChecks = {
 // Every page fits, without scrolling the window or losing a button off its edge.
 for (const [width, height] of [[320, 568], [360, 640], [430, 800], [820, 1106], [844, 340]]) {
   phoneChecks[`fits a ${width} by ${height} touch screen`] = async (page) => {
+    await rename(page, 'A Song with Quite a Long Title for a Small Screen');
+    await loadSong(page, 'First Light');
     await page.setViewportSize({ width, height });
     await page.tap('.inst-row:has-text("Deep Machine")');
     for (const view of ['Tracker', 'Synth', 'Mixer']) {
       await page.tap(`.tab:has-text("${view}")`);
-      const lost = await page.evaluate(() => [...document.querySelectorAll('.header button, .preset-nav button, .piano button')]
+      const lost = await page.evaluate(() => [...document.querySelectorAll('.header button, .way-back button, .preset-nav button, .piano button')]
         .map((b) => [b.textContent, b.getBoundingClientRect()])
         .filter(([, box]) => box.width && (box.left < 0 || box.right > innerWidth || box.bottom > innerHeight))
         .map(([name]) => name));

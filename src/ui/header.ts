@@ -1,13 +1,12 @@
 import { hex2 } from '../song/notes';
-import { blankSong } from '../songs/blank';
 import { store, type View } from '../state/store';
 import { exportWav } from './dialogs/export-wav';
 import { openHelp } from './dialogs/help';
-import { openSongPicker } from './dialogs/song-picker';
+import { newSong, openSongs } from './dialogs/songs';
 import { versionButton } from './dialogs/whats-new';
 import { ARROW_RIGHT, button, h, numberField } from './dom';
 import { createScopeButton } from './scope';
-import { openSongFile, saveSongFile, shareLink } from './song-files';
+import { saveSongFile, shareLink } from './song-files';
 
 export function createHeader(): HTMLElement {
   return h('header', { class: 'header' },
@@ -19,19 +18,14 @@ export function createHeader(): HTMLElement {
     tabs(),
     createScopeButton(),
     h('div', { class: 'menu' },
-      button('New', 'Start a new, empty song', newSong, 'btn wide-only'),
-      button('Open', 'Open a song file', openSongFile),
-      button('Save', 'Save the song as a file', saveSongFile),
+      button('Songs', 'Your songs, and the ones that come with it', openSongs, 'btn songs-btn'),
+      button('New', 'Start a new, empty song', () => newSong(), 'btn wide-only'),
+      button('Save', 'Save the song as a file. In this browser it saves itself.', () => saveSongFile()),
       button('Export WAV', 'Render the song to a WAV file', exportWav),
       button('Share', 'Copy a link that contains the whole song', () => void shareLink()),
-      button('Demos', 'Load one of the built-in songs', openSongPicker, 'btn demos-btn'),
       button('?', 'Keys and effects (?)', openHelp, 'btn wide-only'),
     ),
   );
-}
-
-function newSong() {
-  if (confirm('Start a new song? The current one can still be brought back with Undo.')) store.replaceSong(blankSong(), 'New song');
 }
 
 function transport() {

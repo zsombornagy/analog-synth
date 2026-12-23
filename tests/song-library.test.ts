@@ -1,0 +1,230 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { cloneSong } from '../src/song/song';
+import type { Song } from '../src/song/types';
+import { SONGS } from '../src/songs';
+import { blankSong } from '../src/songs/blank';
+import { FROM_FRIENDS, MemoryStorage, MY_SONGS, SongLibrary, uniqueTitle } from '../src/state/song-library';
+
+let storage: MemoryStorage;
+let time: number;
+let library: SongLibrary;
+const open = (tab = new MemoryStorage()) => new SongLibrary(storage, tab, () => ++time);
+
+const song = (title: string, bpm = 100): Song => ({ ...blankSong(), title, bpm });
+const titles = (from = library) => from.songs().map((s) => s.song.title);
+const isBuiltIn = (s: Song) => SONGS.some(({ make }) => JSON.stringify(make()) === JSON.stringify(s));
+
+beforeEach(() => {
+  storage = new MemoryStorage();
+  time = 1000;
+  library = open();
+});
+
+describe('saved songs', () => {
+  it.each(SONGS)('keeps "$title" exactly as it is', ({ make }) => {
+    library.save('a', make());
+    expect(open().load('a')).toEqual(make());
+  });
+
+  it('keeps many, the last changed first', () => {
+    library.save('a', song('One'));
+    library.save('b', song('Two'));
+    library.save('a', song('One, changed'));
+    expect(titles()).toEqual(['One, changed', 'Two']);
+  });
+
+  it('gives a song from elsewhere a title of its own, and adds the same one only once', () => {
+    const first = library.add(song('Untitled', 90));
+    const second = library.add(song('Untitled', 91));
+    expect(library.add(song('Untitled', 90))).toBe(first);
+    expect(second).not.toBe(first);
+    expect(titles()).toEqual(['Untitled 2', 'Untitled']);
+  });
+
+  it('counts titles up', () => {
+    expect(uniqueTitle('Rain', ['Sun'])).toBe('Rain');
+    expect(uniqueTitle('Rain', ['Rain', 'Rain 2'])).toBe('Rain 3');
+    expect(uniqueTitle('Rain 2', ['Rain', 'Rain 2'])).toBe('Rain 3');
+  });
+
+  it('passes over damaged entries and leaves them where they are', () => {
+    storage.setItem('afterglow.songs.v1.bad', '{"id":"bad"');
+    storage.setItem('afterglow.songs.v1.odd', '{"id":"odd","song":{"title":"Odd","patterns":[1],"instruments":[]}}');
+    library.save('a', song('Fine'));
+    expect(library.load('odd')).toBeNull();
+    expect(titles()).toContain('Fine');
+    expect(library.lastOpen()).toBe('a');
+    expect(storage.getItem('afterglow.songs.v1.bad')).not.toBeNull();
+  });
+});
+
+describe('the trash', () => {
+  it('gives songs back, and deletes only what is in it', () => {
+    library.save('a', song('Rain'));
+    library.purge('a');
+    expect(titles()).toEqual(['Rain']);
+    library.trash('a');
+    expect(titles()).toEqual([]);
+    expect(library.load('a')).toBeNull();
+    library.save('b', song('Rain', 120));
+    library.restore('a');
+    expect(titles().sort()).toEqual(['Rain', 'Rain 2']);
+    library.trash('a');
+    library.purge('a');
+    expect(library.find('a')).toBeNull();
+  });
+
+  it('gives up a song that is changed again, as in another tab', () => {
+    library.save('a', song('Rain'));
+    library.trash('a');
+    library.save('a', song('Rain, changed'));
+    expect(titles()).toEqual(['Rain, changed']);
+  });
+});
+
+describe('cassettes', () => {
+  it('holds songs, and hands them to My songs when it goes', () => {
+    const tape = library.addTape('Night drives');
+    library.save('a', song('Rain'), tape);
+    library.save('a', song('Rain, changed'));
+    expect(library.tapeOf(library.find('a')!)).toBe(tape);
+    library.removeTape(tape);
+    expect(library.tapeOf(library.find('a')!)).toBe(MY_SONGS.id);
+    expect(titles()).toEqual(['Rain, changed']);
+  });
+
+  it('can rename all of them, and never removes the first', () => {
+    library.renameTape(MY_SONGS.id, 'Sketches');
+    library.removeTape(MY_SONGS.id);
+    library.addTape('Later');
+    expect(open().tapes().map((t) => t.name)).toEqual(['Sketches', 'Later']);
+  });
+
+  it('makes one for songs from links, once', () => {
+    expect(library.friendsTape()).toBe(library.friendsTape());
+    expect(library.tapes().map((t) => t.name)).toEqual([MY_SONGS.name, FROM_FRIENDS.name]);
+  });
+});
+
+describe('the song to start with', () => {
+  it('is the last one of the same tab, then of any', () => {
+    const [one, two] = [new MemoryStorage(), new MemoryStorage()];
+    library.save('a', song('One'));
+    library.save('b', song('Two'));
+    open(one).rememberOpen('a');
+    open(two).rememberOpen('b');
+    expect(open(one).lastOpen()).toBe('a');
+    expect(open().lastOpen()).toBe('b');
+    library.trash('b');
+    expect(open(two).lastOpen()).toBe('a');
+  });
+
+  it('is brought in from versions that kept only one', () => {
+    const old = song('My only song');
+    storage.setItem('afterglow.song.v1', JSON.stringify(old));
+    const id = library.importOld(isBuiltIn)!;
+    expect(library.load(id)).toEqual(old);
+    expect(library.lastOpen()).toBe(id);
+    expect(library.importOld(isBuiltIn)).toBeNull();
+    expect(titles()).toEqual(['My only song']);
+  });
+
+  it('is not an old copy of a built-in song', () => {
+    storage.setItem('afterglow.song.v1', JSON.stringify(SONGS[1].make()));
+    expect(library.importOld(isBuiltIn)).toBeNull();
+    expect(titles()).toEqual([]);
+  });
+
+  it('stays in the old place if there is no room for it in the new one', () => {
+    storage.setItem('afterglow.song.v1', JSON.stringify(song('My only song')));
+    const { setItem } = storage;
+    storage.setItem = () => {
+      throw new Error('Full');
+    };
+    expect(library.importOld(isBuiltIn)).toBeNull();
+    storage.setItem = setItem;
+    expect(library.importOld(isBuiltIn)).not.toBeNull();
+  });
+});
+
+describe('a backup', () => {
+  /** As it comes back from a file. */
+  const file = () => JSON.parse(JSON.stringify(library.backup()));
+
+  it('brings everything to another browser', () => {
+    const tape = library.addTape('Night drives');
+    library.renameTape(MY_SONGS.id, 'Sketches');
+    library.save('a', cloneSong(SONGS[2].make()), tape);
+    library.save('b', song('Rain'));
+    library.trash('b');
+    const backup = file();
+    storage = new MemoryStorage();
+    const other = open();
+    expect(other.restoreBackup(backup)).toEqual({ added: 2, already: 0, broken: 0, noRoom: 0 });
+    expect(other.load('a')).toEqual(SONGS[2].make());
+    expect(other.tapeOf(other.find('a')!)).toBe(tape);
+    expect(other.tapes().map((t) => t.name)).toEqual(['Sketches', 'Night drives']);
+    expect(other.trashed().map((s) => s.song.title)).toEqual(['Rain']);
+    // Once is enough.
+    expect(other.restoreBackup(backup)).toEqual({ added: 0, already: 2, broken: 0, noRoom: 0 });
+  });
+
+  it('never replaces a song that has changed since', () => {
+    library.save('a', song('Rain', 90));
+    const backup = file();
+    library.save('a', song('Rain', 120));
+    expect(library.restoreBackup(backup).added).toBe(1);
+    expect(library.load('a')!.bpm).toBe(120);
+    expect(titles().sort()).toEqual(['Rain', 'Rain 2']);
+    // Opened again, it adds no more of them.
+    expect(library.restoreBackup(backup)).toEqual({ added: 0, already: 1, broken: 0, noRoom: 0 });
+  });
+
+  it('brings back a copy that is the same music', () => {
+    library.save('a', song('Rain'));
+    library.copy('a');
+    const backup = file();
+    storage = new MemoryStorage();
+    expect(open().restoreBackup(backup).added).toBe(2);
+  });
+
+  it('takes a song back out of the trash', () => {
+    library.save('a', song('Rain'));
+    const backup = file();
+    library.trash('a');
+    expect(library.restoreBackup(backup).added).toBe(1);
+    expect(titles()).toEqual(['Rain']);
+    // One that was in the trash when the backup was made stays there.
+    library.trash('a');
+    expect(library.restoreBackup(file()).already).toBe(1);
+    expect(titles()).toEqual([]);
+  });
+
+  it('includes a song that there was no room to save', () => {
+    library.save('a', song('Rain'));
+    const { songs } = library.backup({ id: 'a', song: song('Rain, changed'), tape: MY_SONGS.id });
+    expect(songs.map((s) => s.song.title)).toEqual(['Rain, changed']);
+    expect(library.backup({ id: 'b', song: song('Sun'), tape: MY_SONGS.id }).songs).toHaveLength(2);
+  });
+
+  it('adds as many songs as fit, and counts the others', () => {
+    for (const id of ['a', 'b', 'c']) library.save(id, song(id));
+    const backup = file();
+    storage = new MemoryStorage();
+    const { setItem } = storage;
+    storage.setItem = (key, value) => {
+      if (storage.length >= 2) throw new Error('Full');
+      setItem(key, value);
+    };
+    expect(open().restoreBackup(backup)).toEqual({ added: 2, already: 0, broken: 0, noRoom: 1 });
+  });
+
+  it('skips what it cannot read, and refuses one from a newer version', () => {
+    library.save('a', song('Rain'));
+    const backup = file();
+    storage = new MemoryStorage();
+    library = open();
+    expect(library.restoreBackup({ ...backup, songs: [null, { id: 'x' }, ...backup.songs] })).toEqual({ added: 1, already: 0, broken: 2, noRoom: 0 });
+    expect(() => library.restoreBackup({ ...backup, format: 2 })).toThrow('newer version');
+  });
+});

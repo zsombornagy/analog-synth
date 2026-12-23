@@ -23,7 +23,7 @@ Each folder in `src/` may import only from those below it. [A test](../tests/arc
 | [`presets/`](../src/presets) | Named sounds | How they are played |
 | [`songs/`](../src/songs) | The built-in songs, written in code | How they are played |
 | [`audio/`](../src/audio) | Connects the engine to the browser's audio, and MIDI | Screens |
-| [`state/`](../src/state) | The current song, cursor and playback; undo and autosave | How any of it looks |
+| [`state/`](../src/state) | The current song, cursor and playback; undo and autosave; the saved songs | How any of it looks |
 | [`ui/`](../src/ui) | What you see and press | |
 
 The two lowest layers are pure: data in, data out. That is what makes them easy to test, and why one engine can run in three places.
@@ -47,6 +47,7 @@ The page talks to the worklet only through the messages in [`protocol.ts`](../sr
 | Event | Means | Who listens |
 |---|---|---|
 | `song` | The song changed: `'all'` of it, or only `'cells'` | Tracker, sidebar, mixer |
+| `library` | Another song was opened, or the saved songs or cassettes changed | Songs window, the way back, title |
 | `cursor` | Cursor, selection, octave, step or edit mode moved | Tracker, header, status bar |
 | `instrument`, `view` | Another instrument or page was chosen | Panels |
 | `transport`, `meters` | Playback moved | Playhead, meters, lights |
@@ -59,6 +60,37 @@ There are two ways to change a song:
 - `store.tweak(fn, gesture)` for drags. The same `gesture` merges into a single undo step, and views are not redrawn, because that would pull the knob out from under the pointer.
 
 Undo keeps whole snapshots of the song. It is less clever than recording each edit's opposite, and it cannot be wrong.
+
+## The saved songs
+
+[`song-library.ts`](../src/state/song-library.ts) keeps every song in the browser's `localStorage`, one entry each, so two open tabs with different songs leave each other's alone. [Your songs](your-songs.md) describes it from the outside.
+
+| Key | Holds |
+|---|---|
+| `afterglow.songs.v1.<id>` | A song, its cassette, when it was made and changed, and when it went to the trash |
+| `afterglow.tapes.v1.<id>` | A cassette's name. My songs has an entry only once it is renamed |
+| `afterglow.open.v1` | The song to open next time, also kept per tab |
+| `afterglow.lastBackup.v1` | When the last backup was made |
+| `afterglow.song.v1` | The only song of versions before 0.14, moved into the list when found |
+
+The store knows two kinds of open song. One with a `songId` is saved after each change. One without is a demo or an empty song that nobody has changed: `store.visit` opens it, and the first change gives it an id. Muting and soloing do not count, as they are part of listening.
+
+When someone leaves the song they are working on, the store remembers it with its undo history and cursor, until they return or change another song.
+
+### Why `localStorage`
+
+A database (IndexedDB) has far more room, but only saves in the background, and a browser does not promise to finish that when the page closes. `localStorage` is done at once, so the last change is safe even on a phone that shuts the page. It holds about five million characters. Empty cells are left out, as in a share link, which brings a song as long as the demos down to about 25 to 45 thousand, a tenth of its full size. In Chromium and WebKit, 146 of them fit.
+
+That leaves no room for a history of earlier versions, as each would be another whole copy. If that is ever added, it belongs in IndexedDB, with the songs staying where they are.
+
+### Rules that keep songs from getting lost
+
+- Nothing replaces a song, except saving that same song. What comes from a file, a link or a backup is added next to the others.
+- Only `purge` deletes, and only from the trash.
+- If there is no room to save the open song, the store does not open another one or delete it, until it has been saved as a file. A backup takes the open song from memory in that case.
+- `restoreBackup` adds what is missing and counts what did not fit. A song that is here but different stays, and the other comes in as a copy, once.
+- A song changed in another tab is shown as that tab left it, unless this tab has changes of its own.
+- A backup is JSON: `app: 'afterglow'`, `kind: 'backup'`, a `format` number, and the cassettes and songs as they are stored. A new `format` must still read the older ones.
 
 ## What happens when you press a key
 
