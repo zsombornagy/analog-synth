@@ -3,6 +3,19 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.16.0 — 2026-12-23
+
+**Songs written by chance, and dice for their parts.**
+
+- **Surprise me**, under **Songs**, writes a whole song and plays it. Press
+  **Another one** for the next, and **Keep it** if you like it. The others are
+  forgotten, and **Back to** returns you to your own song.
+- In such a song, a die next to an instrument rolls its part again: other drums,
+  another bass line, another tune. The new part fits the rest, which stays as
+  it is, with any changes you made to it.
+- **New band** plays the same notes with other instruments.
+- Undo takes back any roll.
+
 ## 0.15.0 — 2026-12-23
 
 - **M** and **S** in the mixer mute an instrument or play it solo, on whichever

@@ -9,6 +9,7 @@ This guide starts from nothing and ends with a small loop you can build on. It i
 - [Chords, note-offs and tracks](#chords-note-offs-and-tracks)
 - [Effects, with examples](#effects-with-examples)
 - [Building a song](#building-a-song)
+- [Start from a surprise](#start-from-a-surprise)
 - [Mixing](#mixing)
 - [Keys](#keys)
 
@@ -145,6 +146,29 @@ To see how a finished song is put together, open one from the demo tape under **
 - In *First Light*, the arpeggio has a `C` command every bar, which opens its filter bit by bit. That slow brightening is most of what makes the song build.
 - In *Nobody's Frequency*, the arpeggio repeats every five notes against a four-beat bar, so it never lands the same way twice.
 - In *Something Moves*, the fight is written in double time at the same tempo: only the drums and bass move twice as often.
+
+## Start from a surprise
+
+An empty grid can be the hardest part. **Songs → Surprise me** writes a complete song by chance. If one has something, press **Keep it** and make it yours.
+
+A die next to an instrument, in the list and in the mixer, rolls its part again:
+
+| Die on | Rolls |
+|---|---|
+| **Drums** | Another groove, with its own fills |
+| **Bass** | Another way to move: long notes, octaves, walking, or together with the kick |
+| **Arpeggio** | Another figure, and maybe another speed |
+| **Lead** | Another tune. The keys and bells play it too in places, so they get it as well |
+| **Keys** | Other answers in the gaps of the tune |
+| **Bells** | Other notes in the part before the tune comes in |
+
+The pad, the drone and the static hold the chords, so they have none. **New band** changes every sound and no notes, except that a lead may move by an octave to where it sounds best.
+
+- Everything stays in key, because every part follows the same chords.
+- A roll replaces only that part, in all the patterns the song came with. What you changed in the other parts stays, and so do patterns you added. **Undo** brings the old part back.
+- If the bass plays with the kick and you roll the drums, roll the bass afterwards. It then listens to the new kick.
+- If you change the key or the chords yourself, new parts still follow the old ones.
+- Songs you wrote yourself have no dice: Afterglow does not know their chords.
 
 ## Mixing
 

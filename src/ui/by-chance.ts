@@ -37,7 +37,9 @@ function listenTo(seed: number): boolean {
 export function surprise(on = tape) {
   tape = on;
   const seed = Math.floor(Math.random() * 2 ** 31);
-  if (listenTo(seed)) heard.push(seed);
+  // Before the song opens, as that is when the strip looks whether there is one to go back to.
+  heard.push(seed);
+  if (!listenTo(seed)) heard.pop();
 }
 
 /** Whether the open song was written by chance and has not been kept. */
@@ -46,7 +48,9 @@ export const isPassing = (song: Song) => song.recipe !== undefined && store.song
 export const hasEarlier = () => heard.length > 1;
 
 export function earlier() {
-  if (hasEarlier() && listenTo(heard[heard.length - 2])) heard.pop();
+  if (!hasEarlier()) return;
+  const skipped = heard.pop()!;
+  if (!listenTo(heard[heard.length - 1])) heard.push(skipped);
 }
 
 const NEW: Record<string, string> = { drums: 'new drums', bass: 'a new bass line', arp: 'a new arpeggio', tune: 'a new tune', answers: 'new answers to the tune', bells: 'new bells' };

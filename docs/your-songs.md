@@ -10,7 +10,7 @@ There is no save button to remember. Each song is stored in the browser a moment
 
 **Songs** in the top bar has all of them. Opening another song, starting a new one or following a link never replaces the one you had.
 
-A demo or a new, empty song is kept from the first change on. Until then you are only looking, and nothing is added to your songs.
+A demo, a new, empty song or one from **Surprise me** is kept from the first change on. Until then you are only looking, and nothing is added to your songs.
 
 ## Listening while you write
 
@@ -18,6 +18,7 @@ Open any song in the middle of writing yours. A yellow strip appears with a **Ba
 
 - Playing, muting and soloing are part of listening. They do not turn a demo into a song of yours.
 - Any other change to a demo gives you your own copy, and the demo stays as it was. From then on that copy is the song you are working on, so the strip goes. Your earlier song is in **Songs**, as you left it.
+- A song from **Surprise me** has two more buttons in the strip: **Another one**, and **Keep it** if you want this one. It goes on the cassette you were looking at. If you moved on too quickly, **Last one** goes back, until you close the page.
 - Undo works within a song. It never switches between songs.
 
 ## Cassettes
@@ -28,7 +29,7 @@ Cassettes are folders for songs.
 |---|---|
 | Make one | Click **New cassette** and type a name |
 | Rename one | Choose it, then click its name above the list |
-| Start a song on one | Choose it, then **New song** |
+| Start a song on one | Choose it, then **New song** or **Surprise me** |
 | Move a song | Click **•••** next to it, then choose under **On cassette** |
 | Remove one | Choose it, then **Remove**. Its songs move to **My songs** |
 

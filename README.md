@@ -18,7 +18,8 @@ It is also an experiment in [making things with AI](#built-with-ai).
 2. Press **Space**. "First Light" plays.
 3. Press **F2** and turn some knobs while it plays. **F3**, or a click on the green scope, is the mixer, **F1** goes back to the tracker.
 4. Play along on the computer keyboard: `Z` to `M` is one octave, `Q` to `U` the next. A MIDI keyboard works too.
-5. Click **Songs** for three more songs on the demo tape, or **New** to write your own.
+5. Click **Songs** for three more songs on the demo tape, or **Surprise me** there for one that nobody has heard before.
+6. Click **New** to write your own.
 
 On a phone, tap **Power on**, then the red play button. **Songs** has the other songs, and the piano at the bottom plays whichever instrument is selected.
 
@@ -84,6 +85,18 @@ They are on the demo tape, under **Songs**. **First Light** is warm retro-futuri
 | **Nobody's Frequency** | A E D G | Leaps up and falls back below where it began |
 | **Something Moves** | A E♭ D G | The leap falls one step short, and everything turns uneasy |
 | **Leave a Light On** | A E D B | The last note rises instead of falling |
+
+### Songs nobody wrote
+
+**Surprise me**, in the **Songs** window, writes a whole song and plays it: a key, chords, a tune, a bass line, drums with fills, and sections that build and fall back. It takes a few milliseconds and no AI. It rolls dice, but only between things that go together, by rules written down in [the code](docs/extending.md#the-song-generator).
+
+![A song written by chance, playing in the tracker. The strip above it offers another one or to keep it, and there is a die next to most instruments](docs/images/chance.jpg)
+
+- Press **Another one** until something catches your ear, and **Keep it** when it does. The rest are forgotten.
+- The **die** next to an instrument rolls only its part again, to fit what the others play.
+- **New band** plays the same notes with other instruments.
+
+It is a way to have music on, and a way to start: [Start from a surprise](docs/writing-music.md#start-from-a-surprise).
 
 ### Keeping and sharing
 

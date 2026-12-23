@@ -50,7 +50,8 @@ export class InstrumentList {
       title: 'Click to select. Double-click to open its panel.',
       on: {
         click: () => store.selectInstrument(i),
-        dblclick: () => store.setView('synth'),
+        // Two quick rolls of a die, or presses of another button, are not a double-click on the row.
+        dblclick: (e) => (e.target as Element).closest('button') || store.setView('synth'),
       },
     },
       h('span', { class: `inst-idx ${tintClass(i)}` }, hex2(i)),

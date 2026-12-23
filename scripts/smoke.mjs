@@ -192,7 +192,7 @@ const checks = {
     await page.locator('.strip-head').nth(all - 2).click();
     await page.keyboard.press('KeyZ');
     assert.match(await page.locator('.status-text').textContent(), /is silent/);
-    assert.equal(await page.locator('.way-back .btn').isVisible(), true, 'it made a copy');
+    assert.equal(await page.locator('.back-to').isVisible(), true, 'it made a copy');
     await page.keyboard.press('ControlOrMeta+z');
     assert.equal(await silent(), 0);
   },
@@ -337,7 +337,7 @@ const checks = {
   },
 
   async 'listens to a demo and goes back to the same place, with undo'(page) {
-    const back = page.locator('.way-back .btn');
+    const back = page.locator('.back-to');
     const title = () => page.inputValue('.song-headline');
     await rename(page, 'Zebra Crossing');
     await page.locator('.order-slot').nth(2).click();
@@ -368,7 +368,7 @@ const checks = {
       await loadSong(page, 'Something Moves');
       await page.click('.pattern-bar >> text=Clone');
       assert.equal(await title(), expected);
-      assert.equal(await page.locator('.way-back .btn').isVisible(), false);
+      assert.equal(await page.locator('.back-to').isVisible(), false);
     }
     await page.click('.menu >> text=Songs');
     assert.deepEqual(await page.locator('.song b').allTextContents(), ['Something Moves 2', 'Something Moves', 'Zebra Crossing']);
@@ -423,6 +423,17 @@ const checks = {
     assert.notEqual(second, first);
     await strip('Last one');
     assert.equal(await title(), first);
+    // The same from the keyboard, where no click follows to refresh the strip.
+    assert.equal(await page.locator('text=Last one').isVisible(), false);
+    await page.click('.tab >> text=Mixer');
+    await page.focus('.way-back >> text=Another one');
+    await page.keyboard.press('Enter');
+    assert.equal(await page.locator('text=Last one').isVisible(), true);
+    await page.focus('.way-back >> text=Last one');
+    await page.keyboard.press('Enter');
+    assert.equal(await page.locator('text=Last one').isVisible(), false);
+    await page.click('.tab >> text=Tracker');
+    assert.equal(await title(), first);
     // Only listened to, so nothing was added.
     await page.click('.menu >> text=Songs');
     assert.deepEqual(await page.locator('.song b').allTextContents(), ['First Light', "Nobody's Frequency", 'Something Moves', 'Leave a Light On']);
@@ -455,6 +466,12 @@ const checks = {
     assert.match(await page.locator('.status-text').textContent(), /new drums/);
     assert.equal(await page.locator('.way-back').isVisible(), false);
     assert.deepEqual(await names(), before);
+    await page.dblclick('.inst-row .die >> nth=5');
+    assert.equal(await page.locator('.synth-view').isVisible(), false);
+    await page.setViewportSize({ width: 1000, height: 800 });
+    const [sidebar, add] = [await page.locator('.sidebar').boundingBox(), await page.locator('.side-head [title^="Add an instrument"]').boundingBox()];
+    assert.ok(add.x + add.width <= sidebar.x + sidebar.width, 'the + button is cut off');
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.click('text=New band');
     const after = await names();
     assert.equal(after.filter((n, i) => n === before[i]).length <= 1, true);
@@ -563,7 +580,7 @@ const checks = {
       await page.evaluate(() => {
         const busy = performance.now() + 300;
         while (performance.now() < busy);
-        document.querySelector('.way-back .btn').click();
+        document.querySelector('.back-to').click();
       });
       await page.waitForFunction(() => !document.querySelector('.play.on'));
       assert.match(await page.locator('.order-slot').nth(2).getAttribute('class'), / on/);

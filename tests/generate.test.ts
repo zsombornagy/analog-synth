@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { renderSeconds } from '../src/engine/offline';
 import { Engine } from '../src/engine/engine';
@@ -6,6 +7,7 @@ import type { Song } from '../src/song/types';
 import { generateSong } from '../src/songs/generate';
 import { chooseGroove } from '../src/songs/generate/drums';
 import { Dice } from '../src/songs/generate/dice';
+import { GENERATOR } from '../src/songs/generate/plan';
 import { SR, allFinite, peak } from './helpers';
 
 const songs = Array.from({ length: 150 }, (_, i) => ({ seed: i + 1, song: generateSong(i + 1) }));
@@ -39,6 +41,13 @@ describe('generated songs', () => {
   it('are the same each time for the same number, and different for others', () => {
     expect(generateSong(7)).toEqual(generateSong(7));
     expect(new Set(songs.map(({ song }) => JSON.stringify(song.patterns))).size).toBe(songs.length);
+  });
+
+  it('are what this version of the generator has always written', () => {
+    // If this fails, songs people kept would get parts that do not fit when they roll the dice. Raise GENERATOR, then put
+    // the new fingerprint here.
+    const notes = songs.map(({ song }) => [song.bpm, song.instruments.map((i) => i.name), song.patterns.map((p) => p.cells)]);
+    expect([GENERATOR, createHash('sha256').update(JSON.stringify(notes)).digest('hex').slice(0, 16)]).toEqual([1, 'ff75428fa703ce9a']);
   });
 
   it('are valid as they are', () => {

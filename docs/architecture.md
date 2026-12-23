@@ -1,6 +1,6 @@
 # Architecture
 
-Afterglow is about 8,000 lines of TypeScript without a framework. This page is for programmers: how the code is divided, and why.
+Afterglow is about 10,000 lines of TypeScript without a framework. This page is for programmers: how the code is divided, and why.
 
 ## Layers
 
@@ -21,7 +21,7 @@ Each folder in `src/` may import only from those below it. [A test](../tests/arc
 | [`song/`](../src/song) | What a song *is*: its types, parameters, validation, share links, and functions that edit it | Sound, screens |
 | [`engine/`](../src/engine) | Turns a song into samples | Browsers, screens |
 | [`presets/`](../src/presets) | Named sounds | How they are played |
-| [`songs/`](../src/songs) | The built-in songs, written in code | How they are played |
+| [`songs/`](../src/songs) | The built-in songs, written in code, and the [generator](extending.md#the-song-generator) of new ones | How they are played |
 | [`audio/`](../src/audio) | Connects the engine to the browser's audio, and MIDI | Screens |
 | [`state/`](../src/state) | The current song, cursor and playback; undo and autosave; the saved songs | How any of it looks |
 | [`ui/`](../src/ui) | What you see and press | |
@@ -151,6 +151,7 @@ A song is JSON, described in [`types.ts`](../src/song/types.ts):
   }],                             // cells[row][track]; -1 is empty, note -2 is a note-off
   "order": [0],
   "fx": { "delayTime": 0.75, "reverbDecay": 4.5 }
+  // Generated songs also have a "recipe", a "role" for each instrument and a "section" for each pattern.
 }
 ```
 
@@ -167,7 +168,7 @@ Some things are promises to people's saved work, and must not change: the share-
 | [`sequencer`](../tests/sequencer.test.ts) | Notes on the right sample, each effect, every song without going over the top, exports the right length |
 | [`song`](../tests/song.test.ts), [`edit`](../tests/edit.test.ts), [`history`](../tests/history.test.ts) | Files and links survive a round trip, editing, undo |
 | [`presets`](../tests/presets.test.ts), [`scope`](../tests/scope.test.ts) | Saved presets do not overwrite each other, the oscilloscope names the right pitch |
-| [`generate`](../tests/generate.test.ts) | Generated songs are valid, singable and free of sour notes, 150 of them |
+| [`generate`](../tests/generate.test.ts), [`reroll`](../tests/reroll.test.ts) | 150 generated songs are valid, singable and free of sour notes, and rolling one part leaves the others alone |
 | [`playhead`](../tests/playhead.test.ts) | The pattern scrolls evenly and stays with the song |
 | [`architecture`](../tests/architecture.test.ts), [`changelog`](../tests/changelog.test.ts), [`docs`](../tests/docs.test.ts), [`names`](../tests/names.test.ts) | Layers, versions, that these pages match the code, and that the app names no other makers |
 | [`npm run smoke`](../scripts/smoke.mjs) | The whole app, in a real browser |

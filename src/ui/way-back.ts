@@ -5,7 +5,7 @@ import { ARROW_LEFT, button, h } from './dom';
 /** A strip above every page, while another song is open than the one being worked on, or one that was written by chance. */
 export function createWayBack(): HTMLElement {
   const title = h('b');
-  const go = h('button', { class: 'btn', type: 'button', on: { click: () => store.songToReturnTo && store.openSaved(store.songToReturnTo.id) } }, `${ARROW_LEFT} Back to `, title);
+  const go = h('button', { class: 'btn back-to', type: 'button', on: { click: () => store.songToReturnTo && store.openSaved(store.songToReturnTo.id) } }, `${ARROW_LEFT} Back to `, title);
   const note = h('span', { class: 'way-back-note' });
   const last = button(`${ARROW_LEFT} Last one`, 'Back to the song before this one', earlier);
   const chance = h('span', { class: 'by-chance' },

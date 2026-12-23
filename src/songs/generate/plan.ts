@@ -73,8 +73,8 @@ const FORMS: Section[][] = [
 export type Part = 'drums' | 'bass' | 'arp' | 'tune' | 'answers' | 'bells' | 'band';
 
 /**
- * Raise this when the same number would no longer give the same plan: other moods, chords, forms or tempos. Songs made
- * before then stay as they are, but their parts can no longer be rolled, because new ones would not fit the old chords.
+ * Raise this when the same number no longer gives the same notes and players. Songs written before then stay as they are,
+ * but their parts can no longer be rolled, because new ones might not fit the old.
  */
 export const GENERATOR = 1;
 

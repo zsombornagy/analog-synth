@@ -39,6 +39,8 @@ function cleanCell(c: unknown, instruments: number): Cell {
 }
 
 const MAX_LABEL = 12;
+/** Each one is gone through again, so a made-up number in a file must not keep the page busy. */
+const MAX_ROLLS = 9999;
 
 function cleanRecipe(data: unknown): Recipe | null {
   if (!data || typeof data !== 'object') return null;
@@ -46,7 +48,8 @@ function cleanRecipe(data: unknown): Recipe | null {
   if (!Number.isSafeInteger(version) || !Number.isSafeInteger(seed)) return null;
   const counts = Object.entries(rolls && typeof rolls === 'object' ? rolls : {})
     .filter(([part, n]) => part.length <= MAX_LABEL && Number.isSafeInteger(n) && n > 0)
-    .slice(0, 16);
+    .slice(0, 16)
+    .map(([part, n]) => [part, Math.min(n, MAX_ROLLS)]);
   return { version: version!, seed: seed!, rolls: Object.fromEntries(counts) };
 }
 

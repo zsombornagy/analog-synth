@@ -61,7 +61,7 @@ Add it to the list in [`songs/index.ts`](../src/songs/index.ts) and it appears o
 
 ## The song generator
 
-[`songs/generate/`](../src/songs/generate) writes a whole song from a number. It is an experiment, and the app does not use it yet. The same number always gives the same song.
+[`songs/generate/`](../src/songs/generate) writes a whole song from a number, for **Surprise me**. The same number always gives the same song.
 
 [`plan.ts`](../src/songs/generate/plan.ts) decides first what the song will be: its mood, key, chords, sections and sounds. Every part then reads that plan, which is why they fit together.
 
@@ -73,7 +73,11 @@ Add it to the list in [`songs/index.ts`](../src/songs/index.ts) and it appears o
 | Bass, arpeggio, bells | [`parts.ts`](../src/songs/generate/parts.ts) |
 | Who can play what | [`sounds.ts`](../src/songs/generate/sounds.ts). After adding a sound, run `npm run balance-sounds` to find its volume |
 
-`npm run render-song -- 7 out.wav` renders song number 7. Each part rolls dice of its own, so one of them could be rolled again while the others stay.
+`npm run render-song -- 7 out.wav` renders song number 7.
+
+**Rolling a part again.** A generated song carries its `recipe`: the number, and how often each part was rolled. Each part has dice of its own, and each instrument has tracks of its own. So [`reroll.ts`](../src/songs/generate/reroll.ts) can write the song as it was and as it would be now, and copy over only the tracks that differ. Every instrument also remembers its `role`, and every pattern its `section`, so this works after someone has moved things around.
+
+**When you change the generator.** A part rolled again has to fit a song that was written earlier. Almost any change, even one more groove to choose from, makes the same number give other notes. So raise `GENERATOR` in [`plan.ts`](../src/songs/generate/plan.ts) with it: songs kept before then stay as they are and lose their dice, rather than getting parts that do not fit. A test fails until you do. Volumes and knobs in `sounds.ts` can change freely.
 
 ## An effect command
 

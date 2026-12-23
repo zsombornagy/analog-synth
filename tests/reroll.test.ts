@@ -99,6 +99,9 @@ describe('rolling a part again', () => {
       expect(validateSong({ ...song, recipe }).recipe).toBeUndefined();
     }
     expect(validateSong({ ...song, recipe: { version: 1, seed: 3, rolls: { drums: -1, bass: 'x', arp: 2 } } }).recipe).toEqual({ version: 1, seed: 3, rolls: { arp: 2 } });
+    const endless = validateSong({ ...song, recipe: { version: 1, seed: 3, rolls: { band: 9e15 } } });
+    rollBand(endless);
+    expect(endless.instruments).toHaveLength(9);
   });
 });
 

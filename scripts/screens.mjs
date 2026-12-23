@@ -58,6 +58,15 @@ await withApp(async (open) => {
   await page.waitForTimeout(200);
   await shot('songs');
 
+  // A song written by chance: always the same one, in its fullest part.
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => (Math.random = () => 0.0000000102));
+  await page.click('.menu >> text=Songs');
+  await page.click('text=Surprise me');
+  await page.click('.order-slot[data-pos="2"] .order-play');
+  await page.waitForFunction(() => / · 1[89A-F]$/.test(document.querySelector('.pos').textContent));
+  await shot('chance');
+
   // The picture shown with a shared link, twice as wide as high. It has no version, so that it stays true.
   const cover = await open({ viewport: { width: 1280, height: 640 } });
   await cover.addStyleTag({ content: '.power-version { display: none; } .power-inner { scale: 0.93; translate: -3.5% -3.5%; }' });

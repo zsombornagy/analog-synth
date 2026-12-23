@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PRESETS } from '../src/presets/factory';
 import { EFFECTS } from '../src/song/types';
@@ -12,13 +12,15 @@ const read = (page: string) => readFileSync(resolve(ROOT, page), 'utf8');
 /** The anchor GitHub gives a heading. */
 const anchor = (heading: string) => heading.toLowerCase().replace(/[^\w\- ]/g, '').replace(/ /g, '-');
 
+const anchorsOf = (page: string) => [...read(page).matchAll(/^#+ (.+)$/gm)].map((m) => anchor(m[1]));
+
 describe('documentation', () => {
   it.each(pages)('%s links only to things that exist', (page) => {
-    const text = read(page);
-    const anchors = [...text.matchAll(/^#+ (.+)$/gm)].map((m) => `#${anchor(m[1])}`);
-    for (const [, link] of text.matchAll(/\]\((?!https?:)([^)]+)\)/g)) {
-      if (link.startsWith('#')) expect(anchors).toContain(link);
-      else expect(existsSync(resolve(ROOT, dirname(page), link)), link).toBe(true);
+    for (const [, link] of read(page).matchAll(/\]\((?!https?:)([^)]+)\)/g)) {
+      const [path, heading] = link.split('#');
+      const target = path ? join(dirname(page), path) : page;
+      expect(existsSync(resolve(ROOT, target)), link).toBe(true);
+      if (heading) expect(anchorsOf(target), link).toContain(heading);
     }
   });
 
