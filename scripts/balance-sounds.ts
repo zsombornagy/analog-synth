@@ -2,7 +2,7 @@
 // and so on for each role. Put what it prints into src/songs/generate/sounds.ts.
 // Usage: npm run balance-sounds -- lead        for one role, or without a role for all of them
 import { writeSong } from '../src/songs/generate';
-import { makePlan, type Section } from '../src/songs/generate/plan';
+import { makePlan, newRecipe, type Section } from '../src/songs/generate/plan';
 import { ROLES, SOUNDS, type Role } from '../src/songs/generate/sounds';
 import { levels } from './levels';
 
@@ -24,7 +24,7 @@ const only = process.argv[2];
 for (const role of ROLES.filter((r) => !only || r === only)) {
   for (const sound of SOUNDS[role]) {
     const heard = SEEDS.map((seed) => {
-      const plan = makePlan(seed);
+      const plan = makePlan(newRecipe(seed));
       plan.band[role] = sound;
       // Some sounds can play two roles. Leave this one to the role being measured.
       if (role === 'bells') plan.band.keys = SOUNDS.keys[0];

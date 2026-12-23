@@ -84,6 +84,9 @@ const sour = (note: number, chord: Chord) => chord.voicing.some((v) => rubs(note
 const BELOW = 8;
 const ABOVE = 11;
 
+/** What it is worth to end the tune on the home note. */
+const HOME = 2;
+
 /** How badly a phrase sings, compared with the shape it was meant to have. Lower is better. */
 function strain(notes: number[], shape: number[], before: number | null, target: number): number {
   let cost = Math.abs(notes[0] - target) * 0.5;
@@ -116,6 +119,8 @@ export function fit(theme: Theme, harmony: Harmony, five: number[], tonic: numbe
     /** Tries every note that would do in each place, starting from one rung of the scale. */
     const search = (rung: number, chosen: number[], cost: number) => {
       const k = chosen.length;
+      // It can only get worse from here, but for the bonus of ending at home.
+      if (cost - HOME >= least) return;
       if (k === rows.length) {
         const total = cost + strain(chosen, phrase.shape, before, centre + phrase.from);
         if (total < least) [best, least] = [chosen, total];
@@ -129,8 +134,7 @@ export function fit(theme: Theme, harmony: Harmony, five: number[], tonic: numbe
       for (let n = Math.max(centre - BELOW, wanted - 4); n <= Math.min(centre + ABOVE, wanted + 4); n++) {
         const fits = held ? chord.stable.includes(n % 12) : steps.includes(n) && !sour(n, chord);
         if (!fits || (final && !chord.tones.includes(n % 12))) continue;
-        // The very last note is happiest at home.
-        search(rung, [...chosen, n], cost + Math.abs(n - wanted) * 0.6 - (final && n % 12 === tonic ? 2 : 0));
+        search(rung, [...chosen, n], cost + Math.abs(n - wanted) * 0.6 - (final && n % 12 === tonic ? HOME : 0));
       }
     };
     steps.forEach((_, rung) => search(rung, [], 0));

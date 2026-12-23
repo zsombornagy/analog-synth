@@ -409,6 +409,61 @@ const checks = {
     assert.equal(await page.locator('text=Trash (').count(), 0);
   },
 
+  async 'writes songs by chance, and keeps only the ones you want'(page) {
+    const title = () => page.inputValue('.song-headline');
+    const strip = (text) => page.click(`.way-back >> text=${text}`);
+    await rename(page, 'Zebra Crossing');
+    await page.click('.menu >> text=Songs');
+    await page.click('.songs-actions >> text=Surprise me');
+    await page.waitForFunction(() => document.querySelector('.tbtn.play').textContent === '■');
+    const first = await title();
+    assert.equal(await page.locator('text=Last one').isVisible(), false);
+    await strip('Another one');
+    const second = await title();
+    assert.notEqual(second, first);
+    await strip('Last one');
+    assert.equal(await title(), first);
+    // Only listened to, so nothing was added.
+    await page.click('.menu >> text=Songs');
+    assert.deepEqual(await page.locator('.song b').allTextContents(), ['First Light', "Nobody's Frequency", 'Something Moves', 'Leave a Light On']);
+    await page.click('.cassette:has-text("My songs")');
+    assert.deepEqual(await page.locator('.song b').allTextContents(), ['Zebra Crossing']);
+    await page.keyboard.press('Escape');
+    await strip('Back to');
+    assert.equal(await title(), 'Zebra Crossing');
+    assert.equal(await page.locator('.way-back').isVisible(), false);
+    await page.click('.menu >> text=Songs');
+    await page.click('.songs-actions >> text=Surprise me');
+    const kept = await title();
+    await strip('Keep it');
+    assert.equal(await page.locator('.way-back').isVisible(), false);
+    await page.reload();
+    await powerOn(page);
+    assert.equal(await title(), kept);
+  },
+
+  async 'rolls one part of a song again, or its band'(page) {
+    const names = () => page.locator('.inst-label').allTextContents();
+    assert.equal(await page.locator('.die').count(), 0);
+    await page.click('.menu >> text=Songs');
+    await page.click('.songs-actions >> text=Surprise me');
+    await page.keyboard.press('Space');
+    assert.equal(await page.locator('.inst-row .die').count(), 6);
+    const before = await names();
+    // Rolling is a change like any other: the song is kept, and undo takes it back.
+    await page.click('.inst-row .die >> nth=5');
+    assert.match(await page.locator('.status-text').textContent(), /new drums/);
+    assert.equal(await page.locator('.way-back').isVisible(), false);
+    assert.deepEqual(await names(), before);
+    await page.click('text=New band');
+    const after = await names();
+    assert.equal(after.filter((n, i) => n === before[i]).length <= 1, true);
+    await page.keyboard.press('ControlOrMeta+z');
+    assert.deepEqual(await names(), before);
+    await page.click('.tab >> text=Mixer');
+    assert.equal(await page.locator('.strip .die').count(), 6);
+  },
+
   async 'takes all songs to another browser in one file'(page, url) {
     await rename(page, 'Zebra Crossing');
     await page.click('.menu >> text=New');

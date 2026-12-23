@@ -3,12 +3,11 @@
 
 import { EMPTY, defaultFx, emptyCell, emptyPattern, type Pattern, type Song } from '../../song/types';
 import { off, put } from '../compose';
-import { human } from '../suite/technique';
 import { Dice } from './dice';
 import { chooseGroove, drums, kickRows } from './drums';
 import { farewell, fit, hint, makeTheme, type Note } from './melody';
 import { BASS_STYLES, answers, arp, bass, bells, chooseArp, drone, leftHand, pad, sweep, tune } from './parts';
-import { BAR, ROWS, makePlan, type Level, type Plan, type Section } from './plan';
+import { BAR, ROWS, makePlan, newRecipe, type Level, type Part, type Plan, type Section } from './plan';
 import { ROLES, instruments } from './sounds';
 import { T_AIR, T_ARP, T_BASS, T_BELLS, T_DRONE, T_HATS, T_KEYS, T_KICK, T_LEAD, T_LEFT, T_PAD, T_PERC, T_SNARE, TRACKS } from './tracks';
 
@@ -20,19 +19,19 @@ const CENTRE = 70;
 /** Where the filters go in a section, from start to end, by how much is going on. */
 const OPENING: Record<Level, [number, number]> = { 0: [0x80, 0x80], 1: [0x64, 0x78], 2: [0x7c, 0x86], 3: [0x86, 0x94] };
 
-export const generateSong = (seed: number): Song => writeSong(makePlan(seed));
+export const generateSong = (seed: number): Song => writeSong(makePlan(newRecipe(seed)));
 
 export function writeSong(plan: Plan): Song {
-  const { seed, harmony, mood, tonic, band } = plan;
-  const groove = chooseGroove(plan.bpm, new Dice(seed, 'groove'));
-  const melodyDice = new Dice(seed, 'melody');
+  const { harmony, mood, tonic, band, recipe: { seed } } = plan;
+  const groove = chooseGroove(plan.bpm, plan.dice('drums', 'groove'));
+  const melodyDice = plan.dice('tune', 'melody');
   const themes = { main: makeTheme(melodyDice), other: makeTheme(melodyDice, 3) };
-  const bassStyle = new Dice(seed, 'bass').pick(BASS_STYLES);
-  const arpStyle = chooseArp(new Dice(seed, 'arp'));
+  const bassStyle = plan.dice('bass', 'bass').pick(BASS_STYLES);
+  const arpStyle = chooseArp(plan.dice('arp', 'arp'));
 
   const write = (section: Section, index: number): Pattern => {
-    const p = emptyPattern(TRACKS.length, ROWS, section.name);
-    const dice = (part: string) => new Dice(seed, `${part} ${index}`);
+    const p: Pattern = { ...emptyPattern(TRACKS.length, ROWS, section.name), section: index };
+    const dice = (part: Part) => plan.dice(part, `${part} ${index}`);
     const h = harmony[section.chords];
     const ending = section.chords === 'ending';
     const theme = section.chords === 'other' ? themes.other : themes.main;
@@ -62,27 +61,30 @@ export function writeSong(plan: Plan): Song {
     drums(p, section, plan.sections[index + 1], groove, KIT, dice('drums'));
     if (ending) finish(p);
 
-    if (section.pad) sweep(p, PAD, ending ? [0x80, 0x60] : OPENING[section.pad]);
-    if (section.arp) sweep(p, ARP, ending ? [0x74, 0x50] : OPENING[section.arp]);
+    if (section.pad) sweep(p, T_PAD, PAD, ending ? [0x80, 0x60] : OPENING[section.pad]);
+    if (section.arp) sweep(p, T_ARP, ARP, ending ? [0x74, 0x50] : OPENING[section.arp]);
     return p;
   };
 
   const patterns = plan.sections.map(write);
-  patterns.forEach(release);
-  human(patterns, [T_KEYS, T_LEFT, T_LEAD], 1 + (seed % 1000));
+  patterns.forEach((p, i) => {
+    release(p);
+    TRACKS.forEach((_, t) => loosen(p, t, new Dice(seed, `hands ${i} ${t}`)));
+  });
   if (plan.swing) patterns.forEach((p) => swing(p, plan.swing));
 
   const fxDice = new Dice(seed, 'room');
-  return trim({
+  return {
     version: 1,
     title: plan.title,
     bpm: plan.bpm,
     lpb: 4,
     tpr: 6,
     tracks: TRACKS.map((name) => ({ name, mute: false, solo: false })),
-    instruments: instruments(band, new Dice(seed, 'knobs')),
+    instruments: instruments(band, plan.dice('band', 'knobs')),
     patterns,
     order: patterns.map((_, i) => i),
+    recipe: plan.recipe,
     fx: {
       ...defaultFx(),
       delayTime: fxDice.pick([0.75, 0.75, 1.5, 0.5]),
@@ -94,7 +96,7 @@ export function writeSong(plan: Plan): Song {
       tape: 0.37,
       age: fxDice.between(0.25, 0.42),
     },
-  });
+  };
 }
 
 /** The last chord: the machines stop, it rings under the end of the tune, and then the hall has it. */
@@ -116,30 +118,20 @@ function release(p: Pattern) {
   }
 }
 
+/** Small unevenness, as from hands: in how hard every note is played, and in when some of the melodic ones start. */
+function loosen(p: Pattern, track: number, dice: Dice) {
+  const loose = [T_KEYS, T_LEFT, T_LEAD].includes(track);
+  for (const row of p.cells) {
+    const c = row[track];
+    if (c.note < 0) continue;
+    c.vol = Math.max(8, Math.min(127, Math.round(c.vol + dice.between(-6, 6))));
+    if (loose && !c.fx && dice.chance(0.35)) [c.fx, c.param] = ['D', 1];
+  }
+}
+
 /** Plays every second sixteenth a little late. */
 function swing(p: Pattern, ticks: number) {
   p.cells.forEach((row, r) => {
     if (r % 2) for (const c of row) if (c.note >= 0 && !c.fx) [c.fx, c.param] = ['D', ticks];
   });
-}
-
-/** Takes out tracks and instruments that turned out to have nothing to do. */
-function trim(song: Song): Song {
-  const cells = song.patterns.flatMap((p) => p.cells);
-  const tracks = song.tracks.map((_, t) => t).filter((t) => cells.some((row) => row[t].note >= 0 || row[t].fx));
-  const used = song.instruments.map((_, i) => i).filter((i) => cells.some((row) => row.some((c) => c.note >= 0 && c.inst === i)));
-  return {
-    ...song,
-    tracks: tracks.map((t) => song.tracks[t]),
-    instruments: used.map((i) => song.instruments[i]),
-    patterns: song.patterns.map((p) => ({
-      ...p,
-      cells: p.cells.map((row) => tracks.map((t) => {
-        const c = row[t];
-        // A filter move for an instrument that is not in the song has nothing to move.
-        if (c.inst >= 0 && !used.includes(c.inst)) return { ...c, inst: EMPTY, fx: '', param: 0 };
-        return { ...c, inst: c.inst >= 0 ? used.indexOf(c.inst) : EMPTY };
-      })),
-    })),
-  };
 }

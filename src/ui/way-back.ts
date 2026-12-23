@@ -1,17 +1,30 @@
 import { store } from '../state/store';
-import { ARROW_LEFT, h } from './dom';
+import { earlier, hasEarlier, isPassing, surprise } from './by-chance';
+import { ARROW_LEFT, button, h } from './dom';
 
-/** A strip above every page, while another song is open than the one being worked on. */
+/** A strip above every page, while another song is open than the one being worked on, or one that was written by chance. */
 export function createWayBack(): HTMLElement {
   const title = h('b');
   const go = h('button', { class: 'btn', type: 'button', on: { click: () => store.songToReturnTo && store.openSaved(store.songToReturnTo.id) } }, `${ARROW_LEFT} Back to `, title);
-  const el = h('div', { class: 'way-back' }, h('span', { class: 'way-back-note' }, 'Your song is safe.'), go);
+  const note = h('span', { class: 'way-back-note' });
+  const last = button(`${ARROW_LEFT} Last one`, 'Back to the song before this one', earlier);
+  const chance = h('span', { class: 'by-chance' },
+    last,
+    button('Another one', 'Write another song by chance', () => surprise()),
+    button('Keep it', 'Keep this song on your cassette', () => store.keep()),
+  );
+  const el = h('div', { class: 'way-back' }, note, chance, go);
   let pressed = false;
   const show = () => {
     // The first turn of a fader ends the listening. If the page moved up under the finger then, the fader would jump.
     if (pressed) return;
     const song = store.songToReturnTo;
-    el.hidden = !song;
+    const passing = isPassing(store.song);
+    el.hidden = !song && !passing;
+    go.hidden = !song;
+    chance.hidden = !passing;
+    last.hidden = !hasEarlier();
+    note.textContent = passing ? 'Written by chance.' : 'Your song is safe.';
     title.textContent = song?.title ?? '';
   };
   const press = (down: boolean) => () => {

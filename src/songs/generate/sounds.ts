@@ -50,7 +50,7 @@ export const SOUNDS: Record<Role, Sound[]> = {
   keys: [
     { preset: 'Felt Piano', volume: 0.77, changes: { pan: -0.08 } },
     { preset: 'Hearth Keys', volume: 0.71, changes: { pan: -0.1 } },
-    { preset: 'Solar Keys', volume: 0.925, changes: { pan: -0.1 } },
+    { preset: 'Solar Keys', volume: 0.75, changes: { pan: -0.1 } },
   ],
   bells: [
     { preset: 'Glass Cathedral', volume: 0.82, changes: { pan: 0.25 } },
@@ -77,10 +77,12 @@ export const SOUNDS: Record<Role, Sound[]> = {
 
 export type Band = Record<Role, Sound>;
 
-export function chooseBand(dice: Dice): Band {
-  const band = Object.fromEntries(ROLES.map((role) => [role, dice.pick(SOUNDS[role])])) as Band;
+/** Picks a sound for every role, none of them the one it has in `before` if there is another. */
+export function chooseBand(dice: Dice, before?: Band): Band {
+  const others = (role: Role) => (SOUNDS[role].length > 1 ? SOUNDS[role].filter((s) => s !== before?.[role]) : SOUNDS[role]);
+  const band = Object.fromEntries(ROLES.map((role) => [role, dice.pick(others(role))])) as Band;
   // The same sound on two parts would blur them together.
-  while (band.bells.preset === band.keys.preset) band.bells = dice.pick(SOUNDS.bells);
+  while (band.bells.preset === band.keys.preset) band.bells = dice.pick(others('bells'));
   return band;
 }
 
@@ -95,6 +97,6 @@ export function instruments(band: Band, dice: Dice): Instrument[] {
       for (const [knob, share] of Object.entries(WANDER)) made.patch[knob] *= dice.between(1 - share, 1 + share);
       made.patch = normalisePatch('synth', made.patch);
     }
-    return made;
+    return { ...made, role };
   });
 }

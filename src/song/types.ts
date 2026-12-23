@@ -22,6 +22,8 @@ export interface Pattern {
   rows: number;
   /** cells[row][track] */
   cells: Cell[][];
+  /** In a generated song, which part of its plan this is. */
+  section?: number;
 }
 
 export interface Track {
@@ -41,6 +43,17 @@ export interface Instrument {
   /** Set by the mixer's buttons, and left out when off. */
   mute?: boolean;
   solo?: boolean;
+  /** In a generated song, what it is there for: 'bass', 'lead' and so on. */
+  role?: string;
+}
+
+/** How a generated song was made, so that a part of it can be rolled again to fit the rest. */
+export interface Recipe {
+  /** Which generator wrote it. A later one may choose other chords for the same number. */
+  version: number;
+  seed: number;
+  /** How many times each part has been rolled again. */
+  rolls: Record<string, number>;
 }
 
 export interface GlobalFx {
@@ -71,6 +84,8 @@ export interface Song {
   patterns: Pattern[];
   order: number[];
   fx: GlobalFx;
+  /** Only in generated songs. */
+  recipe?: Recipe;
 }
 
 export const MAX_TRACKS = 16;

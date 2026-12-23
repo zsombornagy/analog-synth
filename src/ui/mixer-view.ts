@@ -3,6 +3,7 @@ import { hex2 } from '../song/notes';
 import { isInstrumentAudible } from '../song/song';
 import type { GlobalFx, Instrument } from '../song/types';
 import { store } from '../state/store';
+import { bandButton, partDie } from './by-chance';
 import { control, knob } from './controls';
 import { h, numberField, textField } from './dom';
 import { instrumentLook, tintClass } from './instrument-look';
@@ -74,7 +75,7 @@ function strip(inst: Instrument, index: number, fill: HTMLElement) {
       h('span', { class: `inst-idx ${tintClass(index)}` }, hex2(index)),
       h('span', { class: 'strip-name', title: inst.name }, inst.name),
     ),
-    h('div', { class: 'strip-switches' }, ...muteAndSolo(inst, (s) => s.instruments[index])),
+    h('div', { class: 'strip-switches' }, ...muteAndSolo(inst, (s) => s.instruments[index]), partDie(index)),
     ...(['pan', 'delaySend', 'reverbSend'] as const).map((id) => knob(STRIP_PARAMS[id], inst[id], set(id), 'sm')),
     h('div', { class: 'fader-wrap' }, fader, h('div', { class: 'meter' }, fill)),
   );
@@ -89,6 +90,7 @@ function songSection() {
     h('label', { class: 'field' }, h('span', null, 'Rows per beat'),
       numberField(lpb, 1, 16, (n) => store.change((s) => (s.lpb = n)), { class: 'num-input', title: 'Rows per beat: 4 makes each row a sixteenth note' }),
     ),
+    bandButton('btn'),
   );
 }
 

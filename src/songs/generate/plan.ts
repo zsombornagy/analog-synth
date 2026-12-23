@@ -1,6 +1,7 @@
 // What a song is going to be, decided before any note is written: its mood, chords, form and band.
 // Every part reads the same plan, which is why they fit together.
 
+import type { Recipe } from '../../song/types';
 import { Dice } from './dice';
 import { MOODS, harmonise, type Harmony, type Mood } from './harmony';
 import { title } from './names';
@@ -68,8 +69,19 @@ const FORMS: Section[][] = [
   ],
 ];
 
+/** The parts of a song that can be rolled again by themselves. */
+export type Part = 'drums' | 'bass' | 'arp' | 'tune' | 'answers' | 'bells' | 'band';
+
+/**
+ * Raise this when the same number would no longer give the same plan: other moods, chords, forms or tempos. Songs made
+ * before then stay as they are, but their parts can no longer be rolled, because new ones would not fit the old chords.
+ */
+export const GENERATOR = 1;
+
 export interface Plan {
-  seed: number;
+  recipe: Recipe;
+  /** Dice for a decision that belongs to a part. Rolling that part again gives it new ones. */
+  dice: (part: Part, decision: string) => Dice;
   title: string;
   mood: Mood;
   /** The key, as a pitch class. */
@@ -82,7 +94,11 @@ export interface Plan {
   band: Band;
 }
 
-export function makePlan(seed: number): Plan {
+export const newRecipe = (seed: number): Recipe => ({ version: GENERATOR, seed, rolls: {} });
+
+export function makePlan(recipe: Recipe): Plan {
+  const { seed, rolls } = recipe;
+  const diceFor: Plan['dice'] = (part, decision) => new Dice(seed, rolls[part] ? `${decision} ~${rolls[part]}` : decision);
   const dice = new Dice(seed, 'plan');
   const mood = dice.pick(MOODS);
   const tonic = dice.whole(0, 11);
@@ -96,8 +112,13 @@ export function makePlan(seed: number): Plan {
   const rows = chordDice.chance(bpm < 84 ? 0.35 : 0.6) ? 2 * BAR : BAR;
   const chords = (steps: number[], every: number) => harmonise(steps, every, tonic, mood.scale, richness, chordDice);
 
+  // A new band has none of the sounds of the one before, so all of them have to be gone through.
+  let band = chooseBand(new Dice(seed, 'band'));
+  for (let i = 1; i <= (rolls.band ?? 0); i++) band = chooseBand(new Dice(seed, `band ~${i}`), band);
+
   return {
-    seed,
+    recipe,
+    dice: diceFor,
     title: title(new Dice(seed, 'title')),
     mood,
     tonic,
@@ -110,6 +131,6 @@ export function makePlan(seed: number): Plan {
       ending: chords([main[0], main[1], main[3] === 1 ? main[2] : main[3], 1], 2 * BAR),
     },
     sections: dice.pick(FORMS),
-    band: chooseBand(new Dice(seed, 'band')),
+    band,
   };
 }

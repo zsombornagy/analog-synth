@@ -209,6 +209,14 @@ class Store extends Emitter<Events> {
     return true;
   }
 
+  /** Makes the open song one of your own without changing it. */
+  keep() {
+    this.workHere();
+    this.queueSave();
+    this.saveNow();
+    this.emit('library');
+  }
+
   /** Keeps a song from a file or a link, next to the others, and opens it. `findTape` may make the cassette for it. */
   openNew(song: Song, findTape: () => string, message: string): boolean {
     let id: string;

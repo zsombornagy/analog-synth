@@ -19,8 +19,9 @@
 /* Shown while someone listens to another song than the one they are working on. */
 .way-back {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 6px 10px;
   padding: 6px 14px;
   background: var(--marker);
   border-bottom: 2px solid var(--ink);
@@ -31,6 +32,13 @@
 }
 .way-back-note {
   flex: none;
+}
+.by-chance {
+  display: flex;
+  gap: 6px;
+}
+.by-chance[hidden] {
+  display: none;
 }
 
 /* Each page has its own ink, shaded with dots towards the foot, and a photo pasted on it. */

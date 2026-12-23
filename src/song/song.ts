@@ -15,6 +15,7 @@ import {
   type Cell,
   type Instrument,
   type Pattern,
+  type Recipe,
   type Song,
 } from './types';
 
@@ -37,6 +38,18 @@ function cleanCell(c: unknown, instruments: number): Cell {
   return out;
 }
 
+const MAX_LABEL = 12;
+
+function cleanRecipe(data: unknown): Recipe | null {
+  if (!data || typeof data !== 'object') return null;
+  const { version, seed, rolls } = data as Partial<Recipe>;
+  if (!Number.isSafeInteger(version) || !Number.isSafeInteger(seed)) return null;
+  const counts = Object.entries(rolls && typeof rolls === 'object' ? rolls : {})
+    .filter(([part, n]) => part.length <= MAX_LABEL && Number.isSafeInteger(n) && n > 0)
+    .slice(0, 16);
+  return { version: version!, seed: seed!, rolls: Object.fromEntries(counts) };
+}
+
 /** Checks and repairs a song loaded from storage or a file, so the app never trips over bad data. */
 export function validateSong(data: unknown): Song {
   if (!data || typeof data !== 'object') throw new Error('Not a song file');
@@ -54,6 +67,7 @@ export function validateSong(data: unknown): Song {
       reverbSend: num(i?.reverbSend, 0, 1, 0.2),
       ...(i?.mute && { mute: true }),
       ...(i?.solo && { solo: true }),
+      ...(typeof i?.role === 'string' && i.role && { role: i.role.slice(0, MAX_LABEL) }),
     };
   });
   if (instruments.length === 0) instruments.push({ name: 'Instrument 1', kind: 'synth', patch: defaultPatch('synth'), volume: 0.6, pan: 0, delaySend: 0, reverbSend: 0.2 });
@@ -74,6 +88,7 @@ export function validateSong(data: unknown): Song {
       cells: Array.from({ length: rows }, (_, r) =>
         Array.from({ length: trackCount }, (_, t) => cleanCell(p?.cells?.[r]?.[t], instruments.length)),
       ),
+      ...(Number.isSafeInteger(p?.section) && { section: p.section }),
     };
   });
   if (patterns.length === 0) patterns.push(emptyPattern(trackCount));
@@ -84,6 +99,7 @@ export function validateSong(data: unknown): Song {
   const def = defaultFx();
   const fx = { ...def };
   for (const k of Object.keys(def) as (keyof typeof def)[]) fx[k] = num(fxIn[k], k === 'delayTime' ? 0.25 : 0, k === 'reverbDecay' ? 20 : k === 'delayTime' ? 4 : 1, def[k]);
+  const recipe = cleanRecipe(d.recipe);
   return {
     version: 1,
     title: typeof d.title === 'string' ? d.title.slice(0, 60) : 'Untitled',
@@ -95,6 +111,7 @@ export function validateSong(data: unknown): Song {
     patterns,
     order: order.length ? order : [0],
     fx,
+    ...(recipe && { recipe }),
   };
 }
 

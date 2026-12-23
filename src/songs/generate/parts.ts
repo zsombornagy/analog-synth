@@ -8,13 +8,11 @@ import { gaps, type Note } from './melody';
 import { BAR, ROWS, type Level, type Plan, type Section } from './plan';
 import { T_ARP, T_BASS, T_BELLS, T_DRONE, T_KEYS, T_LEFT, T_PAD } from './tracks';
 
-/** Opens or closes an instrument's filter in even steps over the pattern, from whichever tracks have an empty cell there. */
-export function sweep(p: Pattern, inst: number, [from, to]: [number, number]) {
+/** Opens or closes an instrument's filter in even steps over the pattern, from one of its own tracks. */
+export function sweep(p: Pattern, track: number, inst: number, [from, to]: [number, number]) {
   const steps = 8;
   for (let i = 0; i < steps; i++) {
-    const row = (i * ROWS) / steps;
-    const track = p.cells[row].findIndex((c) => c.note === EMPTY && c.inst === EMPTY && !c.fx);
-    if (track >= 0) put(p, row, track, null, inst, -1, 'C', Math.round(from + ((to - from) * i) / (steps - 1)));
+    put(p, (i * ROWS) / steps, track, null, inst, -1, 'C', Math.round(from + ((to - from) * i) / (steps - 1)));
   }
 }
 

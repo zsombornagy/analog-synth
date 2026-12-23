@@ -5,15 +5,18 @@ import { hex2 } from '../../song/notes';
 import { isInstrumentAudible } from '../../song/song';
 import { MAX_INSTRUMENTS, type Instrument } from '../../song/types';
 import { store } from '../../state/store';
+import { bandButton, partDie } from '../by-chance';
 import { button, h, keepInView } from '../dom';
 import { instrumentLook, tintClass } from '../instrument-look';
 
 /** The song's instruments, each with a light that follows its level. */
 export class InstrumentList {
   private readonly list = h('div', { class: 'inst-list' });
+  private readonly band = h('span', { class: 'band wide-only' });
   readonly el = h('section', { class: 'instruments' },
     h('div', { class: 'side-head' },
       h('h2', null, 'Instruments'),
+      this.band,
       button('+', 'Add an instrument from a preset', (e) => this.openPicker(e.currentTarget as HTMLElement), 'btn sm'),
     ),
     this.list,
@@ -33,6 +36,7 @@ export class InstrumentList {
     const { instruments } = store.song;
     this.lights = instruments.map((inst) => h('span', { class: 'led', vars: { '--c': instrumentLook(inst).color } }));
     this.list.replaceChildren(...instruments.map((inst, i) => this.row(inst, i)));
+    this.band.replaceChildren(...[bandButton('btn sm')].filter((b) => b !== null));
     keepInView(this.list, this.list.children[store.instrumentIndex]);
   }
 
@@ -57,6 +61,7 @@ export class InstrumentList {
         tool('⧉', 'Duplicate', () => this.add({ ...structuredClone(inst), name: `${inst.name} 2`.slice(0, 40) })),
         tool('×', 'Delete (only if no notes use it)', () => this.remove(i)),
       ),
+      partDie(i, 'inst-die wide-only'),
     );
   }
 

@@ -121,6 +121,13 @@
   height: 23px;
   font-size: 14px;
 }
+/* Makes room for a die. */
+.strip-switches:has(.die) {
+  gap: 3px;
+}
+.strip-switches:has(.die) .th-btn {
+  width: 28px;
+}
 .strip.silent > :not(.strip-head, .strip-switches) {
   opacity: 0.4;
 }
