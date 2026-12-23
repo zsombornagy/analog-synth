@@ -1,7 +1,8 @@
+import { CLAP, CYM, HAT, K, OHAT, SHAKER, SN, TOM_H, TOM_L, TOM_M, melody, off, put, type Phrase } from './compose';
 import { parseNote } from './notes';
 import { findPreset } from './presets';
 import { instrumentFromPreset } from './song';
-import { NOTE_OFF, defaultFx, emptyCell, emptyPattern, type Pattern, type Song } from './types';
+import { defaultFx, emptyCell, emptyPattern, type Pattern, type Song } from './types';
 
 // "First Light": the song the app opens with. Eight tracks of D minor, built here in
 // code. Each pattern is four bars of sixteen rows.
@@ -25,17 +26,6 @@ const T_DRONE = 9;
 
 const TRACKS = 10;
 
-const K = parseNote('C-4'); // kick
-const SN = parseNote('D-4');
-const CLAP = parseNote('D#4');
-const HAT = parseNote('E-4');
-const TOM_L = parseNote('F-4');
-const OHAT = parseNote('F#4');
-const TOM_M = parseNote('G-4');
-const SHAKER = parseNote('G#4');
-const TOM_H = parseNote('A-4');
-const CYM = parseNote('B-4');
-
 /** The four chords: pad voicing, bass root and arpeggio tones. */
 const CHORDS = [
   { pad: ['F-3', 'A-3', 'E-4'], bass: 'D-2', arp: ['D-4', 'F-4', 'A-4', 'E-5'] }, // Dm9
@@ -45,21 +35,6 @@ const CHORDS = [
 ];
 
 const ARP_STEPS = [0, 2, 1, 3, 2, 1, 3, 2, 0, 2, 1, 3, 2, 3, 1, 2];
-
-function put(p: Pattern, row: number, track: number, note: string | number | null, inst = -1, vol = -1, fx = '', param = 0) {
-  const c = p.cells[row][track];
-  if (note !== null) c.note = typeof note === 'number' ? note : parseNote(note);
-  if (inst >= 0) c.inst = inst;
-  if (vol >= 0) c.vol = vol;
-  if (fx) {
-    c.fx = fx;
-    c.param = param;
-  }
-}
-
-const off = (p: Pattern, row: number, track: number) => {
-  p.cells[row][track].note = NOTE_OFF;
-};
 
 function pads(p: Pattern, vol = 0x58) {
   CHORDS.forEach((ch, bar) => ch.pad.forEach((n, v) => put(p, bar * 16, T_PAD + v, n, PAD, vol)));
@@ -132,17 +107,6 @@ function drumsFull(p: Pattern, fill: boolean) {
       p.cells[56 + i][T_HAT] = emptyCell();
     }
     put(p, 60, T_HAT, SN, DRUMS, 0x60, 'R', 3);
-  }
-}
-
-type Phrase = [row: number, note: string, len: number, fx?: string, param?: number][];
-
-function melody(p: Pattern, phrase: Phrase, inst: number, track: number, vol = 0x70) {
-  for (const [row, note, len, fx, param] of phrase) {
-    put(p, row, track, note, inst, vol, fx ?? '', param ?? 0);
-    const end = row + len;
-    const next = phrase.find((x) => x[0] > row);
-    if (end < 64 && (!next || next[0] > end)) off(p, end, track);
   }
 }
 

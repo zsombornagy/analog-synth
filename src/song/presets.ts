@@ -73,6 +73,14 @@ export const PRESETS: Preset[] = [
     lfoRate: 5.5, lfoPitch: 0.035, lfoDelay: 1.5, velCutoff: 0.5,
     chorus: 1, chorusMix: 0.45, vintage: 0.45,
   }, { volume: 0.58, reverbSend: 0.5 }),
+  synth('Night Pad', 'Pads', COLOSSUS, {
+    osc1Wave: 0, osc2Wave: 0, osc2Detune: 8, osc2Level: 0.75, subLevel: 0.12,
+    cutoff: 820, resonance: 0.18, filterEnv: 0.18, keyTrack: 0.35,
+    fA: 2.2, fD: 4, fS: 0.6, fR: 4, aA: 1.8, aD: 2, aS: 0.92, aR: 4.5,
+    lfoRate: 0.09, lfoShape: 1, lfoDelay: 0, lfoCutoff: 0.14, lfoPitch: 0,
+    unison: 2, spread: 0.5, vintage: 0.6, velCutoff: 0.25, drive: 0.25,
+    chorus: 2, chorusMix: 0.5,
+  }, { volume: 0.55, reverbSend: 0.55 }),
 
   // ── Brass ──────────────────────────────────────────────────────────────
   synth('Rain City Brass', 'Brass', CINEMA, {
@@ -112,6 +120,17 @@ export const PRESETS: Preset[] = [
     cutoff: 5200, resonance: 0.05, filterEnv: 0.2, fD: 2, fS: 0.1, hpf: 220,
     aA: 0.002, aD: 3.2, aS: 0, aR: 3.2, chorus: 1, chorusMix: 0.5, vintage: 0.25,
   }, { volume: 0.5, delaySend: 0.4, reverbSend: 0.65 }),
+  synth('Felt Piano', 'Keys', REVERIE, {
+    osc1Wave: 2, osc2Wave: 3, osc2Oct: 1, osc2Level: 0.28, osc2Detune: 3, noiseLevel: 0.025,
+    cutoff: 620, resonance: 0.06, filterEnv: 0.42, keyTrack: 0.6, fA: 0.004, fD: 0.5, fS: 0.08, fR: 0.5,
+    aA: 0.005, aD: 3.4, aS: 0, aR: 0.9, velCutoff: 0.75, velAmp: 0.7, lfoPitch: 0, vintage: 0.45, drive: 0.2,
+  }, { volume: 0.7, delaySend: 0.06, reverbSend: 0.32 }),
+  synth('Rust Reed', 'Keys', HEIRLOOM, {
+    osc1Wave: 1, osc1PW: 0.2, osc2Wave: 1, osc2PW: 0.34, osc2Detune: 11, osc2Level: 0.6, noiseLevel: 0.03,
+    cutoff: 1250, resonance: 0.16, filterEnv: 0.08, keyTrack: 0.5, hpf: 130,
+    aA: 0.22, aD: 1, aS: 0.92, aR: 0.8, fA: 0.3, fS: 0.8,
+    lfoRate: 4.1, lfoShape: 1, lfoAmp: 0.14, lfoPitch: 0.015, lfoDelay: 0.3, vintage: 0.75,
+  }, { volume: 0.5, reverbSend: 0.4 }),
 
   // ── Leads ──────────────────────────────────────────────────────────────
   synth('Sunset Lead', 'Leads', CINEMA, {
@@ -138,6 +157,13 @@ export const PRESETS: Preset[] = [
     cutoff: 1300, resonance: 0.25, filterEnv: 0.4, fD: 0.6, fS: 0.5, aA: 0.01, aS: 0.9, aR: 0.4,
     vintage: 0.5,
   }, { volume: 0.48, reverbSend: 0.3 }),
+  synth('Low Reed', 'Leads', CINEMA, {
+    osc1Wave: 1, osc1PW: 0.46, osc2Wave: 0, osc2Level: 0.4, osc2Detune: 6, noiseLevel: 0.05,
+    voiceMode: 2, glide: 0.05,
+    cutoff: 720, resonance: 0.14, filterEnv: 0.28, keyTrack: 0.5, hpf: 70, fA: 0.25, fD: 1.6, fS: 0.6, fR: 0.8,
+    aA: 0.14, aD: 1.5, aS: 0.85, aR: 0.9, lfoRate: 4.7, lfoShape: 1, lfoPitch: 0.05, lfoDelay: 0.9,
+    velCutoff: 0.6, velAmp: 0.5, vintage: 0.65, drive: 0.3,
+  }, { volume: 0.55, delaySend: 0.12, reverbSend: 0.45 }),
 
   // ── Bass ───────────────────────────────────────────────────────────────
   synth('Bedrock Bass', 'Bass', BEDROCK, {
@@ -174,6 +200,12 @@ export const PRESETS: Preset[] = [
     osc1Wave: 0, osc2Wave: 0, osc2Oct: 1, osc2Detune: 3, osc2Level: 0.35,
     cutoff: 500, resonance: 0.55, filterEnv: 0.6, fD: 0.18, fS: 0, aD: 0.5, aS: 0, aR: 0.4, drive: 0.35, lfoPitch: 0,
   }, { volume: 0.55, delaySend: 0.35, reverbSend: 0.25 }),
+  synth('Clockwork', 'Plucks', HEIRLOOM, {
+    osc1Wave: 1, osc1PW: 0.36, osc2Wave: 0, osc2Level: 0.3, osc2Detune: 6,
+    cutoff: 760, resonance: 0.32, filterEnv: 0.42, keyTrack: 0.45, fA: 0.001, fD: 0.19, fS: 0.08, fR: 0.18,
+    aA: 0.002, aD: 0.42, aS: 0.16, aR: 0.22, velCutoff: 0.6, lfoRate: 0.05, lfoShape: 1, lfoDelay: 0, lfoCutoff: 0.18, lfoPitch: 0,
+    vintage: 0.5,
+  }, { volume: 0.55, delaySend: 0.4, reverbSend: 0.25 }),
 
   // ── Atmosphere ─────────────────────────────────────────────────────────
   synth('Arc Drone', 'Atmosphere', COLOSSUS, {
@@ -199,6 +231,22 @@ export const PRESETS: Preset[] = [
     aA: 2, aS: 1, aR: 5, lfoRate: 0.15, lfoPW: 0.8, lfoCutoff: 0.2, lfoDelay: 0, lfoPitch: 0,
     chorus: 1, chorusMix: 0.6,
   }, { volume: 0.5, reverbSend: 0.6 }),
+  synth('Bowed Metal', 'Atmosphere', CINEMA, {
+    osc1Wave: 3, osc2Wave: 3, osc2Oct: 1, osc2Semi: 7, osc2Detune: 7, osc2Level: 0.12, xmod: 0.3, noiseLevel: 0.03,
+    cutoff: 2300, resonance: 0.22, filterEnv: 0.25, keyTrack: 0.5, hpf: 180, fA: 1.4, fD: 3, fS: 0.5, fR: 2.5,
+    aA: 0.7, aD: 2, aS: 0.85, aR: 3, lfoRate: 3.6, lfoShape: 1, lfoAmp: 0.2, lfoPitch: 0.03, lfoDelay: 0.8,
+    vintage: 0.7, velCutoff: 0.4,
+  }, { volume: 0.5, delaySend: 0.25, reverbSend: 0.65 }),
+  synth('Scrap Metal', 'Atmosphere', CINEMA, {
+    osc1Wave: 3, osc2Wave: 3, osc2Oct: 1, osc2Semi: 6, osc2Detune: 31, osc2Level: 0.3, xmod: 0.72, noiseLevel: 0.12,
+    cutoff: 1900, resonance: 0.25, filterEnv: 0.3, fA: 0.001, fD: 0.3, fS: 0.1, fR: 0.6, hpf: 150,
+    aA: 0.001, aD: 0.9, aS: 0, aR: 0.9, lfoPitch: 0, vintage: 0.8, velCutoff: 0.7, velAmp: 0.7,
+  }, { volume: 0.5, delaySend: 0.15, reverbSend: 0.6 }),
+  synth('Radio Static', 'Atmosphere', HORIZON, {
+    osc1Level: 0, osc2Level: 0, noiseLevel: 1,
+    filterType: 2, filterMode: 0.5, cutoff: 1800, resonance: 0.6, filterEnv: 0, keyTrack: 0, hpf: 500,
+    aA: 2, aS: 1, aR: 3, lfoRate: 7, lfoShape: 4, lfoCutoff: 0.3, lfoAmp: 0.5, lfoDelay: 0, lfoPitch: 0, vintage: 0.5,
+  }, { volume: 0.3, reverbSend: 0.35 }),
 
   // ── Drums ──────────────────────────────────────────────────────────────
   drums('Rhythm 78', {}, { volume: 0.7, reverbSend: 0.12 }),
@@ -210,6 +258,10 @@ export const PRESETS: Preset[] = [
     kickTune: 52, kickDecay: 0.4, kickPunch: 0.7, snareTune: 210, snareSnappy: 0.45, snareDecay: 0.18,
     hatTone: 0.35, drumDrive: 0.55, drumTone: 0.3, drumRoom: 0.35,
   }, { volume: 0.72, reverbSend: 0.08 }),
+  drums('Tunnel Kit', {
+    kickTune: 44, kickDecay: 0.55, kickPunch: 0.3, snareTune: 140, snareSnappy: 0.35, snareDecay: 0.2, snareLevel: 0.6,
+    hatTone: 0.25, hatDecay: 0.03, hatLevel: 0.3, tomTune: 84, tomDecay: 0.5, drumDrive: 0.4, drumTone: 0.22, drumRoom: 0.12,
+  }, { volume: 0.75, reverbSend: 0 }),
 ];
 
 export const PRESET_CATEGORIES = [...new Set(PRESETS.map((p) => p.category))];

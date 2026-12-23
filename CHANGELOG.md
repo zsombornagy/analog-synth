@@ -3,6 +3,16 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.3.0 — 2026-12-23
+
+- Three new songs under **Demos**: "Nobody's Frequency" (lonely), "Something
+  Moves" (tense, then a double-time fight) and "Leave a Light On" (quietly
+  hopeful). They share one four-note motif that changes with the mood: it
+  falls, it sours, and in the last piece it climbs.
+- Nine new presets, made for them: **Night Pad**, **Felt Piano**, **Rust
+  Reed**, **Low Reed**, **Clockwork**, **Bowed Metal**, **Scrap Metal**,
+  **Radio Static** and the **Tunnel Kit** drums.
+
 ## 0.2.0 — 2026-12-23
 
 - The version number sits next to the name in the top bar and on the

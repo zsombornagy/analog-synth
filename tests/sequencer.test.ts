@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Engine } from '../src/engine/engine';
 import { Sequencer, type SeqSink } from '../src/engine/sequencer';
-import { demoSong } from '../src/song/demo';
+import { DEMOS } from '../src/song/demos';
 import { newSong } from '../src/song/song';
 import { NOTE_OFF, type Song } from '../src/song/types';
 import { SR, allFinite, onset, peak, renderEngine, songWith } from './helpers';
@@ -114,9 +114,11 @@ describe('engine timing', () => {
     expect(Math.abs(at - SR)).toBeLessThan(48);
   });
 
-  it('renders the demo song cleanly', () => {
-    const e = new Engine(SR, demoSong());
-    e.play('song', 0, 0);
+  it.each(DEMOS)('renders "$title" cleanly', ({ make }) => {
+    const song = make();
+    const e = new Engine(SR, song);
+    // Start two thirds in, where each song is at its fullest.
+    e.play('song', Math.floor((song.order.length * 2) / 3), 0);
     const [L, R] = renderEngine(e, 12);
     expect(allFinite(L) && allFinite(R)).toBe(true);
     expect(peak(L)).toBeLessThanOrEqual(1);

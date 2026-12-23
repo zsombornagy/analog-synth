@@ -1,6 +1,6 @@
-import { demoSong } from '../song/demo';
+import { DEMOS } from '../song/demos';
 import { hex2 } from '../song/notes';
-import { newSong } from '../song/song';
+import { newSong, songSeconds } from '../song/song';
 import { EFFECTS } from '../song/types';
 import { h } from './dom';
 import { exportWav, openSongFile, saveSongFile, shareLink, songFromLink } from './io';
@@ -120,7 +120,7 @@ export class App {
       h('button', { class: 'btn', title: 'Save the song as a file', on: { click: saveSongFile } }, 'Save'),
       h('button', { class: 'btn', title: 'Render the song to a WAV file', on: { click: exportWav } }, 'Export WAV'),
       h('button', { class: 'btn', title: 'Copy a link that contains the whole song', on: { click: () => void shareLink() } }, 'Share'),
-      h('button', { class: 'btn', title: 'Load the demo song', on: { click: () => store.replaceSong(demoSong(), 'Loaded the demo song') } }, 'Demo'),
+      h('button', { class: 'btn', title: 'Load one of the built-in songs', on: { click: () => this.demoPicker() } }, 'Demos'),
       h('button', { class: 'btn', title: 'Keys and effects (?)', on: { click: () => this.toggleHelp() } }, '?'),
     );
 
@@ -371,6 +371,31 @@ export class App {
     document.body.append(back);
   }
 
+  // ── Built-in songs ─────────────────────────────────────────────────────
+  private demoPicker() {
+    const back = h('div', { class: 'modal-back', on: { click: (e: MouseEvent) => e.target === back && back.remove() } });
+    const list = h('div', { class: 'demo-list' });
+    for (const d of DEMOS) {
+      const song = d.make();
+      const sec = Math.round(songSeconds(song));
+      list.append(h('button', {
+        class: 'demo',
+        on: {
+          click: () => {
+            back.remove();
+            store.replaceSong(song, `Loaded "${d.title}". Undo brings your song back.`);
+          },
+        },
+      },
+        h('b', null, d.title),
+        h('span', { class: 'demo-meta' }, `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')} · ${song.bpm} BPM · ${song.instruments.length} instruments`),
+        h('span', { class: 'demo-mood' }, d.mood),
+      ));
+    }
+    back.append(h('div', { class: 'modal demos' }, h('h3', null, 'Built-in songs'), list, h('button', { class: 'btn', on: { click: () => back.remove() } }, 'Close')));
+    document.body.append(back);
+  }
+
   // ── Power on ───────────────────────────────────────────────────────────
   private powerOn(root: HTMLElement) {
     const overlay = h('div', { class: 'power' },
@@ -379,7 +404,7 @@ export class App {
         h('div', { class: 'power-sub' }, 'A vintage analog polysynth and tracker'),
         h('div', { class: 'power-version' }, `Version ${VERSION}`),
         h('button', { class: 'power-btn', title: 'Start' }, h('span', { class: 'power-led' }), 'Power on'),
-        h('div', { class: 'power-hint' }, 'Opens with the demo song, "First Light". Press Space to play it.'),
+        h('div', { class: 'power-hint' }, 'Opens with "First Light". Press Space to play it; there are more songs under Demos.'),
       ),
     );
     root.append(overlay);

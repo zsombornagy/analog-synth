@@ -3,11 +3,12 @@
 import { writeFileSync } from 'node:fs';
 import { Engine } from '../src/engine/engine';
 import { encodeWav } from '../src/engine/wav';
-import { demoSong } from '../src/song/demo';
+import { DEMOS } from '../src/song/demos';
 import { songSeconds } from '../src/song/song';
 
 const sr = 48000;
-const song = demoSong();
+const song = DEMOS[Number(process.env.SONG ?? 0)].make();
+// SONG=n picks a built-in song (0 is First Light).
 // SOLO=n renders only instrument n (others silenced); SECONDS=n stops early.
 if (process.env.SOLO) song.instruments.forEach((inst, i) => {
   inst.volume = i === Number(process.env.SOLO) ? Math.SQRT1_2 : 0;

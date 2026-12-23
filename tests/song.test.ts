@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { demoSong } from '../src/song/demo';
+import { DEMOS } from '../src/song/demos';
 import { noteName, parseNote } from '../src/song/notes';
 import { SYNTH_PARAMS, fromNorm, normalisePatch, toNorm } from '../src/song/params';
 import { newSong, validateSong } from '../src/song/song';
@@ -38,11 +39,31 @@ describe('params', () => {
 });
 
 describe('songs', () => {
-  it('the demo and a new song survive a save and load unchanged', () => {
-    for (const s of [demoSong(), newSong()]) {
+  it('every built-in song and a new song survive a save and load unchanged', () => {
+    for (const s of [...DEMOS.map((d) => d.make()), newSong()]) {
       const back = validateSong(JSON.parse(JSON.stringify(s)));
       expect(back).toEqual(s);
     }
+  });
+
+  it('the built-in songs are listed by their own titles and come out the same every time', () => {
+    for (const d of DEMOS) {
+      expect(d.make().title).toBe(d.title);
+      expect(d.make()).toEqual(d.make());
+    }
+  });
+
+  it('the three-piece suite shares one motif, changed the same way each time', () => {
+    // Pitches of a track in one pattern, in order.
+    const line = (demo: number, pattern: string, track: string) => {
+      const s = DEMOS[demo].make();
+      const t = s.tracks.findIndex((x) => x.name === track);
+      return s.patterns.find((p) => p.name === pattern)!.cells.map((r) => r[t].note).filter((n) => n >= 0);
+    };
+    const [A, Eb, E, D, G, B] = ['A-3', 'D#4', 'E-4', 'D-4', 'G-3', 'B-3'].map(parseNote);
+    expect(line(1, 'Nobody', 'Piano')).toEqual([A, E, D, G]);
+    expect(line(2, 'Closer', 'Reed')).toEqual([A, Eb, D, G]);
+    expect(line(3, 'Left On', 'Piano').slice(0, 4)).toEqual([A, E, D, B]);
   });
 
   it('repairs a damaged song file instead of failing', () => {

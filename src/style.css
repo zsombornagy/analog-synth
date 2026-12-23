@@ -1483,3 +1483,43 @@ kbd {
   font-size: 12px;
   color: var(--amber);
 }
+
+/* ── Built-in songs ─────────────────────────────────────────────────── */
+.modal.demos {
+  width: min(560px, 94vw);
+}
+.demo-list {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+.demo {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  padding: 10px 14px;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 1px solid var(--line2);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.demo:hover,
+.demo:focus-visible {
+  border-color: var(--amber);
+}
+.demo b {
+  font-size: 18px;
+  color: var(--amber);
+}
+.demo-meta {
+  align-self: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--dim);
+}
+.demo-mood {
+  grid-column: 1 / -1;
+}
