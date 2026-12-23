@@ -154,6 +154,16 @@ const checks = {
   },
 };
 
+// Added to the list above as one check per width.
+for (const width of [1100, 1280, 1440, 1920]) {
+  checks[`fits a window ${width} wide`] = async (page) => {
+    await page.setViewportSize({ width, height: 800 });
+    assert.equal(await page.evaluate(() => document.querySelector('.header').scrollWidth), width);
+    const { x, width: w } = await page.locator('.menu .btn').last().boundingBox();
+    assert.ok(x + w <= width, `the menu ends at ${x + w}`);
+  };
+}
+
 const AT_ONCE = 4;
 
 await withApp(async (open, url) => {

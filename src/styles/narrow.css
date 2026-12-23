@@ -1,0 +1,21 @@
+/* Smaller windows. Loaded last, so that it can override every other file. */
+@media (max-width: 1140px) {
+  .header {
+    gap: 10px;
+  }
+  .pos {
+    display: none;
+  }
+  .menu {
+    max-width: 200px;
+  }
+  .scope {
+    width: 160px;
+  }
+  .body {
+    grid-template-columns: 200px 1fr;
+  }
+  .models {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
