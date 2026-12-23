@@ -4,7 +4,7 @@
 
 Afterglow is an instrument and a place to write music with it. It has six synth voices in the spirit of famous analog synths of the 70s and 80s, a drum machine, a mixer, and a **tracker**: a grid you write a song into, row by row. Everything you hear is calculated live. There are no recordings in it.
 
-It is also an experiment in making things with AI. All of the code, sounds and songs came out of [a conversation](#built-with-ai).
+It is also an experiment in [making things with AI](#built-with-ai).
 
 **[▶ Try it live](https://zsombornagy.github.io/analog-synth/)** · [Synths, from the beginning](docs/synth-basics.md) · [Write a song](docs/writing-music.md) · [How the sound works](docs/sound.md) · [How the code works](docs/architecture.md) · [Add your own sounds and songs](docs/extending.md)
 
@@ -164,18 +164,7 @@ Each release bumps the version in `package.json` and adds an entry to [CHANGELOG
 
 ## Built with AI
 
-Afterglow was directed by Zsombor Nagy and built with Claude Code (Claude Opus 5.5 and 5.6). Claude wrote the code, the sounds, the songs, the tests and most of these words. The idea, the direction and the listening were human.
-
-It began with one message: a table of six classic synths, the mood of a soundtrack, and a wish for a tracker. The first version came back from that alone. Everything after it was a conversation, and the [changelog](CHANGELOG.md) shows how it went: from nothing to 0.13 in a single day.
-
-The interesting part is who caught what.
-
-- **Claude cannot hear, so it measures.** It played each instrument alone and compared the levels, scored whole songs with a model trained on people's opinions of sound, and used the app in a real browser to check its own work. More than 200 tests came out of that.
-- **Ears caught what numbers did not.** A radio noise was "off": it fluttered seven times a second, like a machine. The drums felt "out of the whole atmosphere", which led to 45 new sounds for them.
-- **Some ideas had to go.** The opening song was rewritten, then given broken-up drums that sounded "like a mistake". The original came back.
-- **Taste came as a sentence.** The whole look grew out of a wish for photos like those in an 80s computer magazine, tried on a branch in case it did not work.
-- **One screenshot beat all the guessing.** The oscilloscope went dark on a phone, and Claude could not make it happen. Then a picture of it, black but with its numbers still running, gave the cause away.
-- **It reviews itself, when asked.** A review of the whole project turned up 22 faults. Each one was fixed, nearly all with a test that fails without the fix.
+Built with Claude Code, in a day of back and forth. I said what I wanted, listened, and pointed out what felt off. Claude wrote the code, the sounds and the songs. It cannot hear, so it measured, and I was the ears.
 
 ## License
 
