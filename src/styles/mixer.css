@@ -49,7 +49,7 @@
   bottom: 8px;
 }
 .mark.top {
-  left: 0;
+  left: 10px; /* In line with the readout above it, clear of the slanted edge. */
 }
 .readout.left {
   left: 14px;

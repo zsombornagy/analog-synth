@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { decodeSong, encodeSong } from '../src/song/link';
 import { noteName, parseNote } from '../src/song/notes';
-import { SYNTH_PARAMS, fromNorm, normalisePatch, toNorm } from '../src/song/params';
+import { FX_PARAMS, STRIP_PARAMS } from '../src/song/mix-params';
+import { DRUM_PARAMS, SYNTH_PARAMS, fromNorm, normalisePatch, toNorm } from '../src/song/params';
 import { songSeconds, validateSong } from '../src/song/song';
 import { EMPTY, NOTE_OFF } from '../src/song/types';
 import { SONGS } from '../src/songs';
@@ -28,6 +29,13 @@ describe('params', () => {
         if (s.curve !== 'int') expect(toNorm(s, v)).toBeCloseTo(t, 6);
       }
     }
+  });
+
+  it('every knob says what it does', () => {
+    // The voices and the drum sounds are chosen by name, from buttons.
+    const knobs = [...SYNTH_PARAMS, ...DRUM_PARAMS, ...Object.values(FX_PARAMS), ...Object.values(STRIP_PARAMS)];
+    const silent = knobs.filter((p) => !p.help && p.id !== 'model' && p.id !== 'volume' && !p.id.endsWith('Sound')).map((p) => p.id);
+    expect(silent).toEqual([]);
   });
 
   it('normalisePatch fills gaps and clamps junk', () => {

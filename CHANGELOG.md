@@ -3,6 +3,14 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.13.2 — 2026-12-23
+
+- Every knob now says what it does, in plain words: point at one to read it.
+- The oscilloscope's level label no longer sticks out, and is there only once:
+  the lines above and below the middle mean the same level.
+- A new guide for people who have never used a synth, and plainer words in the
+  others. They are on the project's page.
+
 ## 0.13.1 — 2026-12-23
 
 - The oscilloscope no longer stays black in Safari, which happened when the app

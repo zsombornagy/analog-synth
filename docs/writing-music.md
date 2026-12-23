@@ -1,10 +1,11 @@
 # Writing music
 
-This guide starts from nothing and ends with a small loop you can build on. For a list of keys while you work, press `?` in the app.
+This guide starts from nothing and ends with a small loop you can build on. It is about the notes; what the knobs do is in [Synths, from the beginning](synth-basics.md). For a list of keys while you work, press `?` in the app.
 
 - [The idea](#the-idea)
 - [Your first loop](#your-first-loop)
 - [Reading a cell](#reading-a-cell)
+- [If you play drums](#if-you-play-drums)
 - [Chords, note-offs and tracks](#chords-note-offs-and-tracks)
 - [Effects, with examples](#effects-with-examples)
 - [Building a song](#building-a-song)
@@ -12,6 +13,8 @@ This guide starts from nothing and ends with a small loop you can build on. For 
 - [Keys](#keys)
 
 ## The idea
+
+Think of sheet music turned on its side. Time runs down the page instead of across it, and every line is one short moment. You write a note on the line where it should start. When the song plays, a yellow line walks down the page and plays what it meets.
 
 | Word | Meaning |
 |---|---|
@@ -21,22 +24,24 @@ This guide starts from nothing and ends with a small loop you can build on. For 
 | **Pattern** | A block of rows, such as a verse. 64 rows are four bars. |
 | **Song order** | The list of patterns to play, one after another. A pattern can appear many times. |
 
-Numbers in a tracker are **hexadecimal**: they count `0`–`9` then `A`–`F`, so `10` is sixteen. It means every value fits in two characters. Rows are numbered this way too, so beats fall on `00`, `04`, `08`, `0C`, and bars on `00`, `10`, `20`, `30`.
+Numbers in a tracker look odd at first. They are **hexadecimal**: they count `0`–`9` and then `A`–`F` before they need a second digit, so `A` is ten, `F` is fifteen and `10` is sixteen. Trackers have done this since the 80s, because it lets every value fit in two characters.
+
+It also suits music in four. A bar is sixteen rows, so bars start on `00`, `10`, `20` and `30`, and the four beats of the first one are `00`, `04`, `08` and `0C`. You never have to calculate anything: remember those four, and that bigger is more.
 
 ## Your first loop
 
 ![Typing a bass line in edit mode, then playing it](images/writing.gif)
 
-1. Click **New**. You get an empty pattern and four instruments: a pad, a bass, an arpeggio and drums.
+1. Click **New**. You get an empty pattern and four instruments: a pad (a soft, long sound for chords), a bass, a short bright sound for arpeggios (chords played one note at a time), and drums.
 2. Click **Rhythm 78** in the instrument list, then the first cell of Track 1.
 3. Press **Esc** for edit mode. The cursor turns red, and keys now write notes.
 4. Press **Shift + ]** three times, to move down 4 rows after each note.
 5. Press `Z` four times. That is a kick on every beat.
-6. Click the first cell of Track 2 and try the other drums: `X` is a snare, `C` a hat, `S` a rim shot.
+6. Click the first cell of Track 2 and try the other drums: `X` is a snare, `C` a closed hat, `G` an open one, `S` the rim.
 7. Press **Enter** to hear the pattern, looping. **Space** stops it.
 8. Now choose **Bedrock Bass**, press `[` twice for a lower octave, click Track 3 and play a line.
 
-Here is one to copy, two bars in D minor. Anything not shown is empty:
+Here is one to copy, two bars in D minor. Anything not shown is empty. `C-4 03` means the note C in octave 4 on instrument 03, the drums, where C is the kick, D the snare, E the closed hat and F# the open one. The third number, where there is one, is how hard it is played:
 
 ```
 row   Track 1 (drums)   Track 2 (drums)   Track 3 (bass)
@@ -66,7 +71,23 @@ C-4 02 64 C80
 
 - An empty **instrument** means the one used before on this track.
 - An empty **volume** plays at `64`. A volume without a note changes the note that is sounding.
-- `===` is a **note-off**: it lets the note go, and it fades at the speed of its release.
+- `===` is a **note-off**, like lifting your finger from the key. The note then fades at the speed set by its release, the **R** knob.
+
+## If you play drums
+
+You already know this grid: it is the one you count.
+
+| Counted | 1 | e | & | a | 2 | e | & | a | 3 | e | & | a | 4 | e | & | a |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **Row** | 00 | 01 | 02 | 03 | 04 | 05 | 06 | 07 | 08 | 09 | 0A | 0B | 0C | 0D | 0E | 0F |
+
+- A plain **backbeat** is a kick on `00` and `08`, a snare on `04` and `0C`, and a hat on every second row.
+- For **ghost notes**, write snares with a low volume, about `18` to `28`, between the loud ones. With every sound but **Machine**, soft hits are darker too, as on a real drum.
+- Vary the volume of the hats. Nothing sounds more like a machine than sixteen equal ones.
+- For a **roll**, use `R`: `R03` splits a row in two, `R02` in three.
+- To play **behind the beat**, use `D`. `D01` is a sixth of a sixteenth late, about 20 ms at 120 BPM. `D02` on every second sixteenth is a **swing**.
+- For a **flam**, put a soft snare on one track and a loud one with `D01` on the track beside it.
+- A track plays one thing at a time, so give the kick and snare one track and the hats another. A closed hat still chokes an open one, as your foot would.
 
 ## Chords, note-offs and tracks
 
@@ -74,20 +95,22 @@ A track plays one note at a time, and a new note releases the one before it. So:
 
 - For a **chord**, put its notes side by side on neighbouring tracks.
 - To let a note **ring over** the next one, write them on different tracks.
-- For **silence**, write `===`. Without it, a note with a long sustain keeps sounding, even into the next pattern.
+- For **silence**, write `===`. Without it, a sound that holds, such as a pad, goes on for ever, even into the next pattern. Drums and plucks end by themselves.
 
 ## Effects, with examples
 
-A row is divided into six **ticks**, and effects work on ticks.
+An effect is a letter and a two-digit value, written in the last column of a cell. It bends, slides or repeats the note. You can write whole songs without any.
+
+Many of them count in **ticks**. A row is divided into six, so a tick is a very short moment, about 20 ms at 120 BPM.
 
 | | Effect | Value |
 |---|---|---|
-| `0xy` | Arpeggio | Cycles the note, +x and +y semitones, every tick |
+| `0xy` | Arpeggio | Jumps between the note, x semitones above it and y above it, a tick each |
 | `1xx` / `2xx` | Slide up / down | xx/16 of a semitone per tick |
 | `Gxx` | Glide | Slides to this note over xx ticks, without striking it again |
-| `Cxx` | Cutoff | `80` as the sound is, `00` four octaves darker, `FF` four brighter |
-| `Qxx` | Resonance | Adds resonance, `00` none to `FF` most |
-| `Mxx` | Mod wheel | Adds vibrato |
+| `Cxx` | Cutoff | Opens or closes the filter: `80` leaves it alone, `00` is much darker, `FF` much brighter |
+| `Qxx` | Resonance | Makes the filter ring, `00` not at all to `FF` most |
+| `Mxx` | Mod wheel | Adds vibrato, as the wheel beside the keys of a synth does |
 | `Pxx` | Pan | `00` left, `80` centre, `FF` right |
 | `Dxx` | Delay | Starts the note xx ticks late (1 to 5) |
 | `Kxx` | Cut | Lets the note go after xx ticks |
@@ -106,7 +129,7 @@ A slow filter sweep        A bass that slides       A drum roll          A lazy 
 30  ··· 02 ·· C98                                   0F  D-4 03 70 R02
 ```
 
-`037` is a minor chord squeezed into one track, and `047` a major one: the sound of old game music.
+`037` is a minor chord squeezed into one track, and `047` a major one. Old game consoles could only play a few notes at once and used this trick all the time, so it is the sound of their music.
 
 ## Building a song
 
@@ -114,21 +137,23 @@ A slow filter sweep        A bass that slides       A drum roll          A lazy 
 - **+ Add slot** repeats a pattern. Point at a slot and use − and + to change which pattern it plays.
 - Press ▶ on any part in the song order to play from there, also while the song plays. Clicking the part itself opens it and switches **Follow** off, so you can work on one part while another sounds.
 - ⟲ in the top bar loops the current pattern while you work on it. **Shift + Space** starts from the cursor.
-- **M** and **S** on each track mute and solo it.
+- **M** on a track mutes it. **S** plays it solo, with the others silent.
 - **Alt + ↑ ↓** changes instrument without leaving the grid.
 
 To see how a finished song is put together, open one under **Demos**, solo a track and follow it. Things worth looking for:
 
-- In *First Light*, the arpeggio has a `C` command every bar. That slow opening is most of what makes the song build.
+- In *First Light*, the arpeggio has a `C` command every bar, which opens its filter bit by bit. That slow brightening is most of what makes the song build.
 - In *Nobody's Frequency*, the arpeggio repeats every five notes against a four-beat bar, so it never lands the same way twice.
 - In *Something Moves*, the fight is written in double time at the same tempo: only the drums and bass move twice as often.
 
 ## Mixing
 
+Mixing is deciding how loud everything is, and how far away.
+
 - Set levels with the faders in the mixer (**F3**), not with cell volumes. Volume in a cell changes how hard a note is played, which also changes its tone.
-- Keep the **bass and kick dry**: no echo, and hardly any reverb. They hold the song still while everything else floats.
-- Send pads and leads to the **same hall**. Sharing a room is what makes separate sounds feel like one place.
-- If the master meters sit near the top, turn instruments down rather than the master. The tape stage before it gets thicker the harder it is pushed.
+- Keep the **bass and kick dry**, which means without echo and with hardly any reverb. They hold the song still while everything else floats.
+- Turn up **Reverb** on pads and melodies. They all go to the **same hall**. Sharing a room is what makes separate sounds feel like one place.
+- If the master meters sit near the top, turn instruments down rather than the master. The more goes in, the harder the tape is pushed, and the thicker it all gets.
 - Too clean? Raise **Vintage** on an instrument, or **Age** and **Tape** on the master.
 
 ## Keys

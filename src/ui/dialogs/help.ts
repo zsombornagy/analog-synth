@@ -31,6 +31,8 @@ export function openHelp() {
     grid(KEYS),
     h('h3', null, 'Pattern columns'),
     h('p', null, 'Each cell reads NOTE · INSTRUMENT · VOLUME · EFFECT. A note without a volume plays at 64 (hex). A new note in a track releases the one before it; === releases it on its own. Use several tracks for chords.'),
+    h('h3', null, 'Knobs'),
+    h('p', null, 'Point at a knob to read what it does. Drag it up and down, hold Shift for small steps, and double-click to reset it.'),
     h('h3', null, 'Effects'),
     grid(EFFECTS.map((e) => [e.usage, `${e.name}. ${e.text}`])),
     h('p', { class: 'build' }, `Afterglow ${VERSION} (${COMMIT})`),

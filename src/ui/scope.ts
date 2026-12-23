@@ -25,13 +25,13 @@ export function createBigScope(): HTMLElement {
   return h('div', { class: 'big-scope' }, ...createScope(2.4, measure), ...scale(), ...corners);
 }
 
-/** Numbers along the grid: milliseconds from left to right, and level up and down. */
+/** Numbers along the grid: milliseconds from left to right, and the level of the upper line. */
 function scale(): HTMLElement[] {
   const mark = (text: string, side: 'left' | 'top', percent: number) => h('span', { class: `mark ${side}`, style: `${side}: ${percent}%` }, text);
   const step = (SECONDS * 1000) / SQUARES;
   const times = Array.from({ length: SQUARES - 1 }, (_, i) => mark(`${(i + 1) * step}${i ? '' : ' ms'}`, 'left', ((i + 1) * 100) / SQUARES));
-  // Half of full scale, to either side of the middle.
-  return [...times, mark('−6 dB', 'top', 25), mark('−6 dB', 'top', 75)];
+  // Half of full height. The line below the middle is the same level, so one label is enough.
+  return [...times, mark('−6 dB', 'top', 25)];
 }
 
 /** The numbers in the corners of the big scope, all measured from the sound that goes to the speakers. */

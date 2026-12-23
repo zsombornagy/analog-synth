@@ -1,6 +1,6 @@
 # Adding things
 
-Recipes for the most likely changes, from easiest to largest. Run `npm test` after each: it plays every preset and song and says if one is silent, too loud or broken.
+Recipes for programmers who want to change something, from easiest to largest. [Architecture](architecture.md) shows where things are, and [Synths, from the beginning](synth-basics.md) explains the words. Run `npm test` after each: it plays every preset and song and says if one is silent, too loud or broken.
 
 - [A preset](#a-preset)
 - [A song](#a-song)
@@ -69,7 +69,8 @@ Add it to the list in [`songs/index.ts`](../src/songs/index.ts) and it appears u
 
 1. Describe it in [`params.ts`](../src/song/params.ts): id, label, range, default and curve. Choose a default that changes nothing, so that existing songs keep their sound.
 2. Read it in [`voice-params.ts`](../src/engine/instruments/synth/voice-params.ts), and use it in [`voice.ts`](../src/engine/instruments/synth/voice.ts).
-3. Put its id in a section of [`layout.ts`](../src/ui/synth/layout.ts). The panel draws it from the description.
+3. Write its `help`: one plain sentence, shown when someone points at it. A test asks for it.
+4. Put its id in a section of [`layout.ts`](../src/ui/synth/layout.ts). The panel draws it from the description.
 
 Saving, sharing, undo and presets need no changes.
 

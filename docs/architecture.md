@@ -1,6 +1,6 @@
 # Architecture
 
-Afterglow is about 7,000 lines of TypeScript without a framework. This page explains how it is divided, and why.
+Afterglow is about 8,000 lines of TypeScript without a framework. This page is for programmers: how the code is divided, and why.
 
 ## Layers
 
@@ -29,6 +29,8 @@ Each folder in `src/` may import only from those below it. [A test](../tests/arc
 The two lowest layers are pure: data in, data out. That is what makes them easy to test, and why one engine can run in three places.
 
 ## One engine, three places
+
+Browsers calculate sound on a thread of its own, in a small program called an AudioWorklet, so that a busy page cannot make it stutter. The same engine also runs in two other places:
 
 | Where | Entry point | For |
 |---|---|---|
@@ -130,8 +132,9 @@ Some things are promises to people's saved work, and must not change: the share-
 |---|---|
 | [`dsp`](../tests/dsp.test.ts) | Oscillators in tune, filters stable at full resonance, envelopes on time |
 | [`instruments`](../tests/instruments.test.ts) | Every model in tune, every preset clean, voices freed, hats choking |
-| [`sequencer`](../tests/sequencer.test.ts) | Notes on the right sample, each effect, every song without clipping |
+| [`sequencer`](../tests/sequencer.test.ts) | Notes on the right sample, each effect, every song without going over the top, exports the right length |
 | [`song`](../tests/song.test.ts), [`edit`](../tests/edit.test.ts), [`history`](../tests/history.test.ts) | Files and links survive a round trip, editing, undo |
+| [`presets`](../tests/presets.test.ts), [`scope`](../tests/scope.test.ts) | Saved presets do not overwrite each other, the oscilloscope names the right pitch |
 | [`playhead`](../tests/playhead.test.ts) | The pattern scrolls evenly and stays with the song |
 | [`architecture`](../tests/architecture.test.ts), [`changelog`](../tests/changelog.test.ts), [`docs`](../tests/docs.test.ts), [`names`](../tests/names.test.ts) | Layers, versions, that these pages match the code, and that the app names no other makers |
 | [`npm run smoke`](../scripts/smoke.mjs) | The whole app, in a real browser |

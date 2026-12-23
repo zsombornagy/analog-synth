@@ -1,10 +1,12 @@
 # Afterglow
 
-**A vintage analog polysynth and a tracker in your browser, for warm, drifting, cinematic sound.**
+**A vintage synthesizer and a music tracker in your browser, for warm, drifting, cinematic sound.**
 
-Six synth voices with the character of classic analog polysynths, a drum machine, and a tracker to write music with them. Everything you hear is calculated live, sample by sample. There are no recordings in it.
+Afterglow is an instrument and a place to write music with it. It has six synth voices in the spirit of famous analog synths of the 70s and 80s, a drum machine, a mixer, and a **tracker**: a grid you write a song into, row by row. Everything you hear is calculated live. There are no recordings in it.
 
-**[▶ Try it live](https://zsombornagy.github.io/analog-synth/)** · [Write a song](docs/writing-music.md) · [How the sound works](docs/sound.md) · [How the code works](docs/architecture.md) · [Add your own sounds and songs](docs/extending.md)
+It is also an experiment in making things with AI. All of the code, sounds and songs came out of [a conversation](#built-with-ai).
+
+**[▶ Try it live](https://zsombornagy.github.io/analog-synth/)** · [Synths, from the beginning](docs/synth-basics.md) · [Write a song](docs/writing-music.md) · [How the sound works](docs/sound.md) · [How the code works](docs/architecture.md) · [Add your own sounds and songs](docs/extending.md)
 
 ![The front cover: a big AFTERGLOW masthead over a cut-out synth, a monitor, headphones, a floppy disk and a cassette, with a red Power on starburst](docs/images/power.jpg)
 
@@ -28,16 +30,18 @@ Nothing you do can break anything: **⌘/Ctrl + Z** undoes everything, including
 
 ### Six synths in one
 
-Each voice starts from a different classic, with its own filter and its own amount of instability.
+A synth builds a sound from scratch: something that vibrates, a filter that makes it brighter or duller, and a shape for how each note starts and fades. Each of these six does it in the manner of a different classic.
 
-| Model | After the | Character | Filter |
+| Voice | After the | Character | Good for |
 |---|---|---|---|
-| **Cinema** | Yamaha CS-80 | Organic, expressive, cinematic | Twin 12 dB low-pass and resonant high-pass |
-| **Heirloom** | Sequential Prophet-5 | Warm, nostalgic, slightly unstable | 24 dB transistor ladder |
-| **Colossus** | Oberheim OB-Xa | Massive, lush, atmospheric | 12 dB state-variable, low to band to high-pass |
-| **Reverie** | Roland Juno-60 | Dreamy, melancholic, soft | 24 dB OTA cascade |
-| **Horizon** | Roland Jupiter-8 | Rich, expansive, retro-futuristic | 24 dB OTA cascade |
-| **Bedrock** | Moog Minimoog | Deep, earthy, powerful | 24 dB ladder, driven harder |
+| **Cinema** | Yamaha CS-80 | Organic, expressive, cinematic | Brass and leads |
+| **Heirloom** | Sequential Prophet-5 | Warm, nostalgic, slightly unstable | Keys and plucks |
+| **Colossus** | Oberheim OB-Xa | Massive, lush, atmospheric | Big pads |
+| **Reverie** | Roland Juno-60 | Dreamy, melancholic, soft | Soft keys |
+| **Horizon** | Roland Jupiter-8 | Rich, expansive, retro-futuristic | Arpeggios and strings |
+| **Bedrock** | Moog Minimoog | Deep, earthy, powerful | Deep bass |
+
+New to synths? [Synths, from the beginning](docs/synth-basics.md) explains every part by comparing it with acoustic instruments, and starts with five minutes of listening. In the app, point at any knob to see what it does.
 
 ![The Cinema panel: model buttons, oscillators, filter, envelopes, LFO and voice controls, laid out as coupons with dashed cutting lines](docs/images/synth.jpg)
 
@@ -45,13 +49,13 @@ Knobs drag up and down. Hold Shift for fine control, scroll, use the arrow keys,
 
 ![Turning the cutoff and envelope knobs: their values change and the envelope curves bend to follow](docs/images/shaping.gif)
 
-The **Vintage** knob is the heart of it. It makes every note a little different and lets it wander while it sounds, as an old instrument does while warming up. Turn it down and the sound is steady and modern; turn it up and chords start to bloom and beat.
+The **Vintage** knob is the heart of it. It puts every note very slightly out of tune, each in its own way, and lets it wander while it sounds, as an old instrument does while warming up. Turn it down and the sound is steady and modern. Turn it up and chords start to swim.
 
-There are 44 presets to start from: pads, brass, keys, leads, basses, plucks, atmospheres and ten drum kits. **Surprise** rolls a random sound within ranges that tend to be good, and **Save** keeps your own in the browser.
+There are 44 presets, which are ready-made sounds: soft pads, brass, keys, leads for melodies, basses, plucks, atmospheres and ten drum kits. **Surprise** rolls a random sound within ranges that tend to be good, and **Save** keeps your own in the browser.
 
 ### A drum machine you can take apart
 
-Twelve drums, each with five to seven sounds. **Machine** is the classic analog box. The others are things you might find lying around: a door, an oil drum, a cardboard box, dry leaves, a steel rail. Click a name to hear it, even while a song plays, and mix your own kit. **Surprise** rolls one for you.
+Twelve drums, each with five to seven sounds. **Machine** is the classic electronic drum machine. The others are things you might find lying around: a door, an oil drum, a cardboard box, dry leaves, a steel rail. Click a name to hear it, even while a song plays, and mix your own kit. **Surprise** rolls one for you.
 
 Playing a drum an octave higher or lower shifts its tuning.
 
@@ -63,11 +67,11 @@ A tracker writes music as a grid. Time runs downwards, each column is a track, a
 
 ![Typing a bass line: notes appear down the Bass track, then the pattern plays from the top](docs/images/writing.gif)
 
-Up to 16 tracks, 32 instruments and 256 rows per pattern, with block copy and paste, transposing, mute and solo, and twelve effect commands. The [music guide](docs/writing-music.md) explains it from the beginning, with a small song to copy.
+It looks like a spreadsheet and works like a very patient band. There is room for 16 tracks and 32 instruments, and twelve effects for slides, rolls, echoes of old game music and more. The [music guide](docs/writing-music.md) starts from nothing, with a small loop to copy.
 
 ### A mixer with tape and a hall
 
-Every instrument has pan, echo, reverb and a fader. The whole song shares a tape echo, a large hall and a master section, where **Age** plays the mix back off an old tape: wow, flutter, softer highs and a little hiss.
+Every instrument has a fader, a place between left and right, and its own share of the echo and the hall. The song as a whole can be played back off an old tape with **Age**, which makes the pitch waver, softens the highs and adds a little hiss. The green oscilloscope draws the sound as it leaves for the speakers.
 
 ![The mixer: a big oscilloscope over a channel strip for each instrument, above the song, tape echo, hall and master controls](docs/images/mixer.jpg)
 
@@ -75,12 +79,12 @@ Every instrument has pan, echo, reverb and a fader. The whole song shares a tape
 
 ![The song picker, listing four songs with their length, tempo, number of instruments and mood](docs/images/songs.jpg)
 
-**First Light** is warm retro-futurism with a brass lead. The other three are a suite that shares one four-note motif, which leaps up a fifth and steps down. What changes is where it goes:
+**First Light** is warm retro-futurism with a brass lead. The other three belong together: they share one short tune of four notes, a *motif*, that leaps up and steps back down. What changes is where it ends up:
 
 | Song | The motif | What happens to it |
 |---|---|---|
 | **Nobody's Frequency** | A E D G | Leaps up and falls back below where it began |
-| **Something Moves** | A E♭ D G | The leap falls short by a semitone, and the ground goes |
+| **Something Moves** | A E♭ D G | The leap falls one step short, and everything turns uneasy |
 | **Leave a Light On** | A E D B | The last note rises instead of falling |
 
 ### Keeping and sharing
@@ -107,12 +111,12 @@ flowchart LR
   Song[(Song: plain data)] --- Store
 ```
 
-- **The engine is plain TypeScript.** It takes a song and fills arrays with samples, and knows nothing about browsers. So the same code plays live in an AudioWorklet, renders WAV files in a Web Worker, and runs in Node for the tests.
+- **The engine is plain TypeScript.** Digital sound is a long list of numbers, called samples, 48,000 for every second. The engine takes a song and works out those numbers, and knows nothing about browsers. So the same code plays live on the browser's audio thread, renders WAV files in the background, and runs in Node for the tests.
 - **A song is plain data.** The tracker edits it, the engine plays it, and files and links are just ways of writing it down.
-- **Timing is exact.** The engine splits its work at each tick of the sequencer, so notes start on the right sample however busy the page is.
+- **Timing is exact.** Every note starts on the right sample, however busy the page is.
 - **No framework, and no runtime dependencies** beyond four fonts.
 
-[Architecture](docs/architecture.md) goes through the layers and what happens when you press a key. [Sound](docs/sound.md) explains the oscillators, filters, drift and effects, and how the songs were mixed.
+[Architecture](docs/architecture.md) goes through the parts of the code and what happens when you press a key. [Sound](docs/sound.md) explains how each sound is made, and how the songs were mixed.
 
 ## Run it yourself
 
@@ -146,6 +150,7 @@ src/
   ui/        everything on screen
   styles/    one stylesheet per part of the screen
   assets/    the printed photos
+docs/        the guides
 art/         the 3D models behind the photos, and how they are printed
 ```
 
@@ -154,12 +159,23 @@ Each release bumps the version in `package.json` and adds an entry to [CHANGELOG
 ## Limits
 
 - Writing patterns needs a computer keyboard and a wide window. On a phone or tablet you can listen, play the piano, shape the sounds and mix.
-- The models borrow the character of the originals. They are not circuit copies, and are not connected with the companies that made them.
-- Ideas for later: a step view for drums, pitch bend and mod wheel from MIDI, a second LFO, and an instrument that plays samples.
+- The voices borrow the character of the originals. They are not exact copies, and are not connected with the companies that made them, whose names belong to them.
+- Ideas for later: a simpler grid just for drums, the pitch and modulation wheels of MIDI keyboards, and an instrument that plays recordings.
 
 ## Built with AI
 
-Afterglow was built by Claude Code (Claude Opus 5.5 and 5.6) from short briefs. Claude wrote the synthesis, the tracker, the interface, the presets, the songs and the tests. It cannot listen, so it worked by measurement: rendering each instrument on its own to balance the mix, scoring renders with an audio-quality model, and using the app in a headless browser to check it and take these pictures.
+Afterglow was directed by Zsombor Nagy and built with Claude Code (Claude Opus 5.5 and 5.6). Claude wrote the code, the sounds, the songs, the tests and most of these words. The idea, the direction and the listening were human.
+
+It began with one message: a table of six classic synths, the mood of a soundtrack, and a wish for a tracker. The first version came back from that alone. Everything after it was a conversation, and the [changelog](CHANGELOG.md) shows how it went: from nothing to 0.13 in a single day.
+
+The interesting part is who caught what.
+
+- **Claude cannot hear, so it measures.** It played each instrument alone and compared the levels, scored whole songs with a model trained on people's opinions of sound, and used the app in a real browser to check its own work. More than 200 tests came out of that.
+- **Ears caught what numbers did not.** A radio noise was "off": it fluttered seven times a second, like a machine. The drums felt "out of the whole atmosphere", which led to 45 new sounds for them.
+- **Some ideas had to go.** The opening song was rewritten, then given broken-up drums that sounded "like a mistake". The original came back.
+- **Taste came as a sentence.** The whole look grew out of a wish for photos like those in an 80s computer magazine, tried on a branch in case it did not work.
+- **One screenshot beat all the guessing.** The oscilloscope went dark on a phone, and Claude could not make it happen. Then a picture of it, black but with its numbers still running, gave the cause away.
+- **It reviews itself, when asked.** A review of the whole project turned up 22 faults. Each one was fixed, nearly all with a test that fails without the fix.
 
 ## License
 
