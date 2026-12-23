@@ -67,10 +67,10 @@ function modelButtons(inst: Instrument) {
     ...MODELS.map((m, i) => h('button', {
       class: `model-btn${inst.patch.model === i ? ' on' : ''}`,
       type: 'button',
-      title: `${m.name}: ${m.mood}. After the ${m.after}.`,
+      title: `${m.name}: ${m.mood}. Good for ${m.goodFor.toLowerCase()}.`,
       vars: { '--c': m.color },
       on: { click: () => choose(i) },
-    }, h('span', { class: 'model-name' }, m.name), h('span', { class: 'model-after' }, m.after))),
+    }, h('span', { class: 'model-name' }, m.name), h('span', { class: 'model-use' }, m.goodFor))),
   );
 }
 

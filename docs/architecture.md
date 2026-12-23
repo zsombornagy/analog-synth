@@ -133,5 +133,5 @@ Some things are promises to people's saved work, and must not change: the share-
 | [`sequencer`](../tests/sequencer.test.ts) | Notes on the right sample, each effect, every song without clipping |
 | [`song`](../tests/song.test.ts), [`edit`](../tests/edit.test.ts), [`history`](../tests/history.test.ts) | Files and links survive a round trip, editing, undo |
 | [`playhead`](../tests/playhead.test.ts) | The pattern scrolls evenly and stays with the song |
-| [`architecture`](../tests/architecture.test.ts), [`changelog`](../tests/changelog.test.ts), [`docs`](../tests/docs.test.ts) | Layers, versions, and that these pages match the code |
+| [`architecture`](../tests/architecture.test.ts), [`changelog`](../tests/changelog.test.ts), [`docs`](../tests/docs.test.ts), [`names`](../tests/names.test.ts) | Layers, versions, that these pages match the code, and that the app names no other makers |
 | [`npm run smoke`](../scripts/smoke.mjs) | The whole app, in a real browser |

@@ -3,6 +3,14 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.6.1 — 2026-12-23
+
+- **Radio Static** is rebuilt, in the preset list and in all four songs. It
+  used to flutter seven times a second, like a machine. Now it is a thin
+  hiss that fades in and out slowly on both sides.
+- The six voices say what they are good for, instead of naming the instruments
+  that inspired them.
+
 ## 0.6.0 — 2026-12-23
 
 - "First Light" is a new piece. It opens the suite now, with the same band,
@@ -68,8 +76,7 @@ the app. Each change bumps it, and each heading carries the day it came out.
 
 The first version.
 
-- Six synth voices after the Yamaha CS-80, Sequential Prophet-5, Oberheim
-  OB-Xa, Roland Juno-60, Roland Jupiter-8 and Moog Minimoog, each with its
+- Six synth voices inspired by classic analog polysynths, each with its
   own filter and its own amount of drift, and a **Vintage** knob for how
   far every voice wanders.
 - An analog drum machine with twelve sounds.

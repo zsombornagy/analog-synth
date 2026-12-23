@@ -140,7 +140,7 @@ export function nobodysFrequency(): Song {
       instrument('Tunnel Kit', 0.6),
       instrument('Scrap Metal', 0.75, { pan: 0.35 }),
       instrument('Arc Drone', 0.36, {}, { cutoff: 260 }),
-      instrument('Radio Static', 0.36, { pan: -0.3 }),
+      instrument('Radio Static', 0.54),
     ],
     patterns,
     [0, 1, 2, 3, 4, 5],

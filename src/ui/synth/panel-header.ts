@@ -40,7 +40,7 @@ export function panelHeader(inst: Instrument): HTMLElement {
     h('span', { class: 'inst-num' }, hex2(store.instrumentIndex)),
     textField(inst.name, (name) => name && changeInstrument({ name }), { class: 'inst-name', maxLength: NAME_LENGTH, title: 'Instrument name' }),
     presetTools(inst),
-    h('div', { class: 'model-blurb' }, drums ? DRUM_HELP : `${model.mood}. After the ${model.after}.`),
+    h('div', { class: 'model-blurb' }, drums ? DRUM_HELP : `${model.mood}. Good for ${model.goodFor.toLowerCase()}.`),
   );
 }
 

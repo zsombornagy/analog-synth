@@ -230,7 +230,7 @@ export function firstLight(): Song {
       instrument('Tunnel Kit', 0.66),
       instrument('Scrap Metal', 0.7, { pan: 0.35 }),
       instrument('Arc Drone', 0.34, {}, { cutoff: 260 }),
-      instrument('Radio Static', 0.32, { pan: -0.3 }),
+      instrument('Radio Static', 0.49),
       instrument('Rust Reed', 0.44, { pan: 0.15 }),
     ],
     patterns,

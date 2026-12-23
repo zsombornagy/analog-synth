@@ -113,7 +113,7 @@ input.inst-name {
 .model-btn.on .model-name {
   color: var(--c);
 }
-.model-after {
+.model-use {
   font-weight: 600;
   opacity: 0.85;
 }

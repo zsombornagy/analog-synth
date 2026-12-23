@@ -236,11 +236,14 @@ export const PRESETS: Preset[] = [
     cutoff: 1900, resonance: 0.25, filterEnv: 0.3, fA: 0.001, fD: 0.3, fS: 0.1, fR: 0.6, hpf: 150,
     aA: 0.001, aD: 0.9, aS: 0, aR: 0.9, lfoPitch: 0, vintage: 0.8, velCutoff: 0.7, velAmp: 0.7,
   }, { volume: 0.5, delaySend: 0.15, reverbSend: 0.6 }),
+  // A station lost between two others: thin hiss from a small speaker, fading slowly. Two voices, one on each side,
+  // each with noise of its own. It keeps clear of the piano's range.
   synth('Radio Static', 'Atmosphere', HORIZON, {
     osc1Level: 0, osc2Level: 0, noiseLevel: 1,
-    filterType: 2, filterMode: 0.5, cutoff: 1800, resonance: 0.6, filterEnv: 0, keyTrack: 0, hpf: 500,
-    aA: 2, aS: 1, aR: 3, lfoRate: 7, lfoShape: 4, lfoCutoff: 0.3, lfoAmp: 0.5, lfoDelay: 0, lfoPitch: 0, vintage: 0.5,
-  }, { volume: 0.3, reverbSend: 0.35 }),
+    filterType: 2, filterMode: 0.5, cutoff: 2400, resonance: 0.35, filterEnv: 0, keyTrack: 0, hpf: 700, drive: 0,
+    aA: 2.5, aS: 1, aR: 3.5, lfoRate: 0.13, lfoShape: 1, lfoAmp: 0.75, lfoCutoff: 0.04, lfoDelay: 0, lfoPitch: 0,
+    unison: 2, spread: 0.8, vintage: 0.9,
+  }, { volume: 0.45, reverbSend: 0.35 }),
 
   // ── Drums ──────────────────────────────────────────────────────────────
   drums('Rhythm 78', {}, { volume: 0.7, reverbSend: 0.12 }),

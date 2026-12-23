@@ -19,13 +19,14 @@ export interface ParamSpec {
 
 export type Patch = Record<string, number>;
 
+/** The six voices. The instruments that inspired them are credited in the README, not in the app. */
 export const MODELS = [
-  { id: 'cinema', name: 'Cinema', after: 'Yamaha CS-80', mood: 'Organic, expressive, cinematic', color: '#e0462f' },
-  { id: 'heirloom', name: 'Heirloom', after: 'Sequential Prophet-5', mood: 'Warm, nostalgic, slightly unstable', color: '#c8923a' },
-  { id: 'colossus', name: 'Colossus', after: 'Oberheim OB-Xa', mood: 'Massive, lush, atmospheric', color: '#4f8fd6' },
-  { id: 'reverie', name: 'Reverie', after: 'Roland Juno-60', mood: 'Dreamy, melancholic, soft', color: '#e8743b' },
-  { id: 'horizon', name: 'Horizon', after: 'Roland Jupiter-8', mood: 'Rich, expansive, retro-futuristic', color: '#e9b949' },
-  { id: 'bedrock', name: 'Bedrock', after: 'Moog Minimoog', mood: 'Deep, earthy, powerful', color: '#7fae6a' },
+  { id: 'cinema', name: 'Cinema', goodFor: 'Brass and leads', mood: 'Organic, expressive, cinematic', color: '#e0462f' },
+  { id: 'heirloom', name: 'Heirloom', goodFor: 'Keys and plucks', mood: 'Warm, nostalgic, slightly unstable', color: '#c8923a' },
+  { id: 'colossus', name: 'Colossus', goodFor: 'Big pads', mood: 'Massive, lush, atmospheric', color: '#4f8fd6' },
+  { id: 'reverie', name: 'Reverie', goodFor: 'Soft keys', mood: 'Dreamy, melancholic, soft', color: '#e8743b' },
+  { id: 'horizon', name: 'Horizon', goodFor: 'Arps and strings', mood: 'Rich, expansive, retro-futuristic', color: '#e9b949' },
+  { id: 'bedrock', name: 'Bedrock', goodFor: 'Deep bass', mood: 'Deep, earthy, powerful', color: '#7fae6a' },
 ] as const;
 
 export const WAVES = ['Saw', 'Pulse', 'Tri', 'Sine'];

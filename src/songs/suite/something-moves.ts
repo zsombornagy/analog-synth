@@ -142,7 +142,7 @@ export function somethingMoves(): Song {
       instrument('Tunnel Kit', 0.66),
       instrument('Scrap Metal', 0.78, { pan: 0.35 }),
       instrument('Arc Drone', 0.42, {}, { cutoff: 240 }),
-      instrument('Radio Static', 0.34, { pan: -0.3 }),
+      instrument('Radio Static', 0.51),
     ],
     patterns,
     [0, 1, 2, 3, 4, 3, 5, 6],

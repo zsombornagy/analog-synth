@@ -161,7 +161,7 @@ export function leaveALightOn(): Song {
       instrument('Tunnel Kit', 0.6),
       instrument('Scrap Metal', 0.66, { pan: 0.35 }),
       instrument('Arc Drone', 0.3, {}, { cutoff: 260 }),
-      instrument('Radio Static', 0.32, { pan: -0.3 }),
+      instrument('Radio Static', 0.49),
       instrument('Rust Reed', 0.44, { pan: 0.15 }),
     ],
     patterns,
