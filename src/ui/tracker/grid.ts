@@ -19,8 +19,6 @@ export class Grid {
   readonly el = h('div', { class: 'grid-scroll', tabIndex: -1 }, this.heads, this.body);
   private rows: HTMLElement[] = [];
   private playRow = -1;
-  /** The yellow line. It slides over the rows as they slide under it, so while following it stands still. */
-  private readonly line = h('div', { class: 'play-line', hidden: true });
   private readonly playhead = new Playhead();
   private bpm = store.song.bpm;
   private frame = 0;
@@ -43,7 +41,7 @@ export class Grid {
       const alt = Math.floor(r / lpb) % 2 === 0 ? ' alt' : '';
       return h('div', { class: `row${bar}${alt}`, dataset: { r: String(r) }, innerHTML: this.rowHtml(r) });
     });
-    this.body.replaceChildren(...this.rows, this.line);
+    this.body.replaceChildren(...this.rows);
     this.playRow = -1;
     this.drawPlayhead();
     this.drawCursor();
@@ -82,29 +80,22 @@ export class Grid {
     this.rows[this.playRow]?.classList.remove('play');
     this.playRow = playing && pattern === store.patternIndex ? row : -1;
     this.rows[this.playRow]?.classList.add('play');
-    this.line.hidden = this.playRow < 0;
     if (this.playRow < 0) return;
     this.playhead.rowStarted(this.playRow, performance.now());
     if (!this.frame) this.glide();
   }
 
-  /** Moves the line, and the page under it, once a frame for as long as the pattern plays. */
+  /** Scrolls a little every frame for as long as the pattern plays. The yellow line steps from row to row by itself. */
   private glide = (now = performance.now()) => {
     this.frame = 0;
     if (this.playRow < 0 || store.view !== 'tracker') return;
     this.frame = requestAnimationFrame(this.glide);
     const position = this.playhead.advance(now, 60000 / (this.bpm * store.song.lpb));
-    const y = (wantsStillness.matches ? this.playRow : position) * ROW_HEIGHT;
-    let rounding = 0;
-    if (store.follow && now > this.touchedUntil) {
-      const view = this.el.clientHeight - this.heads.offsetHeight;
-      const top = y - view / 2 + ROW_HEIGHT / 2;
-      this.el.scrollTop = top;
-      // Browsers round this, some to whole pixels. Rounding the line the same way keeps it from trembling.
-      const off = this.el.scrollTop - top;
-      if (Math.abs(off) < 1) rounding = off;
-    }
-    this.line.style.transform = `translateY(${y + rounding}px)`;
+    if (!store.follow || now <= this.touchedUntil) return;
+    // The row that is sounding crosses the middle of the page halfway through.
+    const middle = wantsStillness.matches ? this.playRow + 0.5 : position;
+    const view = this.el.clientHeight - this.heads.offsetHeight;
+    this.el.scrollTop = middle * ROW_HEIGHT - view / 2;
   };
 
   /** Following would fight a finger, so it waits until the finger is up and the page has come to rest. */

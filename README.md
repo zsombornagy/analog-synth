@@ -8,7 +8,7 @@ Six synth voices with the character of classic analog polysynths, an analog drum
 
 ![The front cover: a big AFTERGLOW masthead over a cut-out synth, a monitor, headphones, a floppy disk and a cassette, with a red Power on starburst](docs/images/power.jpg)
 
-![The tracker playing "First Light": the yellow line stays still while rows of notes glide past, and the scope draws the sound](docs/images/playing.gif)
+![The tracker playing "First Light": rows of notes glide past while a yellow line marks the one that is playing, and the scope draws the sound](docs/images/playing.gif)
 
 ## Start here
 

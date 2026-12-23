@@ -3,6 +3,11 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.6.2 — 2026-12-23
+
+- The yellow line steps from row to row again, on the row that is playing.
+  Only the scrolling is smooth.
+
 ## 0.6.1 — 2026-12-23
 
 - **Radio Static** is rebuilt, in the preset list and in all four songs. It

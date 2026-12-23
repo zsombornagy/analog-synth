@@ -14,20 +14,22 @@ const checks = {
     await page.waitForFunction(() => !document.querySelector('.play.on'));
   },
 
-  async 'follows the song smoothly, under a line that stands still'(page) {
+  async 'scrolls smoothly with the song, while the yellow line steps from row to row'(page) {
     await page.keyboard.press('Space');
     await page.waitForFunction(() => document.querySelector('.grid-scroll').scrollTop > 60);
     const frames = await page.evaluate(() => new Promise((done) => {
       const seen = [];
       const look = () => {
-        seen.push([document.querySelector('.grid-scroll').scrollTop, document.querySelector('.play-line').getBoundingClientRect().top]);
+        seen.push([document.querySelector('.grid-scroll').scrollTop, Number(document.querySelector('.row.play').dataset.r), document.querySelector('.row.play').getBoundingClientRect().top]);
         if (seen.length < 60) requestAnimationFrame(look);
         else done(seen);
       };
       look();
     }));
-    const lines = frames.map(([, line]) => line);
-    assert.ok(Math.max(...lines) - Math.min(...lines) <= 1, 'the line moved');
+    const rows = frames.map(([, row]) => row);
+    assert.ok(new Set(rows).size >= 4 && rows.every((row, i) => !i || row - rows[i - 1] <= 1), `rows ${rows}`);
+    const places = frames.map(([, , top]) => top);
+    assert.ok(Math.max(...places) - Math.min(...places) < 30, 'the playing row strays from the middle');
     const steps = frames.slice(1).map(([top], i) => top - frames[i][0]);
     assert.ok(Math.max(...steps) < 15, `the page jumped by ${Math.max(...steps)}`);
     assert.ok(steps.filter((step) => step > 0).length > 30, 'the page did not glide');
