@@ -1,0 +1,221 @@
+import { MODEL_FILTER, normalisePatch, type InstrumentKind, type Patch } from './params';
+
+export interface Preset {
+  name: string;
+  category: string;
+  kind: InstrumentKind;
+  patch: Patch;
+  /** Suggested mix for new instruments made from this preset. */
+  mix?: { volume?: number; delaySend?: number; reverbSend?: number };
+}
+
+const CINEMA = 0;
+const HEIRLOOM = 1;
+const COLOSSUS = 2;
+const REVERIE = 3;
+const HORIZON = 4;
+const BEDROCK = 5;
+
+function synth(
+  name: string,
+  category: string,
+  model: number,
+  values: Partial<Patch>,
+  mix?: Preset['mix'],
+): Preset {
+  return {
+    name,
+    category,
+    kind: 'synth',
+    patch: normalisePatch('synth', { model, filterType: MODEL_FILTER[model], ...values }),
+    mix,
+  };
+}
+
+function drums(name: string, values: Partial<Patch>, mix?: Preset['mix']): Preset {
+  return { name, category: 'Drums', kind: 'drums', patch: normalisePatch('drums', values), mix };
+}
+
+export const PRESETS: Preset[] = [
+  // ── Pads ───────────────────────────────────────────────────────────────
+  synth('Haven Pad', 'Pads', COLOSSUS, {
+    osc1Wave: 0, osc2Wave: 0, osc2Detune: 11, osc1Level: 0.8, osc2Level: 0.75, subLevel: 0.15,
+    cutoff: 1500, resonance: 0.28, filterEnv: 0.3, keyTrack: 0.4,
+    fA: 1.4, fD: 3, fS: 0.55, fR: 3, aA: 1.1, aD: 2, aS: 0.9, aR: 3.2,
+    lfoRate: 0.35, lfoShape: 1, lfoDelay: 0, lfoPitch: 0.02, lfoCutoff: 0.08,
+    unison: 2, spread: 0.55, vintage: 0.5, velCutoff: 0.2, drive: 0.2,
+  }, { volume: 0.62, delaySend: 0.08, reverbSend: 0.5 }),
+  synth('Melancholy Strings', 'Pads', REVERIE, {
+    osc1Wave: 0, osc2Wave: 1, osc2Level: 0.35, osc2PW: 0.3, osc2Detune: 0, subLevel: 0.3,
+    cutoff: 2200, resonance: 0.12, filterEnv: 0.15, hpf: 160,
+    fA: 0.7, fD: 2, fS: 0.7, fR: 2, aA: 0.65, aD: 1.5, aS: 0.9, aR: 2.2,
+    lfoRate: 0.6, lfoPW: 0.45, lfoPitch: 0.015, lfoDelay: 0.6,
+    chorus: 2, chorusMix: 0.65, vintage: 0.3,
+  }, { volume: 0.6, reverbSend: 0.45 }),
+  synth('Dust Choir', 'Pads', REVERIE, {
+    osc1Wave: 1, osc1PW: 0.22, osc2Wave: 0, osc2Level: 0.45, osc2Detune: 4,
+    filterType: 2, filterMode: 0.36, cutoff: 1050, resonance: 0.42, filterEnv: 0.08, keyTrack: 0.7,
+    aA: 0.9, aD: 1, aS: 1, aR: 2.6, fA: 0.9, fS: 0.8,
+    lfoRate: 5.2, lfoShape: 1, lfoPitch: 0.03, lfoDelay: 1.2, lfoPW: 0.2,
+    chorus: 2, chorusMix: 0.7, vintage: 0.35,
+  }, { volume: 0.66, reverbSend: 0.55 }),
+  synth('Horizon Glow', 'Pads', HORIZON, {
+    osc1Wave: 0, osc2Wave: 1, osc2Oct: 1, osc2Level: 0.4, osc2PW: 0.4, osc2Detune: 6,
+    cutoff: 2800, resonance: 0.2, filterEnv: 0.2,
+    fA: 2, fD: 3, fS: 0.6, fR: 3, aA: 1.6, aS: 0.95, aR: 3.5,
+    lfoRate: 0.25, lfoPW: 0.5, lfoCutoff: 0.12, lfoShape: 1, lfoDelay: 0,
+    unison: 2, spread: 0.45, chorus: 1, chorusMix: 0.4, vintage: 0.35,
+  }, { volume: 0.55, delaySend: 0.15, reverbSend: 0.55 }),
+  synth('Cinema Strings', 'Pads', CINEMA, {
+    osc1Wave: 0, osc2Wave: 1, osc2PW: 0.35, osc2Level: 0.55, osc2Detune: 9,
+    cutoff: 2600, resonance: 0.1, filterEnv: 0.12, hpf: 200,
+    aA: 0.8, aD: 2, aS: 0.9, aR: 2.8, fA: 0.8,
+    lfoRate: 5.5, lfoPitch: 0.035, lfoDelay: 1.5, velCutoff: 0.5,
+    chorus: 1, chorusMix: 0.45, vintage: 0.45,
+  }, { volume: 0.58, reverbSend: 0.5 }),
+
+  // ── Brass ──────────────────────────────────────────────────────────────
+  synth('Rain City Brass', 'Brass', CINEMA, {
+    osc1Wave: 0, osc2Wave: 0, osc2Detune: 9, osc2Level: 0.7,
+    cutoff: 850, resonance: 0.18, filterEnv: 0.55, keyTrack: 0.5, hpf: 90,
+    fA: 0.16, fD: 1.4, fS: 0.45, fR: 1.5, aA: 0.07, aD: 1.2, aS: 0.85, aR: 1.6,
+    lfoRate: 5.3, lfoShape: 1, lfoPitch: 0.06, lfoDelay: 0.7,
+    velCutoff: 0.65, velAmp: 0.4, brilliance: 0.1, vintage: 0.55,
+    chorus: 1, chorusMix: 0.3,
+  }, { volume: 0.6, delaySend: 0.2, reverbSend: 0.5 }),
+  synth('Big Sky Brass', 'Brass', COLOSSUS, {
+    osc1Wave: 0, osc2Wave: 0, osc2Detune: 8,
+    cutoff: 700, resonance: 0.2, filterEnv: 0.58, fA: 0.03, fD: 0.4, fS: 0.5, fR: 0.5,
+    aA: 0.01, aD: 0.6, aS: 0.85, aR: 0.45,
+    unison: 2, spread: 0.4, vintage: 0.45, velCutoff: 0.4,
+  }, { volume: 0.6, reverbSend: 0.3 }),
+  synth('Heirloom Horns', 'Brass', HEIRLOOM, {
+    osc1Wave: 0, osc2Wave: 1, osc2PW: 0.42, osc2Detune: 5,
+    cutoff: 950, resonance: 0.22, filterEnv: 0.5, fA: 0.08, fD: 0.8, fS: 0.5,
+    aA: 0.04, aS: 0.9, aR: 0.5, vintage: 0.6, lfoPitch: 0.03, lfoDelay: 0.5,
+  }, { volume: 0.6, reverbSend: 0.35 }),
+
+  // ── Keys ───────────────────────────────────────────────────────────────
+  synth('Hearth Keys', 'Keys', HEIRLOOM, {
+    osc1Wave: 1, osc1PW: 0.3, osc2Wave: 0, osc2Level: 0.35, osc2Detune: 4,
+    cutoff: 800, resonance: 0.15, filterEnv: 0.5, fA: 0.002, fD: 0.9, fS: 0.12, fR: 0.6,
+    aA: 0.002, aD: 2.2, aS: 0.3, aR: 0.7, velCutoff: 0.6, vintage: 0.6,
+  }, { volume: 0.62, reverbSend: 0.3 }),
+  synth('Solar Keys', 'Keys', HORIZON, {
+    osc1Wave: 2, osc2Wave: 3, osc2Oct: 1, osc2Level: 0.35, xmod: 0.22,
+    cutoff: 3200, resonance: 0.05, filterEnv: 0.25, fD: 1.2, fS: 0.2,
+    aA: 0.002, aD: 2.6, aS: 0.2, aR: 1.0, lfoRate: 4.8, lfoAmp: 0.15, lfoDelay: 0,
+    chorus: 1, chorusMix: 0.45, velCutoff: 0.5,
+  }, { volume: 0.62, delaySend: 0.2, reverbSend: 0.35 }),
+  synth('Glass Cathedral', 'Keys', CINEMA, {
+    osc1Wave: 3, osc2Wave: 2, osc2Oct: 1, osc2Semi: 7, osc2Level: 0.4, osc2Detune: 3, xmod: 0.38,
+    cutoff: 5200, resonance: 0.05, filterEnv: 0.2, fD: 2, fS: 0.1, hpf: 220,
+    aA: 0.002, aD: 3.2, aS: 0, aR: 3.2, chorus: 1, chorusMix: 0.5, vintage: 0.25,
+  }, { volume: 0.5, delaySend: 0.4, reverbSend: 0.65 }),
+
+  // ── Leads ──────────────────────────────────────────────────────────────
+  synth('Sunset Lead', 'Leads', CINEMA, {
+    osc1Wave: 0, osc2Wave: 1, osc2PW: 0.45, osc2Level: 0.5, osc2Detune: 6,
+    voiceMode: 2, glide: 0.09,
+    cutoff: 1500, resonance: 0.25, filterEnv: 0.35, fA: 0.05, fD: 1, fS: 0.6,
+    aA: 0.02, aS: 0.9, aR: 0.6,
+    lfoRate: 5.4, lfoShape: 1, lfoPitch: 0.08, lfoDelay: 0.5, brilliance: 0.15, vintage: 0.45,
+  }, { volume: 0.55, delaySend: 0.35, reverbSend: 0.4 }),
+  synth('Sync Signal', 'Leads', HEIRLOOM, {
+    osc1Wave: 0, osc2Wave: 0, osc2Oct: 1, osc2Semi: 5, osc2Sync: 1, osc1Level: 0.3, osc2Level: 0.9,
+    voiceMode: 2, glide: 0.06,
+    cutoff: 2600, resonance: 0.15, filterEnv: 0.3, fD: 0.6, fS: 0.5,
+    aA: 0.005, aS: 0.85, aR: 0.35, lfoPitch: 0.05, lfoDelay: 0.6, vintage: 0.5,
+  }, { volume: 0.5, delaySend: 0.35, reverbSend: 0.3 }),
+  synth('Bedrock Lead', 'Leads', BEDROCK, {
+    osc1Wave: 0, osc2Wave: 0, osc2Detune: -9, osc2Level: 0.7, subLevel: 0.25,
+    voiceMode: 2, glide: 0.12,
+    cutoff: 1300, resonance: 0.45, filterEnv: 0.4, fA: 0.01, fD: 0.7, fS: 0.55, drive: 0.4,
+    aA: 0.005, aS: 0.95, aR: 0.25, lfoRate: 5.6, lfoPitch: 0.06, lfoDelay: 0.8, vintage: 0.4,
+  }, { volume: 0.5, delaySend: 0.3, reverbSend: 0.25 }),
+  synth('Colossus Unison', 'Leads', COLOSSUS, {
+    osc1Wave: 0, osc2Wave: 0, osc2Detune: 12, voiceMode: 1, unison: 3, spread: 0.6, glide: 0.05,
+    cutoff: 1300, resonance: 0.25, filterEnv: 0.4, fD: 0.6, fS: 0.5, aA: 0.01, aS: 0.9, aR: 0.4,
+    vintage: 0.5,
+  }, { volume: 0.48, reverbSend: 0.3 }),
+
+  // ── Bass ───────────────────────────────────────────────────────────────
+  synth('Bedrock Bass', 'Bass', BEDROCK, {
+    osc1Wave: 0, osc2Wave: 1, osc2Oct: -1, osc2Level: 0.6, osc2PW: 0.4, osc2Detune: 4,
+    voiceMode: 2, glide: 0.025,
+    cutoff: 300, resonance: 0.25, filterEnv: 0.5, keyTrack: 0.3, fA: 0.002, fD: 0.32, fS: 0.28, fR: 0.2,
+    aA: 0.002, aD: 0.4, aS: 0.9, aR: 0.14, drive: 0.5, velCutoff: 0.45, vintage: 0.35, lfoPitch: 0,
+  }, { volume: 0.72, reverbSend: 0.05 }),
+  synth('Earth Sub', 'Bass', BEDROCK, {
+    osc1Wave: 2, osc2Wave: 3, osc2Oct: -1, osc2Level: 0.7, osc2Detune: 0,
+    voiceMode: 2, cutoff: 420, resonance: 0.1, filterEnv: 0.15, aA: 0.004, aS: 1, aR: 0.2, drive: 0.35, lfoPitch: 0,
+  }, { volume: 0.72 }),
+  synth('Reverie Bass', 'Bass', REVERIE, {
+    osc1Wave: 0, osc2Level: 0, subLevel: 0.7, cutoff: 380, resonance: 0.38, filterEnv: 0.5,
+    fD: 0.28, fS: 0.15, aA: 0.002, aD: 0.6, aS: 0.7, aR: 0.15, vintage: 0.2, lfoPitch: 0,
+  }, { volume: 0.7 }),
+  synth('Raider Pulse', 'Bass', HEIRLOOM, {
+    osc1Wave: 1, osc1PW: 0.38, osc2Wave: 0, osc2Oct: -1, osc2Level: 0.5,
+    cutoff: 300, resonance: 0.4, filterEnv: 0.6, fA: 0.001, fD: 0.16, fS: 0.05, fR: 0.1,
+    aA: 0.001, aD: 0.3, aS: 0.4, aR: 0.1, drive: 0.35, velCutoff: 0.6, lfoPitch: 0,
+  }, { volume: 0.66, delaySend: 0.1 }),
+
+  // ── Plucks & arps ──────────────────────────────────────────────────────
+  synth('Horizon Arp', 'Plucks', HORIZON, {
+    osc1Wave: 0, osc2Wave: 1, osc2PW: 0.35, osc2Detune: 5, osc2Level: 0.5,
+    cutoff: 1500, resonance: 0.42, filterEnv: 0.45, fA: 0.001, fD: 0.22, fS: 0.12, fR: 0.25,
+    aA: 0.001, aD: 0.45, aS: 0.2, aR: 0.3, velCutoff: 0.5, vintage: 0.3, lfoPitch: 0,
+  }, { volume: 0.5, delaySend: 0.45, reverbSend: 0.35 }),
+  synth('Dream Pluck', 'Plucks', REVERIE, {
+    osc1Wave: 1, osc1PW: 0.32, osc2Level: 0, subLevel: 0.2, cutoff: 900, resonance: 0.3, filterEnv: 0.55,
+    fD: 0.3, fS: 0, aA: 0.001, aD: 1.1, aS: 0, aR: 0.9, chorus: 2, chorusMix: 0.6, lfoPitch: 0,
+  }, { volume: 0.55, delaySend: 0.4, reverbSend: 0.4 }),
+  synth('Copper Pluck', 'Plucks', BEDROCK, {
+    osc1Wave: 0, osc2Wave: 0, osc2Oct: 1, osc2Detune: 3, osc2Level: 0.35,
+    cutoff: 500, resonance: 0.55, filterEnv: 0.6, fD: 0.18, fS: 0, aD: 0.5, aS: 0, aR: 0.4, drive: 0.35, lfoPitch: 0,
+  }, { volume: 0.55, delaySend: 0.35, reverbSend: 0.25 }),
+
+  // ── Atmosphere ─────────────────────────────────────────────────────────
+  synth('Arc Drone', 'Atmosphere', COLOSSUS, {
+    osc1Wave: 0, osc2Wave: 0, osc2Oct: -1, osc2Detune: 18, osc2Level: 0.8, noiseLevel: 0.08,
+    cutoff: 520, resonance: 0.55, filterEnv: 0.1, keyTrack: 0.2,
+    aA: 3, aD: 4, aS: 1, aR: 6, fA: 3, fS: 0.8,
+    lfoRate: 0.07, lfoShape: 0, lfoDelay: 0, lfoCutoff: 0.4, lfoPitch: 0,
+    unison: 2, spread: 0.7, vintage: 0.8,
+  }, { volume: 0.5, delaySend: 0.1, reverbSend: 0.6 }),
+  synth('Rust Wind', 'Atmosphere', CINEMA, {
+    osc1Level: 0, osc2Level: 0, noiseLevel: 1,
+    filterType: 2, filterMode: 0.5, cutoff: 900, resonance: 0.8, filterEnv: 0, keyTrack: 1,
+    aA: 2.5, aS: 1, aR: 4, lfoRate: 0.11, lfoShape: 4, lfoCutoff: 0.45, lfoDelay: 0, lfoPitch: 0,
+    vintage: 0.6,
+  }, { volume: 0.45, reverbSend: 0.6 }),
+  synth('Signal Beacon', 'Atmosphere', HORIZON, {
+    osc1Wave: 3, osc2Wave: 3, osc2Oct: 2, osc2Semi: 3, osc2Level: 0.3, xmod: 0.6,
+    cutoff: 6000, filterEnv: 0, aA: 0.003, aD: 4, aS: 0, aR: 4, lfoRate: 7, lfoAmp: 0.3, lfoDelay: 0, lfoPitch: 0,
+  }, { volume: 0.42, delaySend: 0.55, reverbSend: 0.6 }),
+  synth('Low Orbit', 'Atmosphere', REVERIE, {
+    osc1Wave: 1, osc1PW: 0.5, osc2Level: 0, subLevel: 0.5,
+    cutoff: 350, resonance: 0.7, filterEnv: 0.3, fA: 4, fD: 5, fS: 0.2,
+    aA: 2, aS: 1, aR: 5, lfoRate: 0.15, lfoPW: 0.8, lfoCutoff: 0.2, lfoDelay: 0, lfoPitch: 0,
+    chorus: 1, chorusMix: 0.6,
+  }, { volume: 0.5, reverbSend: 0.6 }),
+
+  // ── Drums ──────────────────────────────────────────────────────────────
+  drums('Rhythm 78', {}, { volume: 0.7, reverbSend: 0.12 }),
+  drums('Deep Machine', {
+    kickTune: 42, kickDecay: 1.1, kickPunch: 0.35, snareTune: 160, snareSnappy: 0.7, snareDecay: 0.3,
+    hatTone: 0.6, hatDecay: 0.05, hatLevel: 0.35, drumDrive: 0.2, drumTone: 0.75, drumRoom: 0.15,
+  }, { volume: 0.7, reverbSend: 0.1 }),
+  drums('Dusty Tape Kit', {
+    kickTune: 52, kickDecay: 0.4, kickPunch: 0.7, snareTune: 210, snareSnappy: 0.45, snareDecay: 0.18,
+    hatTone: 0.35, drumDrive: 0.55, drumTone: 0.3, drumRoom: 0.35,
+  }, { volume: 0.72, reverbSend: 0.08 }),
+];
+
+export const PRESET_CATEGORIES = [...new Set(PRESETS.map((p) => p.category))];
+
+export function findPreset(name: string): Preset {
+  const p = PRESETS.find((x) => x.name === name);
+  if (!p) throw new Error(`No preset called ${name}`);
+  return p;
+}

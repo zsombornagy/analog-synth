@@ -1,0 +1,270 @@
+import { EMPTY, NOTE_OFF, type Cell, type Song } from '../song/types';
+
+/** What the sequencer asks of the engine. */
+export interface SeqSink {
+  noteOn(inst: number, ch: number, note: number, vel: number): void;
+  noteOff(inst: number, ch: number): void;
+  glideTo(inst: number, ch: number, note: number, seconds: number, vel: number): void;
+  setBend(inst: number, ch: number, semis: number): void;
+  setVelocity(inst: number, ch: number, vel: number): void;
+  setMod(inst: number, kind: 'cutoff' | 'reso' | 'mod' | 'pan', value: number): void;
+}
+
+export const DEFAULT_VELOCITY = 100;
+
+interface Chan {
+  inst: number;
+  note: number;
+  active: boolean;
+  vel: number;
+  bend: number;
+  arp: [number, number] | null;
+  slide: number;
+  cutAt: number;
+  pending: { note: number; inst: number; vel: number; at: number } | null;
+  retrig: number;
+}
+
+const newChan = (): Chan => ({
+  inst: -1,
+  note: -1,
+  active: false,
+  vel: DEFAULT_VELOCITY / 127,
+  bend: 0,
+  arp: null,
+  slide: 0,
+  cutAt: -1,
+  pending: null,
+  retrig: 0,
+});
+
+export type PlayMode = 'song' | 'pattern';
+
+export interface Position {
+  order: number;
+  pattern: number;
+  row: number;
+}
+
+export class Sequencer {
+  playing = false;
+  mode: PlayMode = 'song';
+  order = 0;
+  pattern = 0;
+  row = 0;
+  tick = 0;
+  bpm = 120;
+  /** Samples until the next tick. */
+  counter = 0;
+  private chans: Chan[] = [];
+  onRow: ((p: Position) => void) | null = null;
+  onTempo: ((bpm: number) => void) | null = null;
+
+  constructor(
+    private sr: number,
+    public song: Song,
+    private sink: SeqSink,
+  ) {
+    this.bpm = song.bpm;
+  }
+
+  get samplesPerTick() {
+    const s = this.song;
+    return (this.sr * 60) / (this.bpm * s.lpb * s.tpr);
+  }
+
+  setSong(song: Song) {
+    const tempoChanged = song.bpm !== this.song.bpm;
+    this.song = song;
+    if (tempoChanged) this.bpm = song.bpm;
+    this.clampPosition();
+  }
+
+  private clampPosition() {
+    const s = this.song;
+    if (this.mode === 'song') {
+      if (s.order.length === 0) {
+        this.order = 0;
+        this.pattern = 0;
+      } else {
+        this.order = Math.min(this.order, s.order.length - 1);
+        this.pattern = s.order[this.order];
+      }
+    }
+    this.pattern = Math.min(Math.max(0, this.pattern), s.patterns.length - 1);
+    const rows = s.patterns[this.pattern]?.rows ?? 64;
+    if (this.row >= rows) this.row = 0;
+  }
+
+  start(mode: PlayMode, order: number, pattern: number, row = 0) {
+    this.mode = mode;
+    this.order = order;
+    this.pattern = mode === 'song' ? (this.song.order[order] ?? pattern) : pattern;
+    this.row = row;
+    this.tick = 0;
+    this.counter = 0;
+    this.bpm = this.song.bpm;
+    this.chans = [];
+    this.clampPosition();
+    this.playing = true;
+  }
+
+  stop() {
+    this.playing = false;
+    for (let t = 0; t < this.chans.length; t++) {
+      const c = this.chans[t];
+      if (c.active) this.sink.noteOff(c.inst, t);
+    }
+    this.chans = [];
+  }
+
+  private chan(t: number): Chan {
+    while (this.chans.length <= t) this.chans.push(newChan());
+    return this.chans[t];
+  }
+
+  /** Processes one tick: the row on tick 0, effects on the others. */
+  doTick() {
+    if (!this.playing) return;
+    if (this.tick === 0) this.processRow();
+    else this.processTick();
+    this.tick++;
+    if (this.tick >= this.song.tpr) {
+      this.tick = 0;
+      this.nextRow();
+    }
+  }
+
+  private nextRow() {
+    const s = this.song;
+    this.row++;
+    const rows = s.patterns[this.pattern]?.rows ?? 64;
+    if (this.row >= rows) {
+      this.row = 0;
+      if (this.mode === 'song' && s.order.length > 0) {
+        this.order = (this.order + 1) % s.order.length;
+        this.pattern = s.order[this.order];
+      }
+    }
+    this.clampPosition();
+  }
+
+  private audible(t: number): boolean {
+    const tracks = this.song.tracks;
+    const tr = tracks[t];
+    if (!tr) return false;
+    if (tr.mute) return false;
+    const anySolo = tracks.some((x) => x.solo);
+    return !anySolo || tr.solo;
+  }
+
+  private trigger(t: number, c: Chan, note: number, inst: number, vel: number, glideTicks = 0) {
+    if (inst < 0 || inst >= this.song.instruments.length) return;
+    if (c.active && c.inst !== inst) this.sink.noteOff(c.inst, t);
+    if (glideTicks > 0 && c.active && c.inst === inst) {
+      this.sink.glideTo(inst, t, note, (glideTicks * this.samplesPerTick) / this.sr, vel);
+    } else {
+      this.sink.noteOn(inst, t, note, vel);
+    }
+    c.inst = inst;
+    c.note = note;
+    c.vel = vel;
+    c.active = true;
+    c.bend = 0;
+    c.slide = 0;
+  }
+
+  private release(t: number, c: Chan) {
+    if (c.active) this.sink.noteOff(c.inst, t);
+    c.active = false;
+  }
+
+  private processRow() {
+    const s = this.song;
+    const pat = s.patterns[this.pattern];
+    if (!pat) return;
+    const cells = pat.cells[this.row];
+    if (this.onRow) this.onRow({ order: this.order, pattern: this.pattern, row: this.row });
+    if (!cells) return;
+    for (let t = 0; t < s.tracks.length; t++) {
+      const cell: Cell | undefined = cells[t];
+      const c = this.chan(t);
+      // An arpeggio lasts one row; put the pitch back.
+      if (c.arp) {
+        c.arp = null;
+        if (c.active) this.sink.setBend(c.inst, t, c.bend);
+      }
+      c.cutAt = -1;
+      c.retrig = 0;
+      c.pending = null;
+      if (!this.audible(t)) {
+        this.release(t, c);
+        continue;
+      }
+      if (!cell) continue;
+      const inst = cell.inst !== EMPTY ? cell.inst : c.inst;
+      const vel = cell.vol !== EMPTY ? cell.vol / 127 : DEFAULT_VELOCITY / 127;
+      const fx = cell.fx;
+      const pv = cell.param;
+
+      // Instrument-wide effects first, so a note on the same row hears them.
+      if (inst >= 0) {
+        if (fx === 'C') this.sink.setMod(inst, 'cutoff', ((pv - 128) / 128) * 4);
+        else if (fx === 'Q') this.sink.setMod(inst, 'reso', pv / 255);
+        else if (fx === 'M') this.sink.setMod(inst, 'mod', pv / 255);
+        else if (fx === 'P') this.sink.setMod(inst, 'pan', pv / 127.5 - 1);
+      }
+      if (fx === 'F' && pv >= 0x20) {
+        this.bpm = pv;
+        if (this.onTempo) this.onTempo(pv);
+      }
+
+      if (cell.note === NOTE_OFF) {
+        this.release(t, c);
+      } else if (cell.note >= 0) {
+        if (fx === 'D' && pv > 0 && pv < s.tpr) {
+          c.pending = { note: cell.note, inst, vel, at: pv };
+        } else {
+          this.trigger(t, c, cell.note, inst, vel, fx === 'G' ? Math.max(1, pv) : 0);
+        }
+      } else if (cell.vol !== EMPTY && c.active) {
+        c.vel = vel;
+        this.sink.setVelocity(c.inst, t, vel);
+      }
+
+      if (fx === '0' && pv > 0 && c.active) c.arp = [pv >> 4, pv & 15];
+      else if (fx === '1') c.slide = pv / 16;
+      else if (fx === '2') c.slide = -pv / 16;
+      else if (fx === 'K') {
+        if (pv === 0) this.release(t, c);
+        else c.cutAt = pv;
+      } else if (fx === 'R' && pv > 0) c.retrig = pv;
+    }
+  }
+
+  private processTick() {
+    const tick = this.tick;
+    for (let t = 0; t < this.chans.length; t++) {
+      const c = this.chans[t];
+      if (c.pending && c.pending.at === tick) {
+        const p = c.pending;
+        c.pending = null;
+        this.trigger(t, c, p.note, p.inst, p.vel);
+      }
+      if (!c.active) continue;
+      if (c.slide !== 0) {
+        c.bend += c.slide;
+        this.sink.setBend(c.inst, t, c.bend);
+      }
+      if (c.arp) {
+        const step = tick % 3;
+        const off = step === 0 ? 0 : step === 1 ? c.arp[0] : c.arp[1];
+        this.sink.setBend(c.inst, t, c.bend + off);
+      }
+      if (c.retrig > 0 && tick % c.retrig === 0) {
+        this.sink.noteOn(c.inst, t, c.note, c.vel);
+      }
+      if (c.cutAt === tick) this.release(t, c);
+    }
+  }
+}

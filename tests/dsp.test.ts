@@ -1,0 +1,100 @@
+import { describe, expect, it } from 'vitest';
+import { Envelope } from '../src/engine/dsp/envelope';
+import { LADDER, OTA, SVF, TWIN, VoiceFilter } from '../src/engine/dsp/filter';
+import { Osc, PULSE, SAW, SINE, TRI } from '../src/engine/dsp/osc';
+import { tanh, warm } from '../src/engine/dsp/util';
+import { SR, allFinite, pitchOf, rms } from './helpers';
+
+describe('oscillators', () => {
+  it.each([SAW, PULSE, TRI, SINE])('wave %i stays in range and plays the right pitch', (wave) => {
+    const o = new Osc();
+    const f = 220;
+    const x = new Float32Array(SR / 2);
+    for (let i = 0; i < x.length; i++) x[i] = o.process(wave, f / SR, 0.5);
+    expect(Math.max(...x)).toBeLessThan(1.3);
+    expect(Math.min(...x)).toBeGreaterThan(-1.3);
+    expect(pitchOf(x)).toBeCloseTo(f, -0.5);
+  });
+
+  it('has no DC offset on a narrow pulse', () => {
+    const o = new Osc();
+    let s = 0;
+    const n = SR;
+    for (let i = 0; i < n; i++) s += o.process(PULSE, 100 / SR, 0.1);
+    expect(Math.abs(s / n)).toBeLessThan(0.01);
+  });
+});
+
+describe('filters', () => {
+  const noise = () => {
+    let seed = 1;
+    return () => {
+      seed = (seed * 16807) % 2147483647;
+      return seed / 1073741823.5 - 1;
+    };
+  };
+
+  it.each([LADDER, OTA, SVF, TWIN])('type %i stays stable at full resonance across the whole range', (type) => {
+    const f = new VoiceFilter();
+    f.type = type;
+    const rnd = noise();
+    const out = new Float32Array(SR);
+    for (let i = 0; i < SR; i++) {
+      if (i % 16 === 0) f.set(20 * Math.pow(1000, i / SR), 1, 1, 0, SR);
+      out[i] = f.process(rnd());
+    }
+    expect(allFinite(out)).toBe(true);
+    expect(Math.max(...out.map(Math.abs))).toBeLessThan(4);
+  });
+
+  it.each([LADDER, OTA, SVF])('type %i low-passes: a closed filter removes high frequencies', (type) => {
+    const f = new VoiceFilter();
+    f.type = type;
+    f.set(200, 0, 0, 0, SR);
+    const x = new Float32Array(SR / 4);
+    for (let i = 0; i < x.length; i++) x[i] = f.process(Math.sin((2 * Math.PI * 5000 * i) / SR) * 0.5);
+    expect(rms(x, 2000)).toBeLessThan(0.02);
+  });
+
+  it('self-oscillates near full resonance (ladder)', () => {
+    const f = new VoiceFilter();
+    f.type = LADDER;
+    f.set(440, 1, 0, 0, SR);
+    const x = new Float32Array(SR);
+    x[0] = f.process(0.5);
+    for (let i = 1; i < SR; i++) x[i] = f.process(0);
+    expect(rms(x, SR / 2)).toBeGreaterThan(0.01);
+  });
+});
+
+describe('envelope', () => {
+  it('reaches full scale in about the attack time, sustains, then releases to idle', () => {
+    const e = new Envelope();
+    e.set(0.1, 0.2, 0.5, 0.3, SR);
+    e.gateOn();
+    let t = 0;
+    while (e.value < 1 && t < SR) {
+      e.process();
+      t++;
+    }
+    expect(t / SR).toBeGreaterThan(0.08);
+    expect(t / SR).toBeLessThan(0.12);
+    for (let i = 0; i < SR; i++) e.process();
+    expect(e.value).toBeCloseTo(0.5, 2);
+    e.gateOff();
+    for (let i = 0; i < SR; i++) e.process();
+    expect(e.active).toBe(false);
+  });
+});
+
+describe('saturation', () => {
+  it('tanh approximation is close to Math.tanh', () => {
+    for (let x = -6; x <= 6; x += 0.01) expect(Math.abs(tanh(x) - Math.tanh(x))).toBeLessThan(2e-3);
+  });
+
+  it('warm() keeps unity gain for quiet signals and stays bounded', () => {
+    expect(warm(0.01, 0.5) / 0.01).toBeCloseTo(1, 1);
+    expect(warm(0, 0.8)).toBeCloseTo(0, 6);
+    expect(Math.abs(warm(3, 1))).toBeLessThan(3);
+  });
+});

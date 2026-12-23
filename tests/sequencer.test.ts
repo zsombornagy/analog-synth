@@ -1,0 +1,124 @@
+import { describe, expect, it } from 'vitest';
+import { Engine } from '../src/engine/engine';
+import { Sequencer, type SeqSink } from '../src/engine/sequencer';
+import { demoSong } from '../src/song/demo';
+import { newSong } from '../src/song/song';
+import { NOTE_OFF, type Song } from '../src/song/types';
+import { SR, allFinite, onset, peak, renderEngine, songWith } from './helpers';
+
+type Ev = [string, number, ...number[]];
+
+/** Runs the sequencer tick by tick, recording what it asks for, with the tick it happened on. */
+function record(song: Song, ticks: number): Ev[] {
+  const events: Ev[] = [];
+  let tick = 0;
+  const sink: SeqSink = {
+    noteOn: (i, ch, note, vel) => events.push(['on', tick, i, ch, note, Math.round(vel * 127)]),
+    noteOff: (i, ch) => events.push(['off', tick, i, ch]),
+    glideTo: (i, ch, note) => events.push(['glide', tick, i, ch, note]),
+    setBend: (i, ch, semis) => events.push(['bend', tick, i, ch, semis]),
+    setVelocity: (i, ch, v) => events.push(['vel', tick, i, ch, Math.round(v * 127)]),
+    setMod: (i, kind, v) => events.push([`mod:${kind}`, tick, i, v]),
+  };
+  const seq = new Sequencer(SR, song, sink);
+  seq.start('pattern', 0, 0);
+  for (tick = 0; tick < ticks; tick++) seq.doTick();
+  return events;
+}
+
+const base = () =>
+  songWith(newSong(), (s) => {
+    s.tpr = 6;
+  });
+
+describe('sequencer', () => {
+  it('plays notes on their rows, with velocity from the volume column', () => {
+    const s = songWith(base(), (s) => {
+      Object.assign(s.patterns[0].cells[0][0], { note: 60, inst: 0, vol: 0x40 });
+      Object.assign(s.patterns[0].cells[4][0], { note: NOTE_OFF });
+    });
+    const ev = record(s, 6 * 8);
+    expect(ev).toContainEqual(['on', 0, 0, 0, 60, 0x40]);
+    expect(ev).toContainEqual(['off', 24, 0, 0]);
+  });
+
+  it('delays, cuts, retriggers and arpeggiates', () => {
+    const s = songWith(base(), (s) => {
+      Object.assign(s.patterns[0].cells[0][0], { note: 60, inst: 0, fx: 'D', param: 3 });
+      Object.assign(s.patterns[0].cells[1][1], { note: 62, inst: 0, fx: 'K', param: 2 });
+      Object.assign(s.patterns[0].cells[2][2], { note: 64, inst: 0, fx: 'R', param: 2 });
+      Object.assign(s.patterns[0].cells[3][3], { note: 48, inst: 0, fx: '0', param: 0x37 });
+    });
+    const ev = record(s, 6 * 5);
+    expect(ev.find((e) => e[0] === 'on' && e[3] === 0)?.[1]).toBe(3);
+    expect(ev).toContainEqual(['off', 8, 0, 1]);
+    expect(ev.filter((e) => e[0] === 'on' && e[3] === 2).map((e) => e[1])).toEqual([12, 14, 16]);
+    expect(ev.filter((e) => e[0] === 'bend' && e[3] === 3).map((e) => e[4])).toEqual([3, 7, 0, 3, 7, 0]);
+  });
+
+  it('glides with G and sets instrument mods with C, Q, M and P', () => {
+    const s = songWith(base(), (s) => {
+      Object.assign(s.patterns[0].cells[0][0], { note: 60, inst: 1 });
+      Object.assign(s.patterns[0].cells[1][0], { note: 65, fx: 'G', param: 4 });
+      Object.assign(s.patterns[0].cells[2][0], { fx: 'C', param: 0x40 });
+      Object.assign(s.patterns[0].cells[3][0], { fx: 'P', param: 0xff });
+    });
+    const ev = record(s, 6 * 4);
+    expect(ev).toContainEqual(['glide', 6, 1, 0, 65]);
+    expect(ev).toContainEqual(['mod:cutoff', 12, 1, -2]);
+    expect(ev).toContainEqual(['mod:pan', 18, 1, 1]);
+  });
+
+  it('silences muted tracks and plays only soloed ones', () => {
+    const s = songWith(base(), (s) => {
+      Object.assign(s.patterns[0].cells[0][0], { note: 60, inst: 0 });
+      Object.assign(s.patterns[0].cells[0][1], { note: 62, inst: 0 });
+      s.tracks[1].solo = true;
+    });
+    const ev = record(s, 6);
+    expect(ev.filter((e) => e[0] === 'on').map((e) => e[3])).toEqual([1]);
+  });
+
+  it('follows the order list and loops the song', () => {
+    const s = songWith(base(), (s) => {
+      s.patterns.push(structuredClone(s.patterns[0]));
+      s.patterns[0].rows = 2;
+      s.patterns[1].rows = 2;
+      Object.assign(s.patterns[1].cells[0][0], { note: 70, inst: 0 });
+      s.order = [0, 1];
+    });
+    const positions: number[] = [];
+    const seq = new Sequencer(SR, s, { noteOn() {}, noteOff() {}, glideTo() {}, setBend() {}, setVelocity() {}, setMod() {} });
+    seq.onRow = (p) => positions.push(p.pattern * 10 + p.row);
+    seq.start('song', 0, 0);
+    for (let i = 0; i < 6 * 6; i++) seq.doTick();
+    expect(positions).toEqual([0, 1, 10, 11, 0, 1]);
+  });
+});
+
+describe('engine timing', () => {
+  it('starts a note on the exact sample of its row', () => {
+    const s = songWith(newSong(), (s) => {
+      s.bpm = 120;
+      s.fx.reverbDecay = 0.3;
+      s.instruments.forEach((i) => ((i.delaySend = 0), (i.reverbSend = 0)));
+      s.instruments[0].patch = { ...s.instruments[0].patch, aA: 0.001 };
+      Object.assign(s.patterns[0].cells[8][0], { note: 60, inst: 3, vol: 0x7f }); // kick on row 8
+    });
+    const e = new Engine(SR, s);
+    e.play('pattern', 0, 0);
+    const [L] = renderEngine(e, 1.5);
+    // 120 BPM, 4 rows per beat: a row lasts 0.125 s, so row 8 starts at 1.0 s.
+    const at = onset(L, 1e-3);
+    expect(Math.abs(at - SR)).toBeLessThan(48);
+  });
+
+  it('renders the demo song cleanly', () => {
+    const e = new Engine(SR, demoSong());
+    e.play('song', 0, 0);
+    const [L, R] = renderEngine(e, 12);
+    expect(allFinite(L) && allFinite(R)).toBe(true);
+    expect(peak(L)).toBeLessThanOrEqual(1);
+    expect(peak(R)).toBeLessThanOrEqual(1);
+  });
+});

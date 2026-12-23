@@ -1,0 +1,206 @@
+import { tanh } from './util';
+
+// Four filter characters, all zero-delay-feedback (topology-preserving) designs, so they
+// stay stable and in tune right up to the top of the range and under fast modulation.
+//
+//  0  Ladder 24: transistor ladder, saturating at every stage; resonance eats the bass.
+//  1  OTA 24:    cleaner four-pole cascade, saturating only at its input; rounder resonance.
+//  2  SVF 12:    two-pole state-variable, sweeps low-pass → band-pass → high-pass.
+//  3  Twin 12:   two-pole low-pass, paired with a resonant two-pole high-pass after it.
+
+export const LADDER = 0;
+export const OTA = 1;
+export const SVF = 2;
+export const TWIN = 3;
+
+export class VoiceFilter {
+  type = LADDER;
+  // Ladder / OTA stage states
+  private s1 = 0;
+  private s2 = 0;
+  private s3 = 0;
+  private s4 = 0;
+  // SVF states
+  private ic1 = 0;
+  private ic2 = 0;
+  // Coefficients
+  private G = 0;
+  private k = 0;
+  private a1 = 0;
+  private a2 = 0;
+  private a3 = 0;
+  private drive = 1;
+  private makeup = 1;
+  private comp = 0;
+  private mode = 0;
+
+  reset() {
+    this.s1 = this.s2 = this.s3 = this.s4 = 0;
+    this.ic1 = this.ic2 = 0;
+  }
+
+  /** cutoff in Hz, resonance 0..1, drive 0..1, mode 0..1 (SVF only). */
+  set(cutoff: number, resonance: number, drive: number, mode: number, sampleRate: number) {
+    const fc = Math.min(cutoff, sampleRate * 0.45);
+    const g = Math.tan((Math.PI * fc) / sampleRate);
+    this.drive = 1 + drive * 3;
+    // Partial makeup: driving harder gets denser and a bit louder, as on the real thing.
+    this.makeup = 1 / Math.pow(this.drive, 0.65);
+    this.mode = mode;
+    if (this.type === LADDER || this.type === OTA) {
+      this.G = g / (1 + g);
+      // A little past 4 so it sings when fully up; the saturation keeps it bounded.
+      this.k = resonance * (this.type === LADDER ? 4.15 : 4.0);
+      // Gain makeup for the passband loss resonance causes (only partly: the loss is part of the sound).
+      this.comp = this.type === LADDER ? 0.45 : 0.75;
+    } else {
+      const res = Math.min(resonance, 1);
+      this.k = 2 - 1.96 * res;
+      this.a1 = 1 / (1 + g * (g + this.k));
+      this.a2 = g * this.a1;
+      this.a3 = g * this.a2;
+    }
+  }
+
+  process(x: number): number {
+    if (this.type === LADDER || this.type === OTA) return this.cascade(x);
+    return this.svf(x);
+  }
+
+  private cascade(x: number): number {
+    const G = this.G;
+    const b = 1 - G;
+    const k = this.k;
+    // Instantaneous response: y4 = G^4 * u + S, solve the feedback loop for u.
+    const S = G * G * G * b * this.s1 + G * G * b * this.s2 + G * b * this.s3 + b * this.s4;
+    const G4 = G * G * G * G;
+    const xin = x * this.drive * (1 + k * this.comp * 0.25);
+    let u = (xin - k * S) / (1 + k * G4);
+    u = tanh(u);
+    let v: number;
+    let y: number;
+    if (this.type === LADDER) {
+      v = G * (u - this.s1);
+      y = v + this.s1;
+      this.s1 = y + v;
+      const y1 = tanh(y);
+      v = G * (y1 - this.s2);
+      y = v + this.s2;
+      this.s2 = y + v;
+      const y2 = tanh(y);
+      v = G * (y2 - this.s3);
+      y = v + this.s3;
+      this.s3 = y + v;
+      v = G * (y - this.s4);
+      y = v + this.s4;
+      this.s4 = y + v;
+    } else {
+      v = G * (u - this.s1);
+      y = v + this.s1;
+      this.s1 = y + v;
+      v = G * (y - this.s2);
+      y = v + this.s2;
+      this.s2 = y + v;
+      v = G * (y - this.s3);
+      y = v + this.s3;
+      this.s3 = y + v;
+      v = G * (y - this.s4);
+      y = v + this.s4;
+      this.s4 = y + v;
+    }
+    return y * this.makeup;
+  }
+
+  private svf(x: number): number {
+    const v0 = tanh(x * this.drive * 0.7) / 0.7;
+    const v3 = v0 - this.ic2;
+    const v1 = this.a1 * this.ic1 + this.a2 * v3;
+    const v2 = this.ic2 + this.a2 * this.ic1 + this.a3 * v3;
+    // Saturating the band-pass state tames the peak the way real circuits do.
+    this.ic1 = 2 * tanh((2 * v1 - this.ic1) * 0.5);
+    this.ic2 = 2 * v2 - this.ic2;
+    let out: number;
+    if (this.type === TWIN || this.mode <= 0.001) {
+      out = v2;
+    } else {
+      const hp = v0 - this.k * v1 - v2;
+      const m = this.mode * 2;
+      out = m < 1 ? v2 * (1 - m) + v1 * m * 1.4 : v1 * (2 - m) * 1.4 + hp * (m - 1);
+    }
+    return out * this.makeup;
+  }
+}
+
+/** Two-pole state-variable high-pass, for the Twin 12's second filter and the drum kit. */
+export class SvfHP {
+  private ic1 = 0;
+  private ic2 = 0;
+  private a1 = 0;
+  private a2 = 0;
+  private a3 = 0;
+  private k = 2;
+  set(cutoff: number, resonance: number, sampleRate: number) {
+    const g = Math.tan((Math.PI * Math.min(cutoff, sampleRate * 0.45)) / sampleRate);
+    this.k = 2 - 1.9 * Math.min(resonance, 1);
+    this.a1 = 1 / (1 + g * (g + this.k));
+    this.a2 = g * this.a1;
+    this.a3 = g * this.a2;
+  }
+  process(x: number): number {
+    const v3 = x - this.ic2;
+    const v1 = this.a1 * this.ic1 + this.a2 * v3;
+    const v2 = this.ic2 + this.a2 * this.ic1 + this.a3 * v3;
+    this.ic1 = 2 * v1 - this.ic1;
+    this.ic2 = 2 * v2 - this.ic2;
+    return x - this.k * v1 - v2;
+  }
+}
+
+/** General two-pole SVF giving low, band and high outputs, used by drums and effects. */
+export class Svf {
+  private ic1 = 0;
+  private ic2 = 0;
+  private a1 = 0;
+  private a2 = 0;
+  private a3 = 0;
+  k = 2;
+  lp = 0;
+  bp = 0;
+  hp = 0;
+  set(cutoff: number, q: number, sampleRate: number) {
+    const g = Math.tan((Math.PI * Math.min(cutoff, sampleRate * 0.45)) / sampleRate);
+    this.k = 1 / Math.max(q, 0.05);
+    this.a1 = 1 / (1 + g * (g + this.k));
+    this.a2 = g * this.a1;
+    this.a3 = g * this.a2;
+  }
+  process(x: number): void {
+    const v3 = x - this.ic2;
+    const v1 = this.a1 * this.ic1 + this.a2 * v3;
+    const v2 = this.ic2 + this.a2 * this.ic1 + this.a3 * v3;
+    this.ic1 = 2 * v1 - this.ic1;
+    this.ic2 = 2 * v2 - this.ic2;
+    this.lp = v2;
+    this.bp = v1;
+    this.hp = x - this.k * v1 - v2;
+  }
+}
+
+/** One-pole low-pass (TPT form). */
+export class OnePole {
+  private s = 0;
+  private G = 0;
+  set(cutoff: number, sampleRate: number) {
+    const g = Math.tan((Math.PI * Math.min(cutoff, sampleRate * 0.45)) / sampleRate);
+    this.G = g / (1 + g);
+  }
+  lp(x: number): number {
+    const v = this.G * (x - this.s);
+    const y = v + this.s;
+    this.s = y + v;
+    return y;
+  }
+  hp(x: number): number {
+    return x - this.lp(x);
+  }
+}

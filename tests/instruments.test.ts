@@ -1,0 +1,110 @@
+import { describe, expect, it } from 'vitest';
+import { DrumMachine } from '../src/engine/drums';
+import { PolySynth } from '../src/engine/synth';
+import { MODELS, defaultPatch, normalisePatch } from '../src/song/params';
+import { PRESETS } from '../src/song/presets';
+import { SR, allFinite, peak, pitchOf, renderInstrument, rms } from './helpers';
+
+const plain = (model: number) =>
+  normalisePatch('synth', {
+    model,
+    osc2Level: 0,
+    vintage: 0,
+    lfoPitch: 0,
+    cutoff: 8000,
+    filterEnv: 0,
+    resonance: 0,
+    chorus: 0,
+  });
+
+describe('synth', () => {
+  it.each(MODELS.map((m, i) => [m.name, i] as const))('%s plays in tune', (_name, model) => {
+    const s = new PolySynth(SR, plain(model));
+    s.noteOn(0, 57, 1); // A3 = 220 Hz
+    const x = renderInstrument(s, 0.6);
+    expect(pitchOf(x.subarray(SR * 0.2))).toBeCloseTo(220, -0.5);
+  });
+
+  it('releases to silence and frees its voices', () => {
+    const s = new PolySynth(SR, defaultPatch('synth'));
+    s.noteOn(0, 60, 1);
+    s.noteOn(1, 64, 1);
+    renderInstrument(s, 0.3);
+    expect(s.activeVoices).toBe(2);
+    s.noteOff(0);
+    s.noteOff(1);
+    renderInstrument(s, 3);
+    expect(s.activeVoices).toBe(0);
+  });
+
+  it('a new note on the same channel releases the previous one', () => {
+    const s = new PolySynth(SR, normalisePatch('synth', { aR: 0.01 }));
+    s.noteOn(0, 60, 1);
+    renderInstrument(s, 0.1);
+    s.noteOn(0, 67, 1);
+    renderInstrument(s, 0.5);
+    expect(s.activeVoices).toBe(1);
+  });
+
+  it('stacks voices in unison mode and glides in mono mode', () => {
+    const uni = new PolySynth(SR, normalisePatch('synth', { voiceMode: 1, unison: 3 }));
+    uni.noteOn(0, 48, 1);
+    renderInstrument(uni, 0.05);
+    expect(uni.activeVoices).toBe(6);
+
+    const mono = new PolySynth(SR, { ...plain(5), voiceMode: 2, glide: 0.3 });
+    mono.noteOn(0, 45, 1); // 110 Hz
+    renderInstrument(mono, 0.3);
+    mono.noteOn(1, 57, 1); // legato to 220 Hz: still one voice, and it slides
+    const early = renderInstrument(mono, 0.05);
+    const late = renderInstrument(mono, 1.5).subarray(SR);
+    expect(mono.activeVoices).toBe(1);
+    expect(pitchOf(early, 60, 400)).toBeLessThan(200);
+    expect(pitchOf(late, 60, 400)).toBeCloseTo(220, -0.5);
+  });
+
+  it('never runs out of voices: the oldest is stolen', () => {
+    const s = new PolySynth(SR, defaultPatch('synth'));
+    for (let i = 0; i < 40; i++) s.noteOn(i, 40 + i, 1);
+    const x = renderInstrument(s, 0.2);
+    expect(s.activeVoices).toBeLessThanOrEqual(16);
+    expect(allFinite(x)).toBe(true);
+  });
+
+  it.each(PRESETS.filter((p) => p.kind === 'synth').map((p) => [p.name, p] as const))(
+    'preset %s makes a clean sound',
+    (_name, preset) => {
+      const s = new PolySynth(SR, preset.patch);
+      s.noteOn(0, 48, 0.8);
+      s.noteOn(1, 55, 0.8);
+      s.noteOn(2, 60, 0.8);
+      const x = renderInstrument(s, 2.5, (t) => {
+        if (t >= 1.5) [0, 1, 2].forEach((c) => s.noteOff(c));
+      });
+      expect(allFinite(x)).toBe(true);
+      expect(rms(x)).toBeGreaterThan(0.003);
+      expect(peak(x)).toBeLessThan(2.5);
+    },
+  );
+});
+
+describe('drums', () => {
+  it.each(Array.from({ length: 12 }, (_, i) => i))('drum %i sounds and dies away', (k) => {
+    const d = new DrumMachine(SR, defaultPatch('drums'));
+    d.noteOn(0, 60 + k, 1);
+    const x = renderInstrument(d, 0.3);
+    expect(allFinite(x)).toBe(true);
+    expect(rms(x)).toBeGreaterThan(0.002);
+    renderInstrument(d, 5);
+    expect(d.activeVoices).toBe(0);
+  });
+
+  it('a closed hat chokes a ringing open hat', () => {
+    const d = new DrumMachine(SR, normalisePatch('drums', { openDecay: 2, drumRoom: 0 }));
+    d.noteOn(0, 66, 1);
+    renderInstrument(d, 0.05);
+    d.noteOn(0, 64, 1);
+    renderInstrument(d, 0.3);
+    expect(d.activeVoices).toBe(0);
+  });
+});

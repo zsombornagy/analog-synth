@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest';
+import { demoSong } from '../src/song/demo';
+import { noteName, parseNote } from '../src/song/notes';
+import { SYNTH_PARAMS, fromNorm, normalisePatch, toNorm } from '../src/song/params';
+import { newSong, validateSong } from '../src/song/song';
+import { EMPTY, NOTE_OFF } from '../src/song/types';
+
+describe('notes', () => {
+  it('names and parses notes the tracker way', () => {
+    expect(noteName(60)).toBe('C-4');
+    expect(noteName(61)).toBe('C#4');
+    expect(noteName(NOTE_OFF)).toBe('===');
+    expect(noteName(EMPTY)).toBe('···');
+    for (let n = 12; n < 120; n++) expect(parseNote(noteName(n))).toBe(n);
+    expect(parseNote('Bb3')).toBe(58);
+  });
+});
+
+describe('params', () => {
+  it('knob positions round-trip through every curve', () => {
+    for (const s of SYNTH_PARAMS) {
+      for (const t of [0, 0.25, 0.5, 1]) {
+        const v = fromNorm(s, t);
+        expect(v).toBeGreaterThanOrEqual(s.min - 1e-9);
+        expect(v).toBeLessThanOrEqual(s.max + 1e-9);
+        if (s.curve !== 'int') expect(toNorm(s, v)).toBeCloseTo(t, 6);
+      }
+    }
+  });
+
+  it('normalisePatch fills gaps and clamps junk', () => {
+    const p = normalisePatch('synth', { cutoff: 1e9, resonance: Number.NaN, model: 2.7 });
+    expect(p.cutoff).toBe(18000);
+    expect(p.resonance).toBe(0.2);
+    expect(p.model).toBe(3);
+    expect(Object.keys(p).length).toBe(SYNTH_PARAMS.length);
+  });
+});
+
+describe('songs', () => {
+  it('the demo and a new song survive a save and load unchanged', () => {
+    for (const s of [demoSong(), newSong()]) {
+      const back = validateSong(JSON.parse(JSON.stringify(s)));
+      expect(back).toEqual(s);
+    }
+  });
+
+  it('repairs a damaged song file instead of failing', () => {
+    const s = JSON.parse(JSON.stringify(demoSong()));
+    s.patterns[0].cells[0][0] = { note: 'loud', inst: 99, vol: 900, fx: 'Z', param: -4 };
+    s.patterns[1].rows = 9999;
+    s.order = [0, 42, -1];
+    s.bpm = 'fast';
+    const back = validateSong(s);
+    expect(back.patterns[0].cells[0][0]).toEqual({ note: EMPTY, inst: EMPTY, vol: 127, fx: '', param: 0 });
+    expect(back.patterns[1].rows).toBe(256);
+    expect(back.order).toEqual([0, back.patterns.length - 1, 0]);
+    expect(back.bpm).toBe(100);
+  });
+
+  it('rejects things that are not songs', () => {
+    expect(() => validateSong(null)).toThrow();
+    expect(() => validateSong({ hello: 1 })).toThrow();
+  });
+});
