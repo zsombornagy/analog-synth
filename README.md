@@ -2,217 +2,148 @@
 
 **A vintage analog polysynth and a tracker in your browser, for warm, drifting, cinematic sound.**
 
-Afterglow has six synth voices modelled on the character of classic analog polysynths, plus an analog drum machine. You write music with them in a tracker: patterns of notes in hex columns, an order list that arranges the song, and as many instruments as you like, each one its own synth with its own patch. Everything is synthesized live in an AudioWorklet. There are no samples.
+Six synth voices with the character of classic analog polysynths, an analog drum machine, and a tracker to write music with them. Everything you hear is calculated live, sample by sample. There are no recordings in it.
 
-**[▶ Try it live](https://zsombornagy.github.io/analog-synth/)**
+**[▶ Try it live](https://zsombornagy.github.io/analog-synth/)** · [Write a song](docs/writing-music.md) · [How the sound works](docs/sound.md) · [How the code works](docs/architecture.md) · [Add your own sounds and songs](docs/extending.md)
 
-![The tracker playing the demo song: pad, bass, arpeggio, brass lead, drums and bells across ten tracks](docs/tracker.jpg)
+![The tracker playing "First Light": the playhead stays centred while rows of notes scroll past, and the scope draws the sound](docs/images/playing.gif)
 
-## Features
+## Start here
 
-- **Six synth characters.** Each one starts from a different classic and has its own filter and its own amount of instability:
+1. Open it and click **Power on**. Browsers only allow sound after a click.
+2. Press **Space**. "First Light" plays.
+3. Press **F2** and turn some knobs while it plays. **F3** is the mixer, **F1** goes back to the tracker.
+4. Play along on the computer keyboard: `Z` to `M` is one octave, `Q` to `U` the next. A MIDI keyboard works too.
+5. Click **Demos** for three more songs, or **New** to write your own.
 
-  | Model | After the | Character | Filter |
-  |---|---|---|---|
-  | Cinema | Yamaha CS-80 | Organic, expressive, cinematic | Twin 12 dB low-pass + resonant high-pass |
-  | Heirloom | Sequential Prophet-5 | Warm, nostalgic, slightly unstable | 24 dB transistor ladder |
-  | Colossus | Oberheim OB-Xa | Massive, lush, atmospheric | 12 dB state-variable, LP → BP → HP |
-  | Reverie | Roland Juno-60 | Dreamy, melancholic, soft | 24 dB OTA cascade |
-  | Horizon | Roland Jupiter-8 | Rich, expansive, retro-futuristic | 24 dB OTA cascade |
-  | Bedrock | Moog Minimoog | Deep, earthy, powerful | 24 dB ladder, driven harder |
+Nothing you do can break anything: **⌘/Ctrl + Z** undoes everything, including knob turns and opening another song.
 
-- **A full analog voice.** Two band-limited oscillators (saw, pulse with PWM, triangle, sine) with hard sync and cross-modulation, a sub-oscillator and noise, a high-pass filter, two analog-curved ADSR envelopes, a delayed LFO for vibrato, wah, PWM and tremolo, poly, unison and mono modes with glide, velocity to brightness and loudness, and a Brilliance tilt.
-- **Vintage drift.** A Vintage knob makes every voice a little different on each note and lets it wander as it plays: pitch, cutoff and envelope timing. Turn it up and chords bloom and beat like an old instrument warming up; turn it down for a stable digital-control sound.
-- **Bucket-brigade chorus** on every instrument (I, II and I+II), a **tape echo** with wow, flutter and darkening repeats, a modulated **eight-line hall reverb**, and a master bus with glue compression, tape saturation and an **Age** control that plays the mix back off an old tape (wow, flutter, softer highs and a little hiss under the music).
-- **An analog drum machine** with twelve sounds (kick, snare, clap, closed and open hats, three toms, rim, shaker, cowbell, cymbal), all built from oscillators and noise. The octave you play them in nudges their tuning.
-- **38 factory presets**: pads, brass, keys, leads, basses, plucks, atmospheres and four drum kits. Save your own (they stay in your browser), or press **Surprise** for a random patch rolled within ranges that tend to sound good.
-- **A real tracker.** Notes, instrument numbers, volumes and effect commands in hex columns; the classic two-octave computer-keyboard piano; edit mode, step size, block selection, copy and paste, transposing, mute and solo per track, up to 16 tracks and 256 rows per pattern, and a playhead that follows.
-- **Twelve effect commands**, sample-accurate: arpeggio, slide up and down, glide, filter cutoff, resonance, vibrato depth, pan, note delay, note cut, retrigger and tempo.
-- **A demo song, "First Light"**: eight patterns of D-minor retro-futurism using seven instruments, so there is something to hear (and pick apart) the moment it opens.
-- **Keep and share your music.** It autosaves in the browser, saves and opens song files, renders the whole song to a **WAV file** in a background worker, and makes **share links** that hold the entire song in the address.
-- **Play it live** from the computer keyboard, the on-screen piano (lower on a key plays louder) or any **MIDI keyboard**.
-- **Undo and redo** for everything, including knob turns.
+## What it does
 
-## A tour
+### Six synths in one
 
-**The synth panel.** Pick a model, then shape the sound. Knobs drag up and down (hold Shift for fine control), respond to the scroll wheel and arrow keys, and reset on a double-click. The envelope curves redraw as you turn.
+Each voice starts from a different classic, with its own filter and its own amount of instability.
 
-![The Cinema voice panel with oscillators, filter, envelopes, LFO, voice and chorus sections in red](docs/synth.jpg)
+| Model | After the | Character | Filter |
+|---|---|---|---|
+| **Cinema** | Yamaha CS-80 | Organic, expressive, cinematic | Twin 12 dB low-pass and resonant high-pass |
+| **Heirloom** | Sequential Prophet-5 | Warm, nostalgic, slightly unstable | 24 dB transistor ladder |
+| **Colossus** | Oberheim OB-Xa | Massive, lush, atmospheric | 12 dB state-variable, low to band to high-pass |
+| **Reverie** | Roland Juno-60 | Dreamy, melancholic, soft | 24 dB OTA cascade |
+| **Horizon** | Roland Jupiter-8 | Rich, expansive, retro-futuristic | 24 dB OTA cascade |
+| **Bedrock** | Moog Minimoog | Deep, earthy, powerful | 24 dB ladder, driven harder |
 
-Each model recolours the panel. Here is the Horizon arpeggio patch:
+![The Cinema panel: model buttons, oscillators, filter, envelopes, LFO and voice controls between wooden cheeks](docs/images/synth.jpg)
 
-![The Horizon voice panel in gold](docs/synth-horizon.jpg)
+Knobs drag up and down. Hold Shift for fine control, scroll, use the arrow keys, or double-click to reset. The envelope curves redraw as you turn.
 
-**The drum machine** has a pad for each sound and controls for kick, snare, hats, toms and the kit as a whole.
+![Turning the cutoff and envelope knobs: their values change and the envelope curves bend to follow](docs/images/shaping.gif)
 
-![The Rhythm Composer panel with twelve pads and kick, snare, hats, toms and kit controls](docs/drums.jpg)
+The **Vintage** knob is the heart of it. It makes every note a little different and lets it wander while it sounds, as an old instrument does while warming up. Turn it down and the sound is steady and modern; turn it up and chords start to bloom and beat.
 
-**The mixer** has a strip per instrument with pan, echo and reverb sends, a fader and a meter, and the song's echo, hall and master settings.
+There are 38 presets to start from: pads, brass, keys, leads, basses, plucks, atmospheres and four drum kits. **Surprise** rolls a random sound within ranges that tend to be good, and **Save** keeps your own in the browser.
 
-![The mixer with seven channel strips and the tape echo, hall and master sections](docs/mixer.jpg)
+### An analog drum machine
 
-## Writing music
+Twelve sounds built from oscillators and noise. Playing them an octave higher or lower shifts their tuning.
 
-Each instrument is a synth (or drum kit) with its own patch, and each pattern cell picks which instrument plays it. So one song can use several patches of the same model, several models, or both. A track plays one note at a time: a new note releases the one before it, and `===` releases it on its own. Use several tracks for chords, as the demo does for its pad.
+![The Rhythm Composer panel with twelve pads and controls for kick, snare, hats, toms and the whole kit](docs/images/drums.jpg)
 
-A cell reads `NOTE INSTRUMENT VOLUME EFFECT`, for example `C-4 02 64 C80`:
+### A tracker
 
-| Column | Values |
-|---|---|
-| Note | `C-4` is middle C. `===` is a note-off. |
-| Instrument | Hex number from the instrument list. Empty means "the same as before". |
-| Volume | Velocity `00`–`7F`. Empty plays at `64`. A volume on its own changes the sounding note. |
-| Effect | A letter or digit and a hex parameter, see below. |
+A tracker writes music as a grid. Time runs downwards, each column is a track, and each cell holds a note, the instrument that plays it, how loud, and an optional effect. Press **Esc** for edit mode, and keys you play are written at the cursor:
 
-### Effect commands
+![Typing a bass line: notes appear down the Bass track, then the pattern plays from the top](docs/images/writing.gif)
 
-| | Effect | Parameter |
+Up to 16 tracks, 32 instruments and 256 rows per pattern, with block copy and paste, transposing, mute and solo, and twelve effect commands. The [music guide](docs/writing-music.md) explains it from the beginning, with a small song to copy.
+
+### A mixer with tape and a hall
+
+Every instrument has pan, echo, reverb and a fader. The whole song shares a tape echo, a large hall and a master section, where **Age** plays the mix back off an old tape: wow, flutter, softer highs and a little hiss.
+
+![The mixer: seven channel strips above the song, tape echo, hall and master controls](docs/images/mixer.jpg)
+
+### Four songs to pick apart
+
+![The song picker, listing four songs with their length, tempo, number of instruments and mood](docs/images/songs.jpg)
+
+**First Light** is warm retro-futurism with a brass lead. The other three are a suite that shares one four-note motif. What changes is where it goes:
+
+| Song | The motif | What happens to it |
 |---|---|---|
-| `0xy` | Arpeggio | Cycles the note, +x and +y semitones, every tick |
-| `1xx` / `2xx` | Slide up / down | xx/16 semitones per tick |
-| `Gxx` | Glide | Glide to the new note over xx ticks, without retriggering |
-| `Cxx` | Cutoff | Shifts the instrument's cutoff: `80` none, `00` four octaves down, `FF` four up |
-| `Qxx` | Resonance | Adds resonance |
-| `Mxx` | Mod wheel | Extra vibrato |
-| `Pxx` | Pan | `00` left, `80` centre, `FF` right |
-| `Dxx` | Delay | Starts the note xx ticks late |
-| `Kxx` | Cut | Releases the note after xx ticks |
-| `Rxx` | Retrigger | Retriggers the note every xx ticks |
-| `Fxx` | Tempo | Sets the tempo to xx BPM |
+| **Nobody's Frequency** | A E D G | Leaps up and falls back below where it began |
+| **Something Moves** | A E♭ D G | The leap falls short by a semitone, and the ground goes |
+| **Leave a Light On** | A E D B | The last note rises instead of falling |
 
-A row has six ticks. Cutoff, resonance, vibrato and pan apply to the whole instrument and stay until changed or the song stops, so a `C` command every bar makes a slow filter sweep (the demo's arpeggio does this).
+### Keeping and sharing
 
-### Keys
+Songs save themselves in the browser. You can also save them to a file, render them to a **WAV**, or press **Share** for a link that contains the entire song. Nothing is uploaded: the song is the link.
 
-| Key | Does |
-|---|---|
-| Space | Play / stop (Shift: from the cursor row) |
-| Enter | Play the pattern from the cursor row |
-| Esc | Edit mode on / off |
-| `Z S X D C V G B H N J M` and `Q 2 W 3 E R 5 T 6 Y 7 U` | Play notes over two octaves; in edit mode they are written in |
-| `1` or `` ` `` | Note-off |
-| `[` `]` | Octave down / up (Shift: step size) |
-| `0`–`9`, `A`–`F` | Type instrument, volume and effect values |
-| Arrows, Tab, Page Up/Down | Move around |
-| Shift + arrows, or drag | Select a block |
-| ⌘/Ctrl + C, X, V | Copy, cut, paste |
-| ⌘/Ctrl + ↑ ↓ | Transpose a semitone (Shift: an octave) |
-| Delete, Backspace | Clear the field (Shift: the whole cell) |
-| Alt + ↑ ↓ | Previous / next instrument |
-| ⌘/Ctrl + Z, Shift + ⌘/Ctrl + Z | Undo, redo |
-| F1, F2, F3 | Tracker, synth panel, mixer |
+## How it works, briefly
 
-Press `?` in the app for the same list.
-
-## How it works
-
-### One engine, three places
-
-The sound engine (`src/engine`) is plain TypeScript with no Web Audio nodes in it. It renders blocks of samples into two arrays. That lets the same code run in three places:
-
-- in an **AudioWorklet** on the browser's audio thread, for playback;
-- in a **Web Worker**, to render the WAV export, so the file sounds exactly like playback;
-- in **Node**, for the tests and the scripts that render the demo and every preset to WAV files.
-
-The page and the worklet talk through messages. The page sends the song after each edit (it is small) and sends patch changes the moment a knob turns. The worklet sends back the playhead and the meter levels 30 times a second.
-
-### A voice
-
-```
- OSC 1 ─┬─(sync, cross-mod)─ OSC 2
- SUB ───┤                              ┌─ filter env
- NOISE ─┴─► mixer ─► FILTER ─► HPF ─► VCA ◄─ amp env
-                       ▲               ▲
-                 LFO, keyboard,     velocity, tremolo
-                 velocity, drift
+```mermaid
+flowchart LR
+  UI[Tracker, panels, mixer] -->|change| Store
+  Store -->|redraw| UI
+  Store -->|song, notes, knob turns| Engine
+  subgraph Audio thread
+    Engine[Engine] --> Speakers
+  end
+  Engine -->|playhead, meters| Store
+  Song[(Song: plain data)] --- Store
 ```
 
-- **Oscillators** use PolyBLEP: a naive waveform with each sharp edge rounded off over a sample, which removes most of the aliasing for very little work. The pulse is AC-coupled, so changing its width does not shift it off centre.
-- **Filters** are all zero-delay-feedback designs (Zavalishin's topology-preserving transforms). They stay in tune up to the top of the range and stay stable under fast modulation. The ladder saturates at every stage and loses bass as the resonance rises, as the transistor ladder does; the OTA cascade saturates only at its input and keeps a rounder resonance; the state-variable filter saturates its band-pass state to tame the peak.
-- **Envelopes** charge towards a target above full scale, like a capacitor aiming past a comparator level, so the attack has the curved shape of old envelopes. A retriggered note starts from wherever the envelope is.
-- **Drift.** Each voice has three slow random wanderers (two for the oscillators' pitch, one for the cutoff), and every note rolls small fixed errors in pitch, cutoff and envelope times. The model sets how far they go: Heirloom drifts the most, Reverie (with its digitally controlled oscillators) the least.
-- **Control rate.** Pitch, cutoff and the LFO update every 16 samples (3 kHz at 48 kHz); the oscillators, filter and amp envelope run every sample.
+- **The engine is plain TypeScript.** It takes a song and fills arrays with samples, and knows nothing about browsers. So the same code plays live in an AudioWorklet, renders WAV files in a Web Worker, and runs in Node for the tests.
+- **A song is plain data.** The tracker edits it, the engine plays it, and files and links are just ways of writing it down.
+- **Timing is exact.** The engine splits its work at each tick of the sequencer, so notes start on the right sample however busy the page is.
+- **No framework, and no runtime dependencies** beyond two fonts.
 
-### The tracker
+[Architecture](docs/architecture.md) goes through the layers and what happens when you press a key. [Sound](docs/sound.md) explains the oscillators, filters, drift and effects, and how the songs were mixed.
 
-The sequencer counts ticks, six to a row. The engine splits each audio block at tick boundaries, so a note starts on the exact sample of its row whatever the block size. A test checks this: a kick on row 8 at 120 BPM must start within a millisecond of 1.0 s.
-
-### Effects
-
-- **Chorus:** one delay line read by a triangle LFO, the left and right taps moving in opposite directions, with a dark wet path. The three modes use the classic rates (0.5 Hz, 0.8 Hz and a fast 9.75 Hz shimmer).
-- **Tape echo:** the delay time glides when it changes, so the pitch warps like a tape machine; wow (0.6 Hz) and flutter (6.3 Hz) move the read head; each repeat passes through a low-pass, a high-pass and a soft saturator.
-- **Hall:** a predelay, four all-pass diffusers, then an eight-line feedback delay network mixed by a fast Hadamard transform. Half of the lines slowly change length, which smears the tail into a cloud instead of a metallic ring. Each line's gain is set so it falls 60 dB in the decay time.
-- **Master:** a slow glue compressor, asymmetric tape saturation (unity gain when quiet, rounder and richer when loud), the Age stage (a short delay line wobbled at 0.53 Hz and 7.1 Hz, a roll-off and hiss scaled by the programme level) and a soft limiter.
-
-### Tests
-
-`npm test` runs Vitest checks:
-
-- **DSP:** every oscillator plays at the right pitch and stays in range; every filter stays stable at full resonance across a sweep from 20 Hz to 20 kHz; the ladder self-oscillates; the envelope's attack takes the time it says; the fast tanh stays within 0.002 of the real one.
-- **Instruments:** every model plays in tune; voices free themselves after release; unison stacks and mono glides; 40 notes at once never break the voice allocator; every factory preset makes a clean, finite, not-too-loud sound; every drum sounds and dies away; a closed hat chokes an open one.
-- **Sequencer:** notes land on their rows with the right velocity; delay, cut, retrigger, arpeggio, glide and the instrument effects happen on the right ticks; mute and solo; the order list loops; the sample-accurate timing check above; the demo renders without clipping.
-- **Songs:** note names round-trip; damaged song files are repaired rather than rejected; the demo survives a save and load unchanged.
-
-### Mixing by measurement
-
-The demo's mix and the preset levels were set by rendering each instrument alone in Node, measuring its level before the master bus, and setting volumes to place each one where it belongs. During development the renders were also scored with Meta's [Audiobox Aesthetics](https://github.com/facebookresearch/audiobox-aesthetics) model (enjoyment, usefulness, complexity and production quality, 1 to 10) as a rough second opinion. It caught an imbalanced first mix and a saturation stage that capped every peak. It turned out to judge the arrangement far more than small changes of tone.
-
-## Running locally
+## Run it yourself
 
 You need Node 22.12 or newer.
 
 ```sh
 npm install
-npm run dev        # http://localhost:5173
-npm test
-npm run build      # static site in dist/
+npm run dev          # http://localhost:5173
 ```
 
-Each change bumps the version in `package.json` and adds an entry with the day's date to [CHANGELOG.md](CHANGELOG.md). The app shows the version in the top bar and the changelog under **What's new**, and a test fails if the newest entry and `package.json` disagree.
+| Command | What it does |
+|---|---|
+| `npm test` | Checks the sound, the sequencer, songs, editing and the code's layers |
+| `npm run smoke` | Uses the app in a real browser, from playing notes to exporting a WAV |
+| `npm run build` | Type-checks, then builds the static site into `dist/` |
+| `npm run render-song -- "First Light" out.wav` | Renders a built-in song without a browser |
+| `npm run render-presets -- out/ pad` | Renders presets playing a phrase, here those with "pad" in the name |
+| `npm run measure-mix -- "First Light"` | Prints each instrument's level, section by section |
+| `npm run screens` and `npm run gifs` | Retake the pictures on this page |
 
-Other scripts:
-
-```sh
-npm run render-demo                                   # demo.wav, rendered in Node
-npx vite-node scripts/render-presets.ts out/          # every preset playing a phrase
-npm run screens                                       # README screenshots (dev server running)
-```
-
-## Project structure
+The browser commands need Chromium once: `npx playwright install chromium`.
 
 ```
 src/
-  engine/           the sound, with no Web Audio in it
-    dsp/            oscillators, filters, envelopes and LFO, saturation and drift
-    fx/             chorus, tape echo, hall reverb, master bus
-    synth.ts        voices and the polyphonic instrument
-    drums.ts        the drum machine
-    sequencer.ts    tracker playback
-    engine.ts       instruments + sequencer + effects
-    worklet.ts      runs the engine on the audio thread
-    render-worker.ts  WAV export
-  song/             the song format, parameters, presets and demo song
-  audio/host.ts     the AudioContext and the worklet node
-  ui/               tracker, synth panel, mixer, sidebar, piano, files
-tests/              Vitest
-scripts/            rendering and screenshot scripts
+  song/      the song format, and pure functions that edit it
+  engine/    the sound: instruments, sequencer, effects
+  presets/   factory sounds, your own, and Surprise
+  songs/     the built-in songs, written in code
+  audio/     connects the engine to the browser, and MIDI
+  state/     the store: current song, undo, autosave
+  ui/        everything on screen
+  styles/    one stylesheet per part of the screen
 ```
 
-Built with TypeScript and Vite, with no runtime dependencies besides two self-hosted fonts (Barlow Condensed and IBM Plex Mono).
+Each release bumps the version in `package.json` and adds an entry to [CHANGELOG.md](CHANGELOG.md), which the app shows when you click its version number. A push to `main` runs the tests and publishes the site with GitHub Pages.
 
-## Deploying to GitHub Pages
+## Limits
 
-`.github/workflows/deploy.yml` runs the tests, builds and publishes `dist/` on every push to `main`. In the repository's settings, set Pages to deploy from GitHub Actions.
-
-## Limitations and ideas
-
-- Desktop first: the tracker needs a keyboard, and the layout wants a wide window.
-- The model names are only labels for a character; Afterglow does not try to copy any instrument's circuits exactly.
-- Ideas: per-instrument effect sends in the pattern, a step-sequencer view for drums, pitch-bend and mod-wheel from MIDI, a second LFO, and importing samples for a sampler instrument.
+- It is made for a desktop: the tracker wants a keyboard and a wide window.
+- The models borrow the character of the originals. They are not circuit copies, and are not connected with the companies that made them.
+- Ideas for later: a step view for drums, pitch bend and mod wheel from MIDI, a second LFO, and an instrument that plays samples.
 
 ## Built with AI
 
-Afterglow was built by Claude Code (Claude Opus 5.5) from a short brief: a web-based vintage analog synthesizer with organic, lush sounds, and a tracker to compose with. Claude wrote the DSP, the tracker, the interface, the presets, the demo song and the tests, rendered the instruments in Node to balance the mix by measurement, and drove the app in headless Chromium to check it and take the screenshots.
+Afterglow was built by Claude Code (Claude Opus 5.5 and 5.6) from short briefs. Claude wrote the synthesis, the tracker, the interface, the presets, the songs and the tests. It cannot listen, so it worked by measurement: rendering each instrument on its own to balance the mix, scoring renders with an audio-quality model, and using the app in a headless browser to check it and take these pictures.
 
 ## License
 

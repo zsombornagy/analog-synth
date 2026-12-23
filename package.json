@@ -14,7 +14,8 @@
     "render-presets": "vite-node scripts/render-presets.ts --",
     "measure-mix": "vite-node scripts/measure-mix.ts --",
     "smoke": "node scripts/smoke.mjs",
-    "screens": "node scripts/screens.mjs"
+    "screens": "node scripts/screens.mjs",
+    "gifs": "node scripts/gifs.mjs"
   },
   "author": "Zsombor Nagy",
   "license": "MIT",
@@ -24,7 +25,9 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "gifenc": "^1.0.3",
     "playwright": "^1.66.1",
+    "pngjs": "^7.0.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.5",
     "vite-node": "^6.0.0",

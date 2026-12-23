@@ -1,0 +1,91 @@
+# Adding things
+
+Recipes for the most likely changes, from easiest to largest. Run `npm test` after each: it plays every preset and song and says if one is silent, too loud or broken.
+
+- [A preset](#a-preset)
+- [A song](#a-song)
+- [An effect command](#an-effect-command)
+- [A knob](#a-knob)
+- [A new kind of instrument](#a-new-kind-of-instrument)
+- [A release](#a-release)
+
+## A preset
+
+Add an entry to [`factory.ts`](../src/presets/factory.ts). List only what differs from the defaults in [`params.ts`](../src/song/params.ts):
+
+```ts
+synth('Night Bus', 'Pads', REVERIE, {
+  cutoff: 900, resonance: 0.2, filterEnv: 0.3,
+  aA: 1.2, aR: 3,              // slow in, slow out
+  chorus: 2, vintage: 0.6,
+}, { volume: 0.5, reverbSend: 0.5 }),   // a starting point for the mixer
+```
+
+Hear it without opening the app: `npm run render-presets -- out/ "night bus"`.
+
+## A song
+
+You can write one in the app and share it as a link or a file. The built-in ones are code, which suits patterns with a system to them. This is a whole song:
+
+```ts
+import { findPreset } from '../presets/factory';
+import { instrumentFromPreset } from '../presets/preset';
+import type { Song } from '../song/types';
+import { blankSong } from './blank';
+import { HAT, KICK, melody, put } from './compose';
+
+const BASS = 0;
+const KIT = 1;
+
+export function nightBus(): Song {
+  const song = blankSong();
+  const [p] = song.patterns;       // 64 rows, 8 tracks
+  song.title = 'Night Bus';
+  song.bpm = 80;
+  song.instruments = [
+    instrumentFromPreset(findPreset('Bedrock Bass')),
+    instrumentFromPreset(findPreset('Tunnel Kit')),
+  ];
+  // Row, note, and how many rows it lasts.
+  melody(p, [[0, 'D-2', 12], [16, 'A#1', 12], [32, 'G-1', 12], [48, 'A-1', 12]], BASS, 0);
+  for (let row = 0; row < p.rows; row += 4) {
+    put(p, row, 1, row % 16 === 0 ? KICK : HAT, KIT, 0x50);
+  }
+  return song;
+}
+```
+
+Add it to the list in [`songs/index.ts`](../src/songs/index.ts) and it appears under **Demos**. The [suite](../src/songs/suite) shows how to go further: [`technique.ts`](../src/songs/suite/technique.ts) has the motif, drifting arpeggios, and small human errors.
+
+## An effect command
+
+1. Describe it in `EFFECTS`, in [`types.ts`](../src/song/types.ts). It then works in the grid and appears in the help.
+2. Make it do something in [`sequencer.ts`](../src/engine/sequencer.ts): `processRow` for effects that act once, `processTick` for those that move within a row.
+3. If it needs something new from an instrument, add a method to `SeqSink` and connect it in [`engine.ts`](../src/engine/engine.ts).
+4. Test it in [`sequencer.test.ts`](../tests/sequencer.test.ts). The others there record what the sequencer asked for, and on which tick.
+
+## A knob
+
+1. Describe it in [`params.ts`](../src/song/params.ts): id, label, range, default and curve. Choose a default that changes nothing, so that existing songs keep their sound.
+2. Read it in [`voice-params.ts`](../src/engine/instruments/synth/voice-params.ts), and use it in [`voice.ts`](../src/engine/instruments/synth/voice.ts).
+3. Put its id in a section of [`layout.ts`](../src/ui/synth/layout.ts). The panel draws it from the description.
+
+Saving, sharing, undo and presets need no changes.
+
+## A new kind of instrument
+
+A sampler, say, or an FM synth.
+
+1. Add it to `InstrumentKind` and list its parameters in [`params.ts`](../src/song/params.ts).
+2. Write a class that implements [`InstrumentEngine`](../src/engine/instruments/instrument.ts): start and stop notes, and add samples to a block.
+3. Create it in `Engine.makeEngine`.
+4. Give it sections in [`layout.ts`](../src/ui/synth/layout.ts), a name and colour in [`instrument-look.ts`](../src/ui/instrument-look.ts), and a preset or two.
+
+The tracker, mixer and effects treat all kinds alike.
+
+## A release
+
+1. Set the version in `package.json` and run `npm install` to update the lock file.
+2. Add an entry at the top of [CHANGELOG.md](../CHANGELOG.md), written for people who use the app. It is what they see under **What's new**.
+3. Run `npm test`, `npm run smoke` and `npm run build`.
+4. If the look changed, run `npm run screens` and `npm run gifs`.

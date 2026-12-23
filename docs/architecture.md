@@ -1,0 +1,134 @@
+# Architecture
+
+Afterglow is about 7,000 lines of TypeScript without a framework. This page explains how it is divided, and why.
+
+## Layers
+
+```mermaid
+flowchart BT
+  engine --> song
+  presets --> song
+  songs --> presets
+  audio --> engine
+  state --> songs & audio
+  ui --> state
+```
+
+Each folder in `src/` may import only from those below it. [A test](../tests/architecture.test.ts) enforces it, so the rule cannot quietly wear away.
+
+| Folder | Job | Knows nothing about |
+|---|---|---|
+| [`song/`](../src/song) | What a song *is*: its types, parameters, validation, share links, and functions that edit it | Sound, screens |
+| [`engine/`](../src/engine) | Turns a song into samples | Browsers, screens |
+| [`presets/`](../src/presets) | Named sounds | How they are played |
+| [`songs/`](../src/songs) | The built-in songs, written in code | How they are played |
+| [`audio/`](../src/audio) | Connects the engine to the browser's audio, and MIDI | Screens |
+| [`state/`](../src/state) | The current song, cursor and playback; undo and autosave | How any of it looks |
+| [`ui/`](../src/ui) | What you see and press | |
+
+The two lowest layers are pure: data in, data out. That is what makes them easy to test, and why one engine can run in three places.
+
+## One engine, three places
+
+| Where | Entry point | For |
+|---|---|---|
+| AudioWorklet, on the browser's audio thread | [`worklet.ts`](../src/engine/worklet.ts) | Playing live |
+| Web Worker | [`export-worker.ts`](../src/engine/export-worker.ts) | WAV export, without freezing the page |
+| Node | [`offline.ts`](../src/engine/offline.ts) | Tests and the scripts |
+
+The page talks to the worklet only through the messages in [`protocol.ts`](../src/engine/protocol.ts). It sends a copy of the song after each edit, which is simple and always right, since songs are small. A turning knob sends only its instrument's patch, as that happens many times a second. The worklet reports its position on each row, and meter levels 30 times a second.
+
+## The store
+
+[`store.ts`](../src/state/store.ts) holds everything that can change and is the only thing that changes it. Views read from it, call its methods, and redraw when it says so:
+
+| Event | Means | Who listens |
+|---|---|---|
+| `song` | The song changed: `'all'` of it, or only `'cells'` | Tracker, sidebar, mixer |
+| `cursor` | Cursor, selection, octave, step or edit mode moved | Tracker, header, status bar |
+| `instrument`, `view` | Another instrument or page was chosen | Panels |
+| `transport`, `meters` | Playback moved | Playhead, meters, lights |
+| `notes` | A live note started or stopped | The piano |
+| `status` | There is something to tell the user | Status bar |
+
+There are two ways to change a song:
+
+- `store.change(fn)` for one-off edits. It records undo, runs `fn` on the song, and redraws.
+- `store.tweak(fn, gesture)` for drags. The same `gesture` merges into a single undo step, and views are not redrawn, because that would pull the knob out from under the pointer.
+
+Undo keeps whole snapshots of the song. It is less clever than recording each edit's opposite, and it cannot be wrong.
+
+## What happens when you press a key
+
+Pressing `Z` in the tracker, in edit mode:
+
+```mermaid
+sequenceDiagram
+  participant K as shortcuts.ts
+  participant P as pattern-keys.ts
+  participant S as store
+  participant G as grid.ts
+  participant W as Audio thread
+  K->>P: not a global shortcut, so pass it on
+  P->>S: noteOn(60)
+  S->>W: noteOn
+  W-->>W: a voice starts in the next block
+  P->>S: change(write C-4 into the cell)
+  S->>G: song: 'cells'
+  S->>W: the new song
+  S-->>S: autosave, once things are quiet
+  P->>S: advance() to the next row
+  S->>G: cursor
+```
+
+## The interface
+
+Plain DOM, with a small helper in [`dom.ts`](../src/ui/dom.ts): `h('div', { class: 'x' }, ...children)`. A view is a class or a function that builds its elements, subscribes to the store, and redraws itself.
+
+- [`app.ts`](../src/ui/app.ts) puts the parts together and does nothing else.
+- [`shortcuts.ts`](../src/ui/shortcuts.ts) handles keys that work everywhere and passes the rest to the tracker's [`pattern-keys.ts`](../src/ui/tracker/pattern-keys.ts).
+- [`grid.ts`](../src/ui/tracker/grid.ts) writes rows as HTML text, since a pattern can hold thousands of cells and this is much faster than building each element.
+- [`controls/`](../src/ui/controls) draws a knob or a switch from a parameter's description, so panels are lists of names rather than code.
+- Dialogs are the browser's own `<dialog>`, which handles focus and Esc.
+- Colours and sizes are variables in [`tokens.css`](../src/styles/tokens.css).
+
+## The song format
+
+A song is JSON, described in [`types.ts`](../src/song/types.ts):
+
+```jsonc
+{
+  "version": 1,
+  "title": "First Light",
+  "bpm": 88,
+  "lpb": 4,                       // rows per beat
+  "tpr": 6,                       // ticks per row
+  "tracks": [{ "name": "Pad 1", "mute": false, "solo": false }],
+  "instruments": [{
+    "name": "Haven Pad", "kind": "synth",
+    "patch": { "model": 2, "cutoff": 900 },   // every knob, by id
+    "volume": 0.5, "pan": 0, "delaySend": 0.1, "reverbSend": 0.5
+  }],
+  "patterns": [{
+    "name": "Dawn", "rows": 64,
+    "cells": [[{ "note": 60, "inst": 0, "vol": 100, "fx": "C", "param": 128 }]]
+  }],                             // cells[row][track]; -1 is empty, note -2 is a note-off
+  "order": [0],
+  "fx": { "delayTime": 0.75, "reverbDecay": 4.5 }
+}
+```
+
+Anything from outside goes through `validateSong`, which fills in what is missing and clamps what is out of range, so an old or hand-edited file still opens. A new parameter needs a sensible default and nothing else: older songs pick it up.
+
+Some things are promises to people's saved work, and must not change: the share-link format in [`link.ts`](../src/song/link.ts), the ids of parameters, and the `afterglow.*` keys in the browser's storage.
+
+## Tests
+
+| | Checks |
+|---|---|
+| [`dsp`](../tests/dsp.test.ts) | Oscillators in tune, filters stable at full resonance, envelopes on time |
+| [`instruments`](../tests/instruments.test.ts) | Every model in tune, every preset clean, voices freed, hats choking |
+| [`sequencer`](../tests/sequencer.test.ts) | Notes on the right sample, each effect, every song without clipping |
+| [`song`](../tests/song.test.ts), [`edit`](../tests/edit.test.ts), [`history`](../tests/history.test.ts) | Files and links survive a round trip, editing, undo |
+| [`architecture`](../tests/architecture.test.ts), [`changelog`](../tests/changelog.test.ts), [`docs`](../tests/docs.test.ts) | Layers, versions, and that these pages match the code |
+| [`npm run smoke`](../scripts/smoke.mjs) | The whole app, in a real browser |
