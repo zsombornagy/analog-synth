@@ -151,6 +151,7 @@ src/
   styles/    one stylesheet per part of the screen
   assets/    the printed photos
 docs/        the guides
+public/      the picture for shared links
 art/         the 3D models behind the photos, and how they are printed
 ```
 

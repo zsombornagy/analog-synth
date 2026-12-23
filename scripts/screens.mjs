@@ -1,4 +1,4 @@
-// Takes the README's screenshots.
+// Takes the README's screenshots, and the picture for shared links.
 // Usage: npm run screens [-- outdir]
 import { loadSong, powerOn, withApp } from './browser.mjs';
 
@@ -33,6 +33,12 @@ await withApp(async (open) => {
   await page.click('.menu >> text=Demos');
   await page.waitForTimeout(200);
   await shot('songs');
+
+  // The picture shown with a shared link, twice as wide as high. It has no version, so that it stays true.
+  const cover = await open({ viewport: { width: 1280, height: 640 } });
+  await cover.addStyleTag({ content: '.power-version { display: none; } .power-inner { scale: 0.93; translate: -3.5% -3.5%; }' });
+  await cover.waitForTimeout(400);
+  await cover.screenshot({ path: 'public/social.jpg', type: 'jpeg', quality: 86 });
 
   // Four phones side by side, laid out on a page of their own.
   const phone = await open({ viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
