@@ -136,7 +136,7 @@ npm run dev          # http://localhost:5173
 | `npm test` | Checks the sound, the sequencer, songs, editing and the code's layers |
 | `npm run smoke` | Uses the app in a real browser, from playing notes to exporting a WAV |
 | `npm run build` | Type-checks, then builds the static site into `dist/` |
-| `npm run render-song -- "First Light" out.wav` | Renders a built-in song without a browser |
+| `npm run render-song -- "First Light" out.wav` | Renders a song without a browser |
 | `npm run render-presets -- out/ pad` | Renders presets playing a phrase, here those with "pad" in the name |
 | `npm run measure-mix -- "First Light"` | Prints each instrument's level, section by section |
 | `npm run screens` and `npm run gifs` | Retake the pictures on this page |

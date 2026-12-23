@@ -1,0 +1,100 @@
+// Who plays. Each role has sounds that suit it, each with the volume that puts it where the role belongs in the mix.
+// The volumes were set by measuring, like the mix of the written songs: `npm run balance-sounds`.
+
+import { drumSounds } from '../../song/drum-sounds';
+import { normalisePatch } from '../../song/params';
+import type { Instrument } from '../../song/types';
+import { instrument } from '../suite/band';
+import type { Dice } from './dice';
+
+interface Sound {
+  preset: string;
+  volume: number;
+  changes?: Partial<Instrument>;
+  patch?: Record<string, number>;
+  /** Octaves to move what it plays, for sounds that are at home lower down. */
+  octave?: number;
+}
+
+export const ROLES = ['pad', 'bass', 'arp', 'lead', 'keys', 'bells', 'kit', 'drone', 'air'] as const;
+export type Role = (typeof ROLES)[number];
+
+export const SOUNDS: Record<Role, Sound[]> = {
+  pad: [
+    { preset: 'Haven Pad', volume: 0.31 },
+    { preset: 'Night Pad', volume: 0.33 },
+    { preset: 'Melancholy Strings', volume: 0.46 },
+    { preset: 'Dust Choir', volume: 0.49 },
+    { preset: 'Cinema Strings', volume: 0.4 },
+    { preset: 'Horizon Glow', volume: 0.39 },
+  ],
+  bass: [
+    { preset: 'Bedrock Bass', volume: 0.93 },
+    { preset: 'Earth Sub', volume: 0.85 },
+    { preset: 'Reverie Bass', volume: 0.98 },
+  ],
+  arp: [
+    { preset: 'Horizon Arp', volume: 0.74, changes: { pan: -0.15 } },
+    { preset: 'Clockwork', volume: 0.78, changes: { pan: -0.25 } },
+    { preset: 'Dream Pluck', volume: 0.65, changes: { pan: -0.2 } },
+    { preset: 'Copper Pluck', volume: 0.87, changes: { pan: -0.2 }, patch: { cutoff: 900, resonance: 0.4, aD: 0.8, fD: 0.26 } },
+  ],
+  lead: [
+    // As in "First Light": inside the mix rather than on top of it.
+    { preset: 'Rain City Brass', volume: 0.55, patch: { cutoff: 650, filterEnv: 0.45, chorus: 2, chorusMix: 0.5 } },
+    { preset: 'Heirloom Horns', volume: 0.62, patch: { cutoff: 750 }, octave: -1 },
+    { preset: 'Low Reed', volume: 0.48, changes: { pan: 0.1 }, octave: -1 },
+    { preset: 'Sunset Lead', volume: 0.48, patch: { cutoff: 1100 } },
+    { preset: 'Rust Reed', volume: 0.67, changes: { pan: 0.1 }, octave: -1 },
+  ],
+  keys: [
+    { preset: 'Felt Piano', volume: 0.77, changes: { pan: -0.08 } },
+    { preset: 'Hearth Keys', volume: 0.71, changes: { pan: -0.1 } },
+    { preset: 'Solar Keys', volume: 0.925, changes: { pan: -0.1 } },
+  ],
+  bells: [
+    { preset: 'Glass Cathedral', volume: 0.82, changes: { pan: 0.25 } },
+    { preset: 'Bowed Metal', volume: 0.6, changes: { pan: 0.25 }, patch: { xmod: 0.22 } },
+    { preset: 'Solar Keys', volume: 0.92, changes: { pan: 0.25, delaySend: 0.35, reverbSend: 0.6 } },
+  ],
+  kit: [
+    // Two of these are the kits of the written songs.
+    { preset: 'Deep Machine', volume: 0.53, patch: { ...drumSounds({ snareSound: 'Gate', clapSound: 'Hall', tomSound: 'Skin', shakerSound: 'Sand', cymbalSound: 'Wash' }), percLevel: 0.8 } },
+    { preset: 'Tunnel Kit', volume: 0.63, patch: { ...drumSounds({ snareSound: 'Brush', rimSound: 'Knuckle', tomSound: 'Skin', shakerSound: 'Sand', cymbalSound: 'Wash' }), snareLevel: 0.85 } },
+    { preset: 'Dusty Tape Kit', volume: 0.67, patch: drumSounds({ snareSound: 'Dust', clapSound: 'Slap', rimSound: 'Stick', tomSound: 'Carton', shakerSound: 'Seeds', cymbalSound: 'Wash' }) },
+    { preset: 'Felt Room', volume: 0.63 },
+    { preset: 'Dust Road', volume: 0.59 },
+    { preset: 'The Cellar', volume: 0.57 },
+    { preset: 'Night Broadcast', volume: 0.63 },
+    { preset: 'Dry Leaves', volume: 0.62 },
+  ],
+  drone: [
+    { preset: 'Arc Drone', volume: 0.35, patch: { cutoff: 260 } },
+    { preset: 'Low Orbit', volume: 0.5 },
+  ],
+  air: [{ preset: 'Radio Static', volume: 0.33 }],
+};
+
+export type Band = Record<Role, Sound>;
+
+export function chooseBand(dice: Dice): Band {
+  const band = Object.fromEntries(ROLES.map((role) => [role, dice.pick(SOUNDS[role])])) as Band;
+  // The same sound on two parts would blur them together.
+  while (band.bells.preset === band.keys.preset) band.bells = dice.pick(SOUNDS.bells);
+  return band;
+}
+
+/** How far a knob may wander from its preset, up or down: enough to hear, too little to spoil it. */
+const WANDER: Record<string, number> = { cutoff: 0.12, fD: 0.2, aR: 0.15, lfoRate: 0.15, osc2Detune: 0.2, vintage: 0.2 };
+
+export function instruments(band: Band, dice: Dice): Instrument[] {
+  return ROLES.map((role) => {
+    const { preset, volume, changes, patch } = band[role];
+    const made = instrument(preset, volume, changes, patch);
+    if (made.kind === 'synth') {
+      for (const [knob, share] of Object.entries(WANDER)) made.patch[knob] *= dice.between(1 - share, 1 + share);
+      made.patch = normalisePatch('synth', made.patch);
+    }
+    return made;
+  });
+}

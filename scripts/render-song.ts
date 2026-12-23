@@ -1,21 +1,18 @@
-// Renders a built-in song to a WAV file, with the same engine the app uses.
+// Renders a song to a WAV file, with the same engine the app uses.
 // Usage: npm run render-song -- "Something Moves" out.wav
+//    or: npm run render-song -- 7 out.wav                  for generated song number 7
 import { writeFileSync } from 'node:fs';
 import { renderSong } from '../src/engine/offline';
 import { encodeWav } from '../src/engine/wav';
-import { SONGS } from '../src/songs';
+import { findSong } from './find-song';
 
 const SAMPLE_RATE = 48000;
 
-const [title = SONGS[0].title, file = 'song.wav'] = process.argv.slice(2);
-const song = SONGS.find((s) => s.title.toLowerCase() === title.toLowerCase());
-if (!song) {
-  console.error(`No song called "${title}". There are: ${SONGS.map((s) => s.title).join(', ')}`);
-  process.exit(1);
-}
+const [name, file = 'song.wav'] = process.argv.slice(2);
+const song = findSong(name);
 
 const started = performance.now();
-const channels = renderSong(song.make(), SAMPLE_RATE);
+const channels = renderSong(song, SAMPLE_RATE);
 const took = (performance.now() - started) / 1000;
 const length = channels[0].length / SAMPLE_RATE;
 writeFileSync(file, encodeWav(channels, SAMPLE_RATE));

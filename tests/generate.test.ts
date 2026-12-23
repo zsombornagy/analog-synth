@@ -1,0 +1,91 @@
+import { describe, expect, it } from 'vitest';
+import { renderSeconds } from '../src/engine/offline';
+import { Engine } from '../src/engine/engine';
+import { songSeconds, validateSong } from '../src/song/song';
+import type { Song } from '../src/song/types';
+import { generateSong } from '../src/songs/generate';
+import { chooseGroove } from '../src/songs/generate/drums';
+import { Dice } from '../src/songs/generate/dice';
+import { SR, allFinite, peak } from './helpers';
+
+const songs = Array.from({ length: 150 }, (_, i) => ({ seed: i + 1, song: generateSong(i + 1) }));
+
+/** Every pair of held notes a semitone apart, or an octave and a semitone, that lasts longer than a passing moment. */
+function sour(song: Song): string[] {
+  const found: string[] = [];
+  const held = song.tracks.map((t, i) => [t.name, i] as const).filter(([name]) => /Pad|Bass|Lead|Keys|Left|Bells/.test(name));
+  for (const p of song.patterns) {
+    const on = new Map<string, number>();
+    const rubbing = new Map<string, number>();
+    for (const [r, row] of p.cells.entries()) {
+      for (const [name, t] of held) {
+        if (row[t].note >= 0) on.set(name, row[t].note);
+        else if (row[t].note === -2) on.delete(name);
+      }
+      const notes = [...on];
+      notes.forEach(([a, x], i) => notes.slice(i + 1).forEach(([b, y]) => {
+        const pair = `${a} and ${b}`;
+        const apart = Math.abs(x - y);
+        const rows = apart === 1 || apart === 13 ? (rubbing.get(pair) ?? 0) + 1 : 0;
+        rubbing.set(pair, rows);
+        if (rows === 6) found.push(`${pair} in ${p.name}, row ${r}`);
+      }));
+    }
+  }
+  return found;
+}
+
+describe('generated songs', () => {
+  it('are the same each time for the same number, and different for others', () => {
+    expect(generateSong(7)).toEqual(generateSong(7));
+    expect(new Set(songs.map(({ song }) => JSON.stringify(song.patterns))).size).toBe(songs.length);
+  });
+
+  it('are valid as they are', () => {
+    for (const { seed, song } of songs) expect(validateSong(song), `song ${seed}`).toEqual(song);
+  });
+
+  it('last between two and four minutes', () => {
+    for (const { seed, song } of songs) {
+      expect(songSeconds(song), `song ${seed}`).toBeGreaterThan(120);
+      expect(songSeconds(song), `song ${seed}`).toBeLessThan(240);
+    }
+  });
+
+  it('never hold two notes that rub', () => {
+    for (const { seed, song } of songs) expect(sour(song), `song ${seed}`).toEqual([]);
+  });
+
+  it('have a melody without leaps nobody could sing', () => {
+    for (const { seed, song } of songs) {
+      const lead = song.tracks.findIndex((t) => t.name === 'Lead');
+      for (const p of song.patterns) {
+        const notes = p.cells.map((row) => row[lead].note).filter((n) => n >= 0);
+        notes.forEach((n, i) => i && expect(Math.abs(n - notes[i - 1]), `song ${seed}, ${p.name}`).toBeLessThan(12));
+      }
+    }
+  });
+
+  it('have nothing in them that is never heard', () => {
+    for (const { seed, song } of songs) {
+      const played = new Set(song.patterns.flatMap((p) => p.cells.flat()).filter((c) => c.note >= 0).map((c) => c.inst));
+      expect(played.size, `song ${seed}`).toBe(song.instruments.length);
+    }
+  });
+
+  it('do not play a kick on every beat when it would drag', () => {
+    const slow = Array.from({ length: 200 }, (_, i) => chooseGroove(76, new Dice(i, 'groove')).name);
+    expect(slow).not.toContain('Night drive');
+  });
+
+  it.each([3, 21, 28])('play cleanly at their loudest (song %i)', (seed) => {
+    const song = generateSong(seed);
+    const e = new Engine(SR, song);
+    e.play('song', song.patterns.findIndex((p) => p.name === 'Open'), 0);
+    const [L, R] = renderSeconds(e, 6);
+    expect(allFinite(L) && allFinite(R)).toBe(true);
+    expect(peak(L)).toBeGreaterThan(0.1);
+    expect(peak(L)).toBeLessThanOrEqual(1);
+    expect(peak(R)).toBeLessThanOrEqual(1);
+  });
+});

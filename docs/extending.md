@@ -4,6 +4,7 @@ Recipes for programmers who want to change something, from easiest to largest. [
 
 - [A preset](#a-preset)
 - [A song](#a-song)
+- [The song generator](#the-song-generator)
 - [An effect command](#an-effect-command)
 - [A knob](#a-knob)
 - [A drum sound](#a-drum-sound)
@@ -57,6 +58,22 @@ export function nightBus(): Song {
 ```
 
 Add it to the list in [`songs/index.ts`](../src/songs/index.ts) and it appears on the demo tape, under **Songs**. The [suite](../src/songs/suite) shows how to go further: [`technique.ts`](../src/songs/suite/technique.ts) has the motif, drifting arpeggios, and small human errors.
+
+## The song generator
+
+[`songs/generate/`](../src/songs/generate) writes a whole song from a number. It is an experiment, and the app does not use it yet. The same number always gives the same song.
+
+[`plan.ts`](../src/songs/generate/plan.ts) decides first what the song will be: its mood, key, chords, sections and sounds. Every part then reads that plan, which is why they fit together.
+
+| To change | Edit |
+|---|---|
+| Grooves and fills | [`drums.ts`](../src/songs/generate/drums.ts). They are drawn as grids of sixteen characters, so adding one is a matter of copying a line |
+| Chords and moods | [`harmony.ts`](../src/songs/generate/harmony.ts) |
+| How a tune is made | [`melody.ts`](../src/songs/generate/melody.ts): one short idea, repeated, varied and answered. Of all the ways to fit it to the chords, it takes the one that sings best |
+| Bass, arpeggio, bells | [`parts.ts`](../src/songs/generate/parts.ts) |
+| Who can play what | [`sounds.ts`](../src/songs/generate/sounds.ts). After adding a sound, run `npm run balance-sounds` to find its volume |
+
+`npm run render-song -- 7 out.wav` renders song number 7. Each part rolls dice of its own, so one of them could be rolled again while the others stay.
 
 ## An effect command
 
