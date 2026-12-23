@@ -14,6 +14,8 @@ if (process.env.SOLO) song.instruments.forEach((inst, i) => {
   inst.delaySend = inst.reverbSend = 0;
 });
 const engine = new Engine(sr, song);
+// FX='{"reverbDecay":3}' overrides global effects, for A/B tests.
+if (process.env.FX) Object.assign(song.fx, JSON.parse(process.env.FX));
 engine.bypassMaster = !!process.env.SOLO;
 engine.play('song', 0, 0);
 const seconds = process.env.SECONDS ? Number(process.env.SECONDS) : songSeconds(song) + 6;
