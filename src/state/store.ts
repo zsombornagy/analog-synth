@@ -308,7 +308,8 @@ class Store extends Emitter<Events> {
     const { songId } = this;
     if (songId && !this.unsaved && this.library.isEntryOf(key, songId)) {
       const song = this.library.load(songId);
-      if (song) {
+      // Safari also reports what this page itself saved just before it was reloaded.
+      if (song && JSON.stringify(song) !== JSON.stringify(this.song)) {
         this.history.record(this.song);
         this.song = song;
         this.clampPosition();

@@ -3,6 +3,11 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.16.1 — 2026-12-23
+
+- Safari no longer says that a song was changed in another tab when you only
+  reloaded the page.
+
 ## 0.16.0 — 2026-12-23
 
 **Songs written by chance, and dice for their parts.**

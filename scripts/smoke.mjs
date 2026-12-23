@@ -512,6 +512,15 @@ const checks = {
     await rename(other, 'Owl');
     await page.waitForFunction(() => document.querySelector('.song-headline').value === 'Owl');
     await other.close();
+    // Safari can report a save by the page itself. That is no news.
+    await page.click('.tab >> text=Mixer');
+    await page.keyboard.press(']');
+    const said = await page.locator('.status-text').textContent();
+    await page.evaluate(() => {
+      const key = Object.keys(localStorage).find((k) => k.startsWith('afterglow.songs.v1.'));
+      window.dispatchEvent(new StorageEvent('storage', { key }));
+    });
+    assert.equal(await page.locator('.status-text').textContent(), said);
   },
 
   async 'does not lose a song that it has no room to save'(page) {
