@@ -62,6 +62,29 @@
   background: var(--marker);
 }
 
+.slider {
+  width: 54px;
+}
+.sl-slot {
+  position: relative;
+  width: 40px;
+  height: 84px;
+  margin: 4px 0 3px;
+  /* The slot in the middle, and a scale on both sides. */
+  background:
+    linear-gradient(var(--ink), var(--ink)) center / 4px 100% no-repeat,
+    repeating-linear-gradient(to bottom, #a89f8b 0 1px, transparent 1px 8.3px) center / 26px 100% no-repeat;
+}
+.sl-cap {
+  position: absolute;
+  left: 6px;
+  width: 28px;
+  height: 18px;
+  background: linear-gradient(var(--model) 40%, #fff 40% 58%, var(--model) 58%);
+  border: 1.5px solid var(--ink);
+  box-shadow: 1.5px 2px 0 rgb(0 0 0 / 0.35);
+}
+
 .switch {
   display: flex;
   flex-direction: column;

@@ -19,6 +19,7 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
     __BUILD_COMMIT__: JSON.stringify(commit),
+    __PREVIEW__: JSON.stringify(!!process.env.PREVIEW),
   },
   build: {
     target: 'es2022',

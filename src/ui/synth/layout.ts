@@ -1,28 +1,87 @@
-import { DRUM_PARAMS, SYNTH_PARAMS, type InstrumentKind, type ParamSpec } from '../../song/params';
+import { DRUM_PARAMS, SYNTH_PARAMS, type ParamSpec, type Patch } from '../../song/params';
 
-// Which controls go in which section of an instrument's panel, in order.
+// The front panel of each machine: which controls it has, in order, and how they look. All six synths can do the same
+// things. A panel shows what its machine is known for, and the rest is under "More knobs".
 
-interface Section {
+export interface Section {
   title: string;
   ids: string[];
   wide?: boolean;
-  /** Draws an ADSR curve under the knobs. */
+  /** What a control is called here, if its usual name is not clear. */
+  labels?: Record<string, string>;
+  /** Sliders in place of knobs. */
+  sliders?: boolean;
+  /** Draws an ADSR curve under the controls. */
   envelope?: boolean;
 }
 
-export const SECTIONS: Record<InstrumentKind, Section[]> = {
-  synth: [
-    { title: 'Oscillator 1', ids: ['osc1Wave', 'osc1Oct', 'osc1PW', 'osc1Level'] },
-    { title: 'Oscillator 2', ids: ['osc2Wave', 'osc2Oct', 'osc2Semi', 'osc2Detune', 'osc2PW', 'osc2Level', 'osc2Sync', 'xmod'], wide: true },
-    { title: 'Source', ids: ['subLevel', 'noiseLevel'] },
-    { title: 'Filter', ids: ['filterType', 'cutoff', 'resonance', 'filterEnv', 'keyTrack', 'filterMode', 'hpf', 'drive'], wide: true },
-    { title: 'Filter envelope', ids: ['fA', 'fD', 'fS', 'fR'], envelope: true },
-    { title: 'Amp envelope', ids: ['aA', 'aD', 'aS', 'aR'], envelope: true },
-    { title: 'LFO', ids: ['lfoShape', 'lfoRate', 'lfoDelay', 'lfoPitch', 'lfoCutoff', 'lfoPW', 'lfoAmp'], wide: true },
-    { title: 'Voice', ids: ['voiceMode', 'unison', 'spread', 'glide', 'vintage', 'velCutoff', 'velAmp', 'brilliance'], wide: true },
+const FILTER_ENVELOPE: Section = { title: 'Filter envelope', ids: ['fA', 'fD', 'fS', 'fR'], envelope: true };
+const AMP_ENVELOPE: Section = { title: 'Amp envelope', ids: ['aA', 'aD', 'aS', 'aR'], envelope: true };
+const ENVELOPES = [FILTER_ENVELOPE, AMP_ENVELOPE];
+const SLIDING_ENVELOPES = ENVELOPES.map((e) => ({ ...e, sliders: true }));
+
+export const PANELS: Record<string, Section[]> = {
+  // Two rows of the same sliders for two tones, and a lot that answers to your touch.
+  cinema: [
+    { title: 'Tone I', ids: ['osc1Wave', 'osc1Oct', 'osc1PW', 'osc1Level'], sliders: true },
+    { title: 'Tone II', ids: ['osc2Wave', 'osc2Oct', 'osc2PW', 'osc2Level', 'osc2Detune'], sliders: true },
+    { title: 'Filters', ids: ['hpf', 'cutoff', 'resonance', 'filterEnv', 'brilliance'], sliders: true },
+    ...SLIDING_ENVELOPES,
+    { title: 'Touch', ids: ['velCutoff', 'velAmp', 'keyTrack', 'glide'], labels: { velCutoff: 'Brighter', velAmp: 'Louder' }, sliders: true },
+    { title: 'Vibrato and tremolo', ids: ['lfoShape', 'lfoRate', 'lfoDelay', 'lfoPitch', 'lfoCutoff', 'lfoAmp'], sliders: true, wide: true },
+    { title: 'Chorus', ids: ['chorus', 'chorusMix'], sliders: true },
+  ],
+  // Two oscillators that can pull at each other, and a dial for its age.
+  heirloom: [
+    { title: 'Oscillator A', ids: ['osc1Wave', 'osc1Oct', 'osc1PW', 'osc1Level'], wide: true },
+    { title: 'Oscillator B', ids: ['osc2Wave', 'osc2Oct', 'osc2Semi', 'osc2Detune', 'osc2PW', 'osc2Level'], wide: true },
+    { title: 'Filter', ids: ['cutoff', 'resonance', 'filterEnv', 'keyTrack', 'drive'], wide: true },
+    { title: 'A meets B', ids: ['osc2Sync', 'xmod', 'noiseLevel'] },
+    ...ENVELOPES,
+    { title: 'Wobble', ids: ['lfoShape', 'lfoRate', 'lfoPitch', 'lfoCutoff', 'lfoPW'], wide: true },
+    { title: 'Voices', ids: ['voiceMode', 'glide', 'vintage'] },
+  ],
+  // A crowd of voices, and a filter that turns from low to high.
+  colossus: [
+    { title: 'Oscillator 1', ids: ['osc1Wave', 'osc1Oct', 'osc1PW', 'osc1Level'], wide: true },
+    { title: 'Oscillator 2', ids: ['osc2Wave', 'osc2Oct', 'osc2Semi', 'osc2Detune', 'osc2PW', 'osc2Level'], wide: true },
+    { title: 'Filter', ids: ['filterType', 'cutoff', 'resonance', 'filterEnv', 'keyTrack', 'filterMode'], wide: true },
+    { title: 'Crowd', ids: ['voiceMode', 'unison', 'spread', 'vintage', 'glide'], wide: true },
+    ...ENVELOPES,
+    { title: 'Modulation', ids: ['lfoShape', 'lfoRate', 'lfoDelay', 'lfoPitch', 'lfoCutoff', 'lfoPW', 'lfoAmp'], wide: true },
+  ],
+  // One oscillator, a sub under it, and the chorus.
+  reverie: [
+    { title: 'LFO', ids: ['lfoRate', 'lfoDelay', 'lfoPitch', 'lfoPW', 'lfoCutoff'], sliders: true },
+    { title: 'Oscillator', ids: ['osc1Wave', 'osc1Oct', 'osc1PW', 'osc1Level', 'subLevel', 'noiseLevel'], sliders: true, wide: true },
+    { title: 'Filter', ids: ['hpf', 'cutoff', 'resonance', 'filterEnv', 'keyTrack'], sliders: true },
+    ...SLIDING_ENVELOPES,
+    { title: 'Chorus', ids: ['chorus', 'chorusMix'], sliders: true },
+  ],
+  // Sliders for what you shape, knobs for what you set.
+  horizon: [
+    { title: 'Oscillator 1', ids: ['osc1Wave', 'osc1Oct', 'osc1PW', 'osc1Level', 'xmod'], wide: true },
+    { title: 'Oscillator 2', ids: ['osc2Wave', 'osc2Oct', 'osc2Semi', 'osc2Detune', 'osc2PW', 'osc2Level', 'osc2Sync'], wide: true },
+    { title: 'Filter', ids: ['filterType', 'hpf', 'cutoff', 'resonance', 'filterEnv', 'keyTrack'], sliders: true, wide: true },
+    ...SLIDING_ENVELOPES,
+    { title: 'LFO', ids: ['lfoShape', 'lfoRate', 'lfoDelay', 'lfoPitch', 'lfoCutoff', 'lfoPW'], sliders: true, wide: true },
+    { title: 'Voices', ids: ['voiceMode', 'unison', 'spread', 'glide'], wide: true },
     { title: 'Chorus', ids: ['chorus', 'chorusMix'] },
   ],
-  drums: [
+  // Few knobs, all of them big.
+  bedrock: [
+    {
+      title: 'Oscillators',
+      ids: ['osc1Wave', 'osc1Oct', 'osc2Wave', 'osc2Oct', 'osc2Detune'],
+      labels: { osc1Wave: 'Wave 1', osc1Oct: 'Octave 1', osc2Wave: 'Wave 2', osc2Oct: 'Octave 2' },
+      wide: true,
+    },
+    { title: 'Mixer', ids: ['osc1Level', 'osc2Level', 'subLevel', 'noiseLevel'], labels: { osc1Level: 'Osc 1', osc2Level: 'Osc 2' } },
+    { title: 'Filter', ids: ['cutoff', 'resonance', 'filterEnv', 'drive'] },
+    ...ENVELOPES,
+    { title: 'Playing', ids: ['voiceMode', 'glide'] },
+  ],
+  heartbeat: [
     { title: 'Kick', ids: ['kickTune', 'kickDecay', 'kickPunch', 'kickLevel'] },
     { title: 'Snare', ids: ['snareTune', 'snareSnappy', 'snareDecay', 'snareLevel'] },
     { title: 'Hats', ids: ['hatTone', 'hatDecay', 'openDecay', 'hatLevel'] },
@@ -32,3 +91,42 @@ export const SECTIONS: Record<InstrumentKind, Section[]> = {
 };
 
 export const SPECS: Record<string, ParamSpec> = Object.fromEntries([...SYNTH_PARAMS, ...DRUM_PARAMS].map((s) => [s.id, s]));
+
+/** Everything the synths can do, by section, to pick from for "More knobs". */
+const ALL: Section[] = [
+  { title: 'Oscillator 1', ids: ['osc1Wave', 'osc1Oct', 'osc1PW', 'osc1Level'] },
+  { title: 'Oscillator 2', ids: ['osc2Wave', 'osc2Oct', 'osc2Semi', 'osc2Detune', 'osc2PW', 'osc2Level', 'osc2Sync', 'xmod'], wide: true },
+  { title: 'Source', ids: ['subLevel', 'noiseLevel'] },
+  { title: 'Filter', ids: ['filterType', 'cutoff', 'resonance', 'filterEnv', 'keyTrack', 'filterMode', 'hpf', 'drive'], wide: true },
+  { title: 'LFO', ids: ['lfoShape', 'lfoRate', 'lfoDelay', 'lfoPitch', 'lfoCutoff', 'lfoPW', 'lfoAmp'], wide: true },
+  { title: 'Voice', ids: ['voiceMode', 'unison', 'spread', 'glide', 'vintage', 'velCutoff', 'velAmp', 'brilliance'], wide: true },
+  { title: 'Chorus', ids: ['chorus', 'chorusMix'] },
+];
+
+/** The controls that are not on a synth's own panel. */
+export function moreSections(machine: string): Section[] {
+  const own = new Set(PANELS[machine].flatMap((s) => s.ids));
+  return ALL.map((s) => ({ ...s, ids: s.ids.filter((id) => !own.has(id)) })).filter((s) => s.ids.length > 0);
+}
+
+/** Controls that add something to the sound when they are up from here, and what to call it. */
+const ADDS: Record<string, [string, number]> = {
+  osc2Level: ['oscillator 2', 0],
+  osc2Sync: ['sync', 0],
+  xmod: ['cross mod', 0],
+  subLevel: ['sub', 0],
+  noiseLevel: ['noise', 0],
+  hpf: ['HPF', 25],
+  drive: ['drive', 0],
+  lfoPitch: ['vibrato', 0],
+  lfoCutoff: ['wah', 0],
+  lfoPW: ['PWM', 0],
+  lfoAmp: ['tremolo', 0],
+  unison: ['stack', 1],
+  glide: ['glide', 0],
+  chorus: ['chorus', 0],
+};
+
+/** What the controls under "More knobs" add to a sound, so nobody has to wonder where it comes from. */
+export const addedBy = (sections: Section[], patch: Patch): string[] =>
+  sections.flatMap((s) => s.ids).filter((id) => ADDS[id] && patch[id] > ADDS[id][1]).map((id) => ADDS[id][0]);

@@ -1,10 +1,10 @@
 import changelog from '../../../CHANGELOG.md?raw';
 import { parseChangelog, releaseHtml } from '../../changelog';
-import { COMMIT, VERSION } from '../../version';
+import { COMMIT, VERSION, storageKey } from '../../version';
 import { button, h } from '../dom';
 import { openDialog } from './dialog';
 
-const SEEN_KEY = 'afterglow.seenVersion';
+const SEEN_KEY = storageKey('seenVersion');
 
 function openWhatsNew() {
   const releases = parseChangelog(changelog).map(({ version, date, body }) =>

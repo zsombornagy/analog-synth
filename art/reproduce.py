@@ -96,8 +96,8 @@ def mono(path, width, pixel=3, margin=12, facet=5):
     return on_paper(picture, big(alpha), margin, facet)
 
 
-def knob(path, size):
-    """The panel knob: a tiny photo in three greys."""
+def knob(path, size, tint=None):
+    """A panel knob: a tiny photo in three greys, or three tones of one ink inside its cap."""
     rgb, alpha = load(path, size)
     tone = contrast(np.power(rgb @ [0.3, 0.59, 0.11], 0.7), 1.3)
     levels = 3
@@ -107,6 +107,9 @@ def knob(path, size):
     black = np.array(INKS["k"])
     out = np.zeros((h, w, 4), np.uint8)
     out[..., :3] = black + (PAPER - black) * q[..., None]
+    if tint:
+        coloured = rgb.max(axis=2) - rgb.min(axis=2) > 0.12
+        out[coloured, :3] = (black + (np.array(tint) - black) * q[coloured][:, None]).astype(np.uint8)
     out[..., 3] = (alpha > 0.5) * 255
     return out
 
@@ -122,8 +125,11 @@ def fade(height=640, period=12):
     return out
 
 
+MACHINES = ["cinema", "heirloom", "colossus", "reverie", "horizon", "bedrock", "drum_machine"]
+
 # What to print, how, and how wide in device pixels (twice the size on the page).
 PRINTS = {
+    **{name: lambda p: colour(p, 780, 7, 14, 6) for name in MACHINES[:-1]},
     "synth": lambda p: colour(p, 1840, 8, 18, 6),
     "crt": lambda p: colour(p, 760, 7, 14, 6),
     "cassette": lambda p: colour(p, 760, 7, 14, 5),
@@ -131,13 +137,21 @@ PRINTS = {
     "headphones": lambda p: mono(p, 720, 3, 14, 6),
     "floppy": lambda p: colour(p, 480, 7, 12, 4),
     "panel_knob": lambda p: knob(p, 96),
+    "knob_brass": lambda p: knob(p, 96, (255, 196, 92)),
+    "knob_blue": lambda p: knob(p, 96, (110, 190, 255)),
+    "knob_bold": lambda p: knob(p, 136),
 }
 
 if __name__ == "__main__":
     photos, out = Path(sys.argv[1]), Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
-    for name, reproduce in PRINTS.items():
+    # Every machine once more, small, for the rack.
+    jobs = [(name, name, reproduce) for name, reproduce in PRINTS.items()]
+    jobs += [(f"{name}_small", name, lambda p: colour(p, 300, 4, 7, 3)) for name in MACHINES]
+    for name, photo, reproduce in jobs:
         file = out / f"{name.replace('_', '-')}.webp"
-        Image.fromarray(reproduce(photos / f"{name}.png")).save(file, lossless=True, quality=100, method=6)
+        if not (photos / f"{photo}.png").exists():
+            continue
+        Image.fromarray(reproduce(photos / f"{photo}.png")).save(file, lossless=True, quality=100, method=6)
         print(f"{file}: {file.stat().st_size // 1024} KB")
     Image.fromarray(fade()).save(out / "dots.webp", lossless=True)

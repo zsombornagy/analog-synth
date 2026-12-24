@@ -1,10 +1,7 @@
-import { formatValue, fromNorm, toNorm, type ParamSpec } from '../../song/params';
+import { toNorm, type ParamSpec } from '../../song/params';
 import { h, svg } from '../dom';
-import { newGesture, type OnChange } from './control';
-
-// Knobs: drag up/down (Shift for fine), scroll, arrow keys when focused, double-click
-// to reset. A finger can also drag sideways, and has to start on the dial: the label
-// is left for scrolling the page.
+import { adjustable } from './adjustable';
+import type { OnChange } from './control';
 
 const START = -135;
 const SWEEP = 270;
@@ -43,79 +40,15 @@ export function knob(spec: ParamSpec, value: number, onChange: OnChange, size: '
     valueEl,
   );
 
-  let current = value;
   const bipolar = spec.min < 0 && spec.max > 0;
-
-  function draw() {
-    const n = Math.min(1, Math.max(0, toNorm(spec, current)));
-    const angle = START + n * SWEEP;
+  const zero = bipolar ? START + toNorm(spec, 0) * SWEEP : START;
+  const show = (norm: number) => {
+    const angle = START + norm * SWEEP;
     pointer.setAttribute('transform', `rotate(${angle} 20 20)`);
-    const zero = bipolar ? START + toNorm(spec, 0) * SWEEP : START;
     const a0 = Math.min(zero, angle);
     const a1 = Math.max(zero, angle);
     arc.setAttribute('d', a1 - a0 < 0.5 ? '' : arcPath(17, a0, a1));
-    valueEl.textContent = formatValue(spec, current);
-    el.setAttribute('aria-valuetext', valueEl.textContent);
-  }
-
-  function commit(v: number, gesture: string) {
-    let c = Math.min(spec.max, Math.max(spec.min, v));
-    if (spec.curve === 'int') c = Math.round(c);
-    if (c === current) return;
-    current = c;
-    draw();
-    onChange(c, gesture);
-  }
-
-  el.addEventListener('pointerdown', (e) => {
-    const touch = e.pointerType === 'touch';
-    if (e.button !== 0 || (touch && !dial.contains(e.target as Node))) return;
-    e.preventDefault();
-    el.focus();
-    el.setPointerCapture(e.pointerId);
-    el.classList.add('active');
-    const gesture = newGesture();
-    let norm = toNorm(spec, current);
-    const position = (at: PointerEvent) => (touch ? at.clientX : 0) - at.clientY;
-    let last = position(e);
-    const move = (ev: PointerEvent) => {
-      const moved = position(ev) - last;
-      last += moved;
-      norm = Math.min(1, Math.max(0, norm + moved * (ev.shiftKey ? 0.0012 : 0.006)));
-      commit(fromNorm(spec, norm), gesture);
-    };
-    const up = () => {
-      el.classList.remove('active');
-      el.removeEventListener('pointermove', move);
-      el.removeEventListener('pointerup', up);
-      el.removeEventListener('pointercancel', up);
-    };
-    el.addEventListener('pointermove', move);
-    el.addEventListener('pointerup', up);
-    el.addEventListener('pointercancel', up);
-  });
-
-  el.addEventListener(
-    'wheel',
-    (e) => {
-      e.preventDefault();
-      const step = spec.curve === 'int' ? Math.sign(-e.deltaY) / (spec.max - spec.min) : -e.deltaY * (e.shiftKey ? 0.0002 : 0.001);
-      commit(fromNorm(spec, toNorm(spec, current) + step), `wheel-${spec.id}`);
-    },
-    { passive: false },
-  );
-
-  el.addEventListener('dblclick', () => commit(spec.def, newGesture()));
-
-  el.addEventListener('keydown', (e) => {
-    const dir = e.key === 'ArrowUp' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowDown' || e.key === 'ArrowLeft' ? -1 : 0;
-    if (!dir) return;
-    e.preventDefault();
-    e.stopPropagation();
-    const step = spec.curve === 'int' ? 1 / (spec.max - spec.min) : e.shiftKey ? 0.005 : 0.025;
-    commit(fromNorm(spec, toNorm(spec, current) + dir * step), `key-${spec.id}`);
-  });
-
-  draw();
+  };
+  adjustable(spec, value, onChange, { el, grip: dial, valueEl, travel: 167, sideways: true, show });
   return el;
 }

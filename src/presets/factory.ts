@@ -2,6 +2,7 @@
 
 import { drumSounds } from '../song/drum-sounds';
 import { MODEL_FILTER, normalisePatch, type Patch } from '../song/params';
+import type { Machine } from '../song/machines';
 import type { Preset } from './preset';
 
 const CINEMA = 0;
@@ -294,3 +295,16 @@ export function findPreset(name: string): Preset {
   if (!p) throw new Error(`No preset called ${name}`);
   return p;
 }
+
+/** What each machine starts with when you switch to it: a sound that shows what it is for. */
+const FIRST: Record<string, string> = {
+  cinema: 'Rain City Brass',
+  heirloom: 'Hearth Keys',
+  colossus: 'Haven Pad',
+  reverie: 'Felt Piano',
+  horizon: 'Horizon Arp',
+  bedrock: 'Bedrock Bass',
+  heartbeat: 'Deep Machine',
+};
+
+export const firstSound = (machine: Machine): Preset => findPreset(FIRST[machine.id]);

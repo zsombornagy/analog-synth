@@ -111,7 +111,9 @@ const checks = {
     const cutoff = page.locator('.knob', { hasText: 'Cutoff' });
     const value = () => cutoff.locator('.k-value').textContent();
     const start = await value();
+    // The filter has to be in view without scrolling, in a window of this size.
     const box = await cutoff.boundingBox();
+    assert.ok(box.y + box.height < (await page.locator('.piano').boundingBox()).y, 'the filter is below the fold');
     await page.mouse.move(box.x + 20, box.y + 20);
     await page.mouse.down();
     await page.mouse.move(box.x + 20, box.y - 40, { steps: 6 });
@@ -119,10 +121,57 @@ const checks = {
     assert.notEqual(await value(), start);
     await page.keyboard.press('ControlOrMeta+z');
     assert.equal(await value(), start);
-    await page.selectOption('.preset-select', { label: 'Dust Choir' });
-    assert.equal(await page.inputValue('.inst-name'), 'Dust Choir');
-    await page.click('.model-btn:has-text("Bedrock")');
+    await page.selectOption('.preset-select', { label: 'Night Pad' });
+    assert.equal(await page.inputValue('.inst-name'), 'Night Pad');
+    await page.click('.rack-btn:has-text("Bedrock")');
     assert.match(await page.locator('.brand-model').textContent(), /Bedrock/);
+  },
+
+  async 'switches an instrument to other machines and back, while the song plays'(page) {
+    await page.click('.inst-row:has-text("Bedrock Bass")');
+    await page.click('.tab >> text=Synth');
+    await page.click('.play');
+    const name = () => page.inputValue('.inst-name');
+    const machine = () => page.locator('.brand-model').textContent();
+    await page.locator('.knob:has-text("Cutoff")').first().focus();
+    await page.keyboard.press('ArrowUp');
+    const cutoff = () => page.locator('.knob:has-text("Cutoff") .k-value').first().textContent();
+    const mine = await cutoff();
+    await page.click('.rack-btn:has-text("Heartbeat")');
+    assert.equal(await machine(), 'Heartbeat');
+    assert.equal(await name(), 'Deep Machine');
+    await page.waitForSelector('.drum-pad');
+    await page.click('.rack-btn:has-text("Reverie")');
+    assert.equal(await page.locator('.rack-btn.on').count(), 1);
+    // The sliders of this one move by dragging and by key.
+    const slider = page.locator('.slider:has-text("Cutoff")').first();
+    const at = () => slider.locator('.k-value').textContent();
+    const first = await at();
+    const { x, y } = await slider.locator('.sl-cap').boundingBox();
+    await page.mouse.move(x + 10, y + 8);
+    await page.mouse.down();
+    await page.mouse.move(x + 10, y - 12);
+    await page.mouse.up();
+    const dragged = await at();
+    assert.notEqual(dragged, first);
+    // What is not on the panel is under More knobs, which stays open.
+    await page.click('.more summary');
+    assert.equal(await page.locator('.more .knob:has-text("Detune")').isVisible(), true);
+    await page.click('.rack-btn:has-text("Bedrock")');
+    assert.equal(await name(), 'Bedrock Bass');
+    assert.equal(await cutoff(), mine);
+    assert.equal(await page.locator('.more-body').isVisible(), true);
+    await page.click('.rack-btn:has-text("Reverie")');
+    assert.equal(await at(), dragged);
+    await page.keyboard.press('Control+z');
+    assert.equal(await machine(), 'Bedrock');
+    // Presets and Surprise stay on the machine.
+    for (const press of ['Surprise', 'Init']) {
+      await page.click(`.preset-nav >> text=${press}`);
+      assert.equal(await machine(), 'Bedrock');
+    }
+    assert.equal(await page.locator('.preset-select option:has-text("Dust Choir")').count(), 0);
+    assert.equal(await page.locator('.play.on').count(), 1, 'the song plays on');
   },
 
   async 'plays live and never leaves a note hanging'(page) {

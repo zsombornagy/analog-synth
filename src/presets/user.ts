@@ -2,8 +2,9 @@
 
 import { normalisePatch } from '../song/params';
 import type { Preset } from './preset';
+import { storageKey } from '../version';
 
-const STORAGE_KEY = 'afterglow.presets.v1';
+const STORAGE_KEY = storageKey('presets.v1');
 export const USER_CATEGORY = 'Yours';
 
 export function userPresets(): Preset[] {

@@ -1,11 +1,10 @@
 import { DRUM_SOUNDS } from '../song/drum-sounds';
 import { MODEL_FILTER, normalisePatch, type Patch } from '../song/params';
 
-/** A patch rolled at random, but within ranges that tend to sound good. */
-export function surprisePatch(): Patch {
+/** A patch for one of the synths, rolled at random but within ranges that tend to sound good. */
+export function surprisePatch(model: number): Patch {
   const r = Math.random;
   const pick = <T,>(a: T[]) => a[Math.floor(r() * a.length)];
-  const model = Math.floor(r() * 6);
   const pad = r() < 0.45;
   const pluck = !pad && r() < 0.5;
   return normalisePatch('synth', {

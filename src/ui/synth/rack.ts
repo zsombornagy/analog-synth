@@ -1,0 +1,56 @@
+import bedrock from '../../assets/print/bedrock.webp';
+import bedrockSmall from '../../assets/print/bedrock-small.webp';
+import cinema from '../../assets/print/cinema.webp';
+import cinemaSmall from '../../assets/print/cinema-small.webp';
+import colossus from '../../assets/print/colossus.webp';
+import colossusSmall from '../../assets/print/colossus-small.webp';
+import drumMachine from '../../assets/print/drum-machine.webp';
+import drumMachineSmall from '../../assets/print/drum-machine-small.webp';
+import heirloom from '../../assets/print/heirloom.webp';
+import heirloomSmall from '../../assets/print/heirloom-small.webp';
+import horizon from '../../assets/print/horizon.webp';
+import horizonSmall from '../../assets/print/horizon-small.webp';
+import reverie from '../../assets/print/reverie.webp';
+import reverieSmall from '../../assets/print/reverie-small.webp';
+import { firstSound } from '../../presets/factory';
+import { MACHINES, machineOf, switchMachine, type Machine } from '../../song/machines';
+import type { Instrument } from '../../song/types';
+import { store } from '../../state/store';
+import { h } from '../dom';
+
+/** A photo of each machine, and a small one for the rack. */
+const PHOTOS: Record<string, [string, string]> = {
+  cinema: [cinema, cinemaSmall],
+  heirloom: [heirloom, heirloomSmall],
+  colossus: [colossus, colossusSmall],
+  reverie: [reverie, reverieSmall],
+  horizon: [horizon, horizonSmall],
+  bedrock: [bedrock, bedrockSmall],
+  heartbeat: [drumMachine, drumMachineSmall],
+};
+
+export const photoOf = (machine: Machine) => PHOTOS[machine.id][0];
+
+/** All the machines in a row. Clicking one plays the instrument's notes on it. */
+export function rack(inst: Instrument): HTMLElement {
+  const current = machineOf(inst);
+  const choose = (to: Machine) => {
+    if (to.id === current.id) return;
+    store.change((s) => switchMachine(s.instruments[store.instrumentIndex], to, firstSound(to)));
+    store.status(`${store.instrument.name} on the ${to.name}. The ${current.name} keeps its sound, for when you switch back.`);
+  };
+  return h('div', { class: 'rack', attrs: { role: 'group', 'aria-label': 'Machine' } },
+    ...MACHINES.map((m) => h('button', {
+      class: `rack-btn${m.id === current.id ? ' on' : ''}`,
+      type: 'button',
+      title: `${m.name}: ${m.mood}. Good for ${m.goodFor.toLowerCase()}.`,
+      attrs: { 'aria-pressed': String(m.id === current.id) },
+      vars: { '--c': m.color },
+      on: { click: () => choose(m) },
+    },
+      h('img', { src: PHOTOS[m.id][1], alt: '', draggable: false }),
+      h('span', { class: 'rack-name' }, m.name),
+      h('span', { class: 'rack-use' }, m.goodFor),
+    )),
+  );
+}

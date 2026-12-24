@@ -16,6 +16,9 @@ export const LIVE_CHANNEL = 1000;
 /** Mute and solo fade this fast, in seconds, so that they do not click. */
 const GATE_TIME = 0.005;
 
+/** When an instrument goes to another kind of machine, the old one fades out under it over this many seconds. */
+const HANDOVER_TIME = 0.04;
+
 interface Slot {
   kind: string;
   engine: InstrumentEngine;
@@ -24,6 +27,8 @@ interface Slot {
   /** 1 while the mixer lets it through, 0 while it is muted or another is soloed. */
   gate: number;
   peak: number;
+  /** The machine it was switched from, and how loud that still is. */
+  leaving?: { engine: InstrumentEngine; level: number };
 }
 
 /**
@@ -83,8 +88,8 @@ export class Engine {
         old.engine.setPatch(inst.patch);
         next.push(old);
       } else {
-        old?.engine.allOff(true);
-        next.push({ kind: inst.kind, engine: this.makeEngine(inst, i), panMod: null, gate: isInstrumentAudible(song, i) ? 1 : 0, peak: 0 });
+        const leaving = old && { engine: old.engine, level: 1 };
+        next.push({ kind: inst.kind, engine: this.makeEngine(inst, i), panMod: null, gate: isInstrumentAudible(song, i) ? 1 : 0, peak: 0, leaving });
       }
     });
     this.slots = next;
@@ -199,6 +204,7 @@ export class Engine {
       if (!inst) continue;
       sl.fill(0, 0, n);
       sr.fill(0, 0, n);
+      if (slot.leaving) this.renderLeaving(slot, sl, sr, n);
       slot.engine.render(sl, sr, 0, n);
       const pan = slot.panMod ?? inst.pan;
       // Volume knob law: 0.7 is unity gain, full is +6 dB.
@@ -231,5 +237,18 @@ export class Engine {
       slot.peak = peak;
       slot.gate = gate;
     }
+  }
+
+  /** Fills the buffers with what is left of the machine an instrument was switched from. */
+  private renderLeaving(slot: Slot, L: Float32Array, R: Float32Array, n: number) {
+    const leaving = slot.leaving!;
+    leaving.engine.render(L, R, 0, n);
+    const step = 1 / (HANDOVER_TIME * this.sr);
+    for (let j = 0; j < n; j++) {
+      leaving.level = Math.max(0, leaving.level - step);
+      L[j] *= leaving.level;
+      R[j] *= leaving.level;
+    }
+    if (leaving.level === 0) slot.leaving = undefined;
   }
 }

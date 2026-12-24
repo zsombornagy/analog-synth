@@ -36,7 +36,16 @@
     flex-basis: 100%;
     margin: 4px 0 2px;
   }
-  .models {
-    grid-template-columns: repeat(3, 1fr);
+  .rack-use {
+    display: none;
+  }
+  .rack-btn {
+    padding: 6px 7px;
+  }
+  .rack-name {
+    font-size: 14px;
+  }
+  .rack-btn img {
+    height: 52px;
   }
 }

@@ -3,6 +3,20 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.17.0 — 2026-12-24
+
+**Seven machines instead of six voices.**
+
+- Each synth is now an instrument of its own, with its own photo and its own
+  front panel. Cinema and Reverie have sliders, Bedrock has a few big knobs.
+- The drum machine stands in the same row, and has a name: **Heartbeat**.
+- Switch an instrument between all seven at any time, also while the song
+  plays. The notes stay, so a bass line can become a beat. Each machine keeps
+  its sound, for when you switch back.
+- **More knobs**, at the bottom of a panel, has everything a machine can do
+  but is not known for. It says what of that is in the sound.
+- The presets, **Surprise** and **Init** now stay on the machine you are using.
+
 ## 0.16.1 — 2026-12-23
 
 - Safari no longer says that a song was changed in another tab when you only

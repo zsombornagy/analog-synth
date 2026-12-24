@@ -32,6 +32,12 @@ export interface Track {
   solo: boolean;
 }
 
+/** A named setting of all the knobs of a machine. */
+export interface Sound {
+  name: string;
+  patch: Patch;
+}
+
 export interface Instrument {
   name: string;
   kind: InstrumentKind;
@@ -45,6 +51,8 @@ export interface Instrument {
   solo?: boolean;
   /** In a generated song, what it is there for: 'bass', 'lead' and so on. */
   role?: string;
+  /** The sounds it had on other machines, by machine, for switching back. */
+  shelf?: Record<string, Sound>;
 }
 
 /** How a generated song was made, so that a part of it can be rolled again to fit the rest. */

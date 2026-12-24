@@ -1,5 +1,6 @@
 import { hex2 } from '../song/notes';
 import { store, type View } from '../state/store';
+import { PREVIEW } from '../version';
 import { exportWav } from './dialogs/export-wav';
 import { openHelp } from './dialogs/help';
 import { newSong, openSongs } from './dialogs/songs';
@@ -12,7 +13,9 @@ export function createHeader(): HTMLElement {
   return h('header', { class: 'header' },
     h('div', { class: 'logo' },
       h('span', { class: 'logo-row' }, h('span', { class: 'logo-word' }, 'Afterglow'), versionButton()),
-      h('span', { class: 'logo-sub' }, 'analog polysynth & tracker'),
+      PREVIEW
+        ? h('a', { class: 'logo-sub preview', href: '../', title: 'A try-out of the next version, with songs of its own. Click for the regular one.' }, 'preview of the next issue')
+        : h('span', { class: 'logo-sub' }, 'analog polysynth & tracker'),
     ),
     transport(),
     tabs(),

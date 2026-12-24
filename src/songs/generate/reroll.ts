@@ -113,7 +113,9 @@ export function rollBand(song: Song) {
   for (const role of ROLES) {
     const inst = song.instruments.find((i) => i.role === role);
     const player = players.find((i) => i.role === role)!;
-    if (inst) Object.assign(inst, player);
+    if (!inst) continue;
+    Object.assign(inst, player);
+    delete inst.shelf;
   }
   song.recipe = after.recipe;
 }

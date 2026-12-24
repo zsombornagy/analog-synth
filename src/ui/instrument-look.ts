@@ -1,10 +1,9 @@
-import { MODELS } from '../song/params';
+import { machineOf } from '../song/machines';
 import type { Instrument } from '../song/types';
 
 /** What an instrument is called and coloured throughout the interface. */
 export function instrumentLook(inst: Instrument): { label: string; color: string } {
-  if (inst.kind === 'drums') return { label: 'Drums', color: '#d9534f' };
-  const { name, color } = MODELS[inst.patch.model];
+  const { name, color } = machineOf(inst);
   return { label: name, color };
 }
 

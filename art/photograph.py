@@ -67,6 +67,13 @@ ORANGE = lambda: material("orange", (0.85, 0.24, 0.02), 0.4)
 YELLOW = lambda: material("yellow", (0.88, 0.62, 0.04), 0.4)
 BLUE = lambda: material("blue", (0.03, 0.2, 0.6), 0.4)
 LAMP = lambda: material("lamp", (1, 0.08, 0.02), 0.4, glow=4)
+GREEN = lambda: material("green", (0.22, 0.47, 0.15), 0.45)
+NAVY = lambda: material("navy", (0.07, 0.25, 0.62), 0.4)
+CREAM = lambda: material("cream", (0.78, 0.69, 0.5), 0.45)
+PEACH = lambda: material("peach", (0.9, 0.38, 0.17), 0.45)
+SKY = lambda: material("sky", (0.1, 0.38, 0.8), 0.35)
+BRASS = lambda: material("brass", (0.72, 0.47, 0.16), 0.3, 1.0)
+STEEL = lambda: material("steel", (0.56, 0.56, 0.55), 0.38, 0.85)
 
 
 def finish(ob, mat, parent, bevel=0.0, smooth=False):
@@ -129,6 +136,27 @@ def knob(at, radius, turn, parent, cap=SILVER):
         (radius * 0.75, radius * 0.14, radius * 0.05), WHITE(), parent, bevel=0, rot=(0, 0, a))
 
 
+def keys(whites, front, top, parent=None, middle=0.0, step=0.235):
+    """A keyboard from C, `whites` white keys wide, with its front edge at y = front."""
+    left = middle - whites * step / 2
+    for i in range(whites):
+        box((left + (i + 0.5) * step, front + 0.56, top), (step * 0.945, 1.12, 0.16), IVORY(), parent, bevel=0.015)
+        if i % 7 in (0, 1, 3, 4, 5) and i < whites - 1:
+            box((left + (i + 1) * step, front + 0.78, top + 0.13), (step * 0.53, 0.7, 0.16), BLACK(), parent, bevel=0.02)
+
+
+def slider(at, length, value, parent, cap=WHITE):
+    """A slot with a cap in it. `value` is 0..1."""
+    box((at[0], at[1], at[2] + 0.004), (0.035, length, 0.008), BLACK(), parent, bevel=0)
+    box((at[0], at[1] + (value - 0.5) * length * 0.8, at[2] + 0.055), (0.13, 0.075, 0.1), cap(), parent, bevel=0.012)
+
+
+def cheeks(width, at, size, mat, foot=0.0):
+    """The two sides of a case."""
+    for side in (-1, 1):
+        box((side * (width / 2 + size[0] / 2), at[0], at[1]), size, mat(), bevel=0.05, rot=(foot, 0, 0))
+
+
 # ── The set ───────────────────────────────────────────────────────────────
 
 
@@ -181,11 +209,7 @@ def synth():
         x = side * (width / 2 + 0.16)
         cheek = box((x, 0.35, 0.36), (0.22, 3.05, 0.74), wood(), bevel=0.04)
         box((x, 1.35, 0.72), (0.22, 1.05, 0.5), wood(), bevel=0.05, rot=(0.3, 0, 0)).parent = cheek.parent
-    # Keys.
-    for i in range(whites):
-        box((-width / 2 + (i + 0.5) * 0.235, -0.52, 0.5), (0.222, 1.12, 0.16), IVORY(), bevel=0.015)
-        if i % 7 in (0, 1, 3, 4, 5) and i < whites - 1:
-            box((-width / 2 + (i + 1) * 0.235, -0.3, 0.63), (0.125, 0.7, 0.16), BLACK(), bevel=0.02)
+    keys(whites, -1.08, 0.5)
     # The panel leans back.
     panel = group((0, 1.0, 0.72), (0.3, 0, 0))
     box((0, 0.1, -0.08), (width + 0.06, 1.75, 0.16), CHARCOAL(), panel, bevel=0.02)
@@ -214,6 +238,135 @@ def synth():
     # Feet of the keyboard: wheels.
     box((0, -1.06, 0.3), (width + 0.1, 0.06, 0.34), BLACK(), bevel=0.02)
     shoot((-4.6, -7.4, 6.2), (0.05, 0.3, 0.42), 44, (1800, 1300), 1.15)
+
+
+# Six machines, one for each voice. They are inventions: what each is known for gives it its shape, not another
+# company's design.
+
+
+def cinema():
+    """Wide and heavy: a coloured slider for everything, in two banks, and a ribbon to slide along."""
+    width = 36 * 0.21
+    box((0, 0.5, 0.2), (width, 3.5, 0.4), CHARCOAL(), bevel=0.03)
+    cheeks(width, (0.5, 0.46), (0.2, 3.65, 0.98), wood)
+    keys(36, -1.2, 0.5, step=0.21)
+    box((0, 0.12, 0.52), (width, 0.34, 0.14), BLACK(), bevel=0.02)
+    box((0, 0.12, 0.6), (width * 0.72, 0.1, 0.02), RED(), bevel=0)
+    panel = group((0, 1.35, 0.98), (0.42, 0, 0))
+    box((0, 0, -0.1), (width, 2.1, 0.2), CREAM(), panel, bevel=0.03)
+    box((0, 0.82, 0.006), (width - 0.3, 0.3, 0.012), RED(), panel, bevel=0)
+    text("CINEMA", (-width / 2 + 0.28, 0.735, 0.015), 0.25, CREAM(), panel)
+    caps = (RED, RED, ORANGE, YELLOW, CHARCOAL, CHARCOAL, BLUE, BLUE, ORANGE, RED, YELLOW, CHARCOAL)
+    for bank, y in enumerate((0.32, -0.32)):
+        for i in range(24):
+            x = -width / 2 + 0.42 + i * (width - 0.84) / 23
+            slider((x, y, 0), 0.46, 0.5 + 0.45 * math.sin(i * 1.7 + bank * 2.3), panel, caps[i // 2])
+    for i in range(20):
+        box((-width / 2 + 0.6 + i * (width - 1.2) / 19, -0.78, 0.04), (0.24, 0.2, 0.1), (WHITE, YELLOW, ORANGE, RED)[i // 5](), panel, bevel=0.015)
+    shoot((-4.6, -8.2, 7.0), (0.05, 0.45, 0.42), 43, (1800, 1300), 1.1)
+
+
+def heirloom():
+    """A piece of furniture: walnut all round, a cream panel, and brass on the knobs."""
+    width = 29 * 0.235
+    box((0, 0.35, 0.2), (width + 0.3, 3.0, 0.4), wood(), bevel=0.08)
+    box((0, -1.2, 0.36), (width + 0.7, 0.22, 0.56), wood(), bevel=0.09)
+    cheeks(width, (0.35, 0.42), (0.34, 3.1, 0.7), wood)
+    keys(29, -1.05, 0.52)
+    box((0, 0.24, 0.6), (width, 0.36, 0.3), wood(), bevel=0.05)
+    panel = group((0, 1.12, 0.82), (0.26, 0, 0))
+    box((0, 0, -0.12), (width + 0.68, 1.6, 0.24), wood(), panel, bevel=0.08)
+    box((0, 0, 0.004), (width + 0.1, 1.3, 0.03), CREAM(), panel, bevel=0.01)
+    text("Heirloom", (width / 2 - 0.1, 0.36, 0.022), 0.27, material("brown", (0.13, 0.05, 0.02), 0.5), panel, align="RIGHT")
+    turns = [0.2, -0.5, 0.7, -0.1, 0.4, -0.7, 0.05, 0.55, -0.3]
+    for row, (y, count) in enumerate(((0.36, 6), (-0.02, 9), (-0.4, 9))):
+        for i in range(count):
+            knob((-width / 2 + 0.35 + i * (width - 0.7) / 8, y, 0.02), 0.12, turns[(i * 2 + row * 4) % 9], panel, BRASS)
+    shoot((-4.6, -7.4, 6.2), (-0.1, 0.25, 0.42), 41, (1800, 1300), 1.15)
+
+
+def colossus():
+    """Two keyboards, one over the other, under a wall of knobs and two lit meters."""
+    width = 36 * 0.215
+    box((0, 0.2, 0.2), (width, 3.0, 0.4), NAVY(), bevel=0.03)
+    cheeks(width, (0.75, 0.62), (0.2, 4.1, 1.24), BLACK)
+    keys(36, -1.25, 0.5, step=0.215)
+    box((0, 0.75, 0.62), (width, 1.7, 0.5), NAVY(), bevel=0.03)
+    keys(36, -0.02, 0.98, step=0.215)
+    panel = group((0, 1.95, 1.62), (0.66, 0, 0))
+    box((0, 0, -0.1), (width, 1.8, 0.2), NAVY(), panel, bevel=0.03)
+    box((0, 0.86, 0.01), (width, 0.06, 0.03), SILVER(), panel, bevel=0)
+    text("COLOSSUS", (-width / 2 + 0.25, 0.5, 0.005), 0.29, WHITE(), panel)
+    for x in (width / 2 - 0.65, width / 2 - 1.65):
+        box((x, 0.56, 0.02), (0.88, 0.42, 0.05), BLACK(), panel, bevel=0.02)
+        box((x, 0.56, 0.05), (0.78, 0.33, 0.01), material("meter", (1, 0.72, 0.3), 0.5, glow=0.9), panel, bevel=0)
+        box((x + 0.06, 0.52, 0.06), (0.02, 0.26, 0.008), BLACK(), panel, bevel=0, rot=(0, 0, -0.5))
+    for row, y in enumerate((0.12, -0.26, -0.62)):
+        for i in range(16):
+            knob((-width / 2 + 0.35 + i * (width - 0.7) / 15, y, 0), 0.105, math.sin(i * 1.9 + row * 1.3) * 0.8, panel, SILVER if row < 2 else SKY)
+    shoot((-4.8, -8.4, 7.0), (0.05, 0.75, 0.75), 43, (1800, 1400), 1.2)
+
+
+def reverie():
+    """Slim and pale, one row of sliders, and two big buttons for the chorus."""
+    width = 29 * 0.235
+    box((0, 0.2, 0.15), (width + 0.3, 2.6, 0.3), PEACH(), bevel=0.1)
+    cheeks(width, (0.2, 0.28), (0.24, 2.7, 0.5), WHITE)
+    keys(29, -1.05, 0.38)
+    panel = group((0, 0.86, 0.5), (0.16, 0, 0))
+    box((0, 0, -0.08), (width + 0.02, 1.36, 0.16), WHITE(), panel, bevel=0.03)
+    box((0, 0.5, 0.004), (width - 0.1, 0.26, 0.01), PEACH(), panel, bevel=0)
+    text("reverie", (-width / 2 + 0.2, 0.425, 0.012), 0.24, CHARCOAL(), panel)
+    for i in range(16):
+        x = -width / 2 + 0.35 + i * 0.3
+        slider((x, -0.12, 0), 0.62, 0.5 + 0.42 * math.sin(i * 0.75 + 0.6), panel, (ORANGE, CHARCOAL)[i // 4 % 2])
+    for i, colour in enumerate((ORANGE, YELLOW)):
+        box((width / 2 - 1.12 + i * 0.6, -0.12, 0.05), (0.5, 0.56, 0.12), colour(), panel, bevel=0.05)
+        cylinder((width / 2 - 1.12 + i * 0.6, 0.08, 0.12), 0.04, 0.03, LAMP() if i == 0 else WHITE(), panel, bevel=0)
+    shoot((-4.6, -7.4, 6.0), (-0.1, 0.05, 0.25), 41, (1800, 1200), 0.85)
+
+
+def horizon():
+    """Brushed metal with a sunset along the panel: a row of lit buttons from yellow to violet."""
+    width = 36 * 0.215
+    box((0, 0.3, 0.16), (width + 0.3, 2.9, 0.32), BLACK(), bevel=0.05)
+    keys(36, -1.0, 0.42, step=0.215)
+    for side in (-1, 1):
+        box((side * (width / 2 + 0.13), 0.3, 0.34), (0.22, 3.0, 0.56), STEEL(), bevel=0.05)
+    panel = group((0, 1.12, 0.62), (0.24, 0, 0))
+    box((0, 0, -0.08), (width + 0.46, 1.75, 0.16), STEEL(), panel, bevel=0.04)
+    glow = ((1, 0.78, 0.1), (1, 0.55, 0.04), (0.95, 0.25, 0.03), (0.8, 0.07, 0.06), (0.62, 0.04, 0.25), (0.3, 0.06, 0.42))
+    for i in range(24):
+        c = glow[i // 4]
+        box((-width / 2 + 0.3 + i * (width - 0.6) / 23, -0.6, 0.05), (0.25, 0.24, 0.12), material(f"dusk{i // 4}", c, 0.35, glow=0.25), panel, bevel=0.02)
+    for i in range(6):
+        box((0, 0.8 - i * 0.05, 0.004), (width + 0.3, 0.046, 0.01), material(f"dusk{i}", glow[i], 0.35, glow=0.25), panel, bevel=0)
+    text("HORIZON", (-width / 2 + 0.1, 0.18, 0.004), 0.3, BLACK(), panel)
+    for i in range(9):
+        slider((-width / 2 + 0.25 + i * 0.27, -0.16, 0), 0.4, 0.5 + 0.45 * math.sin(i * 0.9), panel, BLACK)
+    for row, y in enumerate((0.24, -0.16)):
+        for i in range(9):
+            knob((-0.75 + i * 0.52, y, 0), 0.115, math.cos(i * 1.6 + row) * 0.8, panel, SILVER)
+    shoot((-4.6, -8.0, 6.6), (-0.15, 0.25, 0.3), 40, (1800, 1250), 1.0)
+
+
+def bedrock():
+    """Short and stout: two octaves and a half, and a green panel that stands up behind them with only big knobs."""
+    width = 18 * 0.27
+    box((0, 0.2, 0.25), (width + 0.3, 2.9, 0.5), wood(), bevel=0.06)
+    box((0, -1.2, 0.4), (width + 0.6, 0.2, 0.62), wood(), bevel=0.06)
+    cheeks(width, (0.2, 0.46), (0.3, 3.0, 0.8), wood)
+    keys(18, -1.08, 0.62, step=0.27)
+    panel = group((0, 0.98, 1.42), (1.02, 0, 0))
+    box((0, 0, -0.14), (width + 0.62, 2.05, 0.28), wood(), panel, bevel=0.07)
+    box((0, 0, 0.004), (width + 0.24, 1.72, 0.03), GREEN(), panel, bevel=0.01)
+    text("BEDROCK", (-width / 2 + 0.05, 0.56, 0.022), 0.27, CREAM(), panel)
+    for row, y in enumerate((0.2, -0.42)):
+        for i in range(6):
+            knob((-width / 2 + 0.35 + i * (width - 0.7) / 5, y, 0.02), 0.21, (0.4, -0.5, 0.1, 0.75, -0.2, -0.75)[(i + row * 2) % 6], panel, SILVER)
+    for i in range(3):
+        box((width / 2 - 0.2 - i * 0.34, 0.63, 0.06), (0.2, 0.26, 0.1), (RED, CREAM, CREAM)[i](), panel, bevel=0.02)
+    shoot((-4.2, -7.4, 5.6), (0.02, 0.2, 0.75), 50, (1600, 1400), 1.15)
 
 
 def crt():
@@ -284,7 +437,7 @@ def drum_machine():
     unit = group((0, 0, 0))
     box((0, 0, 0.1), (4.4, 2.9, 0.42), BEIGE(), unit, bevel=0.06)
     box((0, 0.62, 0.32), (4.15, 1.4, 0.05), CHARCOAL(), unit, bevel=0.02)
-    text("RHYTHM COMPOSER", (-1.95, 1.1, 0.35), 0.17, ORANGE(), unit)
+    text("HEARTBEAT", (-1.95, 1.09, 0.35), 0.2, ORANGE(), unit)
     for i in range(10):
         knob((-1.8 + i * 0.4, 0.62, 0.345), 0.105, math.sin(i * 2.1) * 0.8, unit, IVORY)
         knob((-1.8 + i * 0.4, 0.2, 0.345), 0.075, math.cos(i * 1.7) * 0.8, unit, ORANGE)
@@ -348,18 +501,31 @@ def floppy():
     shoot((-0.8, -4.2, 8.4), (0, 0, 0), 66, (1100, 1050), 0.8)
 
 
-def panel_knob():
+def panel_knob(cap=SILVER, reach=0.64):
     """The knob used on the app's own panels, from straight above and without its pointer."""
     cylinder((0, 0, 0.1), 1.0, 0.2, BLACK(), bevel=0.05, sides=128)
     for k in range(28):
         a = k * 2 * math.pi / 28
         cylinder((math.cos(a) * 0.84, math.sin(a) * 0.84, 0.55), 0.07, 0.75, CHARCOAL(), bevel=0.02, sides=16)
     cylinder((0, 0, 0.55), 0.84, 0.75, CHARCOAL(), bevel=0.06, sides=96)
-    cylinder((0, 0, 0.95), 0.64, 0.08, SILVER(), bevel=0.03, sides=96)
+    cylinder((0, 0, 0.95), reach, 0.08, cap(), bevel=0.03, sides=96)
     shoot((0, 0, 9), (0, 0, 0), 145, (300, 300), 0.7)
 
 
-PROPS = [synth, crt, cassette, drum_machine, headphones, floppy, panel_knob]
+def knob_brass():
+    panel_knob(BRASS)
+
+
+def knob_blue():
+    panel_knob(SKY)
+
+
+def knob_bold():
+    """For the machine with few, big knobs."""
+    panel_knob(SILVER, 0.46)
+
+
+PROPS = [synth, cinema, heirloom, colossus, reverie, horizon, bedrock, crt, cassette, drum_machine, headphones, floppy, panel_knob, knob_brass, knob_blue, knob_bold]
 
 if __name__ == "__main__":
     out = Path(sys.argv[1]).resolve()

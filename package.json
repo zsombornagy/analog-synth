@@ -1,7 +1,7 @@
 {
   "name": "afterglow",
   "private": true,
-  "version": "0.16.1",
+  "version": "0.17.0",
   "description": "A vintage analog polysynth and tracker in the browser, for warm, drifting, cinematic sounds.",
   "type": "module",
   "scripts": {

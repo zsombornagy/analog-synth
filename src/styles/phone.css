@@ -228,16 +228,16 @@
     min-width: 0;
     height: 34px;
   }
-  .models {
-    grid-template-columns: repeat(3, 1fr);
+  /* A strip to swipe through. */
+  .rack {
+    display: flex;
+    overflow-x: auto;
     gap: 6px;
     padding: 10px 4px;
+    scrollbar-width: none;
   }
-  .model-btn {
-    padding: 9px 8px 8px;
-  }
-  .model-name {
-    font-size: 14px;
+  .rack-btn {
+    flex: 0 0 112px;
   }
   .drum-pads {
     grid-template-columns: repeat(4, 1fr);

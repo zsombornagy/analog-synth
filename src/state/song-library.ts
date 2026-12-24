@@ -4,6 +4,7 @@
 import { packSong, unpackSong, type PackedSong } from '../song/pack';
 import { validateSong } from '../song/song';
 import type { Song } from '../song/types';
+import { storageKey } from '../version';
 
 /** A folder of songs. */
 export interface Tape {
@@ -39,12 +40,12 @@ export const MY_SONGS: Tape = { id: 'mine', name: 'My songs', created: 0 };
 export const FROM_FRIENDS: Omit<Tape, 'created'> = { id: 'friends', name: 'From friends' };
 
 // One entry per song, so that two open tabs with different songs leave each other's alone.
-const SONG_KEY = 'afterglow.songs.v1.';
-const TAPE_KEY = 'afterglow.tapes.v1.';
-const OPEN_KEY = 'afterglow.open.v1';
-const BACKUP_KEY = 'afterglow.lastBackup.v1';
+const SONG_KEY = storageKey('songs.v1.');
+const TAPE_KEY = storageKey('tapes.v1.');
+const OPEN_KEY = storageKey('open.v1');
+const BACKUP_KEY = storageKey('lastBackup.v1');
 /** The only song that versions before 0.14 kept. */
-const OLD_KEY = 'afterglow.song.v1';
+const OLD_KEY = storageKey('song.v1');
 const BACKUP_FORMAT = 1;
 
 type Store = Pick<Storage, 'length' | 'key' | 'getItem' | 'setItem' | 'removeItem'>;

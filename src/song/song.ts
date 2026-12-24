@@ -1,3 +1,4 @@
+import { cleanShelf, machineOf } from './machines';
 import { defaultPatch, normalisePatch } from './params';
 import {
   EFFECT_KEYS,
@@ -60,10 +61,12 @@ export function validateSong(data: unknown): Song {
   if (!Array.isArray(d.patterns) || !Array.isArray(d.instruments)) throw new Error('Not a song file');
   const instruments: Instrument[] = d.instruments.slice(0, MAX_INSTRUMENTS).map((i, k) => {
     const kind = i?.kind === 'drums' ? 'drums' : 'synth';
+    const patch = normalisePatch(kind, i?.patch);
+    const shelf = cleanShelf(i?.shelf, machineOf({ kind, patch }));
     return {
       name: typeof i?.name === 'string' ? i.name.slice(0, 40) : `Instrument ${k + 1}`,
       kind,
-      patch: normalisePatch(kind, i?.patch),
+      patch,
       volume: num(i?.volume, 0, 1, 0.6),
       pan: num(i?.pan, -1, 1, 0),
       delaySend: num(i?.delaySend, 0, 1, 0),
@@ -71,6 +74,7 @@ export function validateSong(data: unknown): Song {
       ...(i?.mute && { mute: true }),
       ...(i?.solo && { solo: true }),
       ...(typeof i?.role === 'string' && i.role && { role: i.role.slice(0, MAX_LABEL) }),
+      ...(shelf && { shelf }),
     };
   });
   if (instruments.length === 0) instruments.push({ name: 'Instrument 1', kind: 'synth', patch: defaultPatch('synth'), volume: 0.6, pan: 0, delaySend: 0, reverbSend: 0.2 });

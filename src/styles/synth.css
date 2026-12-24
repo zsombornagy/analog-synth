@@ -79,42 +79,55 @@ input.inst-name {
   padding: 8px;
   clip-path: polygon(0 0.3%, 35% 0, 100% 0.5%, 99.7% 99.6%, 60% 100%, 0.3% 99.5%);
 }
-.models {
+/* All the machines, side by side, like a page of small ads. */
+.rack {
   flex-basis: 100%;
+  min-width: 0;
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 8px;
-  padding: 14px 8px 12px;
+  padding: 12px 8px 10px;
 }
-.model-btn {
+.rack-btn {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: 9px 12px 8px;
+  min-width: 0;
+  padding: 5px 10px 7px;
   background: color-mix(in srgb, var(--c) 22%, var(--paper));
   border: 0;
   cursor: pointer;
   text-align: left;
   clip-path: var(--snip-a);
 }
-.model-btn:nth-child(even) {
+.rack-btn:nth-child(even) {
   clip-path: var(--snip-b);
 }
-.model-btn:hover {
+.rack-btn:hover {
   background: color-mix(in srgb, var(--c) 55%, var(--paper));
 }
-.model-btn.on {
+.rack-btn.on {
   background: var(--ink);
   color: var(--paper);
 }
-.model-name {
-  font: 17px/1.1 var(--head);
+.rack-btn img {
+  align-self: center;
+  width: 100%;
+  max-width: 120px;
+  height: 58px;
+  object-fit: contain;
+  margin-bottom: 4px;
 }
-.model-btn.on .model-name {
+.rack-name {
+  font: 16px/1.1 var(--head);
+}
+.rack-btn.on .rack-name {
   color: var(--c);
 }
-.model-use {
+.rack-use {
+  font-size: 14px;
   font-weight: 600;
+  line-height: 1.2;
   opacity: 0.85;
 }
 
@@ -149,7 +162,72 @@ input.inst-name {
   color: var(--paper);
   clip-path: var(--snip-c);
 }
+/* What a machine can also do, folded away. */
+.more {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+.more summary {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+.more summary::-webkit-details-marker {
+  display: none;
+}
+.more-title {
+  font: 15px/1.15 var(--head);
+}
+.more-title::before {
+  content: '+ ';
+}
+.more[open] .more-title::before {
+  content: '\2212  ';
+}
+.more-note {
+  font: italic 500 15px/1.2 var(--serif);
+}
+.more-body {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+/* Each machine's own paper and knobs. */
+.panel-body {
+  --own: color-mix(in srgb, var(--model) 9%, var(--paper));
+}
+.panel-body > .psec {
+  background: var(--own);
+}
+.panel-body > .psec:nth-of-type(3n + 1)::after {
+  background: linear-gradient(var(--paper) 50%, var(--own) 50%);
+}
+.machine-heirloom .knob svg {
+  background-image: url('../assets/print/knob-brass.webp');
+}
+.machine-colossus .knob svg {
+  background-image: url('../assets/print/knob-blue.webp');
+}
+.machine-bedrock .panel-body > .psec .knob {
+  width: 78px;
+}
+.machine-bedrock .panel-body > .psec .knob svg {
+  width: 66px;
+  height: 66px;
+  background-image: url('../assets/print/knob-bold.webp');
+}
+
 .pgrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 6px;
+  align-items: flex-start;
+}
+
+.pgroup {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 6px;

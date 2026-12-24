@@ -2,15 +2,17 @@ import { DRUM_NAMES } from '../../song/drum-map';
 import { DRUM_SOUNDS } from '../../song/drum-sounds';
 import { STRIP_PARAMS, type StripParam } from '../../song/mix-params';
 import { noteName, parseNote } from '../../song/notes';
-import { MODELS, MODEL_FILTER, type Patch } from '../../song/params';
+import { machineOf } from '../../song/machines';
+import type { Patch } from '../../song/params';
 import type { Instrument } from '../../song/types';
 import { store } from '../../state/store';
 import { control, knob } from '../controls';
-import { button, h } from '../dom';
+import { button, h, keepInView } from '../dom';
 import { instrumentLook } from '../instrument-look';
 import { envelopeGraph } from './envelope-graph';
-import { SECTIONS, SPECS } from './layout';
+import { PANELS, SPECS, addedBy, moreSections, type Section } from './layout';
 import { panelHeader } from './panel-header';
+import { rack } from './rack';
 
 const PAD_NOTE_MS = 50;
 const PAD_FLASH_MS = 120;
@@ -18,7 +20,10 @@ const PAD_FLASH_MS = 120;
 /** The current instrument's front panel. */
 export class SynthView {
   readonly el = h('div', { class: 'synth-view' });
+  /** What to draw again when a knob turns. */
   private graphs: ((patch: Patch) => void)[] = [];
+  /** Whether "More knobs" is open. It stays so from one instrument to the next. */
+  private showMore = false;
 
   constructor() {
     store.on('instrument', () => this.render());
@@ -30,26 +35,51 @@ export class SynthView {
   private render() {
     if (store.view !== 'synth') return;
     const inst = store.instrument;
+    const machine = machineOf(inst);
+    const machines = rack(inst);
     this.graphs = [];
     this.el.replaceChildren(
-      h('div', { class: `panel ${inst.kind}`, vars: { '--model': instrumentLook(inst).color } },
+      h('div', { class: `panel ${inst.kind} machine-${machine.id}`, vars: { '--model': instrumentLook(inst).color } },
         panelHeader(inst),
         h('div', { class: 'panel-body' },
-          ...(inst.kind === 'drums' ? [drumPads(), drumSounds(inst)] : [modelButtons(inst)]),
-          ...SECTIONS[inst.kind].map((section) => this.section(section)),
+          machines,
+          ...(inst.kind === 'drums' ? [drumPads(), drumSounds(inst)] : []),
+          ...PANELS[machine.id].map((section) => this.section(section)),
           outputSection(inst),
+          inst.kind === 'synth' && this.more(machine.id),
         ),
       ),
     );
+    keepInView(machines, machines.querySelector('.on') ?? undefined);
   }
 
-  private section({ title, ids, wide, envelope }: (typeof SECTIONS)['synth'][number]) {
+  /** What the machine can also do, but is not known for. */
+  private more(machine: string) {
+    const sections = moreSections(machine);
+    const note = h('span', { class: 'more-note' });
+    const describe = (patch: Patch) => {
+      const added = addedBy(sections, patch);
+      note.textContent = added.length ? `In this sound: ${added.join(', ')}` : '';
+    };
+    describe(store.instrument.patch);
+    this.graphs.push(describe);
+    const el = h('details', { class: 'more', open: this.showMore, on: { toggle: () => (this.showMore = el.open) } },
+      h('summary', null, h('span', { class: 'more-title' }, 'More knobs'), note),
+      h('div', { class: 'more-body' }, ...sections.map((section) => this.section(section))),
+    );
+    return el;
+  }
+
+  private section({ title, ids, labels, wide, sliders, envelope }: Section) {
     const { patch } = store.instrument;
-    const knobs = ids.map((id) => control(SPECS[id], patch[id], (value, gesture) => {
+    const make = (id: string) => control({ ...SPECS[id], label: labels?.[id] ?? SPECS[id].label }, patch[id], (value, gesture) => {
       store.setParam(id, value, gesture);
       this.graphs.forEach((draw) => draw(store.instrument.patch));
-    }));
-    const el = h('section', { class: `psec${wide ? ' wide' : ''}` }, h('h3', null, title), h('div', { class: 'pgrid' }, ...knobs));
+    }, sliders);
+    // Switches and knobs each stay together, next to each other if there is room.
+    const all = ids.map(make);
+    const groups = [all.filter((c) => c.matches('.switch')), all.filter((c) => !c.matches('.switch'))].filter((g) => g.length > 0);
+    const el = h('section', { class: `psec${wide ? ' wide' : ''}` }, h('h3', null, title), h('div', { class: 'pgrid' }, ...groups.map((g) => h('div', { class: 'pgroup' }, ...g))));
     if (envelope) {
       const graph = envelopeGraph(ids);
       graph.draw(patch);
@@ -58,21 +88,6 @@ export class SynthView {
     }
     return el;
   }
-}
-
-function modelButtons(inst: Instrument) {
-  const choose = (model: number) => store.change((s) => {
-    Object.assign(s.instruments[store.instrumentIndex].patch, { model, filterType: MODEL_FILTER[model] });
-  });
-  return h('div', { class: 'models' },
-    ...MODELS.map((m, i) => h('button', {
-      class: `model-btn${inst.patch.model === i ? ' on' : ''}`,
-      type: 'button',
-      title: `${m.name}: ${m.mood}. Good for ${m.goodFor.toLowerCase()}.`,
-      vars: { '--c': m.color },
-      on: { click: () => choose(i) },
-    }, h('span', { class: 'model-name' }, m.name), h('span', { class: 'model-use' }, m.goodFor))),
-  );
 }
 
 function outputSection(inst: Instrument) {
