@@ -20,6 +20,16 @@ const plain = (model: number) =>
     chorus: 0,
   });
 
+/** How strong one frequency is in a sound. */
+function strength(x: Float32Array, hz: number) {
+  let [a, b] = [0, 0];
+  x.forEach((v, i) => {
+    a += v * Math.cos((2 * Math.PI * hz * i) / SR);
+    b += v * Math.sin((2 * Math.PI * hz * i) / SR);
+  });
+  return Math.hypot(a, b) / x.length;
+}
+
 describe('synth', () => {
   it.each(MODELS.map((m, i) => [m.name, i] as const))('%s plays in tune', (_name, model) => {
     const s = new PolySynth(SR, plain(model));
@@ -106,7 +116,27 @@ describe('synth', () => {
     expect(pitchOf(renderInstrument(s, 1).subarray(SR / 2))).toBeCloseTo(110 * 2 ** (19 / 12), -0.5);
   });
 
-  it('growls with feedback, but never runs away or rings on', () => {
+  it('stays below the highest pitch there is, on every oscillator', () => {
+    const s = new PolySynth(SR, normalisePatch('synth', { ...plain(5), osc2Level: 1, osc2Oct: 2, osc2Semi: 12, osc3Level: 1, osc3Oct: 2, osc3Semi: 12, aS: 1 }));
+    s.noteOn(0, 119, 1);
+    renderInstrument(s, 0.5);
+    const { osc2, osc3 } = (s as unknown as { voices: Record<'osc2' | 'osc3', { phase: number }>[] }).voices[0];
+    expect(osc2.phase).toBeLessThan(1);
+    expect(osc3.phase).toBeLessThan(1);
+  });
+
+  it.each([36, 48, 60])('plays nothing below note %i with feedback', (note) => {
+    const f = 440 * 2 ** ((note - 69) / 12);
+    for (const cutoff of [150, 600]) {
+      const s = new PolySynth(SR, normalisePatch('synth', { ...plain(5), osc3Level: 0, vintage: 0, aS: 1, cutoff, feedback: 1 }));
+      s.noteOn(0, note, 1);
+      const x = renderInstrument(s, 1.5).subarray(SR / 2).map((v, i) => v * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / SR)));
+      const below = Math.max(...Array.from({ length: Math.floor(f * 0.9) - 15 }, (_, i) => strength(x, 15 + i)));
+      expect(below).toBeLessThan(strength(x, f) * 0.1);
+    }
+  });
+
+  it('is thicker with feedback, but never runs away or rings on', () => {
     const play = (feedback: number, resonance: number, cutoff: number) => {
       const s = new PolySynth(SR, normalisePatch('synth', { ...plain(5), osc2Level: 1, osc3Level: 1, noiseLevel: 0.2, drive: 1, aS: 1, aR: 0.05, feedback, resonance, cutoff }));
       s.noteOn(0, 33, 1);

@@ -10,7 +10,7 @@ the app. Each change bumps it, and each heading carries the day it came out.
 - Three oscillators, each with a wave, an octave and a level of its own. Its
   presets are fuller for it.
 - **Feedback** sends the sound back into the filter. A little makes a bass
-  fatter, and a lot makes it growl.
+  fatter, and a lot makes it rough.
 - A new preset for that: *Mudslide*.
 - The other synths have both as well, under **More knobs**.
 

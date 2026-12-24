@@ -8,8 +8,12 @@ import { CHARACTER, POLY, type VoiceParams } from './voice-params';
 /** How much of a voice's error is new on each note, when notes go round the voices. The rest is how it was built. */
 const PER_NOTE = 0.25;
 
-/** How hard Feedback pushes at its highest. It is held back by saturation, so it can growl but not run away. */
-const FEEDBACK = 4;
+/**
+ * Feedback at its highest: how much comes back of a quiet sound, and the most that comes back of a loud one. If any more
+ * came back than went in, the filter would start to play notes of its own.
+ */
+const FEEDBACK = 1;
+const FEEDBACK_MOST = 0.25;
 
 /**
  * One voice: up to three oscillators, sub and noise into a filter, a high-pass and an amplifier,
@@ -143,9 +147,10 @@ export class Voice {
     const vib = lfoV * (P.lfoPitch + mods.mod * 0.6) * 2;
     const base = this.pitch + this.bend + this.offset + this.pitchErr + vib;
     const n2 = base + P.oct2 * 12 + P.semi2 + P.det2 / 100 + dB;
-    const dt2 = mtof(n2) / sr;
+    const dt2 = Math.min(0.45, mtof(n2) / sr);
     const l3 = P.l3;
-    const dt3 = l3 > 0 ? mtof(base + P.oct3 * 12 + P.semi3 + P.det3 / 100 + this.driftD.tick(n) * drift * ch.detune * 0.1) / sr : 0;
+    const n3 = base + P.oct3 * 12 + P.semi3 + P.det3 / 100 + this.driftD.tick(n) * drift * ch.detune * 0.1;
+    const dt3 = Math.min(0.45, mtof(n3) / sr);
     const pwm = lfoV * P.lfoPW * 0.45;
     const pw2 = clamp(P.pw2 - pwm, 0.03, 0.97);
 
@@ -239,7 +244,7 @@ export class Voice {
       if (l3 > 0) mix += osc3.process(w3, dt3, 0.5) * l3;
       if (ls > 0) mix += sub * ls * 0.8;
       if (ln > 0) mix += this.rng.bi() * ln;
-      let y = filter.process(mix * 0.5 + (fb > 0 ? tanh(lastOut * fb) : 0));
+      let y = filter.process(mix * 0.5 + (fb > 0 ? FEEDBACK_MOST * tanh((lastOut * fb) / FEEDBACK_MOST) : 0));
       y = twin ? this.hp2.process(y) : this.hp1.hp(y);
       lastOut = y;
       gain += gStep;

@@ -45,7 +45,7 @@ Each note gets a [`Voice`](../src/engine/instruments/synth/voice.ts):
 
 **Bending.** One part of a voice can move another, faster than you can hear it move. Then it no longer sounds like vibrato, but like a new colour. Oscillator 2 can shake the pitch, the width and the filter of oscillator 1, and the filter envelope can bend its pitch and width. This is what Heirloom's original was famous for. It is also there that *Sync* works the other way round: A restarts with every wave of B, so bending A with the envelope does not change the note, only its colour.
 
-**Feedback.** People used to run a cable from the Minimoog's output back into its input. Bedrock has a knob for it: what leaves the filter goes in again with the next sample, held back by saturation so that it cannot run away. A little makes the sound fatter. A lot makes the filter grip the lowest tone and growl.
+**Feedback.** People used to run a cable from the Minimoog's output back into its input. Bedrock has a knob for it: what leaves the filter goes in again with the next sample, with a ceiling, so that the filter never starts to play notes of its own, as the real one could. A little makes the sound fatter, a lot makes it rough.
 
 **Filters.** There are five, because the filter is most of an analog synth's identity. They are named after the circuits they imitate. The number is how steeply they cut: 12 or 24 dB quieter for every octave above the cutoff.
 

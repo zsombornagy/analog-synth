@@ -187,6 +187,17 @@ describe('a backup', () => {
     expect(library.restoreBackup(file()).already).toBe(1);
   });
 
+  it('knows a song again that was saved before a control existed', () => {
+    library.save('a', cloneSong(SONGS[2].make()));
+    const old = library.find('a')!;
+    for (const inst of old.song.instruments) delete (inst.patch as Record<string, number>).osc3Level;
+    storage.setItem([...Array(storage.length)].map((_, i) => storage.key(i)!).find((k) => k.endsWith('.a'))!, JSON.stringify(old));
+    library = open();
+    expect(library.find('a')!.song.instruments.some((inst) => 'osc3Level' in inst.patch)).toBe(false);
+    expect(library.restoreBackup(file())).toEqual({ added: 0, already: 1, broken: 0, noRoom: 0 });
+    expect(library.add(SONGS[2].make())).toBe('a');
+  });
+
   it('brings back a copy that is the same music', () => {
     library.save('a', song('Rain'));
     library.copy('a');

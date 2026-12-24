@@ -88,7 +88,7 @@ export const SYNTH_PARAMS: ParamSpec[] = [
   param('subLevel', 'Sub', 0, 1, 0, 'lin', { help: 'Square wave one octave below oscillator 1' }),
   param('noiseLevel', 'Noise', 0, 1, 0, 'lin', { help: 'Hiss without a pitch, for breath, wind and wires' }),
 
-  param('feedback', 'Feedback', 0, 1, 0, 'lin', { help: 'Sends the sound back into the filter, as if you plugged its output into its input. Thick at first, then it growls and leans on the lowest octave' }),
+  param('feedback', 'Feedback', 0, 1, 0, 'lin', { help: 'Sends the sound back into the filter, as if you plugged its output into its input. A little makes it thicker, a lot makes it rough' }),
 
   param('filterType', 'Filter', 0, 4, 0, 'int', { options: FILTERS, help: 'How the filter cuts: 24 is steep, 12 is gentler' }),
   param('cutoff', 'Cutoff', 30, 18000, 2400, 'log', { unit: 'hz', help: 'Where the filter starts taking the highs away. Lower is duller' }),

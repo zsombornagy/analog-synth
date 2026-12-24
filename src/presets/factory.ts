@@ -149,7 +149,7 @@ export const PRESETS: Preset[] = [
     aA: 0.005, aS: 0.85, aR: 0.35, lfoPitch: 0.05, lfoDelay: 0.6, vintage: 0.5,
   }, { volume: 0.68, delaySend: 0.35, reverbSend: 0.3 }),
   synth('Bedrock Lead', 'Leads', BEDROCK, {
-    osc1Wave: 0, osc2Wave: 0, osc2Detune: 7, osc2Level: 0.7, osc3Wave: 1, osc3Oct: -1, osc3Detune: -5, osc3Level: 0.55, feedback: 0.2,
+    osc1Wave: 0, osc2Wave: 0, osc2Detune: 7, osc2Level: 0.7, osc3Wave: 1, osc3Oct: -1, osc3Detune: -5, osc3Level: 0.55, feedback: 0.4,
     voiceMode: 2, glide: 0.12,
     cutoff: 1300, resonance: 0.45, filterEnv: 0.4, fA: 0.01, fD: 0.7, fS: 0.55, drive: 0.4,
     aA: 0.005, aS: 0.95, aR: 0.25, lfoRate: 5.6, lfoPitch: 0.06, lfoDelay: 0.8, vintage: 0.4,
@@ -179,7 +179,7 @@ export const PRESETS: Preset[] = [
     voiceMode: 2, cutoff: 420, resonance: 0.1, filterEnv: 0.15, aA: 0.004, aS: 1, aR: 0.2, drive: 0.35, lfoPitch: 0,
   }, { volume: 0.72 }),
   synth('Mudslide', 'Bass', BEDROCK, {
-    osc1Wave: 0, osc2Wave: 0, osc2Level: 0.7, osc2Detune: 9, osc3Wave: 1, osc3Oct: -1, osc3Detune: -8, osc3Level: 0.7, noiseLevel: 0.03, feedback: 0.6,
+    osc1Wave: 0, osc2Wave: 0, osc2Level: 0.7, osc2Detune: 9, osc3Wave: 1, osc3Oct: -1, osc3Detune: -8, osc3Level: 0.7, noiseLevel: 0.03, feedback: 0.9,
     voiceMode: 2, glide: 0.05,
     cutoff: 210, resonance: 0.3, filterEnv: 0.42, keyTrack: 0.35, fA: 0.012, fD: 0.7, fS: 0.25, fR: 0.3,
     aA: 0.004, aD: 0.8, aS: 0.85, aR: 0.2, drive: 0.6, velCutoff: 0.55, vintage: 0.5, lfoPitch: 0,

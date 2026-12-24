@@ -89,8 +89,18 @@ export const isBackup = (data: unknown): data is Backup => {
   return d?.app === 'afterglow' && d.kind === 'backup';
 };
 
-/** The same music, whatever it is called. */
-const sameMusic = (a: PackedSong, b: PackedSong) => JSON.stringify({ ...a, title: '' }) === JSON.stringify({ ...b, title: '' });
+/** The same music, whatever it is called. `saved` may be from before some of today's controls existed. */
+const sameMusic = (saved: PackedSong, packed: PackedSong) => {
+  const text = (song: PackedSong) => JSON.stringify({ ...song, title: '' });
+  if (text(saved) === text(packed)) return true;
+  // Reading a song takes time, so only one with the same notes is worth it.
+  if (JSON.stringify(saved.patterns) !== JSON.stringify(packed.patterns)) return false;
+  try {
+    return text(packSong(unpackSong(saved))) === text(packed);
+  } catch {
+    return false;
+  }
+};
 
 const hasShelf = (song: PackedSong) => song.instruments.some((inst) => inst.shelf);
 
