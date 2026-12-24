@@ -23,6 +23,44 @@ describe('oscillators', () => {
     for (let i = 0; i < n; i++) s += o.process(PULSE, 100 / SR, 0.1);
     expect(Math.abs(s / n)).toBeLessThan(0.01);
   });
+
+  // False tones: everything up to 12 kHz that is not a harmonic of f, in dB. All frequencies here repeat after a second.
+  const dirt = (x: Float32Array, f: number) => {
+    const w = x.map((v, i) => v * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / SR)));
+    let [all, off] = [0, 0];
+    for (let hz = 31; hz < 12000; hz += 3) {
+      const c = 2 * Math.cos((2 * Math.PI * hz) / SR);
+      let [a, b] = [0, 0];
+      for (const v of w) [a, b] = [v + c * a - b, a];
+      const e = a * a + b * b - c * a * b;
+      all += e;
+      if (Math.abs(hz - Math.round(hz / f) * f) > 4) off += e;
+    }
+    return 10 * Math.log10(off / all);
+  };
+
+  it.each([SAW, PULSE])('wave %i has clean edges when another oscillator restarts it', (wave) => {
+    const [lead, o] = [new Osc(), new Osc()];
+    const [f, dt] = [523, (523 * 1.37) / SR];
+    const x = new Float32Array(SR).map(() => {
+      lead.process(SAW, f / SR, 0.5);
+      const v = o.process(wave, dt, 0.3) + o.takeTail();
+      return lead.wrapped ? v + o.sync(wave, dt, 0.3, lead.wrapFrac) : v;
+    });
+    expect(dirt(x, f)).toBeLessThan(-45);
+  });
+
+  it('has clean edges on a pulse whose width moves faster than the wave', () => {
+    const o = new Osc();
+    const f = 261;
+    const width = (i: number) => 0.5 + 0.22 * Math.sin((2 * Math.PI * f * 4 * i) / SR);
+    const x = new Float32Array(SR).map((_, i) => {
+      o.widthMoved = width(i) - width(i - 1);
+      o.widthMoves = width(i + 1) - width(i);
+      return o.process(PULSE, f / SR, width(i));
+    });
+    expect(dirt(x, f)).toBeLessThan(-38);
+  });
 });
 
 describe('filters', () => {

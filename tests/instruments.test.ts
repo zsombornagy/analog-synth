@@ -65,6 +65,29 @@ describe('synth', () => {
       expect(thin(-0.8)).toBeLessThan(thin(0) - 0.1);
     });
 
+    it('from its own pitch on every note, wherever the last sweep stopped', () => {
+      const s = new PolySynth(SR, normalisePatch('synth', { ...plain(1), voiceMode: 2, aS: 1, aR: 0.02, envPitch: 1, fA: 0.5, fS: 1, fR: 10 }));
+      const start = () => {
+        s.noteOn(0, 57, 1);
+        const x = renderInstrument(s, 0.05).subarray(SR / 100);
+        renderInstrument(s, 1);
+        s.noteOff(0);
+        renderInstrument(s, 1);
+        return pitchOf(x);
+      };
+      const first = start();
+      expect(start()).toBeCloseTo(first, -1.5);
+    });
+
+    it('without leaving its wave on the highest notes', () => {
+      const s = new PolySynth(SR, normalisePatch('synth', { ...plain(1), aS: 1, fS: 1, osc1Oct: 2, envPitch: 1, xmod: 1, osc2Wave: 1, osc2PW: 0.05 }));
+      s.noteOn(0, 84, 1);
+      const { osc1 } = (s as unknown as { voices: { active: boolean; osc1: { phase: number } }[] }).voices.find((v) => v.active)!;
+      const phases = Array.from({ length: 2000 }, () => (renderInstrument(s, 1 / SR), osc1.phase));
+      expect(Math.min(...phases)).toBeGreaterThanOrEqual(0);
+      expect(Math.max(...phases)).toBeLessThan(1);
+    });
+
     it('and its filter and width from B, even when B is not heard itself', () => {
       const plainTone = settled({ osc1Wave: 1, cutoff: 1500, osc2Semi: 7 });
       const differs = (values: Record<string, number>) => {

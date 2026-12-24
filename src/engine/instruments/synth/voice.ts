@@ -80,6 +80,8 @@ export class Voice {
     if (!wasActive || glide <= 0) this.pitch = note;
     if (!wasActive) {
       this.filter.reset();
+      // It may have stopped half-way when the last note faded, and it can bend the pitch.
+      this.fenv.value = 0;
       this.gain = 0;
     }
     const { drift, detune } = CHARACTER[P.model];
@@ -180,21 +182,28 @@ export class Voice {
     const sync1 = P.sync && ch.firstFollows;
     const sync2 = P.sync && !ch.firstFollows;
     const twin = P.ftype === TWIN;
+    // Oscillator 2 moves the width on every sample, one sample late.
+    let width = xmPW > 0 ? clamp(width1 + xmPW * this.lastV2, 0.03, 0.97) : pw1;
+    if (xmPW === 0) osc1.widthMoved = osc1.widthMoves = 0;
     let gain = this.gain;
     let lastV2 = this.lastV2;
     let subFlip = this.subFlip;
     let subEdge = this.subEdge;
     for (let i = 0; i < n; i++) {
-      const step = xm > 0 ? dt1 * (1 + xm * lastV2) : dt1;
-      const width = xmPW > 0 ? clamp(width1 + xmPW * lastV2, 0.03, 0.97) : pw1;
-      let v2 = 0;
-      let jump = 0;
-      if (sync1) {
-        v2 = osc2.process(w2, dt2, pw2);
-        if (osc2.wrapped) jump = osc1.sync(w1, step, width, osc2.wrapFrac, l1, lp);
+      const step = xm > 0 ? clamp(dt1 * (1 + xm * lastV2), 0, 0.45) : dt1;
+      let v2 = sync2 ? lastV2 : osc2.process(w2, dt2, pw2);
+      if (xmPW > 0) {
+        const next = clamp(width1 + xmPW * v2, 0.03, 0.97);
+        osc1.widthMoved = osc1.widthMoves;
+        osc1.widthMoves = next - width;
       }
       const pulse = lp !== 0 ? osc1.pulse(step, width) * lp : 0;
       const v1 = osc1.process(w1, step, width);
+      let jump = 0;
+      if (sync1) {
+        jump = osc1.takeTail();
+        if (osc2.wrapped) jump += osc1.sync(w1, step, width, osc2.wrapFrac, l1, lp);
+      }
       // The sub flips whenever the leading oscillator starts over, with both sides of the edge rounded off.
       const lead = sync1 ? osc2 : osc1;
       let sub = subFlip + subEdge;
@@ -205,11 +214,12 @@ export class Voice {
         subEdge = subFlip * (1 - past) * (1 - past);
         subFlip = -subFlip;
       }
-      if (!sync1) {
-        const jump2 = sync2 && osc1.wrapped ? osc2.sync(w2, dt2, pw2, osc1.wrapFrac) : 0;
-        v2 = osc2.process(w2, dt2, pw2) + jump2;
+      if (sync2) {
+        v2 = osc2.process(w2, dt2, pw2) + osc2.takeTail();
+        if (osc1.wrapped) v2 += osc2.sync(w2, dt2, pw2, osc1.wrapFrac);
       }
       lastV2 = v2;
+      width += osc1.widthMoves;
       if (xmCut > 0) filter.shake(Math.pow(2, xmCut * v2));
       let mix = v1 * l1 + jump + pulse + v2 * l2;
       if (ls > 0) mix += sub * ls * 0.8;
