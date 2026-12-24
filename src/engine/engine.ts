@@ -8,10 +8,17 @@ import { Master } from './fx/master';
 import { Reverb } from './fx/reverb';
 import { Arpeggiator } from './instruments/arpeggiator';
 import { DrumMachine } from './instruments/drums/drum-machine';
-import { LIVE_CHANNEL, SAME_TIME, type InstrumentEngine } from './instruments/instrument';
+import { LIVE_CHANNEL, SAME_TIME, type InstrumentEngine, type Mods } from './instruments/instrument';
 import { PolySynth } from './instruments/synth/poly-synth';
 import { Strip, type Keys, type Outputs } from './strip';
 import { Sequencer, type PlayMode, type Position, type SeqSink } from './sequencer';
+
+/** What the effect commands of a song have changed so far, and which lasts until the next one. */
+export interface Settings {
+  bpm: number;
+  /** For each instrument. */
+  mods: (Mods & { pan: number | null })[];
+}
 
 /**
  * Everything that makes sound: instruments, the tracker, effects and the master bus.
@@ -86,9 +93,22 @@ export class Engine {
     this.strips[index]?.engine.setPatch(patch);
   }
 
-  play(mode: PlayMode, order: number, pattern: number, row = 0) {
+  /** Plays from a row. With `settings`, it goes on from there as another engine would have. */
+  play(mode: PlayMode, order: number, pattern: number, row = 0, settings?: Settings) {
     for (const s of this.strips) s.resetMods();
     this.seq.start(mode, order, pattern, row);
+    if (!settings) return;
+    this.seq.bpm = settings.bpm;
+    settings.mods.forEach(({ pan, ...mods }, i) => {
+      const s = this.strips[i];
+      if (!s) return;
+      Object.assign(s.engine.mods, mods);
+      s.panMod = pan;
+    });
+  }
+
+  get settings(): Settings {
+    return { bpm: this.seq.bpm, mods: this.strips.map((s) => ({ ...s.engine.mods, pan: s.panMod })) };
   }
 
   stop() {

@@ -1,6 +1,6 @@
 # Future plans
 
-Ideas for later, and what we think of them now. Nothing here is promised, and the order may change once more people have played with what is there. What is already done is in the [changelog](../CHANGELOG.md).
+This is a list of ideas for later versions. None of them is certain, and the order may change. Finished changes are in the [changelog](../CHANGELOG.md).
 
 Many of the ideas about the synths come from two reviews that compared them with [the originals](originals/README.md) by reading the code and the old manuals.
 
@@ -8,21 +8,21 @@ Many of the ideas about the synths come from two reviews that compared them with
 
 ### Oscillators that move other knobs
 
-Let oscillator 2 on Heirloom, or 3 on Bedrock, run very slowly and ignore the keys. You then no longer hear it as a tone. It becomes a hand that turns other knobs: a slow wave in the pitch, or a filter that opens and closes by itself. On both originals this was a large part of how people used them.
+Oscillator 2 on Heirloom, or 3 on Bedrock, could run very slowly and ignore the keys. It is then no longer heard as a tone, but can change other settings, for example the pitch or the filter. This was a common use on both originals.
 
-What it takes: a **Low** switch and a **Keyboard off** switch per oscillator. On Heirloom the routes to pitch, width and filter are there already. Bedrock needs its own.
+This needs a **Low** switch and a **Keyboard off** switch per oscillator. On Heirloom the routes to pitch, width and filter are there already. Bedrock needs its own.
 
 ### Envelopes with a character of their own
 
-An envelope is how a note starts and fades. All six synths share the same curve, although the originals did not. It is like hitting the same drum with different sticks: the punch of a synth is mostly here, so this may set them apart more than anything else on the list.
+An envelope is how a note starts and fades. All six synths use the same curve, although the originals did not. The start of a note depends mostly on this curve, so different ones may make the synths sound more different from each other than anything else on this list.
 
 ### One envelope for Reverie
 
-The original has a single set of sliders for both brightness and loudness, and a switch to keep the loudness plain. It would make Reverie simpler and more itself.
+The original has a single set of sliders for both brightness and loudness, and a switch to keep the loudness plain. It would make Reverie simpler and closer to the original.
 
 ### Small ones
 
-- **Horizon in unison:** hold two notes and let go of one, and the other stays thin. Its voices should come back to it.
+- **Horizon in unison:** when two notes are held and one is released, the other stays thin. It should get all voices back.
 - **Mono:** each note is a tiny bit out of tune in a new way. A single circuit is off in the same way each time. The difference is under 3 cents on most sounds, a thirtieth of the step between two keys.
 - **MIDI keyboards:** the pitch wheel and the modulation wheel do nothing yet.
 
@@ -33,8 +33,8 @@ The original has a single set of sliders for both brightness and loudness, and a
 | A second effect column in the tracker, for a slide and a retrigger on the same note | It makes the grid wider, most of all on a phone. Until then, effects for the whole instrument can go [on a spare track](writing-music.md#effects-with-examples) |
 | A simpler grid just for drums | |
 | More drums for Heartbeat, such as congas and claves | First see which of today's sounds people use |
-| Rolling a single pattern, or only the chords and the mood, of a [surprise song](extending.md#the-song-generator) | The dice roll a part in the whole song now, and that may be enough |
-| More styles for surprise songs | |
+| Generating a single pattern, or only the chords and the mood, of a [generated song](extending.md#the-song-generator) | The dice change a part in the whole song now, which may be enough |
+| Other time signatures for generated songs, such as 3/4 | Drums, bass and melody are all written for bars of sixteen rows |
 | Bedrock's release from its decay slider, and feedback taken from after the envelope | Close to the original, but small |
 | Cinema's high-pass following the envelope | The same |
 | Keys that react to how hard you keep pressing (aftertouch) | Very expressive on Cinema, but few keyboards send it |
@@ -43,7 +43,7 @@ The original has a single set of sliders for both brightness and loudness, and a
 
 ## Not planned
 
-- **As few voices as the originals had.** It would be true to them, but it only takes notes away.
-- **Another filter for Colossus.** Its original had a chip that is closer to Round 24, Heirloom's filter. You can choose that on Colossus today, under **More knobs**, but it does not turn from low-pass to high-pass.
-- **Copying recordings of real instruments.** We have none, and these are machines [inspired by the originals](originals/README.md), not copies.
-- **Calculating the sound at twice the rate,** for fewer false tones at high drive. It costs about twice the work, which a phone would notice. It is worth it only if someone hears the problem.
+- **As few voices as the originals had.** It would be more accurate, but it would only be a limitation.
+- **Another filter for Colossus.** Its original had a chip that is closer to Round 24, Heirloom's filter. That filter can already be selected on Colossus, under **More knobs**, but it cannot change from low-pass to high-pass.
+- **Copying recordings of real instruments.** We have none, and the machines are [modelled on the originals](originals/README.md), not exact copies.
+- **Calculating the sound at twice the rate,** for fewer false tones at high drive. It needs about twice the computing, which is a lot for a phone, and nobody has reported hearing the problem.

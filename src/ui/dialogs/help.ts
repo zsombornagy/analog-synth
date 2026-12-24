@@ -1,4 +1,5 @@
 import { EFFECTS } from '../../song/types';
+import { store } from '../../state/store';
 import { COMMIT, VERSION } from '../../version';
 import { h } from '../dom';
 import { openDialog } from './dialog';
@@ -30,11 +31,11 @@ export function openHelp() {
   openDialog('help', 'Keys', [
     grid(KEYS),
     h('h3', null, 'Pattern columns'),
-    h('p', null, 'Each cell reads NOTE · INSTRUMENT · VOLUME · EFFECT. A note without a volume plays at 64 (hex). A new note in a track releases the one before it; === releases it on its own. Use several tracks for chords.'),
+    h('p', null, 'Each cell reads NOTE · INSTRUMENT · VOLUME · EFFECT. A note without a volume plays at 64 (hex). A new note in a track releases the one before it; === releases it on its own. Chords use several tracks.'),
     h('h3', null, 'Knobs'),
-    h('p', null, 'Point at a knob to read what it does. Drag it up and down, hold Shift for small steps, and double-click to reset it.'),
+    h('p', null, 'A description appears when the mouse is over a knob. Dragging up and down changes it, Shift makes the steps smaller, and a double-click resets it.'),
     h('h3', null, 'Effects'),
     grid(EFFECTS.map((e) => [e.usage, `${e.name}. ${e.text}`])),
-    h('p', { class: 'build' }, `Afterglow ${VERSION} (${COMMIT})`),
+    h('p', { class: 'build' }, `Afterglow ${VERSION} (${COMMIT})${store.audio.ctx ? `, sound at ${store.audio.ctx.sampleRate} Hz` : ''}`),
   ]);
 }

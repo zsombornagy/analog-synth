@@ -1,8 +1,24 @@
 import workletUrl from '../engine/worklet.ts?worker&url';
+import type { Settings } from '../engine/engine';
 import type { FromWorklet, ToWorklet } from '../engine/protocol';
 import type { Patch } from '../song/params';
 import type { Song } from '../song/types';
 import type { PlayMode } from '../engine/sequencer';
+
+/** Only Safari has this. */
+const session = () => (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+
+/** What is playing, to go on with if the sound has to be opened again. */
+interface Playing {
+  mode: PlayMode;
+  order: number;
+  pattern: number;
+  row: number;
+  settings?: Settings;
+}
+
+/** A tap checks where the sound goes, but not more often than this. */
+const CHECK_MS = 3000;
 
 /**
  * The main thread's side of the audio: owns the AudioContext and the worklet node,
@@ -16,9 +32,15 @@ export class AudioHost {
   private starting: Promise<void> | null = null;
   private pendingSong: Song | null = null;
   private once = false;
+  private playing: Playing | null = null;
+  /** Live notes that are held, by note. */
+  private held = new Map<number, { inst: number; vel: number }>();
+  private lastCheck = -Infinity;
   /** Stops that the audio thread has not answered yet. */
   private stopping = 0;
   onMessage: (m: FromWorklet) => void = () => {};
+  /** The sound had to be opened again, and could not be. */
+  onLost: () => void = () => {};
 
   constructor() {
     // Phones pause the sound for a call or a locked screen, and leave it paused. Coming back or tapping restarts it.
@@ -26,7 +48,36 @@ export class AudioHost {
       if (this.ctx && this.ctx.state !== 'running') void this.ctx.resume().catch(() => {});
     };
     document.addEventListener('visibilitychange', () => !document.hidden && wake());
-    document.addEventListener('pointerup', wake);
+    document.addEventListener('pointerup', () => {
+      if (this.outputChanged()) this.reopen();
+      else wake();
+    });
+  }
+
+  /**
+   * Safari sets up its output for the sample rate the speakers have at that moment, and keeps it. When the sound later
+   * goes to something with another rate, such as a car on a cable, it crackles. A new context has the rate of today.
+   */
+  private outputChanged(): boolean {
+    const { ctx } = this;
+    if (!session() || !ctx || !this.node || performance.now() - this.lastCheck < CHECK_MS) return false;
+    this.lastCheck = performance.now();
+    const probe = new AudioContext();
+    void probe.close().catch(() => {});
+    return probe.sampleRate !== ctx.sampleRate;
+  }
+
+  /** Starts the sound afresh and goes on where the song was. Safari allows this only during a click or tap. */
+  private reopen() {
+    const old = this.ctx;
+    if (this.node) this.node.port.onmessage = null;
+    this.analyser?.disconnect();
+    this.ctx = this.node = this.analyser = this.starting = null;
+    void old?.close().catch(() => {});
+    this.start().catch(() => {
+      this.playing = null;
+      this.onLost();
+    });
   }
 
   get running() {
@@ -38,18 +89,21 @@ export class AudioHost {
       void this.ctx?.resume();
       return this.starting;
     }
-    this.starting = this.open().catch((err) => {
+    const starting = this.open().catch((err) => {
+      // An older one that was closed is of no interest any more.
+      if (this.starting !== starting) return;
       // Forget the attempt, so that the next click or key makes a new one.
       void this.ctx?.close().catch(() => {});
       this.ctx = this.node = this.analyser = this.starting = null;
       throw err;
     });
-    return this.starting;
+    this.starting = starting;
+    return starting;
   }
 
   private async open() {
     playWhenSilenced();
-    // Phones get a little more time per block, so that a busy song does not crackle.
+    // Phones get a little more time per block, so that a busy song does not crackle. Safari ignores this.
     const ctx = new AudioContext({ latencyHint: matchMedia('(pointer: coarse)').matches ? 'balanced' : 'interactive' });
     this.ctx = ctx;
     await ctx.audioWorklet.addModule(workletUrl);
@@ -66,6 +120,11 @@ export class AudioHost {
     this.analyser = analyser;
     if (this.pendingSong) this.post({ type: 'song', song: this.pendingSong });
     this.setOnce(this.once);
+    if (this.playing) this.post({ type: 'play', ...this.playing });
+    for (const [note, { inst, vel }] of this.held) {
+      // A drum has sounded already.
+      if (this.pendingSong?.instruments[inst]?.kind === 'synth') this.post({ type: 'noteOn', inst, note, vel });
+    }
     await ctx.resume();
   }
 
@@ -75,6 +134,10 @@ export class AudioHost {
       if (m.type !== 'pos' || m.playing) return;
       if (--this.stopping > 0) return;
     }
+    if (m.type === 'pos' && m.playing && this.playing) {
+      Object.assign(this.playing, { order: m.order, pattern: m.pattern, row: m.row, settings: m.settings });
+    }
+    if (m.type === 'ended') this.playing = null;
     this.onMessage(m);
   }
 
@@ -102,24 +165,29 @@ export class AudioHost {
 
   play(mode: PlayMode, order: number, pattern: number, row = 0) {
     this.post({ type: 'play', mode, order, pattern, row });
+    // Without any sound the request is over. It should not come true at some later click.
+    this.playing = this.starting && { mode, order, pattern, row };
   }
 
   stop() {
+    this.playing = null;
     if (this.node) this.stopping++;
     this.post({ type: 'stop' });
   }
 
   noteOn(inst: number, note: number, vel: number) {
+    this.held.set(note, { inst, vel });
     this.post({ type: 'noteOn', inst, note, vel });
   }
 
   noteOff(inst: number, note: number) {
+    this.held.delete(note);
     this.post({ type: 'noteOff', inst, note });
   }
 }
 
-/** Without this, an iPhone with its silent switch on plays nothing. Only Safari has it. */
+/** Without this, an iPhone with its silent switch on plays nothing. */
 function playWhenSilenced() {
-  const { audioSession } = navigator as Navigator & { audioSession?: { type: string } };
+  const audioSession = session();
   if (audioSession) audioSession.type = 'playback';
 }

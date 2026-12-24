@@ -26,10 +26,10 @@ class AfterglowProcessor extends AudioWorkletProcessor {
   private handle(m: ToWorklet) {
     if (m.type === 'song') {
       if (!this.engine) {
-        this.engine = new Engine(sampleRate, m.song);
-        this.engine.onRow = (p) => this.port.postMessage({ type: 'pos', ...p, playing: true } satisfies FromWorklet);
-        this.engine.seq.onEnd = () => this.port.postMessage({ type: 'ended' } satisfies FromWorklet);
-        this.engine.seq.ringOut = RING_OUT;
+        const engine = (this.engine = new Engine(sampleRate, m.song));
+        engine.onRow = (p) => this.port.postMessage({ type: 'pos', ...p, playing: true, settings: engine.settings } satisfies FromWorklet);
+        engine.seq.onEnd = () => this.port.postMessage({ type: 'ended' } satisfies FromWorklet);
+        engine.seq.ringOut = RING_OUT;
       } else {
         this.engine.setSong(m.song);
       }
@@ -42,7 +42,7 @@ class AfterglowProcessor extends AudioWorkletProcessor {
         e.setPatch(m.inst, m.patch);
         break;
       case 'play':
-        e.play(m.mode, m.order, m.pattern, m.row);
+        e.play(m.mode, m.order, m.pattern, m.row, m.settings);
         break;
       case 'stop':
         e.stop();

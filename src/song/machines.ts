@@ -13,7 +13,7 @@ export interface Machine {
   model?: number;
 }
 
-const DRUM_MACHINE: Machine = { id: 'heartbeat', name: 'Heartbeat', goodFor: 'Drums and beats', mood: 'Round, dusty, a little uneven', color: '#d9534f', kind: 'drums' };
+const DRUM_MACHINE: Machine = { id: 'heartbeat', name: 'Heartbeat', goodFor: 'Drums and beats', mood: 'Electronic and struck sounds', color: '#d9534f', kind: 'drums' };
 
 export const MACHINES: Machine[] = [...MODELS.map((m, model) => ({ ...m, kind: 'synth' as const, model })), DRUM_MACHINE];
 

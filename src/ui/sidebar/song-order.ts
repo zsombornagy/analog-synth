@@ -5,11 +5,11 @@ import { openDialog } from '../dialogs/dialog';
 import { button, h, keepInView } from '../dom';
 
 const HELP = [
-  'The song plays this list from top to bottom. Each slot names the pattern it plays, and a pattern can be used as often as you like.',
-  'Click a slot to open its pattern. If the song is playing it plays on, and Follow switches off, until you play again, so that the pattern stays open.',
-  'Press ▶ on a slot to play the song from there, also while it is playing. That switches Follow on again. The Play button starts from the slot you are on.',
-  'To change which pattern a slot plays, point at it and use − and +. × takes the slot out of the song; the pattern itself stays.',
-  '+ Add slot repeats the pattern you are on. New and Clone above the grid make another pattern and give it a slot.',
+  'The song plays this list from top to bottom. Each slot names the pattern it plays, and a pattern can be used more than once.',
+  'A click on a slot opens its pattern. If the song is playing it continues, and Follow is switched off until the next start, so that the pattern stays open.',
+  '▶ on a slot plays the song from there, also while it is playing, and switches Follow on again. The Play button starts from the selected slot.',
+  '− and + appear when the mouse is over a slot, and change which pattern it plays. × removes the slot from the song, but not the pattern.',
+  '+ Add slot repeats the selected pattern. New and Clone above the grid create another pattern with its own slot.',
 ];
 
 const explain = () => openDialog('hint', 'Song order', HELP.map((text) => h('p', null, text)));

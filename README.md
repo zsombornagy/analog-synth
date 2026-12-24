@@ -1,8 +1,8 @@
 # Afterglow
 
-**A vintage synthesizer and a music tracker in your browser, for warm, drifting, cinematic sound.**
+**A vintage-style synthesizer and a music tracker that run in the browser.**
 
-Afterglow is an instrument and a place to write music with it. It has six synth voices in the spirit of famous analog synths of the 70s and 80s, a drum machine, a mixer, and a **tracker**: a grid you write a song into, row by row. Everything you hear is calculated live. There are no recordings in it.
+Afterglow is a set of electronic instruments with an editor for writing songs. It has six synths modelled on well-known analog synthesizers of the 70s and 80s, a drum machine, a mixer, and a **tracker**, which is a grid where a song is written row by row. All sound is calculated while it plays. No recordings are used.
 
 It is also an experiment in [making things with AI](https://zsombor42.dev/#ai-experiments).
 
@@ -12,118 +12,116 @@ It is also an experiment in [making things with AI](https://zsombor42.dev/#ai-ex
 
 ![The tracker playing "First Light": rows of notes glide past while a yellow line marks the one that is playing, and the scope draws the sound](docs/images/playing.gif)
 
-## Start here
+## Getting started
 
-1. Open it and click **Power on**. Browsers only allow sound after a click.
-2. Press **Space**. "First Light" plays.
-3. Press **F2** and turn some knobs while it plays. **F3**, or a click on the green scope, is the mixer, **F1** goes back to the tracker.
-4. Click an instrument on the left, and the piano at the bottom shows in yellow what the song plays on it.
-5. Play along on the computer keyboard: `Z` to `M` is one octave, `Q` to `U` the next. A MIDI keyboard works too.
-6. Click **Songs** for three more songs on the demo tape, or **Surprise me** there for one that nobody has heard before.
-7. Click **New** to write your own.
+1. **Power on** on the first screen starts the sound. Browsers only allow sound after a click.
+2. **Space** plays and stops the song. The first one is "First Light".
+3. **F1** shows the tracker, **F2** the synth and **F3** the mixer. Knobs can be turned while the song plays.
+4. A click on an instrument in the list on the left selects it. The piano at the bottom then shows in yellow what the song plays on it.
+5. The computer keyboard works as a piano: `Z` to `M` is one octave, `Q` to `U` the next. A MIDI keyboard also works.
+6. **Songs** has three more demo songs, and **Surprise me**, which generates a new one.
+7. **New** starts an empty song.
 
-On a phone, tap **Power on**, then the red play button. **Songs** has the other songs, and the piano at the bottom plays whichever instrument is selected.
+On a phone, the red button plays the song, and the piano at the bottom plays the selected instrument.
 
-![Four phone screens: the front cover, the tracker, a synth panel and the mixer, each with a one-octave piano below](docs/images/phone.jpg)
-
-Nothing you do can break anything: **⌘/Ctrl + Z** undoes every change, including knob turns, and opening another song never replaces yours.
+**⌘/Ctrl + Z** undoes any change, including knob turns. Opening another song does not replace the current one.
 
 ## What it does
 
 ### Seven machines
 
-A synth builds a sound from scratch: something that vibrates, a filter that makes it brighter or duller, and a shape for how each note starts and fades. There are six of them here, each in the manner of a different classic, and a drum machine. Each has its own front panel, with what it is best at within reach.
+A synth generates a sound electronically. An oscillator produces a tone, a filter makes it brighter or darker, and an envelope sets how each note starts and fades. Afterglow has six synths, each modelled on a different instrument, and a drum machine. Each has its own front panel with its most important controls.
 
-| Machine | After the | Character | Good for |
+| Machine | Modelled on | Character | Good for |
 |---|---|---|---|
-| **Cinema** | [Yamaha CS-80](docs/originals/yamaha-cs-80.md) | Organic, expressive, cinematic | Brass and leads |
-| **Heirloom** | [Sequential Prophet-5](docs/originals/prophet-5.md) | Warm, nostalgic, slightly unstable | Keys and plucks |
-| **Colossus** | [Oberheim OB-Xa](docs/originals/oberheim-ob-xa.md) | Massive, lush, atmospheric | Big pads |
-| **Reverie** | [Roland Juno-60](docs/originals/roland-juno-60.md) | Dreamy, melancholic, soft | Soft keys |
-| **Horizon** | [Roland Jupiter-8](docs/originals/roland-jupiter-8.md) | Rich, expansive, retro-futuristic | Arpeggios and strings |
-| **Bedrock** | [Moog Minimoog](docs/originals/minimoog.md) | Deep, earthy, powerful | Deep bass |
-| **Heartbeat** | [Roland TR-808](docs/originals/roland-tr-808.md) | Round, dusty, a little uneven | Drums and beats |
+| **Cinema** | [Yamaha CS-80](docs/originals/yamaha-cs-80.md) | Expressive, reacts to touch | Brass and leads |
+| **Heirloom** | [Sequential Prophet-5](docs/originals/prophet-5.md) | Warm, slightly out of tune | Keys and plucks |
+| **Colossus** | [Oberheim OB-Xa](docs/originals/oberheim-ob-xa.md) | Large and wide | Big pads |
+| **Reverie** | [Roland Juno-60](docs/originals/roland-juno-60.md) | Soft, with chorus | Soft keys |
+| **Horizon** | [Roland Jupiter-8](docs/originals/roland-jupiter-8.md) | Bright and clear | Arpeggios and strings |
+| **Bedrock** | [Moog Minimoog](docs/originals/minimoog.md) | Deep and strong | Deep bass |
+| **Heartbeat** | [Roland TR-808](docs/originals/roland-tr-808.md) | Electronic and struck sounds | Drums and beats |
 
-[The originals](docs/originals/README.md) has a page on each of the real ones, with photos, their history, what was in them, and how ours compares.
+[The originals](docs/originals/README.md) has a page about each real instrument, with photos, its history, its specification and a comparison with ours.
 
 ![The synth page: a row of seven machines with their photos, and under it the front panel of Cinema with two rows of sliders, laid out as coupons with dashed cutting lines](docs/images/synth.jpg)
 
-Click another machine to play an instrument's notes on it, also in the middle of a song. A bass line can become brass, or a drum beat. Each machine keeps its sound, so you can always switch back. A small ribbon marks the ones where a sound of yours is waiting.
+An instrument can be moved to another machine at any time, also while the song plays. The notes stay the same, so a bass line can be played by a brass sound or by the drums. Each machine keeps its own settings for that instrument, and a small ribbon marks the machines that have some.
 
 ![Switching an arpeggio from machine to machine while the song plays: the photo, the colours and the whole front panel change](docs/images/switching.gif)
 
-New to synths? [Synths, from the beginning](docs/synth-basics.md) explains every part by comparing it with acoustic instruments, and starts with five minutes of listening. In the app, point at any knob to see what it does. **More knobs**, at the bottom of a panel, has the rest of what a machine can do.
+[Synths, from the beginning](docs/synth-basics.md) explains every part by comparing it with acoustic instruments. In the app, a description appears when the mouse is over a knob. The controls that are not on a machine's front panel are under **More knobs**.
 
-Knobs and sliders drag up and down. Hold Shift for fine control, scroll, use the arrow keys, or double-click to reset. The envelope curves redraw as you turn.
+Knobs and sliders are dragged up and down. They also react to the scroll wheel and the arrow keys. Shift makes the steps smaller, and a double-click resets them. The envelope curves show the current settings.
 
 ![Moving the cutoff and envelope sliders: their values change and the envelope curves bend to follow](docs/images/shaping.gif)
 
-The **Vintage** knob is the heart of it. It puts every note very slightly out of tune, each in its own way, and lets it wander while it sounds, as an old instrument does while warming up. Turn it down and the sound is steady and modern. Turn it up and chords start to swim.
+The **Vintage** knob controls how much the pitch and brightness of each note vary, as in old instruments whose parts changed with age and temperature. At zero the sound is stable. At high settings, chords are noticeably out of tune.
 
-There are 54 presets, which are ready-made sounds: soft pads, brass, keys, leads for melodies, basses, plucks, atmospheres and ten drum kits. **Surprise** rolls a random sound within ranges that tend to be good, and **Save** keeps your own in the browser.
+There are 54 presets, which are ready-made sounds: pads, brass, keys, leads, basses, plucks, atmospheres and ten drum kits. **Surprise** creates a random sound within useful ranges, and **Save** stores a sound in the browser.
 
-### A drum machine you can take apart
+### A drum machine
 
-Twelve drums, each with five to seven sounds. **Machine** is the classic electronic drum machine. The others are things you might find lying around: a door, an oil drum, a cardboard box, dry leaves, a steel rail. Click a name to hear it, even while a song plays, and mix your own kit. **Surprise** rolls one for you.
+It has twelve drums with five to seven sounds each. The sound called **Machine** is a classic electronic drum. The others imitate objects such as a door, an oil drum, a cardboard box, dry leaves or a steel rail. A click on a name plays the sound, also during a song. **Surprise** creates a random kit.
 
-Playing a drum an octave higher or lower shifts its tuning.
+A drum played an octave higher or lower is tuned higher or lower.
 
 ![The panel of Heartbeat, the drum machine: twelve pads, a row of sounds to choose from for each drum, and knobs for kick, snare and hats](docs/images/drums.jpg)
 
 ### A tracker
 
-A tracker writes music as a grid. Time runs downwards, each column is a track, and each cell holds a note, the instrument that plays it, how loud, and an optional effect. Press **Esc** for edit mode, and keys you play are written at the cursor:
+In a tracker, music is written in a grid. Time runs downwards, each column is a track, and each cell holds a note, its instrument, its volume and an optional effect. **Esc** switches edit mode on. In edit mode, the notes that are played are written at the cursor.
 
 ![Typing a bass line: notes appear down the Bass track, then the pattern plays from the top](docs/images/writing.gif)
 
-It looks like a spreadsheet and works like a very patient band. There is room for 16 tracks and 32 instruments, and twelve effects for slides, rolls, echoes of old game music and more. The [music guide](docs/writing-music.md) starts from nothing, with a small loop to copy.
+A song can have 16 tracks and 32 instruments. There are twelve effects, for example for slides, drum rolls and fast arpeggios. The [music guide](docs/writing-music.md) starts with the basics and contains a small example.
 
-### A mixer with tape and a hall
+### A mixer
 
-Every instrument has a fader, a place between left and right, its own share of the echo and the hall, and buttons to mute it or hear it alone. The song as a whole can be played back off an old tape with **Age**, which makes the pitch waver, softens the highs and adds a little hiss. The green oscilloscope draws the sound as it leaves for the speakers.
+Every instrument has a volume, a position between left and right, its own amount of echo and reverb, and buttons to mute it or hear it alone. **Age** imitates an old tape: the pitch wavers, the high frequencies are softer, and there is some hiss. The oscilloscope shows the waveform of the output.
 
 ![The mixer: a big oscilloscope over a channel strip for each instrument, above the song, tape echo, hall and master controls](docs/images/mixer.jpg)
 
-### Four songs to pick apart
+### Four demo songs
 
-They are on the demo tape, under **Songs**. **First Light** is warm retro-futurism with a brass lead. The other three belong together: they share one short tune of four notes, a *motif*, that leaps up and steps back down. What changes is where it ends up:
+They are on the demo tape, under **Songs**. **First Light** has a brass lead over drums. The other three share a short tune of four notes (a *motif*), which goes up a fifth, steps back down, and ends differently in each song:
 
-| Song | The motif | What happens to it |
+| Song | The motif | What changes |
 |---|---|---|
-| **Nobody's Frequency** | A E D G | Leaps up and falls back below where it began |
-| **Something Moves** | A E♭ D G | The leap falls one step short, and everything turns uneasy |
-| **Leave a Light On** | A E D B | The last note rises instead of falling |
+| **Nobody's Frequency** | A E D G | The last note is below the first |
+| **Something Moves** | A E♭ D G | The second note is a semitone lower, which sounds tense |
+| **Leave a Light On** | A E D B | The last note goes up instead of down |
 
-### Songs nobody wrote
+### Generated songs
 
-**Surprise me**, in the **Songs** window, writes a whole song and plays it: a key, chords, a tune, a bass line, drums with fills, and sections that build and fall back. It takes a few milliseconds and no AI. It rolls dice, but only between things that go together, by rules written down in [the code](docs/extending.md#the-song-generator).
+**Surprise me**, in the **Songs** window, generates a complete song with chords, a melody, a bass line, drums and several sections. This takes a few milliseconds and does not use AI. The choices are random, but limited by musical rules, which are described in [the code guide](docs/extending.md#the-song-generator).
 
 ![A song written by chance, playing in the tracker. The strip above it offers another one or to keep it, and there is a die next to most instruments](docs/images/chance.jpg)
 
-- Press **Another one** until something catches your ear, and **Keep it** when it does. The rest are forgotten.
-- Or press **Non-stop** and lean back: when a song ends, another one begins.
-- The **die** next to an instrument rolls only its part again, to fit what the others play.
-- **New band** plays the same notes with other instruments.
+- **Another one** generates the next song, and **Keep it** saves the current one. Songs that are not kept are discarded.
+- **Non-stop** starts a new song whenever one ends.
+- The **die** next to an instrument generates only its part again. The new part fits the chords of the song.
+- **New band** keeps the notes and changes the instruments.
 
-It is a way to have music on, and a way to start: [Start from a surprise](docs/writing-music.md#start-from-a-surprise).
+A generated song can be edited like any other. The guide has [more about this](docs/writing-music.md#generated-songs).
 
-### Keeping and sharing
+### Saving and sharing
 
-Songs save themselves in the browser, as many as you like, sorted onto cassettes. **Songs** in the top bar has them all, next to the demo tape.
+Songs are saved automatically in the browser. They are sorted into folders, called cassettes, in the **Songs** window.
 
 ![The Songs window: a shelf of cassettes with names on their labels, and the songs on the chosen one](docs/images/songs.jpg)
 
-You can listen to another song in the middle of writing one: **Back to** your song returns you to the same spot. Changing a demo gives you your own copy of it. Deleted songs wait in a trash, and **Back up all** puts everything into one file, to keep safe or to open on another device. [Your songs](docs/your-songs.md) has the details.
+Another song can be opened while one is being written, and **Back to** returns to the same place. Changing a demo song creates a copy of it. Deleted songs are kept in a trash. **Back up all** saves everything in one file, which can be opened on another device. [Your songs](docs/your-songs.md) has the details.
 
-A song can also be saved as a file, rendered to a **WAV**, or shared: **Share** copies a link that contains the entire song. Nothing is uploaded: the song is the link.
+A song can also be saved as a file, exported as a **WAV**, or shared with **Share**, which copies a link. The link contains the whole song, so nothing is uploaded.
 
 ## The look
 
-It looks like a computer music magazine from the 80s that someone has been at with scissors. The tracker is a type-in program listing on green-striped printer paper, and each panel is a page of coupons.
+The design follows computer and music magazines of the 1980s. The tracker looks like a program listing on striped printer paper, and the panels look like pages of coupons.
 
-The photos started as 3D models. [`art/photograph.py`](art/photograph.py) builds the seven machines, a cassette, a monitor and the rest in Blender and photographs them under a hard studio light. [`art/reproduce.py`](art/reproduce.py) then prints them: it separates each picture into cyan, magenta, yellow and black, screens every ink into dots at its own angle, shifts the plates slightly out of line, and cuts the result out in short straight snips.
+The photos in the app are made from 3D models. [`art/photograph.py`](art/photograph.py) builds the seven machines, a cassette, a monitor and other objects in Blender and renders them. [`art/reproduce.py`](art/reproduce.py) then imitates magazine printing: it separates each picture into cyan, magenta, yellow and black, turns each colour into dots at a different angle, shifts them slightly against each other, and cuts out the object.
 
-## How it works, briefly
+## How it works
 
 ```mermaid
 flowchart LR
@@ -137,16 +135,16 @@ flowchart LR
   Song[(Song: plain data)] --- Store
 ```
 
-- **The engine is plain TypeScript.** Digital sound is a long list of numbers, called samples, 48,000 for every second. The engine takes a song and works out those numbers, and knows nothing about browsers. So the same code plays live on the browser's audio thread, renders WAV files in the background, and runs in Node for the tests.
-- **A song is plain data.** The tracker edits it, the engine plays it, and files and links are just ways of writing it down.
-- **Timing is exact.** Every note starts on the right sample, however busy the page is.
-- **No framework, and no runtime dependencies** beyond four fonts.
+- **The engine is plain TypeScript.** Digital sound is a list of numbers, called samples, usually 44,100 or 48,000 per second. The engine calculates these numbers from a song and does not depend on the browser. The same code plays live on the browser's audio thread, exports WAV files in the background, and runs in Node for the tests.
+- **A song is plain data.** The tracker edits it, the engine plays it, and files and links are two ways of storing it.
+- **Timing is exact.** Every note starts on the correct sample, even when the page is busy.
+- **There is no framework**, and there are no runtime dependencies apart from four fonts.
 
-[Architecture](docs/architecture.md) goes through the parts of the code and what happens when you press a key. [Sound](docs/sound.md) explains how each sound is made, and how the songs were mixed.
+[Architecture](docs/architecture.md) describes the parts of the code and what happens when a key is pressed. [Sound](docs/sound.md) explains how each sound is made and how the songs were mixed.
 
 ## Run it yourself
 
-You need Node 22.12 or newer.
+Node 22.12 or newer is required.
 
 ```sh
 npm install
@@ -169,7 +167,7 @@ The browser commands need Chromium once: `npx playwright install chromium`.
 src/
   song/      the song format, and pure functions that edit it
   engine/    the sound: instruments, sequencer, effects
-  presets/   factory sounds, your own, and Surprise
+  presets/   factory sounds, saved sounds, and Surprise
   songs/     the built-in songs, written in code
   audio/     connects the engine to the browser, and MIDI
   state/     the store: current song, undo, autosave, and the saved songs
@@ -181,13 +179,13 @@ public/      the picture for shared links
 art/         the 3D models behind the photos, and how they are printed
 ```
 
-Each release bumps the version in `package.json` and adds an entry to [CHANGELOG.md](CHANGELOG.md), which the app shows when you click its version number. A push to `main` runs the tests and publishes the site with GitHub Pages. The branch `preview` is published next to it, for [trying out what comes next](docs/extending.md#a-preview).
+Each release bumps the version in `package.json` and adds an entry to [CHANGELOG.md](CHANGELOG.md), which the app shows after a click on its version number. A push to `main` runs the tests and publishes the site with GitHub Pages. The branch `preview` is published next to it, for [testing new versions](docs/extending.md#a-preview).
 
 ## Limits
 
-- Writing patterns needs a computer keyboard and a wide window. On a phone or tablet you can listen, play the piano, shape the sounds and mix.
-- The machines borrow the character of [the originals](docs/originals/README.md). They are not exact copies, and are not connected with the companies that made them, whose names belong to them.
-- What may come next is in the [future plans](docs/future-plans.md).
+- Writing patterns needs a computer keyboard and a wide window. Listening, playing the piano, changing sounds and mixing also work on a phone or tablet.
+- The machines are modelled on [the originals](docs/originals/README.md), but they are not exact copies. The project is not connected with the companies that made them, and their names belong to those companies.
+- Possible next steps are listed in the [future plans](docs/future-plans.md).
 
 ## Built with AI
 

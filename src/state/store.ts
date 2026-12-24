@@ -76,6 +76,8 @@ const AUTOSAVE_MS = 800;
 
 const clampIndex = (i: number, length: number) => Math.max(0, Math.min(i, length - 1));
 
+const NO_SOUND = 'The sound could not start. Check the connection and try again.';
+
 /**
  * The app's state, and the only place that changes it. Views read from here, call its
  * methods, and redraw on its events. It keeps the audio engine and autosave up to date.
@@ -134,6 +136,11 @@ class Store extends Emitter<Events> {
     }
     this.audio.setSong(cloneSong(this.song));
     this.audio.onMessage = (m) => this.fromAudio(m);
+    this.audio.onLost = () => {
+      this.transport = { ...this.transport, playing: false };
+      this.emit('transport');
+      this.status(NO_SOUND);
+    };
     // The page may be about to close. A phone only says that it is being hidden.
     window.addEventListener('pagehide', () => this.saveNow());
     document.addEventListener('visibilitychange', () => document.hidden && this.saveNow());
@@ -308,7 +315,7 @@ class Store extends Emitter<Events> {
       this.songId = newId();
       this.song.title = this.library.freeTitle(this.song.title);
       this.library.rememberOpen(this.songId);
-      this.status(`"${this.song.title}" is now one of your songs, and saves itself`);
+      this.status(`"${this.song.title}" is now one of your songs, and is saved automatically`);
     }
     this.emit('library');
   }
@@ -460,7 +467,7 @@ class Store extends Emitter<Events> {
     if (this.transport.playing && this.follow) {
       this.setFollow(false);
       this.strayed = true;
-      this.status('Follow is off: this part stays open while the song plays on');
+      this.status('Follow is off: this part stays open while the song continues');
     }
     this.selectOrder(pos);
   }
@@ -473,7 +480,7 @@ class Store extends Emitter<Events> {
     try {
       await this.audio.start();
     } catch {
-      this.status('The sound could not start. Check the connection and try again.');
+      this.status(NO_SOUND);
     }
   }
 

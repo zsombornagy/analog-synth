@@ -11,7 +11,7 @@ import { ARROW_LEFT, ARROW_RIGHT, button, h, textField } from '../dom';
 import { photoOf } from './rack';
 
 const NAME_LENGTH = 40;
-const DRUM_HELP = 'Try a sound for each drum, while a song plays or alone. On the keys: C kick, D snare, D# clap, E hat, F# open hat, F/G/A toms, C# rim, G# shaker, A# cowbell, B cymbal.';
+const DRUM_HELP = 'A click on a sound plays it and selects it for that drum. The drums on the keys are C kick, D snare, D# clap, E hat, F# open hat, F/G/A toms, C# rim, G# shaker, A# cowbell, B cymbal.';
 
 const changeInstrument = (changes: Partial<Instrument>) => store.change((s) => Object.assign(s.instruments[store.instrumentIndex], changes));
 
@@ -70,7 +70,7 @@ function presetTools(inst: Instrument) {
     button(ARROW_RIGHT, 'Next preset', () => step(1)),
     inst.kind === 'synth'
       ? button('Surprise', 'Roll a random patch', () => load({ name: 'Surprise', patch: surprisePatch(inst.patch.model) }))
-      : button('Surprise', 'Roll a random sound for every drum', () => load({ name: 'Surprise', patch: surpriseKit(inst.patch) })),
+      : button('Surprise', 'A random sound for every drum', () => load({ name: 'Surprise', patch: surpriseKit(inst.patch) })),
     button('Init', 'Back to a plain starting patch', () => load({ name: inst.kind === 'drums' ? 'Kit' : 'Init', patch: plainPatch(inst) })),
     button('Save', 'Save this sound as your own preset (kept in this browser)', () => saveAsPreset(inst)),
   );

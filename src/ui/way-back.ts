@@ -9,10 +9,10 @@ export function createWayBack(): HTMLElement {
   const note = h('span', { class: 'way-back-note' });
   const last = button(`${ARROW_LEFT} Last one`, 'Back to the song before this one', earlier);
   const keepIt = button('Keep it', 'Keep this song on your cassette', keep);
-  const onAndOn = button('Non-stop', 'Go on with another song when this one ends', () => setNonStop(!isNonStop()), 'btn toggle');
+  const onAndOn = button('Non-stop', 'Start another song when this one ends', () => setNonStop(!isNonStop()), 'btn toggle');
   const chance = h('span', { class: 'by-chance' },
     last,
-    button('Another one', 'Write another song by chance', () => surprise()),
+    button('Another one', 'Generate another song', () => surprise()),
     keepIt,
     onAndOn,
   );
@@ -31,7 +31,7 @@ export function createWayBack(): HTMLElement {
     onAndOn.classList.toggle('on', nonStop);
     onAndOn.setAttribute('aria-pressed', String(nonStop));
     last.hidden = !hasEarlier();
-    note.textContent = passing ? 'Written by chance.' : nonStop ? 'Kept.' : 'Your song is safe.';
+    note.textContent = passing ? 'Generated song.' : nonStop ? 'Kept.' : 'Your song is safe.';
     title.textContent = song?.title ?? '';
   };
   const press = (down: boolean) => () => {

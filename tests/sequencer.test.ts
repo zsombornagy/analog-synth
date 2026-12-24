@@ -178,6 +178,26 @@ describe('engine timing', () => {
     expect(Math.abs(at - SR)).toBeLessThan(48);
   });
 
+  it('goes on in a new engine with the tempo and the filters it had', () => {
+    const s = songWith(base(), (s) => {
+      Object.assign(s.patterns[0].cells[0][0], { note: 60, inst: 0, fx: 'C', param: 0xc0 });
+      Object.assign(s.patterns[0].cells[1][1], { note: 60, inst: 0, fx: 'P', param: 0x20 });
+      Object.assign(s.patterns[0].cells[2][0], { fx: 'F', param: 90 });
+    });
+    const first = new Engine(SR, s);
+    first.play('song', 0, 0);
+    renderSeconds(first, 1.5);
+    expect(first.settings.bpm).toBe(90);
+    const second = new Engine(SR, s);
+    second.play('song', 0, 0, first.seq.row, structuredClone(first.settings));
+    expect(second.settings).toEqual(first.settings);
+    renderSeconds(second, 0.5);
+    expect(second.settings).toEqual(first.settings);
+    // A new start has none of it.
+    second.play('song', 0, 0, first.seq.row);
+    expect(second.settings.mods[0]).toEqual({ cutoff: 0, reso: 0, mod: 0, pan: null });
+  });
+
   it('exports a song once, to its last row, whatever its tempo does', () => {
     const s = songWith(blankSong(), (s) => {
       s.bpm = 97; // Its end falls inside a block of samples.

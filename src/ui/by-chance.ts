@@ -39,8 +39,8 @@ function listenTo(seed: number): boolean {
   const song = generateSong(seed);
   titles.push(song.title);
   const message = nonStop
-    ? `Now playing "${song.title}". It is gone when the next one starts, unless you keep it.`
-    : `"${song.title}", written by chance. It is gone if you move on without keeping it.`;
+    ? `Now playing "${song.title}". It is discarded when the next one starts, unless it is kept.`
+    : `"${song.title}", a generated song. It is discarded when another one is opened, unless it is kept.`;
   if (!store.visit(song, message, tape)) return false;
   void store.playSlot(0);
   return true;
@@ -75,7 +75,7 @@ export function setNonStop(on: boolean) {
   // A pattern that goes round and round has no end for another song to follow.
   if (on && store.playsPattern) store.setLoopPattern(false);
   switchTo(on);
-  store.status(on ? 'Non-stop: when this song ends, another one begins' : 'Non-stop is off: this song starts again when it ends');
+  store.status(on ? 'Non-stop is on: another song starts when this one ends' : 'Non-stop is off: this song repeats when it ends');
 }
 
 function switchTo(on: boolean) {
@@ -126,10 +126,10 @@ const NEW: Record<string, string> = { drums: 'new drums', bass: 'a new bass line
 export function partDie(index: number, className = ''): HTMLButtonElement | null {
   const part = partOf(store.song, index);
   if (!part) return null;
-  return dieButton(`Roll ${NEW[part]}. The rest of the song stays.`, () => {
+  return dieButton(`Generate ${NEW[part]}. The rest of the song stays the same.`, () => {
     let names: string[] | null = null;
     store.change((s) => (names = rollPart(s, index)));
-    store.status(names ? `Rolled ${NEW[part]} for ${(names as string[]).join(' and ')}. Undo brings the old one back.` : 'Nothing new came up');
+    store.status(names ? `Generated ${NEW[part]} for ${(names as string[]).join(' and ')}. Undo restores the old one.` : 'No different version was found');
   }, className);
 }
 
@@ -138,6 +138,6 @@ export function bandButton(className: string): HTMLButtonElement | null {
   if (!canRollBand(store.song)) return null;
   return button('New band', 'Play the same notes with other instruments', () => {
     store.change(rollBand);
-    store.status(`A new band: ${store.song.instruments.map((i) => i.name).join(', ')}. Undo brings the old one back.`);
+    store.status(`A new band: ${store.song.instruments.map((i) => i.name).join(', ')}. Undo restores the old one.`);
   }, className);
 }

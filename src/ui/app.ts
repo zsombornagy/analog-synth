@@ -3,6 +3,7 @@ import { store } from '../state/store';
 import { h } from './dom';
 import { createHeader } from './header';
 import { MixerView } from './mixer-view';
+import { announceSong } from './now-playing';
 import { createPiano } from './piano';
 import { showPowerOn } from './power-on';
 import { installShortcuts } from './shortcuts';
@@ -37,6 +38,7 @@ export function startApp(root: HTMLElement) {
   );
   installShortcuts();
   preparePhotos();
+  announceSong();
   showPowerOn(() => {
     void store.ensureAudio();
     void connectMidi({ noteOn: midiNoteOn, noteOff: (note) => store.noteOff(note) });

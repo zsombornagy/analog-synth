@@ -6,21 +6,21 @@
 
 *Photo: [Alison Cassidy](https://commons.wikimedia.org/wiki/File:Oberheim_OBX-a_Front.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), made smaller.*
 
-If a synth chord on an early 80s rock record sounds like a wall, there is a fair chance that an Oberheim is behind it.
+The OB-Xa is an American polyphonic synthesizer known for large, wide chord sounds. Oberheim synths were common on rock records of the early 1980s.
 
 ## History
 
-It came out in December 1980 and replaced the OB-X, which had been on sale for only a year. The new one was easier to build and repair, since much of it had moved into ready-made chips. It was also the first Oberheim with the thin blue stripes that all the later ones wore.
+It came out in December 1980 and replaced the OB-X, which had been on sale for only a year. It was easier to build and repair, because many of the circuits had moved into ready-made chips. It was also the first Oberheim with thin blue stripes on the panel, which the later models kept.
 
-It could do two new things. The keyboard could be **split**, with one sound for the left hand and another for the right, or **layered**, so that every key played two sounds. And its filter had a switch between a gentle and a steep setting.
+It had two new features. The keyboard could be **split**, with one sound for the left hand and another for the right, or **layered**, so that every key played two sounds. The filter had a switch between a gentle and a steep slope.
 
 ![The same OB-Xa with its lid up: circuit boards, ribbon cables and a row of voice cards behind the keys](photos/oberheim-ob-xa-inside.jpg)
 
 *Inside the same instrument. Photo: [Alison Cassidy](https://commons.wikimedia.org/wiki/File:Oberheim_OB-Xa_Internals.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), made smaller.*
 
-Prince, Queen, Rush, Miles Davis and Simple Minds played one. The most famous Oberheim part of all is Van Halen's "Jump" (1984). It is usually credited to an OB-Xa, though people still argue over whether it was the older OB-X.
+Prince, Queen, Rush, Miles Davis and Simple Minds used one. The best-known Oberheim part is in Van Halen's "Jump" (1984). It is usually credited to an OB-Xa, but some people say it was the older OB-X.
 
-New instruments in its spirit appeared not long ago: the OB-X8 in 2022, which Tom Oberheim worked on, and a copy by Behringer in 2023.
+Two newer instruments are based on it: the OB-X8 of 2022, which Tom Oberheim worked on, and a copy by Behringer from 2023.
 
 ## Specification
 
@@ -32,6 +32,7 @@ New instruments in its spirit appeared not long ago: the OB-X8 in 2022, which To
 | Oscillators | 2 per voice: saw and pulse |
 | Filter | Low-pass with resonance, switchable between 12 and 24 dB per octave |
 | Envelopes | 2, for the filter and the loudness |
+| Modulation | A main LFO, and a separate one for vibrato |
 | Effects | None |
 | Keyboard | 61 keys, without velocity. Can be split or layered |
 | Memory | 32 sounds, later 120 |
@@ -44,18 +45,19 @@ New instruments in its spirit appeared not long ago: the OB-X8 in 2022, which To
 |---|---|---|
 | Notes at once | 4, 6 or 8 | 16, or fewer when they are stacked |
 | Filter | 12 or 24 dB low-pass | The same: **Slope** is *Gentle* or *Steep* |
-| Low to high | Low-pass only | **LP–HP** turns the filter from keeping the lows to keeping the highs. Older Oberheims were known for that, this one did not have it |
-| Two sounds at once | Split, or two whole sounds on every key | **Second sound** gives the second oscillator a filter and envelopes of its own. No split. **Stack** puts up to four copies on every note |
-| Width | | The widest of our six. **Spread** places the copies from left to right |
+| Low to high | Low-pass only | **LP–HP** turns the filter gradually from low-pass to high-pass. Older Oberheims had this, the OB-Xa did not |
+| Two sounds at once | Split, or two whole sounds on every key | **Second sound** gives the second oscillator its own filter and envelopes. There is no split. **Stack** plays up to four copies of every note |
+| Stereo width | | The widest of our six. **Spread** places the copies from left to right |
 | Velocity | No | Yes |
 
-The size of the sound comes from a crowd that does not quite agree. Each copy in a stack is slightly out of tune and stands somewhere else, like several players on one part.
+The large sound comes from several copies of a note that are not exactly the same. Each copy in a stack is slightly out of tune and has a different place between left and right, similar to several players on one part.
 
-**Try it:** *Haven Pad* from "First Light", *Big Sky Brass* for the wall, *Double Wide* and *Slow Avalanche* for two sounds on a key, *Colossus Unison* for all of it on one note.
+*Haven Pad* is the pad in "First Light". *Big Sky Brass* is a typical Oberheim brass sound, *Double Wide* and *Slow Avalanche* play two sounds on each key, and *Colossus Unison* puts all voices on one note.
 
 ## Sources, and where they disagree
 
 - [Wikipedia](https://en.wikipedia.org/wiki/Oberheim_OB-Xa): history, voices, prices, players, and the later copies.
 - [Vintage Synth Explorer](https://www.vintagesynth.com/oberheim/ob-xa) and [MusicRadar](https://www.musicradar.com/news/tech/blast-from-the-past-oberheim-ob-xa-601472): waves and specification.
-- [Sound On Sound, on the OB-X8](https://www.soundonsound.com/reviews/oberheim-ob-x8): how the split divided the voices, and the filter chip.
-- **LFOs:** Wikipedia counts one, the other two count three. It is left out of the table for that reason.
+- [Sound On Sound, on the OB-X8](https://www.soundonsound.com/reviews/oberheim-ob-x8): how the split divided the voices, the filter chip, and the vibrato LFO.
+- **The year:** Wikipedia gives December 1980, Sound On Sound 1981.
+- **LFOs:** Wikipedia counts one, Vintage Synth Explorer and MusicRadar three. Sound On Sound describes a main LFO and a second one that the OB-Xa added for vibrato, which is what the table follows.

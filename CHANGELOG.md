@@ -3,6 +3,18 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.26.2 — 2026-12-24
+
+- The lock screen of a phone, and the display of a car, show the title of the
+  song and a picture. Before, they showed the address of the page.
+- In Safari, the sound is opened again when it moves to speakers with another
+  sample rate, for example to a car that is connected by cable. This was a
+  likely cause of noise there. It happens at the next tap on the page, because
+  Safari does not allow it at other times.
+- The texts in the app and the documentation are written more plainly.
+- The pages about the original instruments were checked again, and several facts
+  on them were corrected.
+
 ## 0.26.1 — 2026-12-24
 
 - **Non-stop** waits while you type, so a title you are writing stays with the

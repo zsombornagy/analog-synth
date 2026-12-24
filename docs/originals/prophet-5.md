@@ -6,21 +6,21 @@
 
 *Photo: [Felix2036, edited by Clusternote](https://commons.wikimedia.org/wiki/File:SCI_Prophet_5.jpg), public domain, made smaller.*
 
-Before the Prophet-5, a good sound was something you wrote down. You noted where every knob stood, and hoped to find the place again. This was the first synth that could play chords *and* remember all its knobs. Press a button, and the sound you made last week is back.
+The Prophet-5 was the first synthesizer that could play chords and also store the position of every knob. Before it, players wrote their settings down on paper and set the knobs again by hand. On the Prophet-5 a stored sound comes back at the press of a button.
 
 ## History
 
-Dave Smith had a job working with microprocessors, which were new. He thought that one of them, together with the new synthesizer chips, could make a synth with a memory. He assumed that Moog or ARP would build it first. Nobody did, so in early 1977 he quit his job and began, with John Bowen.
+Dave Smith worked with microprocessors, which were new in the 1970s. He saw that a microprocessor together with the new synthesizer chips could make a synth with a memory. He expected Moog or ARP to build one first. When neither did, he left his job in early 1977 and started work on it with John Bowen.
 
-Their first try had ten voices. It overheated and went out of tune, so they took out half the electronics, and that was the Prophet-5. Smith showed it at the NAMM trade fair in January 1978.
+The first design had ten voices, but it overheated and went out of tune. Removing half of the electronics solved this and gave the Prophet-5 its five voices. Smith presented it at the NAMM trade fair in January 1978.
 
-There were three versions. Of the first only 182 were made, put together by hand. The second was sturdier. The third, of which there are almost 6,000, had different chips inside, and players have argued about which sounds better ever since.
+There were three main versions. Only 182 of the first were made, by hand. The second was more robust. Almost 6,000 of the third were made, with different chips inside, and players still disagree about which version sounds better.
 
 ![Richard Wright's Prophet-5 with a strip of paper on the panel and a handwritten list of songs and settings above it](photos/prophet-5-richard-wright.jpg)
 
 *The Prophet-5 that Richard Wright of Pink Floyd toured with in 1980, with his handwritten notes of which sound belongs to which song. Photo: [Michele Brina](https://commons.wikimedia.org/wiki/File:Prophet-5_-_Wright_-_The_Wall.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), made smaller.*
 
-It is all over the records of the time. Every drummer knows one of them: Phil Collins's "In the Air Tonight" (1981). Others are Michael Jackson's *Thriller*, Peter Gabriel's *So*, "Let's Go" by The Cars and, twenty years later, "Everything in Its Right Place" by Radiohead. Sequential made a new version in 2020.
+It is on many records of the time, among them Phil Collins's "In the Air Tonight" (1981), Michael Jackson's *Thriller*, Peter Gabriel's *So* and "Let's Go" by The Cars. Radiohead used one for "Everything in Its Right Place" in 2000. Sequential released a new version in 2020.
 
 ## Specification
 
@@ -31,11 +31,11 @@ It is all over the records of the time. Every drummer knows one of them: Phil Co
 | Voices | 5 |
 | Oscillators | 2 per voice |
 | Filter | Low-pass, 24 dB per octave, with resonance |
-| Modulation | One LFO, and **Poly-Mod**, where oscillator B and the filter envelope move other parts of the same voice |
+| Modulation | One LFO, and **Poly-Mod**, in which oscillator B and the filter envelope change other parts of the same voice |
 | Effects | None |
 | Keyboard | 61 keys, without velocity |
 | Other controls | Pitch and modulation wheels |
-| Memory | 40 sounds, 120 in the third version |
+| Memory | 40 sounds, and 120 in the last revision, 3.3 |
 
 ## Next to our Heirloom
 
@@ -45,19 +45,21 @@ It is all over the records of the time. Every drummer knows one of them: Phil Co
 |---|---|---|
 | Notes at once | 5 | 16 |
 | Oscillators | A and B | A and B |
-| Filter | 24 dB low-pass, on chips by SSM and later Curtis | **Round 24**. As steep, with each of its four steps limited in how fast it can move, as in such chips. Tuned by reasoning, not against a real one |
-| Poly-Mod | B or the envelope can move A's pitch, its width, or the filter | The section **Bending A** has the same routes, each with a knob of its own |
-| Sync | A restarts with every wave of B | The same with **Sync** at B → A. It can also go the other way round |
-| Drift | Depends on its age and the last repair | The most of our six, by design |
+| Filter | 24 dB low-pass, on chips by SSM and later Curtis | **Round 24**. It is equally steep, and each of its four stages is limited in how fast it can change, as in such chips. It was designed from theory and not compared with a real one |
+| Poly-Mod | B or the envelope can change A's pitch, its width, or the filter | The section **Bending A** has the same routes, each with its own knob |
+| Sync | A restarts with every wave of B | The same when **Sync** is set to B → A. The other direction is also possible |
+| Drift | Depends on its age and condition | The most of our six synths |
 | Velocity | No | Yes |
-| Chorus | No | Under **More knobs**, off unless a preset asks for it |
+| Chorus | No | Under **More knobs**, off unless a preset uses it |
 
-Heirloom leans on the romantic idea of an old Prophet: a little darker than the others, and never quite in tune with itself. One in good repair is steadier than that. Turn **Vintage** down and Heirloom is, too.
+Heirloom is modelled on an old, slightly worn Prophet: a little darker than our other synths and slightly out of tune. A well-maintained Prophet is more stable than that. A lower **Vintage** setting makes Heirloom more stable too.
 
-**Try it:** *Hearth Keys* for chords, *Sync Signal* for the tearing sweep of one oscillator held back by another, *Tin Bells* and *Night Creatures* for what bending can do, *Heirloom Horns* for soft brass.
+The preset *Hearth Keys* is a typical chord sound. *Sync Signal* uses oscillator sync, *Tin Bells* and *Night Creatures* use the Bending A section, and *Heirloom Horns* is a soft brass sound.
 
 ## Sources, and where they disagree
 
 - [Wikipedia](https://en.wikipedia.org/wiki/Prophet-5): history, versions, numbers, prices, records.
 - [Vintage Synth Explorer](https://www.vintagesynth.com/sequential-circuits/prophet-5): specification.
-- **The year:** it was designed in 1977, shown in January 1978 and sold from later that year. Both years are often given as its birth.
+- [Kenton](https://kentonuk.com/product-category/retrofit-kits-and-socket-upgrades/sequential-circuits/), which makes upgrade kits: the differences between revisions.
+- **The year:** it was designed in 1977, shown in January 1978 and sold from later that year. Both years are given as its date.
+- **Memory:** Wikipedia gives 120 sounds for the whole third version. According to Kenton, revisions 3.0 to 3.2 had 40 and only revision 3.3 had 120. Some older ones were upgraded later.

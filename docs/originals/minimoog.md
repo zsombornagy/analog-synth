@@ -6,38 +6,41 @@
 
 *An early one, in the Musical Instrument Museum in Phoenix. Photo: [Andrew Russeth](https://commons.wikimedia.org/wiki/File:Minimoog_model_D_%28early_1970s%29,_MIM_PHX.jpg), [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0), made smaller.*
 
-Before this, a synthesizer was a wall of boxes in a university, connected with cables. The Minimoog put the useful parts into a wooden case that one person could carry to a concert. Most synths with a keyboard since then, including the six in Afterglow, put the same parts in much the same order.
+The Minimoog is a small synthesizer with a keyboard, made by Moog from 1970. Moog's earlier synthesizers were modular: large cabinets of separate units that had to be connected with cables. The Minimoog put the most useful of those units into one wooden case, already connected, so that a musician could take it to a concert.
+
+It was not the first portable synthesizer. The British EMS VCS 3 went on sale in 1969, about a year earlier, but it had no keyboard built in. The order of the parts on the Minimoog's panel, from oscillators to filter to volume, became the usual one for later synths, including the six in Afterglow.
 
 ## History
 
-It began as an engineer's side project. Bill Hemsath at Moog sawed a keyboard in half and wired some spare modules into a small cabinet. Robert Moog thought it was "a fun experiment" and saw no market for it.
+The Minimoog began as a side project. Bill Hemsath, an engineer at Moog, built a prototype from half a keyboard and some spare modules. Robert Moog called it "a fun experiment" and did not expect it to sell.
 
-In 1970 the company was losing money. The engineers feared for their jobs, and finished the fourth version, the Model D, while Moog was away. He told them off, then came round. They expected to sell "maybe 100". By the time it ended in July 1981, there were over 12,000.
+In 1970 the company was losing money and the engineers were worried about their jobs. They finished the fourth version, the Model D, while Moog was away. He disagreed with this at first and later accepted it. The team expected to sell "maybe 100". Production ended in July 1981, after more than 12,000.
 
-It was the first synth sold in ordinary music shops, and the first with a **pitch wheel**, so a keyboard player could bend a note as a guitarist does. Its three oscillators never quite agreed with each other, since the engineers could not get the power supply perfectly steady. That flaw is a large part of its warm sound.
+It was the first synthesizer sold in ordinary music shops, and the first with a **pitch wheel**, which bends a note up or down in the way a guitarist bends a string. Its three oscillators were never perfectly in tune with each other, because the engineers could not make the power supply fully stable. This is usually given as one reason for its warm sound.
 
 ![The whole panel, from left to right: Controllers, Oscillator Bank, Mixer, Modifiers, Output](photos/minimoog-panel.jpg)
 
 *The panel reads from left to right, in the order the sound travels. Photo: [Alex Harden, edited by Clusternote](https://commons.wikimedia.org/wiki/File:Minimoog_panel.jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0), made smaller.*
 
-Suddenly keyboard players could play solos as loud as guitarists. Rick Wakeman of Yes had five on stage, one for each sound, since it had no memory. Sun Ra, Stevie Wonder, Herbie Hancock and Kraftwerk, on *Autobahn*, all used it. In funk it took over the bass: the line in Parliament's "Flash Light" is a Minimoog. Moog has made new ones twice, in 2016 and from 2022.
+It allowed keyboard players to play solos at the volume of an electric guitar. Rick Wakeman of Yes used five on stage, each set to a different sound, because the instrument cannot store settings. Sun Ra, Stevie Wonder, Herbie Hancock and Kraftwerk (on *Autobahn*) also used it. It was common in funk as a bass instrument, for example in Parliament's "Flash Light". Moog made new versions in 2016 and from 2022.
 
 ## Specification
 
 | | |
 |---|---|
 | Made | 1970 to July 1981, over 12,000 |
-| Voices | 1. It plays one note at a time |
+| Price when new | US$1,195 in 1970, about US$1,595 a few years later |
+| Voices | 1, so it plays one note at a time |
 | Oscillators | 3, with six waves and six octave settings each. The third can also be used as an LFO |
-| Noise | White or pink, a brighter and a darker hiss |
-| Filter | Low-pass, 24 dB per octave, with resonance: the *ladder* |
-| Envelopes | 2, with attack, decay and sustain. A switch lets notes fade after you let go |
+| Noise | White or pink. Pink noise is darker |
+| Filter | Low-pass, 24 dB per octave, with resonance. It is known as the *ladder* filter |
+| Envelopes | 2, with attack, decay and sustain. A switch makes notes fade after the key is released |
 | Effects | None |
-| Keyboard | 44 keys, without velocity. If you hold two, the lower one sounds |
+| Keyboard | 44 keys, without velocity. When two keys are held, the lower one sounds |
 | Other controls | Pitch and modulation wheels, glide |
 | Memory | None |
 
-The *ladder* is named after the drawing of its circuit, which has pairs of transistors like rungs. As you turn the resonance up, the bass gets thinner, and everything overloads a little on the way through.
+The ladder filter is named after its circuit diagram, in which pairs of transistors are drawn like the rungs of a ladder. Two things are typical of it: the bass gets weaker as the resonance is turned up, and each stage distorts slightly.
 
 ## Next to our Bedrock
 
@@ -45,23 +48,26 @@ The *ladder* is named after the drawing of its circuit, which has pairs of trans
 
 | | Minimoog | Bedrock |
 |---|---|---|
-| Notes at once | 1 | 1 with **Mono**, as its basses have it, or up to 16 |
+| Notes at once | 1 | 1 with **Mono**, which its bass presets use, or up to 16 |
 | Oscillators | 3 | 3, each with its own wave and octave |
-| Filter | The ladder | **Ladder 24**, which also overloads at every rung and loses bass as resonance rises |
-| Drive | From turning up the mixer | **Drive**, and the oscillators push the filter harder than in any of our others |
-| Feedback | Not a knob: players ran a cable from the output back into the input | **Feedback**. Tamer than the cable: it thickens and roughens, but always stays in tune |
-| Which note wins | The lowest | The latest, as on most synths today |
-| Vibrato | From the third oscillator | From an LFO of its own, under **More knobs** |
+| Filter | Ladder | **Ladder 24**, which also distorts at every stage and loses bass as the resonance rises |
+| Drive | By turning up the mixer | A **Drive** knob. The oscillators also push the filter harder than on our other synths |
+| Feedback | No knob. Players connected the output back to the input with a cable | A **Feedback** knob. It is milder than the cable: it makes the sound thicker and rougher, but does not go out of tune |
+| Which note sounds when several are held | The lowest | The latest, as on most synths today |
+| Vibrato | From the third oscillator | From a separate LFO, under **More knobs** |
 | Glide | Yes | Yes |
-| Width | One speaker | Our narrowest, which is what a bass wants |
+| Stereo width | Mono | The narrowest of our synths, which suits bass |
 
-The three oscillators are the point. Set all of them to **Saw** and turn **Detune 2** and **Detune 3** a few steps apart, one up and one down. The note begins to beat slowly, like a drum whose lugs are not quite even, and it never beats the same way twice. Then put the third an octave lower.
+The three oscillators matter most for the sound. When all three play a saw wave and **Detune 2** and **Detune 3** move two of them slightly apart, the note beats slowly, like a drum head whose lugs are not evenly tuned. A third oscillator set an octave lower adds weight.
 
-**Try it:** *Bedrock Bass*, *Earth Sub* to test your speakers, *Mudslide* for a rough one with feedback, *Bedrock Lead* with some **Glide**.
+The presets *Bedrock Bass*, *Earth Sub* (very low), *Mudslide* (with feedback) and *Bedrock Lead* (with glide) show these features.
 
 ## Sources, and where they disagree
 
 - [Wikipedia](https://en.wikipedia.org/wiki/Minimoog): history, numbers, players.
 - [Sound On Sound, on the 2016 version](https://www.soundonsound.com/reviews/moog-minimoog-model-d): waves, envelopes, and how the old one differs.
 - [Vintage Synth Explorer](https://www.vintagesynth.com/moog/minimoog): specification.
-- **Envelopes:** Wikipedia lists full ADSR. The other two describe three stages and a switch, and so do the knobs in the photo above.
+- [Science Museum, London](https://blog.sciencemuseum.org.uk/wonderful-things-vcs3-synthesiser/) and [Wikipedia](https://en.wikipedia.org/wiki/EMS_VCS_3), on the VCS 3.
+- **Price:** the [Deutsches Museum](https://artsandculture.google.com/story/sound-worlds-legendary-instruments-of-electronic-music-deutsches-museum/OwVhuH7z5AlDJQ?hl=en) gives US$1,195 for 1970. Other sources say US$1,595, some of them for 1970 and some for 1974.
+- **Number made:** Wikipedia says over 12,000, the Deutsches Museum nearly 13,000.
+- **Envelopes:** Wikipedia lists full ADSR. The other two describe three stages and a switch, which matches the knobs in the photo above.

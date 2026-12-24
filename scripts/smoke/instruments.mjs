@@ -40,7 +40,7 @@ export const checks = {
     assert.equal(await name(), 'Deep Machine');
     // A ribbon marks the machine with a sound waiting, and says which.
     assert.equal(await page.locator('.rack-btn.kept').count(), 1);
-    assert.match(await page.locator('.rack-btn.kept').getAttribute('title'), /^Bedrock.*still here: Bedrock Bass/);
+    assert.match(await page.locator('.rack-btn.kept').getAttribute('title'), /^Bedrock.*earlier sound: Bedrock Bass/);
     await page.waitForSelector('.drum-pad');
     await page.click('.rack-btn:has-text("Reverie")');
     assert.equal(await page.locator('.rack-btn.on').count(), 1);

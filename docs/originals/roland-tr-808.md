@@ -6,17 +6,19 @@
 
 *In the Musical Instrument Museum in Phoenix. Photo: [Bryan Pocius](https://commons.wikimedia.org/wiki/File:TR-808_-_MIM,_Phoenix_%282019-08-30_14.59.26_by_Bryan_Pocius%29_%28cropped%29.jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0), made smaller.*
 
-It was meant to sound like a drummer and did not. The snare is a hiss with a knock in it, the cowbell is a doorbell, and the kick is a low note that goes on far longer than any kick drum would. It sold badly. Then people found out what that kick does to a big loudspeaker.
+The TR-808 is a drum machine that makes its sounds with analog circuits instead of recordings. The results are clearly different from real drums. The snare is a short tone with a burst of noise, and the kick is a low tone that lasts much longer than a real kick drum. It did not sell well when it was new, but its sounds, above all the kick, later became standard in hip-hop and electronic music.
 
 ## History
 
-Drum machines used to be boxes that sat on a home organ and played a bossa nova. Roland wanted one for musicians, where you could write the beat yourself. Playing back recordings of real drums needed memory chips, which were expensive, so the chief engineer, Tadao Kikumoto, proposed to build each drum as a small synth.
+Early drum machines were made for home organs and played fixed rhythms, such as a bossa nova. In 1978 Roland's CR-78 became the first drum machine on which users could write and save patterns of their own. The TR-808 followed in 1980 and was aimed at professional musicians.
 
-For the sizzle, Roland's founder Ikutaro Kakehashi bought transistors that had been rejected as faulty. When chip makers got better at their job, there were no more bad ones to buy. That ended the 808 in 1983, after about 12,000.
+Playing back recordings of real drums needed memory chips, which were expensive. The chief engineer, Tadao Kikumoto, proposed generating each drum with a small synthesizer circuit instead.
 
-By then it was cheap second-hand, often under $100, and that is how it reached people who could not afford a drummer. "Planet Rock" by Afrika Bambaataa and the Soulsonic Force and Marvin Gaye's "Sexual Healing", both from 1982, made it famous. It became the sound of hip-hop, electro, Miami bass and later trap. Long kicks tuned to different notes became bass lines. It has been used on more hit records than any other drum machine.
+Part of the sound came from transistors that had been rejected as faulty, which Roland's founder Ikutaro Kakehashi bought on purpose. When semiconductor production improved, such transistors were no longer available. This ended production of the 808 in 1983, after about 12,000 units.
 
-Drummers used it as well. Phil Collins liked that it would repeat a pattern for as long as he wanted, where a person would be tempted to add fills.
+By then it was cheap second-hand, often under $100, so musicians without much money could buy one. Two records from 1982 made it well known: "Planet Rock" by Afrika Bambaataa and the Soulsonic Force, and Marvin Gaye's "Sexual Healing". It was used in hip-hop, electro and Miami bass, and later in trap, where long kicks tuned to different notes serve as bass lines. According to Wikipedia it has been used on more hit records than any other drum machine.
+
+Some drummers used it as well. Phil Collins liked that it could repeat the same pattern for a long time without adding fills.
 
 ## Specification
 
@@ -26,11 +28,11 @@ Drummers used it as well. Phil Collins liked that it would repeat a pattern for 
 | Price when new | US$1,195, £765, ¥150,000 |
 | Sounds | 16, on 11 channels: bass drum, snare, three toms or congas, rimshot or claves, handclap or maracas, cowbell, cymbal, open and closed hi-hat |
 | How they are made | Analog circuits, no recordings |
-| Controls | Level for each. Some have tone, decay, tuning or, on the snare, *snappy* |
+| Controls | Level for each channel. Some have tone, decay, tuning or, on the snare, *snappy* |
 | Accent | On any step, with one knob for how much louder |
 | Writing beats | 16 keys, one for each step |
 | Memory | 32 patterns, chained up to 768 bars |
-| Connections | An output for each sound, and a plug to keep other machines in time |
+| Connections | A separate output for each of the 11 channels, and a socket to synchronise other machines |
 
 ## Next to our Heartbeat
 
@@ -38,24 +40,25 @@ Drummers used it as well. Phil Collins liked that it would repeat a pattern for 
 
 | | TR-808 | Heartbeat |
 |---|---|---|
-| Sounds | 16 | 12 drums with five to seven sounds each. The first, **Machine**, is in the manner of the 808 |
-| Kick | A sine that falls and rings, with decay and tone | The same, and **Punch** for how far it falls |
-| Snare | A knock and a hiss, with *snappy* | Two tones and noise, with **Snappy** |
+| Sounds | 16 | 12 drums with five to seven sounds each. The first of each, **Machine**, is made in a similar way to the 808 |
+| Kick | A sine tone that falls in pitch and fades, with decay and tone | The same, and **Punch** for how far the pitch falls |
+| Snare | A tone and noise, with *snappy* | Two tones and noise, with **Snappy** |
 | Congas, claves | Yes | No |
-| How hard you hit | Normal or accented | Every hit has its own level |
-| Tuning | Toms and congas | All of it, by playing an octave higher or lower |
+| Loudness of a hit | Normal or accented | Every hit has its own level |
+| Tuning | Toms and congas | All drums, by playing an octave higher or lower |
 | Writing beats | 16 step keys | The tracker, where 16 rows are one bar |
-| After the drums | Nothing | **Drive**, tone and a small room |
+| Processing | None | **Drive**, tone and a small room |
 
-The 808 is only the starting point here. Most of our other sounds copy objects being struck, such as a door, an oil drum or dry leaves, which it could not do. For the closest match choose the *Deep Machine* kit, in which every drum is set to **Machine**.
+Only the **Machine** sounds follow the 808. The others imitate real objects being struck, such as a door, an oil drum or dry leaves. In the *Deep Machine* kit every drum is set to **Machine**, so it is the closest to the original.
 
-**Try it:** choose *Deep Machine*, turn the kick's **Decay** all the way up, and feel what the fuss was about. Use good headphones, as a phone's speaker leaves most of it out.
+The length of the kick is set with its **Decay** knob. Most of a long kick is too low for a phone's speaker, so it is only heard properly on headphones or larger speakers.
 
 ## Sources, and where they disagree
 
-- [Wikipedia](https://en.wikipedia.org/wiki/Roland_TR-808): history, people, transistors, records, Phil Collins, prices.
+- [Wikipedia](https://en.wikipedia.org/wiki/Roland_TR-808): history, people, transistors, records, Phil Collins, prices. Also its page on the [CR-78](https://en.wikipedia.org/wiki/Roland_CR-78).
 - [Sound On Sound, 1997](https://www.soundonsound.com/reviews/roland-tr808): sounds, outputs, price.
 - [Vintage Synth Explorer](https://www.vintagesynth.com/roland/tr-808): specification.
-- Which sounds share a channel can be read off the switches in the photo.
-- **Patterns:** Wikipedia says 32, the other two 64. A pattern can have a first and a second half, which may be how they counted.
-- **Number made:** "about 12,000 built" and "fewer than 12,000 sold" are both from Wikipedia, and fit together.
+- Which sounds share a channel can be read from the switches in the photo.
+- **The year:** Wikipedia gives 1980, and mentions a concert in that year where a rented 808 was used before the release. Sound On Sound gives 1981. Its author bought one from the first British delivery.
+- **Patterns:** Wikipedia says 32, the other two 64. A pattern can have a first and a second half, which may explain the difference.
+- **Number made:** "about 12,000 built" and "fewer than 12,000 sold" are both from Wikipedia and do not contradict each other.

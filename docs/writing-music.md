@@ -1,21 +1,21 @@
 # Writing music
 
-This guide starts from nothing and ends with a small loop you can build on. It is about the notes; what the knobs do is in [Synths, from the beginning](synth-basics.md). For a list of keys while you work, press `?` in the app.
+This guide explains how music is written in the tracker, and ends with mixing. What the knobs do is explained in [Synths, from the beginning](synth-basics.md). The app has a list of keys under `?`.
 
 - [The idea](#the-idea)
-- [Your first loop](#your-first-loop)
+- [A first loop](#a-first-loop)
 - [Reading a cell](#reading-a-cell)
-- [If you play drums](#if-you-play-drums)
+- [Drum patterns](#drum-patterns)
 - [Chords, note-offs and tracks](#chords-note-offs-and-tracks)
 - [Effects, with examples](#effects-with-examples)
 - [Building a song](#building-a-song)
-- [Start from a surprise](#start-from-a-surprise)
+- [Generated songs](#generated-songs)
 - [Mixing](#mixing)
 - [Keys](#keys)
 
 ## The idea
 
-Think of sheet music turned on its side. Time runs down the page instead of across it, and every line is one short moment. You write a note on the line where it should start. When the song plays, a yellow line walks down the page and plays what it meets.
+A tracker is similar to sheet music, but time runs down the page instead of across it. Every line is one short moment, and a note is written on the line where it starts. When the song plays, a yellow line moves down and the notes on it are played.
 
 | Word | Meaning |
 |---|---|
@@ -25,24 +25,26 @@ Think of sheet music turned on its side. Time runs down the page instead of acro
 | **Pattern** | A block of rows, such as a verse. 64 rows are four bars. |
 | **Song order** | The list of patterns to play, one after another. A pattern can appear many times. |
 
-Numbers in a tracker look odd at first. They are **hexadecimal**: they count `0`–`9` and then `A`–`F` before they need a second digit, so `A` is ten, `F` is fifteen and `10` is sixteen. Trackers have done this since the 80s, because it lets every value fit in two characters.
+The numbers in a tracker are **hexadecimal**. They count `0`–`9` and then `A`–`F` before a second digit is needed, so `A` is ten, `F` is fifteen and `10` is sixteen. Trackers have used this since the 80s, because every value then fits in two characters.
 
-It also suits music in four. A bar is sixteen rows, so bars start on `00`, `10`, `20` and `30`, and the four beats of the first one are `00`, `04`, `08` and `0C`. You never have to calculate anything: remember those four, and that bigger is more.
+It also suits music in 4/4. A bar is sixteen rows, so bars start on `00`, `10`, `20` and `30`, and the four beats of the first bar are `00`, `04`, `08` and `0C`.
 
-## Your first loop
+## A first loop
 
 ![Typing a bass line in edit mode, then playing it](images/writing.gif)
 
-1. Click **New**. You get an empty pattern and four instruments: a pad (a soft, long sound for chords), a bass, a short bright sound for arpeggios (chords played one note at a time), and drums.
-2. Click **Rhythm 78** in the instrument list, then the first cell of Track 1.
-3. Press **Esc** for edit mode. The cursor turns red, and keys now write notes.
-4. Press **Shift + ]** three times, to move down 4 rows after each note.
-5. Press `Z` four times. That is a kick on every beat.
-6. Click the first cell of Track 2 and try the other drums: `X` is a snare, `C` a closed hat, `G` an open one, `S` the rim.
-7. Press **Enter** to hear the pattern, looping. **Space** stops it.
-8. Now choose **Bedrock Bass**, press `[` twice for a lower octave, click Track 3 and play a line.
+These are the steps for a simple beat:
 
-Here is one to copy, two bars in D minor. Anything not shown is empty. `C-4 03` means the note C in octave 4 on instrument 03, the drums, where C is the kick, D the snare, E the closed hat and F# the open one. The third number, where there is one, is how hard it is played:
+1. **New** creates an empty pattern and four instruments: a pad (a soft, long sound for chords), a bass, a short sound for arpeggios (chords played one note at a time), and drums.
+2. A click on **Rhythm 78** in the instrument list selects the drums, and a click on the first cell of Track 1 places the cursor.
+3. **Esc** switches edit mode on. The cursor turns red, and the keys now write notes.
+4. **Shift + ]**, pressed three times, sets the step to 4, so the cursor moves down 4 rows after each note.
+5. `Z` pressed four times writes a kick on every beat.
+6. The other drums go on Track 2: `X` is the snare, `C` the closed hat, `G` the open hat and `S` the rim.
+7. **Enter** plays the pattern in a loop, and **Space** stops it.
+8. For a bass line, **Bedrock Bass** is selected in the list. `[` lowers the octave, and the notes go on Track 3.
+
+The following example has two bars in D minor. Cells that are not shown are empty. `C-4 03` means the note C in octave 4 on instrument 03, the drums, where C is the kick, D the snare, E the closed hat and F# the open one. The third number, where there is one, is the volume:
 
 ```
 row   Track 1 (drums)   Track 2 (drums)   Track 3 (bass)
@@ -58,7 +60,7 @@ row   Track 1 (drums)   Track 2 (drums)   Track 3 (bass)
 1C    C-4 03            F#4 03 40         ===
 ```
 
-Set **Rows** to 32 so it loops after two bars.
+With **Rows** set to 32 it loops after two bars.
 
 ## Reading a cell
 
@@ -72,35 +74,35 @@ C-4 02 64 C80
 
 - An empty **instrument** means the one used before on this track.
 - An empty **volume** plays at `64`. A volume without a note changes the note that is sounding.
-- `===` is a **note-off**, like lifting your finger from the key. The note then fades at the speed set by its release, the **R** knob.
+- `===` is a **note-off**, which releases the key. The note then fades at the speed set by the release, the **R** knob.
 
-## If you play drums
+## Drum patterns
 
-You already know this grid: it is the one you count.
+The rows of a bar correspond to counted sixteenth notes:
 
 | Counted | 1 | e | & | a | 2 | e | & | a | 3 | e | & | a | 4 | e | & | a |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | **Row** | 00 | 01 | 02 | 03 | 04 | 05 | 06 | 07 | 08 | 09 | 0A | 0B | 0C | 0D | 0E | 0F |
 
 - A plain **backbeat** is a kick on `00` and `08`, a snare on `04` and `0C`, and a hat on every second row.
-- For **ghost notes**, write snares with a low volume, about `18` to `28`, between the loud ones. With every sound but **Machine**, soft hits are darker too, as on a real drum.
-- Vary the volume of the hats. Nothing sounds more like a machine than sixteen equal ones.
-- For a **roll**, use `R`: `R03` splits a row in two, `R02` in three.
-- To play **behind the beat**, use `D`. `D01` is a sixth of a sixteenth late, about 20 ms at 120 BPM. `D02` on every second sixteenth is a **swing**.
-- For a **flam**, put a soft snare on one track and a loud one with `D01` on the track beside it.
-- A track plays one thing at a time, so give the kick and snare one track and the hats another. A closed hat still chokes an open one, as your foot would.
+- **Ghost notes** are snares with a low volume, about `18` to `28`, between the loud ones. With every sound except **Machine**, soft hits are also darker, as on a real drum.
+- Hats sound less mechanical when their volume varies.
+- A **roll** is written with `R`: `R03` splits a row in two, `R02` in three.
+- `D` plays a note **behind the beat**. `D01` is a sixth of a sixteenth late, about 20 ms at 120 BPM. `D02` on every second sixteenth is a **swing**.
+- A **flam** is a soft snare on one track and a loud one with `D01` on the track next to it.
+- A track plays one note at a time, so kick and snare usually share one track and the hats have another. A closed hat stops an open one, also from another track.
 
 ## Chords, note-offs and tracks
 
-A track plays one note at a time, and a new note releases the one before it. So:
+A track plays one note at a time, and a new note releases the one before it. This has three consequences:
 
-- For a **chord**, put its notes side by side on neighbouring tracks.
-- To let a note **ring over** the next one, write them on different tracks.
-- For **silence**, write `===`. Without it, a sound that holds, such as a pad, goes on for ever, even into the next pattern. Drums and plucks end by themselves.
+- The notes of a **chord** are written next to each other on several tracks.
+- Notes that should **overlap** are written on different tracks.
+- A sound that holds, such as a pad, continues until `===` or another note, even into the next pattern. Drums and plucks end by themselves.
 
 ## Effects, with examples
 
-An effect is a letter and a two-digit value, written in the last column of a cell. It bends, slides or repeats the note. You can write whole songs without any.
+An effect is a letter and a two-digit value, written in the last column of a cell. It bends, slides or repeats the note. Effects are optional.
 
 Many of them count in **ticks**. A row is divided into six, so a tick is a very short moment, about 20 ms at 120 BPM.
 
@@ -118,9 +120,9 @@ Many of them count in **ticks**. A row is divided into six, so a tick is a very 
 | `Rxx` | Retrigger | Strikes the note again every xx ticks |
 | `Fxx` | Tempo | Sets the tempo to xx BPM, in hex: `50` is 80, `78` is 120 |
 
-**C, Q, M and P act on the whole instrument** and stay until you change them or the song stops. The others belong to one note or row.
+**C, Q, M and P act on the whole instrument** and stay until they are changed or the song stops. The others belong to one note or row.
 
-Some that come up often:
+Some common uses:
 
 ```
 A slow filter sweep        A bass that slides       A drum roll          A lazy hat
@@ -130,11 +132,11 @@ A slow filter sweep        A bass that slides       A drum roll          A lazy 
 30  ··· 02 ·· C98                                   0F  D-4 03 70 R02
 ```
 
-`037` is a minor chord squeezed into one track, and `047` a major one. Old game consoles could only play a few notes at once and used this trick all the time, so it is the sound of their music.
+`037` is a minor chord squeezed into one track, and `047` a major one. Old game consoles could only play a few notes at once and often used this technique, so it is typical of their music.
 
-### A chord that plays itself
+### The arpeggiator
 
-For a real arpeggio, let the synth do it. Pick *Night Train*, or switch **Arpeggio** on for any synth, and write a chord across a few tracks:
+A synth can also play the arpeggio itself. The preset *Night Train* does this, and **Arpeggio** can be switched on for any synth. The chord is written across several tracks:
 
 ```
 00  C-4 02 64   E-4 02 64   G-4 02 64
@@ -142,57 +144,55 @@ For a real arpeggio, let the synth do it. Pick *Night Train*, or switch **Arpegg
 20  ===         ===         ===
 ```
 
-It runs through each chord from its lowest note until the next one comes, and stops at `===`. The steps follow the beat, whatever the tempo.
+The synth plays the notes of the chord one after another, starting with the lowest, until the next chord or `===`. The steps follow the beat, whatever the tempo.
 
 ## Building a song
 
-- **Clone** copies the pattern you are in and puts the copy next in the song order. Change it a little and you have a second verse.
-- **+ Add slot** repeats a pattern. Point at a slot and use − and + to change which pattern it plays.
-- Press ▶ on any part in the song order to play from there, also while the song plays. Clicking the part itself opens it and switches **Follow** off, so you can work on one part while another sounds.
-- ⟲ in the top bar loops the current pattern while you work on it. **Shift + Space** starts from the cursor.
-- **M** on a track mutes it. **S** plays it solo, with the others silent. The mixer has the same buttons for each instrument, whichever tracks it is on. A note sounds if both its track and its instrument are on.
-- **Alt + ↑ ↓** changes instrument without leaving the grid.
+- **Clone** copies the current pattern and adds the copy after it in the song order. With small changes it can become a second verse.
+- **+ Add slot** repeats a pattern. The − and + buttons on a slot change which pattern it plays.
+- ▶ on a part in the song order plays the song from there, also while it is playing. A click on the part itself opens it and switches **Follow** off, so that it stays open while the song goes on.
+- ⟲ in the top bar loops the current pattern. **Shift + Space** plays from the cursor.
+- **M** on a track mutes it. **S** plays it alone. The mixer has the same buttons for each instrument, whichever tracks it is on. A note is heard if both its track and its instrument are on.
+- **Alt + ↑ ↓** changes the instrument without leaving the grid.
 
-To see how a finished song is put together, open one from the demo tape under **Songs**, solo a track, or an instrument in the mixer, and follow it. Your own song stays as it is, and **Back to** returns you to it. Things worth looking for:
+The demo songs under **Songs** show how a finished song is built. Single tracks or instruments can be heard alone with **S**. The song that was open before is not changed, and **Back to** returns to it. Some details:
 
-- In *First Light*, the arpeggio has a `C` command every bar, which opens its filter bit by bit. That slow brightening is most of what makes the song build.
-- In *Nobody's Frequency*, the arpeggio repeats every five notes against a four-beat bar, so it never lands the same way twice.
-- In *Something Moves*, the fight is written in double time at the same tempo: only the drums and bass move twice as often.
+- In *First Light*, the arpeggio has a `C` command in every bar, which opens its filter step by step. The sound gets brighter over time, and this makes the song build up.
+- In *Nobody's Frequency*, the arpeggio repeats every five notes in a bar of four beats, so it starts at a different place in each bar.
+- In *Something Moves*, the middle part is in double time at the same tempo. The drums and the bass play twice as many notes.
 
-## Start from a surprise
+## Generated songs
 
-An empty grid can be the hardest part. **Songs → Surprise me** writes a complete song by chance. If one has something, press **Keep it** and make it yours.
+**Songs → Surprise me** generates a complete song. **Keep it** saves it, and it can then be edited like any other song. **Non-stop** plays generated songs one after another. It switches itself off when a song is changed.
 
-**Non-stop**, next to it, plays one such song after the other until you hear something you like. It switches itself off when you start to change a song.
+The die next to an instrument, in the list and in the mixer, generates its part again:
 
-A die next to an instrument, in the list and in the mixer, rolls its part again:
-
-| Die on | Rolls |
+| Die on | New part |
 |---|---|
 | **Drums** | Another groove, with its own fills |
-| **Bass** | Another way to move: long notes, octaves, walking, or together with the kick |
+| **Bass** | Another style: long notes, octaves, a walking bass, or the rhythm of the kick |
 | **Arpeggio** | Another figure, and maybe another speed |
-| **Lead** | Another tune. The keys and bells play it too in places, so they get it as well |
+| **Lead** | Another tune. The keys and bells also play it in places, so they change too |
 | **Keys** | Other answers in the gaps of the tune |
 | **Bells** | Other notes in the part before the tune comes in |
 
-The pad, the drone and the static hold the chords, so they have none. **New band** changes every sound and no notes, except that a lead may move by an octave to where it sounds best.
+The pad, the drone and the static have no die, because they play the chords. **New band** changes the sounds of all instruments and keeps the notes. Only the lead may move by an octave, if the new sound needs it.
 
-- Everything stays in key, because every part follows the same chords.
-- A roll replaces only that part, in all the patterns the song came with. What you changed in the other parts stays, and so do patterns you added. **Undo** brings the old part back.
-- If the bass plays with the kick and you roll the drums, roll the bass afterwards. It then listens to the new kick.
-- If you change the key or the chords yourself, new parts still follow the old ones.
-- Songs you wrote yourself have no dice: Afterglow does not know their chords.
+- A new part follows the same chords as the others, so it is in the same key.
+- It replaces only that instrument's notes, in the patterns the song came with. Changes to other parts and added patterns stay. **Undo** restores the old part.
+- A bass that follows the kick does not change when the drums do. It follows the new kick after its own die is used.
+- If the chords of the song are changed by hand, new parts still follow the original chords.
+- Other songs have no dice, because Afterglow does not know their chords.
 
 ## Mixing
 
-Mixing is deciding how loud everything is, and how far away.
+Mixing sets how loud each instrument is and how close or distant it sounds.
 
-- Set levels with the faders in the mixer (**F3**), not with cell volumes. Volume in a cell changes how hard a note is played, which also changes its tone.
-- Keep the **bass and kick dry**, which means without echo and with hardly any reverb. They hold the song still while everything else floats.
-- Turn up **Reverb** on pads and melodies. They all go to the **same hall**. Sharing a room is what makes separate sounds feel like one place.
-- If the master meters sit near the top, turn instruments down rather than the master. The more goes in, the harder the tape is pushed, and the thicker it all gets.
-- Too clean? Raise **Vintage** on an instrument, or **Age** and **Tape** on the master.
+- Levels are set with the faders in the mixer (**F3**). The volume in a cell is different: it is how hard a note is played, which also changes its tone.
+- **Bass and kick** are usually kept dry, without echo and with very little reverb. Low notes with a lot of reverb make a mix unclear.
+- Pads and melodies usually have more **Reverb**. All instruments use the same hall, which makes them sound as if they were in one room.
+- When the master meters are close to the top, lowering the instruments works better than lowering the master. The tape effect depends on the level that goes into it, so a louder mix is also more saturated.
+- **Vintage** on an instrument, and **Age** and **Tape** on the master, make the sound less clean.
 
 ## Keys
 

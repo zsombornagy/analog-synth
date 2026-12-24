@@ -29,7 +29,7 @@ export function backUpSongs() {
     // Only the date of the last backup is missing then.
   }
   store.emit('library');
-  store.status('Saved all your songs in one file. Keep it somewhere safe.');
+  store.status('Saved all your songs in one file.');
 }
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;

@@ -6,19 +6,19 @@
 
 *Photo: [deepsonic](https://commons.wikimedia.org/wiki/File:Roland_Juno-60_%286935222973%29.jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0), made smaller.*
 
-The Juno was the cheap one. It had one oscillator per note where the big synths had two, and something had to be done about how thin that sounded. The fix was a chorus, a small effect at the end of the line. It became the reason people want one.
+The Juno-60 was one of Roland's cheaper synthesizers. It has one oscillator per note where more expensive synths had two, which on its own sounds thinner. To make up for this, Roland added a chorus effect at the output. That chorus became the best-known part of the instrument.
 
 ## History
 
-At the start of the 80s, a synth that could play chords was expensive and needed tuning like a string instrument, because its oscillators changed with the temperature. Roland's answer was the **DCO**, an analog oscillator kept in time by a digital clock. The Juno-6 of May 1982 was, as Sound On Sound put it, the first analog polysynth you could carry onto a stage, switch on, and be sure it was in tune.
+Around 1980, synths that could play chords were expensive, and their oscillators went out of tune when the temperature changed. Roland's solution was the **DCO** (digitally controlled oscillator), an analog oscillator that is kept in tune by a digital clock. The Juno-6 of May 1982 used it. Sound On Sound described it as the first analog polysynth that could be carried onto a stage, switched on, and relied on to be in tune.
 
-Four months later came the Juno-60, the same instrument with a memory. It was made until February 1984, when the Juno-106 took over.
+The Juno-60 followed four months later. It is the same instrument with a memory. It was made until February 1984, when the Juno-106 replaced it.
 
-You can hear it on "Take On Me" by a-ha, "Time After Time" by Cyndi Lauper and "Last Christmas" by Wham!, and later in a great deal of Chicago house. It came back with synthwave and indie bands from the 2000s on.
+It is on "Take On Me" by a-ha, "Time After Time" by Cyndi Lauper and "Last Christmas" by Wham!, and was later used in a lot of Chicago house music. It became popular again in the 2000s, with synthwave and indie bands.
 
 ![Close-up of the chorus buttons: OFF, I and II, with two red lights lit](photos/roland-juno-60-chorus.jpg)
 
-*The famous part: three buttons. Here I and II are both on, which was allowed. Photo: [deepsonic](https://commons.wikimedia.org/wiki/File:Roland_Juno-60_Chorus_section_%286789103486%29_%28cropped%29.jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0), cropped and made smaller.*
+*The chorus buttons. Here I and II are both on, which gives a third setting. Photo: [deepsonic](https://commons.wikimedia.org/wiki/File:Roland_Juno-60_Chorus_section_%286789103486%29_%28cropped%29.jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0), cropped and made smaller.*
 
 ## Specification
 
@@ -30,7 +30,7 @@ You can hear it on "Take On Me" by a-ha, "Time After Time" by Cyndi Lauper and "
 | Oscillators | 1 per voice, with saw and pulse that can sound together, plus a sub-oscillator and noise |
 | Filters | Low-pass, 24 dB per octave, with resonance, and a simple high-pass |
 | Envelopes | 1, shared by the filter and the loudness |
-| Modulation | One LFO, a triangle, with a delay before it sets in |
+| Modulation | One LFO, a triangle, with a delay before it starts |
 | Effects | Stereo chorus, with two settings that can be combined |
 | Keyboard | 61 keys, without velocity |
 | Other | An arpeggiator, which plays held chords one note at a time |
@@ -44,21 +44,24 @@ You can hear it on "Take On Me" by a-ha, "Time After Time" by Cyndi Lauper and "
 | | Juno-60 | Reverie |
 |---|---|---|
 | Notes at once | 6 | 16 |
-| Oscillators | One, with saw and pulse together, and a sub | The same. **Pulse** and **Sub** follow the main wave exactly, so nothing beats. A second oscillator waits under **More knobs**, turned down |
-| Filter | 24 dB low-pass | **OTA 24**, steep and clean |
-| Envelopes | One for both jobs | Two, which is easier to shape |
-| Chorus | I, II, or both | The same three choices, and **Mix** for how much |
-| Speed of the chorus | About 0.4 and 0.6 times a second | About 0.5 and 0.9. Both together are a quick shimmer |
-| Drift | The pitch hardly moves, thanks to the clock | The same. Only the brightness and timing of its voices differ a little |
+| Oscillators | One, with saw and pulse together, and a sub | The same. **Pulse** and **Sub** follow the main wave exactly, so they do not beat against it. There is a second oscillator under **More knobs**, turned down |
+| Filter | 24 dB low-pass | **OTA 24**, steep and with little distortion |
+| Envelopes | One for both filter and loudness | Two, one for each |
+| Chorus | I, II, or both | The same three settings, and **Mix** for the amount |
+| Speed of the chorus | About 0.5 and 0.9 times a second, and almost 10 times with both | The same. Our values come from measurements of a Juno-60 |
+| Drift | The pitch hardly moves, because of the digital clock | The same. Only the brightness and timing of its voices differ a little |
 | Arpeggiator | Yes | Yes, under **More knobs** |
 
-This is probably the pair with the most in common. The panel follows the same order, and the recipe is the same: one steady oscillator, a soft filter, and a chorus to make it wide. The chorus is on from the start.
+Of our seven, this is probably the one closest to its original. The panel has the same order, and the sound is made in the same way: one stable oscillator, a soft filter and a chorus for width. The chorus is on by default.
 
-**Try it:** play *Melancholy Strings* and switch **Chorus** off and on. Then *Felt Piano* and *Dream Pluck*.
+The effect of the chorus is easiest to hear in the preset *Melancholy Strings*, with **Chorus** switched off and on. *Felt Piano* and *Dream Pluck* are two shorter sounds.
 
 ## Sources, and where they disagree
 
-- [Wikipedia](https://en.wikipedia.org/wiki/Roland_Juno-60): history, dates, prices, records, chorus speeds.
+- [Wikipedia](https://en.wikipedia.org/wiki/Roland_Juno-60): history, dates, prices, records.
 - [Vintage Synth Explorer](https://www.vintagesynth.com/roland/juno-60) and [GreatSynthesizers](https://greatsynthesizers.com/en/test/roland-juno-60-vintage-classic-with-lots-of-charme/): specification and playing.
+- [MusicRadar](https://www.musicradar.com/artists/it-was-a-huge-disappointment-when-it-didnt-make-it-to-number-one-40-years-on-the-story-of-wham-s-last-christmas): the Juno-60 on "Last Christmas".
+- [Measurements of a Juno-60's chorus](https://github.com/pendragon-andyh/Juno60/blob/master/Chorus/README.md), by Andy Harman.
 - Roland's support pages: size and weight.
+- **Speed of the chorus:** the measurements give 0.513 and 0.863 times a second, and 9.75 with both buttons. They also quote Roland's service notes, with 0.5 and 0.83 for the Juno-60 and 0.4 and 0.67 for the Juno-6. Wikipedia gives 0.4 and 0.6 for the Juno-60, which is closer to the older model.
 - **Memory:** mostly given as 56 sounds. Wikipedia says 54 in one place and 56 in another.

@@ -3,6 +3,30 @@ import assert from 'node:assert/strict';
 import { loadSong } from '../browser.mjs';
 import { rename } from './helpers.mjs';
 
+/** As in Safari, where a context keeps the sample rate that the speakers had when it was made. */
+async function likeSafari(page) {
+  await page.evaluate(() => {
+    const Real = window.AudioContext;
+    window.opened = [];
+    navigator.audioSession = { type: 'auto' };
+    window.AudioContext = class extends Real {
+      constructor(options) {
+        super({ ...options, sampleRate: window.rate });
+        window.opened.push(this);
+      }
+    };
+  });
+  return {
+    audio: (fn) => page.evaluate(`import('/src/state/store.ts').then(({ store }) => (${fn})(store))`),
+    speakers: (rate) => page.evaluate((rate) => { window.rate = rate; }, rate),
+    /** The app looks at most every three seconds. */
+    tapAside: async () => {
+      await page.waitForTimeout(3100);
+      await page.tap('.tab:has-text("Tracker")');
+    },
+  };
+}
+
 export const PHONE = { viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true };
 
 /** Real touches, with several fingers if need be: each step is a list of [x, y], one per finger still down. */
@@ -49,6 +73,80 @@ export const checks = {
     await page.waitForFunction(() => !document.querySelector('.play.on'));
     // Nothing was being worked on, so there is nothing to go back to.
     assert.equal(await page.locator('.way-back').isVisible(), false);
+  },
+
+  async 'tells the phone what is playing'(page) {
+    const shown = () => page.evaluate(() => {
+      const { title, artist, album, artwork } = navigator.mediaSession.metadata;
+      return [title, artist, album, artwork[0].src];
+    });
+    const [title, artist, album, picture] = await shown();
+    assert.deepEqual([title, artist, album], ['First Light', 'Afterglow', 'Demo tape']);
+    assert.equal(await page.evaluate(async (src) => (await fetch(src)).headers.get('content-type'), picture), 'image/jpeg');
+    await page.tap('.songs-btn');
+    await page.tap('.songs-actions >> text=Surprise me');
+    await page.waitForFunction(() => navigator.mediaSession.metadata.album === 'Generated songs');
+    assert.equal((await shown())[0], await page.inputValue('.song-headline'));
+    await page.tap('.way-back >> text=Keep it');
+    assert.equal((await shown())[2], 'My songs');
+  },
+
+  async 'opens the sound again when it goes to speakers with another rate'(page) {
+    const { audio, speakers, tapAside } = await likeSafari(page);
+    const live = () => page.evaluate(() => window.opened.filter((c) => c.state !== 'closed').map((c) => c.sampleRate));
+    await speakers(48000);
+    await page.tap('.order-slot[data-pos="2"] .order-play');
+    await page.waitForFunction(() => document.querySelector('.order-slot[data-pos="2"]').matches('.playing'));
+    // Nothing happens while the rate is the same.
+    await audio('(s) => { window.first = s.audio.ctx; }');
+    await tapAside();
+    assert.equal(await audio('(s) => s.audio.ctx === window.first'), true);
+    // The song goes on in the same part, and a held note sounds on.
+    await audio('(s) => s.noteOn(60)');
+    await speakers(44100);
+    await tapAside();
+    await page.waitForFunction(() => window.first.state === 'closed');
+    await page.waitForFunction(`import('/src/state/store.ts').then(({ store }) => store.audio.running)`);
+    assert.deepEqual(await live(), [44100]);
+    const row = await audio('(s) => s.transport.row');
+    await page.waitForFunction((row) => import('/src/state/store.ts').then(({ store }) => store.transport.playing && store.transport.row > row), row);
+    assert.equal(await audio('(s) => s.transport.order'), 2);
+    // The stop button stops it, also when the tap on it is the one that finds the change.
+    await speakers(48000);
+    await page.waitForTimeout(3100);
+    await page.tap('.play');
+    await page.waitForFunction(() => !document.querySelector('.play.on'));
+    await page.waitForTimeout(2500);
+    assert.deepEqual(await live(), [48000]);
+    assert.equal(await audio('(s) => s.transport.playing'), false);
+    const voices = () => audio("(s) => new Promise((done) => { const off = s.on('meters', (m) => { done(m.voices); off?.(); }); })");
+    assert.ok(await voices() > 0, 'the held note is gone');
+    await audio('(s) => s.noteOff(60)');
+    await page.waitForFunction(`import('/src/state/store.ts').then(({ store }) => store.held.size === 0)`);
+  },
+
+  async 'stops playing if the sound cannot be opened again'(page) {
+    const { audio, speakers, tapAside } = await likeSafari(page);
+    await speakers(48000);
+    await page.tap('.play');
+    await page.waitForFunction(() => document.querySelector('.row.play'));
+    await page.evaluate(() => {
+      const { addModule } = AudioWorklet.prototype;
+      AudioWorklet.prototype.addModule = () => Promise.reject(new Error('no connection'));
+      window.reconnect = () => (AudioWorklet.prototype.addModule = addModule);
+    });
+    await speakers(44100);
+    await tapAside();
+    await page.waitForFunction(() => !document.querySelector('.play.on'));
+    // Neither does a click on play that came to nothing start the song at some later time.
+    await page.tap('.play');
+    await page.waitForTimeout(300);
+    await page.evaluate(() => window.reconnect());
+    await audio('(s) => s.noteOn(60).then(() => s.noteOff(60))');
+    await page.waitForTimeout(400);
+    assert.equal(await audio('(s) => s.audio.running && !s.transport.playing'), true);
+    await page.tap('.play');
+    await page.waitForFunction(() => document.querySelector('.row.play'));
   },
 
   async 'jumps to a part of a playing song'(page) {

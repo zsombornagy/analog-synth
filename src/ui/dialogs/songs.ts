@@ -29,7 +29,7 @@ function when(at: number): string {
 export function newSong(tape = MY_SONGS.id) {
   const song = blankSong();
   song.title = store.library.freeTitle(song.title);
-  store.visit(song, 'New song. It saves itself from the first note.', tape);
+  store.visit(song, 'New song. It is saved automatically after the first change.', tape);
 }
 
 /** Changes the saved songs, and says so if the browser has no room. */
@@ -102,7 +102,7 @@ export function openSongs() {
 
   const demos = () => SONGS.map(({ title, mood, make }) => {
     const song = make();
-    return songButton(title, facts(song), mood, false, () => store.visit(song, `Listening to "${title}". If you change it, you get a copy of your own.`));
+    return songButton(title, facts(song), mood, false, () => store.visit(song, `Listening to "${title}". Changing it creates a copy.`));
   });
 
   const savedSong = (saved: SavedSong, tapes: Tape[]) => {
@@ -154,7 +154,7 @@ export function openSongs() {
       : h('h3', null, chosen === TRASH ? 'Trash' : 'Demo tape');
     const list = tape ? on(tape.id).map((s) => savedSong(s, tapes)) : chosen === TRASH ? trashed.map(trashedSong) : demos();
     const hint = tape ? (list.length ? '' : 'Nothing on this cassette yet.')
-      : chosen === TRASH ? '' : 'Songs that come with Afterglow. Listen as much as you like: your own song stays as it is.';
+      : chosen === TRASH ? '' : 'Songs that come with Afterglow. Opening one does not change your own song.';
     const target = tape?.id ?? MY_SONGS.id;
 
     content.replaceChildren(
@@ -171,11 +171,11 @@ export function openSongs() {
           close();
           newSong(target);
         }),
-        button('Surprise me', 'Write a song by chance and play it', () => {
+        button('Surprise me', 'Generate a random song and play it', () => {
           close();
           surprise(target);
         }),
-        button('Non-stop', 'Write songs by chance and play them, one after the other', () => {
+        button('Non-stop', 'Generate random songs and play them one after another', () => {
           close();
           playNonStop(target);
         }),
@@ -184,8 +184,8 @@ export function openSongs() {
         trashed.length > 0 && button(`Trash (${trashed.length})`, 'See deleted songs', () => choose(TRASH), 'btn'),
       ),
       h('p', { class: 'songs-kept' }, library.durable
-        ? `Your songs save themselves, but only in this browser, which may clear them if you stay away for long. A backup keeps them safe, and takes them to another device. Last backup: ${library.lastBackup ? when(library.lastBackup) : 'never'}.`
-        : 'This browser does not let Afterglow store anything: your songs are gone when you close the page. Back them up to keep them.'),
+        ? `Songs are saved automatically, but only in this browser, which may delete them after a long time without a visit. A backup is a file with all songs, which can also be opened on another device. Last backup: ${library.lastBackup ? when(library.lastBackup) : 'never'}.`
+        : 'This browser does not let Afterglow store anything, so songs are lost when the page is closed. A backup file keeps them.'),
     );
   };
 
