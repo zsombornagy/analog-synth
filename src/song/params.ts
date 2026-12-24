@@ -1,23 +1,8 @@
 import { DRUM_SOUNDS } from './drum-sounds';
+import { clampTo, param, type ParamSpec } from './param-spec';
 
 // Every sound parameter is described once here. The engine reads patches as plain
 // number records, and the panel builds its knobs and switches from these specs.
-
-export type Curve = 'lin' | 'log' | 'int' | 'sq';
-
-export interface ParamSpec {
-  id: string;
-  label: string;
-  min: number;
-  max: number;
-  def: number;
-  curve: Curve;
-  /** Names for a stepped switch, index = value - min. */
-  options?: string[];
-  unit?: 'hz' | 's' | 'ct' | 'st' | '%' | 'oct' | 'bi';
-  /** Short help shown as a tooltip. */
-  help?: string;
-}
 
 export type Patch = Record<string, number>;
 
@@ -31,11 +16,11 @@ export const MODELS = [
   { id: 'bedrock', name: 'Bedrock', goodFor: 'Deep bass', mood: 'Deep, earthy, powerful', color: '#7fae6a' },
 ] as const;
 
-export const WAVES = ['Saw', 'Pulse', 'Tri', 'Sine'];
+const WAVES = ['Saw', 'Pulse', 'Tri', 'Sine'];
 export const FILTERS = ['Ladder 24', 'OTA 24', 'SVF 12', 'Twin 12', 'Round 24', 'SVF 24'];
-export const LFO_SHAPES = ['Tri', 'Sine', 'Square', 'Saw', 'S&H'];
-export const VOICE_MODES = ['Poly', 'Unison', 'Mono'];
-export const CHORUS_MODES = ['Off', 'I', 'II', 'I+II'];
+const LFO_SHAPES = ['Tri', 'Sine', 'Square', 'Saw', 'S&H'];
+const VOICE_MODES = ['Poly', 'Unison', 'Mono'];
+const CHORUS_MODES = ['Off', 'I', 'II', 'I+II'];
 
 /** What makes a plain sound on each synth, in the order of MODELS. Presets and Init start from it. */
 export const MODEL_START: Patch[] = [
@@ -46,17 +31,6 @@ export const MODEL_START: Patch[] = [
   { filterType: 1 },
   { filterType: 0, voiceMode: 2, osc3Level: 0.6 },
 ];
-
-/** Describes one control. */
-export const param = (
-  id: string,
-  label: string,
-  min: number,
-  max: number,
-  def: number,
-  curve: Curve = 'lin',
-  extra: Partial<ParamSpec> = {},
-): ParamSpec => ({ id, label, min, max, def, curve, ...extra });
 
 export const SYNTH_PARAMS: ParamSpec[] = [
   param('model', 'Model', 0, 5, 1, 'int', { options: MODELS.map((m) => m.name) }),
@@ -184,16 +158,12 @@ export const DRUM_PARAMS: ParamSpec[] = [
   param('drumRoom', 'Room', 0, 1, 0.2, 'lin', { help: 'A short, small room around the kit' }),
 ];
 
-export function specsFor(kind: InstrumentKind): ParamSpec[] {
-  return kind === 'drums' ? DRUM_PARAMS : SYNTH_PARAMS;
-}
-
 export type InstrumentKind = 'synth' | 'drums';
 
+const specsFor = (kind: InstrumentKind) => (kind === 'drums' ? DRUM_PARAMS : SYNTH_PARAMS);
+
 export function defaultPatch(kind: InstrumentKind): Patch {
-  const out: Patch = {};
-  for (const s of specsFor(kind)) out[s.id] = s.def;
-  return out;
+  return Object.fromEntries(specsFor(kind).map((s) => [s.id, s.def]));
 }
 
 /** Fills in missing values and clamps the rest, so old or hand-written patches load safely. */
@@ -203,9 +173,7 @@ export function normalisePatch(kind: InstrumentKind, patch: Partial<Patch> | und
   for (const s of specsFor(kind)) {
     const v = patch[s.id];
     if (typeof v !== 'number' || !Number.isFinite(v)) continue;
-    let c = Math.min(s.max, Math.max(s.min, v));
-    if (s.curve === 'int') c = Math.round(c);
-    out[s.id] = c;
+    out[s.id] = clampTo(s, v);
   }
   // Exactly the same filter, under the name that the switch for the slope works with.
   if (kind === 'synth' && out.filterType === FILTERS.indexOf('SVF 12')) {
@@ -213,41 +181,4 @@ export function normalisePatch(kind: InstrumentKind, patch: Partial<Patch> | und
     out.slope = 1;
   }
   return out;
-}
-
-// Knob position (0..1) <-> value, following the spec's curve.
-export function toNorm(s: ParamSpec, v: number): number {
-  if (s.curve === 'log') return Math.log(v / s.min) / Math.log(s.max / s.min);
-  if (s.curve === 'sq') return Math.sqrt((v - s.min) / (s.max - s.min));
-  return (v - s.min) / (s.max - s.min);
-}
-
-export function fromNorm(s: ParamSpec, n: number): number {
-  const t = Math.min(1, Math.max(0, n));
-  if (s.curve === 'log') return s.min * Math.pow(s.max / s.min, t);
-  if (s.curve === 'sq') return s.min + t * t * (s.max - s.min);
-  const v = s.min + t * (s.max - s.min);
-  return s.curve === 'int' ? Math.round(v) : v;
-}
-
-export function formatValue(s: ParamSpec, v: number): string {
-  if (s.options) return s.options[Math.round(v) - s.min] ?? String(v);
-  switch (s.unit) {
-    case 'hz':
-      return v >= 1000 ? `${(v / 1000).toFixed(v >= 10000 ? 1 : 2)} kHz` : `${v.toFixed(v < 10 ? 2 : 0)} Hz`;
-    case 's':
-      return v >= 1 ? `${v.toFixed(2)} s` : `${Math.round(v * 1000)} ms`;
-    case 'ct':
-      return `${v > 0 ? '+' : ''}${v.toFixed(1)} ct`;
-    case 'st':
-      return `${v > 0 ? '+' : ''}${v} st`;
-    case 'oct':
-      return `${v > 0 ? '+' : ''}${v} oct`;
-    case '%':
-      return `${Math.round(v * 100)}%`;
-    case 'bi':
-      return `${v > 0 ? '+' : ''}${Math.round(v * 100)}`;
-    default:
-      return s.curve === 'int' ? String(v) : `${Math.round(v * 100)}`;
-  }
 }

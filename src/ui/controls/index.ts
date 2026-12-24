@@ -1,4 +1,4 @@
-import type { ParamSpec } from '../../song/params';
+import type { ParamSpec } from '../../song/param-spec';
 import type { OnChange } from './control';
 import { knob } from './knob';
 import { slider } from './slider';

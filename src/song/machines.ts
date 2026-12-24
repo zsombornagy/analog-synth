@@ -13,7 +13,7 @@ export interface Machine {
   model?: number;
 }
 
-export const DRUM_MACHINE: Machine = { id: 'heartbeat', name: 'Heartbeat', goodFor: 'Drums and beats', mood: 'Round, dusty, a little uneven', color: '#d9534f', kind: 'drums' };
+const DRUM_MACHINE: Machine = { id: 'heartbeat', name: 'Heartbeat', goodFor: 'Drums and beats', mood: 'Round, dusty, a little uneven', color: '#d9534f', kind: 'drums' };
 
 export const MACHINES: Machine[] = [...MODELS.map((m, model) => ({ ...m, kind: 'synth' as const, model })), DRUM_MACHINE];
 
@@ -40,6 +40,9 @@ export function keptSound(inst: Instrument, on: Machine, first: Sound): Sound | 
   const untouched = kept.name === first.name && Object.entries(kept.patch).every(([id, value]) => value === first.patch[id]);
   return untouched ? null : kept;
 }
+
+/** The same song without the sounds kept for other machines. */
+export const withoutShelves = <S extends { instruments: Instrument[] }>(song: S): S => ({ ...song, instruments: song.instruments.map(({ shelf, ...inst }) => inst) });
 
 /** Checks the sounds kept for other machines, from storage or a file. Returns null if there are none. */
 export function cleanShelf(data: unknown, current: Machine): Instrument['shelf'] | null {

@@ -1,4 +1,4 @@
-import type { ParamSpec } from '../../song/params';
+import type { ParamSpec } from '../../song/param-spec';
 import { h } from '../dom';
 import { newGesture, type OnChange } from './control';
 

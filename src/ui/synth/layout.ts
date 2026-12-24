@@ -1,4 +1,5 @@
-import { DRUM_PARAMS, FILTERS, MODEL_START, SYNTH_PARAMS, type ParamSpec, type Patch } from '../../song/params';
+import type { ParamSpec } from '../../song/param-spec';
+import { DRUM_PARAMS, FILTERS, MODEL_START, SYNTH_PARAMS, type Patch } from '../../song/params';
 
 // The front panel of each machine: which controls it has, in order, and how they look. All six synths can do the same
 // things. A panel shows what its machine is known for, and the rest is under "More knobs".
@@ -15,9 +16,11 @@ export interface Section {
   envelope?: boolean;
 }
 
-const FILTER_ENVELOPE: Section = { title: 'Filter envelope', ids: ['fA', 'fD', 'fS', 'fR'], envelope: true };
-const AMP_ENVELOPE: Section = { title: 'Amp envelope', ids: ['aA', 'aD', 'aS', 'aR'], envelope: true };
-const ENVELOPES = [FILTER_ENVELOPE, AMP_ENVELOPE];
+/** The four controls of an envelope, by the start of their ids. */
+const envelope = (title: string, prefix: 'f' | 'a' | 'f2' | 'a2', style: Partial<Section> = {}): Section =>
+  ({ title, ids: ['A', 'D', 'S', 'R'].map((stage) => prefix + stage), envelope: true, ...style });
+
+const ENVELOPES = [envelope('Filter envelope', 'f'), envelope('Amp envelope', 'a')];
 const SLIDING_ENVELOPES = ENVELOPES.map((e) => ({ ...e, sliders: true }));
 
 export const PANELS: Record<string, Section[]> = {
@@ -25,12 +28,12 @@ export const PANELS: Record<string, Section[]> = {
   cinema: [
     { title: 'Tone I', ids: ['osc1Wave', 'osc1Oct', 'osc1PW', 'osc1Level', 'sine1', 'noiseLevel'], labels: { sine1: 'Sine' }, sliders: true },
     { title: 'Filters I', ids: ['hpf', 'hpfReso', 'cutoff', 'resonance', 'filterEnv'], sliders: true },
-    { title: 'Filter envelope I', ids: ['fA', 'fD', 'fS', 'fR'], envelope: true, sliders: true },
-    { title: 'Amp envelope I', ids: ['aA', 'aD', 'aS', 'aR'], envelope: true, sliders: true },
+    envelope('Filter envelope I', 'f', { sliders: true }),
+    envelope('Amp envelope I', 'a', { sliders: true }),
     { title: 'Tone II', ids: ['osc2Wave', 'osc2Oct', 'osc2Detune', 'osc2PW', 'osc2Level', 'sine2'], labels: { sine2: 'Sine' }, sliders: true },
     { title: 'Filters II', ids: ['layers', 'hpf2', 'hpfReso2', 'cutoff2', 'resonance2', 'filterEnv2'], labels: { layers: 'Filters and envelopes' }, sliders: true },
-    { title: 'Filter envelope II', ids: ['f2A', 'f2D', 'f2S', 'f2R'], envelope: true, sliders: true },
-    { title: 'Amp envelope II', ids: ['a2A', 'a2D', 'a2S', 'a2R'], envelope: true, sliders: true },
+    envelope('Filter envelope II', 'f2', { sliders: true }),
+    envelope('Amp envelope II', 'a2', { sliders: true }),
     { title: 'Touch', ids: ['velCutoff', 'velAmp', 'keyTrack', 'brilliance', 'glide'], labels: { velCutoff: 'Brighter', velAmp: 'Louder' }, sliders: true },
     { title: 'Ring modulator', ids: ['ringMix', 'ringSpeed', 'ringEnv', 'ringA', 'ringD'], sliders: true },
     { title: 'Vibrato and tremolo', ids: ['lfoShape', 'lfoRate', 'lfoDelay', 'lfoPitch', 'lfoCutoff', 'lfoAmp'], sliders: true, wide: true },
@@ -59,8 +62,8 @@ export const PANELS: Record<string, Section[]> = {
     { title: 'Crowd', ids: ['voiceMode', 'unison', 'spread', 'vintage', 'glide'], wide: true },
     ...ENVELOPES,
     { title: 'Second sound', ids: ['layers', 'cutoff2', 'resonance2', 'filterEnv2'], labels: { layers: 'Oscillator 2 has filter and envelopes' }, wide: true },
-    { title: 'Its filter envelope', ids: ['f2A', 'f2D', 'f2S', 'f2R'], envelope: true },
-    { title: 'Its amp envelope', ids: ['a2A', 'a2D', 'a2S', 'a2R'], envelope: true },
+    envelope('Its filter envelope', 'f2'),
+    envelope('Its amp envelope', 'a2'),
     { title: 'Modulation', ids: ['lfoShape', 'lfoRate', 'lfoDelay', 'lfoPitch', 'lfoCutoff', 'lfoPW', 'lfoAmp'], wide: true },
   ],
   // One oscillator that plays two waves at once, a sub under it, and the chorus.

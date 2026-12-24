@@ -13,7 +13,7 @@ export interface SeqSink {
   setMod(inst: number, kind: 'cutoff' | 'reso' | 'mod' | 'pan', value: number): void;
 }
 
-export const DEFAULT_VELOCITY = 100;
+const DEFAULT_VELOCITY = 100;
 
 interface Chan {
   inst: number;

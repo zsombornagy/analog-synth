@@ -1,6 +1,6 @@
 # Architecture
 
-Afterglow is about 10,000 lines of TypeScript without a framework. This page is for programmers: how the code is divided, and why.
+Afterglow is about 11,500 lines of TypeScript without a framework. This page is for programmers: how the code is divided, and why.
 
 ## Layers
 
@@ -176,7 +176,7 @@ Some things are promises to people's saved work, and must not change: the share-
 | | Checks |
 |---|---|
 | [`dsp`](../tests/dsp.test.ts) | Oscillators in tune, filters stable at full resonance, envelopes on time |
-| [`instruments`](../tests/instruments.test.ts) | Every synth in tune, every preset clean, voices freed, hats choking |
+| [`synth-sound`](../tests/synth-sound.test.ts), [`synth-voices`](../tests/synth-voices.test.ts), [`drums`](../tests/drums.test.ts) | Every synth in tune, every preset clean, voices shared out and freed, hats choking |
 | [`sequencer`](../tests/sequencer.test.ts) | Notes on the right sample, each effect, every song without going over the top, exports the right length |
 | [`song`](../tests/song.test.ts), [`edit`](../tests/edit.test.ts), [`history`](../tests/history.test.ts) | Files and links survive a round trip, editing, undo |
 | [`machines`](../tests/machines.test.ts) | Switching back and forth loses nothing and does not click, and every panel has every control |
@@ -184,4 +184,4 @@ Some things are promises to people's saved work, and must not change: the share-
 | [`generate`](../tests/generate.test.ts), [`reroll`](../tests/reroll.test.ts) | 150 generated songs are valid, singable and free of sour notes, and rolling one part leaves the others alone |
 | [`playhead`](../tests/playhead.test.ts) | The pattern scrolls evenly and stays with the song |
 | [`architecture`](../tests/architecture.test.ts), [`changelog`](../tests/changelog.test.ts), [`docs`](../tests/docs.test.ts), [`names`](../tests/names.test.ts) | Layers, versions, that these pages match the code, and that the app names no other makers |
-| [`npm run smoke`](../scripts/smoke.mjs) | The whole app, in a real browser |
+| [`npm run smoke`](../scripts/smoke.mjs) | The whole app, in a real browser. The checks are in [`smoke/`](../scripts/smoke) |

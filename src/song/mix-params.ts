@@ -1,6 +1,6 @@
 // The mixer's controls: what each instrument strip has, and the song's shared effects.
 
-import { param, type ParamSpec } from './params';
+import { param, type ParamSpec } from './param-spec';
 import type { GlobalFx, Instrument } from './types';
 
 export type StripParam = 'volume' | 'pan' | 'delaySend' | 'reverbSend';

@@ -3,7 +3,8 @@ import { cloneSong } from '../src/song/song';
 import type { Song } from '../src/song/types';
 import { SONGS } from '../src/songs';
 import { blankSong } from '../src/songs/blank';
-import { FROM_FRIENDS, MemoryStorage, MY_SONGS, SongLibrary, uniqueTitle } from '../src/state/song-library';
+import { FROM_FRIENDS, MY_SONGS, SongLibrary, uniqueTitle } from '../src/state/song-library';
+import { MemoryStorage } from '../src/state/storage';
 
 let storage: MemoryStorage;
 let time: number;

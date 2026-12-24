@@ -1,4 +1,4 @@
-import { toNorm, type ParamSpec } from '../../song/params';
+import { toNorm, type ParamSpec } from '../../song/param-spec';
 import { h, svg } from '../dom';
 import { adjustable } from './adjustable';
 import type { OnChange } from './control';

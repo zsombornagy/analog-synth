@@ -6,7 +6,7 @@ import type { Preset } from './preset';
 import { storageKey } from '../version';
 
 const STORAGE_KEY = storageKey('presets.v1');
-export const USER_CATEGORY = 'Yours';
+const USER_CATEGORY = 'Yours';
 
 export function userPresets(): Preset[] {
   try {

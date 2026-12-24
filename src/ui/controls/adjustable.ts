@@ -1,4 +1,4 @@
-import { formatValue, fromNorm, toNorm, type ParamSpec } from '../../song/params';
+import { clampTo, formatValue, fromNorm, toNorm, type ParamSpec } from '../../song/param-spec';
 import { newGesture, type OnChange } from './control';
 
 interface Handle {
@@ -28,8 +28,7 @@ export function adjustable(spec: ParamSpec, value: number, onChange: OnChange, {
   }
 
   function commit(v: number, gesture: string) {
-    let c = Math.min(spec.max, Math.max(spec.min, v));
-    if (spec.curve === 'int') c = Math.round(c);
+    const c = clampTo(spec, v);
     if (c === current) return;
     current = c;
     draw();

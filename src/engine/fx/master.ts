@@ -106,7 +106,7 @@ export class Master {
   }
 }
 
-export function softLimit(x: number): number {
+function softLimit(x: number): number {
   const a = Math.abs(x);
   if (a <= 0.8) return x;
   const over = a - 0.8;

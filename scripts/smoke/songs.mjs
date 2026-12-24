@@ -1,0 +1,345 @@
+// Keeping, opening and sharing songs, the dialogs, and what happens when the browser does not help.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { loadSong, powerOn } from '../browser.mjs';
+import { rename, fillStorage, songLink } from './helpers.mjs';
+
+export const checks = {
+  async 'opens and closes every dialog'(page) {
+    for (const name of ['.version', '.menu >> text=Songs', '.menu >> text=?', '.side-hint']) {
+      await page.click(name);
+      await page.waitForSelector('dialog[open]');
+      assert.equal(await page.locator('.modal').evaluate((el) => el.scrollTop), 0, `${name} opens at the top`);
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('dialog', { state: 'detached' });
+    }
+    assert.equal(await page.locator('.tracker-view.editing').count(), 0);
+  },
+
+  async 'shares a song in a link'(page, url) {
+    const context = page.context();
+    await loadSong(page, 'Something Moves');
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.click('.menu >> text=Share');
+    await page.waitForFunction(() => document.querySelector('.status-text').textContent.startsWith('Link copied'));
+    const link = await page.evaluate(() => navigator.clipboard.readText());
+    const visitor = await (await context.browser().newContext()).newPage();
+    await visitor.goto(link);
+    await visitor.waitForFunction(() => document.querySelector('.status-text').textContent.includes('Something Moves'));
+    assert.equal(visitor.url(), url);
+    await visitor.close();
+  },
+
+  async 'exports a WAV file'(page) {
+    await loadSong(page, 'First Light');
+    const [file] = await Promise.all([page.waitForEvent('download', { timeout: 90000 }), page.click('.menu >> text=Export WAV')]);
+    assert.equal(file.suggestedFilename(), 'first-light.wav');
+    const bytes = await readFile(await file.path());
+    assert.equal(bytes.subarray(0, 4).toString(), 'RIFF');
+    // 93.3 seconds of 16-bit stereo at 48 kHz.
+    assert.ok(Math.abs(bytes.length - 93.3 * 48000 * 4) < 48000 * 4, `${bytes.length} bytes`);
+  },
+
+  async 'remembers the song after a reload, even at once'(page) {
+    await loadSong(page, 'Leave a Light On');
+    await rename(page, 'Zebra Crossing');
+    await page.reload();
+    assert.equal(await page.inputValue('.song-headline'), 'Zebra Crossing');
+    assert.equal(await page.inputValue('.pat-name'), 'Kitchen Table');
+    // Listening to something else is not worth remembering.
+    await powerOn(page);
+    await loadSong(page, 'Something Moves');
+    await page.reload();
+    assert.equal(await page.inputValue('.song-headline'), 'Zebra Crossing');
+  },
+
+  async 'listens to a demo and goes back to the same place, with undo'(page) {
+    const back = page.locator('.back-to');
+    const title = () => page.inputValue('.song-headline');
+    await rename(page, 'Zebra Crossing');
+    await page.locator('.order-slot').nth(2).click();
+    await page.locator('.row[data-r="6"] [data-t="1"] [data-c="0"]').click();
+    assert.equal(await back.isVisible(), false);
+    await loadSong(page, 'Something Moves');
+    // Playing and muting are listening.
+    await page.click('.th-btn.m >> nth=0');
+    await page.keyboard.press('Space');
+    await page.waitForFunction(() => document.querySelector('.row.play'));
+    assert.match(await back.textContent(), /Zebra Crossing/);
+    await loadSong(page, 'Leave a Light On');
+    await back.click();
+    assert.equal(await title(), 'Zebra Crossing');
+    assert.equal(await back.isVisible(), false);
+    assert.match(await page.locator('.order-slot').nth(2).getAttribute('class'), / on/);
+    assert.equal(await page.locator('.cur-row').getAttribute('data-r'), '6');
+    await page.keyboard.press('ControlOrMeta+z');
+    assert.equal(await title(), 'First Light');
+    await page.click('.menu >> text=Songs');
+    assert.equal(await page.locator('.song').count(), 1, 'listening kept something');
+  },
+
+  async 'makes a copy of a demo with the first change'(page) {
+    const title = () => page.inputValue('.song-headline');
+    await rename(page, 'Zebra Crossing');
+    for (const expected of ['Something Moves', 'Something Moves 2']) {
+      await loadSong(page, 'Something Moves');
+      await page.click('.pattern-bar >> text=Clone');
+      assert.equal(await title(), expected);
+      assert.equal(await page.locator('.back-to').isVisible(), false);
+    }
+    await page.click('.menu >> text=Songs');
+    assert.deepEqual(await page.locator('.song b').allTextContents(), ['Something Moves 2', 'Something Moves', 'Zebra Crossing']);
+    await page.click('.song:has-text("Zebra Crossing")');
+    assert.equal(await title(), 'Zebra Crossing');
+  },
+
+  async 'keeps songs on cassettes, and gives them back from the trash'(page) {
+    const songs = () => page.locator('.song b').allTextContents();
+    const cassette = (name) => page.locator('.cassette', { hasText: name });
+    await rename(page, 'Zebra Crossing');
+    await page.click('.menu >> text=Songs');
+    await page.click('.cassette.blank');
+    await page.keyboard.type('Night drives');
+    // The click that ends the typing counts.
+    await page.click('.songs-actions >> text=New song');
+    await rename(page, 'Owl');
+    await page.click('.menu >> text=Songs');
+    assert.deepEqual(await songs(), ['Owl']);
+    assert.match(await page.locator('.cassette.on').textContent(), /Night drives1 song/);
+    await page.click('.song-tools-btn');
+    await page.selectOption('.song-tools select', { label: 'My songs' });
+    assert.deepEqual(await songs(), []);
+    await cassette('My songs').click();
+    assert.deepEqual(await songs(), ['Owl', 'Zebra Crossing']);
+    await page.click('.song-row:has-text("Owl") .song-tools-btn');
+    await page.click('.song-tools >> text=Delete');
+    assert.deepEqual(await songs(), ['Zebra Crossing']);
+    assert.equal(await page.inputValue('.song-headline'), 'Zebra Crossing');
+    await page.click('.songs-actions >> text=Trash (1)');
+    await page.click('text=Bring back');
+    assert.deepEqual((await songs()).sort(), ['Owl', 'Zebra Crossing']);
+    await page.click('.song-row:has-text("Owl") .song-tools-btn');
+    await page.click('.song-tools >> text=Delete');
+    await page.click('.songs-actions >> text=Trash (1)');
+    await page.click('text=Delete for good');
+    assert.deepEqual(await songs(), ['Zebra Crossing']);
+    assert.equal(await page.locator('text=Trash (').count(), 0);
+  },
+
+  async 'writes songs by chance, and keeps only the ones you want'(page) {
+    const title = () => page.inputValue('.song-headline');
+    const strip = (text) => page.click(`.way-back >> text=${text}`);
+    await rename(page, 'Zebra Crossing');
+    await page.click('.menu >> text=Songs');
+    await page.click('.songs-actions >> text=Surprise me');
+    await page.waitForFunction(() => document.querySelector('.tbtn.play').textContent === '■');
+    const first = await title();
+    assert.equal(await page.locator('text=Last one').isVisible(), false);
+    // Two songs in a row may get the same title, once in a few hundred.
+    let second = first;
+    for (let i = 0; i < 5 && second === first; i++) {
+      await strip('Another one');
+      second = await title();
+    }
+    assert.notEqual(second, first);
+    await strip('Last one');
+    assert.equal(await title(), first);
+    // The same from the keyboard, where no click follows to refresh the strip.
+    assert.equal(await page.locator('text=Last one').isVisible(), false);
+    await page.click('.tab >> text=Mixer');
+    await page.focus('.way-back >> text=Another one');
+    await page.keyboard.press('Enter');
+    assert.equal(await page.locator('text=Last one').isVisible(), true);
+    await page.focus('.way-back >> text=Last one');
+    await page.keyboard.press('Enter');
+    assert.equal(await page.locator('text=Last one').isVisible(), false);
+    await page.click('.tab >> text=Tracker');
+    assert.equal(await title(), first);
+    // Only listened to, so nothing was added.
+    await page.click('.menu >> text=Songs');
+    assert.deepEqual(await page.locator('.song b').allTextContents(), ['First Light', "Nobody's Frequency", 'Something Moves', 'Leave a Light On']);
+    await page.click('.cassette:has-text("My songs")');
+    assert.deepEqual(await page.locator('.song b').allTextContents(), ['Zebra Crossing']);
+    await page.keyboard.press('Escape');
+    await strip('Back to');
+    assert.equal(await title(), 'Zebra Crossing');
+    assert.equal(await page.locator('.way-back').isVisible(), false);
+    await page.click('.menu >> text=Songs');
+    await page.click('.songs-actions >> text=Surprise me');
+    const kept = await title();
+    await strip('Keep it');
+    assert.equal(await page.locator('.way-back').isVisible(), false);
+    await page.reload();
+    await powerOn(page);
+    assert.equal(await title(), kept);
+  },
+
+  async 'rolls one part of a song again, or its band'(page) {
+    const names = () => page.locator('.inst-label').allTextContents();
+    assert.equal(await page.locator('.die').count(), 0);
+    await page.click('.menu >> text=Songs');
+    await page.click('.songs-actions >> text=Surprise me');
+    await page.keyboard.press('Space');
+    assert.equal(await page.locator('.inst-row .die').count(), 6);
+    const before = await names();
+    // Rolling is a change like any other: the song is kept, and undo takes it back.
+    await page.click('.inst-row .die >> nth=5');
+    assert.match(await page.locator('.status-text').textContent(), /new drums/);
+    assert.equal(await page.locator('.way-back').isVisible(), false);
+    assert.deepEqual(await names(), before);
+    await page.dblclick('.inst-row .die >> nth=5');
+    assert.equal(await page.locator('.synth-view').isVisible(), false);
+    await page.setViewportSize({ width: 1000, height: 800 });
+    const [sidebar, add] = [await page.locator('.sidebar').boundingBox(), await page.locator('.side-head [title^="Add an instrument"]').boundingBox()];
+    assert.ok(add.x + add.width <= sidebar.x + sidebar.width, 'the + button is cut off');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.click('text=New band');
+    const after = await names();
+    assert.equal(after.filter((n, i) => n === before[i]).length <= 1, true);
+    await page.keyboard.press('ControlOrMeta+z');
+    assert.deepEqual(await names(), before);
+    await page.click('.tab >> text=Mixer');
+    assert.equal(await page.locator('.strip .die').count(), 6);
+  },
+
+  async 'takes all songs to another browser in one file'(page, url) {
+    await rename(page, 'Zebra Crossing');
+    await page.click('.menu >> text=New');
+    await rename(page, 'Owl');
+    await page.click('.menu >> text=Songs');
+    const [file] = await Promise.all([page.waitForEvent('download'), page.click('text=Back up all')]);
+    const context = await page.context().browser().newContext();
+    const other = await context.newPage();
+    other.setDefaultTimeout(8000);
+    await other.goto(url);
+    await powerOn(other);
+    await other.click('.menu >> text=Songs');
+    const [chooser] = await Promise.all([other.waitForEvent('filechooser'), other.click('text=Open file')]);
+    await chooser.setFiles(await file.path());
+    await other.click('.cassette:has-text("My songs2 songs")');
+    assert.deepEqual(await other.locator('.song b').allTextContents(), ['Owl', 'Zebra Crossing']);
+    await context.close();
+  },
+
+  async 'shows a song as another tab leaves it'(page, url) {
+    await rename(page, 'Zebra Crossing');
+    // Saved now, not when the first tab happens to get to it.
+    await page.click('.menu >> text=Songs');
+    await page.keyboard.press('Escape');
+    const other = await page.context().newPage();
+    await other.goto(url);
+    await powerOn(other);
+    assert.equal(await other.inputValue('.song-headline'), 'Zebra Crossing');
+    await rename(other, 'Owl');
+    await page.waitForFunction(() => document.querySelector('.song-headline').value === 'Owl');
+    await other.close();
+    // Safari can report a save by the page itself. That is no news.
+    await page.click('.tab >> text=Mixer');
+    await page.keyboard.press(']');
+    const said = await page.locator('.status-text').textContent();
+    await page.evaluate(() => {
+      const key = Object.keys(localStorage).find((k) => k.startsWith('afterglow.songs.v1.'));
+      window.dispatchEvent(new StorageEvent('storage', { key }));
+    });
+    assert.equal(await page.locator('.status-text').textContent(), said);
+  },
+
+  async 'does not lose a song that it has no room to save'(page) {
+    const title = () => page.inputValue('.song-headline');
+    await rename(page, 'Zebra Crossing');
+    await page.click('.menu >> text=Songs');
+    await page.keyboard.press('Escape');
+    await fillStorage(page);
+    await rename(page, 'Owl');
+    await loadSong(page, 'Something Moves');
+    assert.equal(await title(), 'Owl');
+    assert.match(await page.locator('.status-text').textContent(), /no room/);
+    // It cannot be deleted without its last changes either.
+    await page.click('.menu >> text=Songs');
+    await page.click('.song-tools-btn');
+    await page.click('.song-tools >> text=Delete');
+    assert.equal(await title(), 'Owl');
+    // A backup has it as it is now.
+    const [file] = await Promise.all([page.waitForEvent('download'), page.click('text=Back up all')]);
+    assert.deepEqual(JSON.parse(await readFile(await file.path(), 'utf8')).songs.map((s) => s.song.title), ['Owl']);
+    await page.keyboard.press('Escape');
+    await rename(page, 'Barn Owl');
+    await loadSong(page, 'Something Moves');
+    assert.equal(await title(), 'Barn Owl');
+    // Once it is in a file, it can be left.
+    await Promise.all([page.waitForEvent('download'), page.click('.menu >> text=Save')]);
+    await loadSong(page, 'Something Moves');
+    assert.equal(await title(), 'Something Moves');
+  },
+
+  async 'opens a link even if there is no room to keep it'(page) {
+    const link = await songLink(page);
+    await fillStorage(page);
+    await page.evaluate((song) => (location.hash = `song=${song}`), link);
+    await page.waitForFunction(() => document.querySelector('.song-headline').value === 'Something Moves');
+    assert.match(await page.locator('.status-text').textContent(), /no room/);
+  },
+
+  async 'goes back to the right place from a playing demo, even if busy'(page) {
+    await rename(page, 'Zebra Crossing');
+    await page.locator('.order-slot').nth(2).click();
+    for (let i = 0; i < 3; i++) {
+      await loadSong(page, 'Something Moves');
+      await page.locator('.order-slot').nth(5).locator('.order-play').click();
+      await page.waitForFunction(() => document.querySelector('.row.play'));
+      await page.evaluate(() => {
+        const busy = performance.now() + 300;
+        while (performance.now() < busy);
+        document.querySelector('.back-to').click();
+      });
+      await page.waitForFunction(() => !document.querySelector('.play.on'));
+      assert.match(await page.locator('.order-slot').nth(2).getAttribute('class'), / on/);
+    }
+  },
+
+  async 'opens a link pasted into the open page'(page, url) {
+    const link = await songLink(page);
+    await page.evaluate((song) => (location.hash = `song=${song}`), link);
+    await page.waitForFunction(() => document.querySelector('.song-headline').value === 'Something Moves');
+    assert.equal(page.url(), url);
+  },
+
+  async 'starts in a browser that blocks storage'(page, url) {
+    const context = await page.context().browser().newContext();
+    const visitor = await context.newPage();
+    await visitor.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('Blocked', 'SecurityError'); } }));
+    await visitor.goto(url);
+    await powerOn(visitor);
+    await visitor.click('.version');
+    await visitor.waitForSelector('dialog[open]');
+    await context.close();
+  },
+
+  async 'tries again when the sound could not load'(page, url) {
+    const context = await page.context().browser().newContext({ viewport: { width: 1440, height: 900 } });
+    const visitor = await context.newPage();
+    visitor.setDefaultTimeout(8000);
+    await visitor.addInitScript(() => {
+      // The first download of the engine fails.
+      const { addModule } = AudioWorklet.prototype;
+      AudioWorklet.prototype.addModule = async function () {
+        AudioWorklet.prototype.addModule = addModule;
+        throw new DOMException('Offline', 'AbortError');
+      };
+      const { postMessage } = MessagePort.prototype;
+      MessagePort.prototype.postMessage = function (message, ...rest) {
+        if (message?.type === 'song') window.sentSong = message.song;
+        return postMessage.call(this, message, ...rest);
+      };
+    });
+    await visitor.goto(url);
+    await powerOn(visitor);
+    await visitor.waitForFunction(() => document.querySelector('.status-text').textContent.startsWith('The sound could not start'));
+    // A knob turned meanwhile counts too.
+    await visitor.evaluate(async () => (await import('/src/state/store.ts')).store.setParam('cutoff', 321, 'test'));
+    await visitor.keyboard.press('Space');
+    await visitor.waitForFunction(() => parseInt(document.querySelector('.voices').textContent) > 0);
+    assert.equal(await visitor.evaluate(() => window.sentSong.instruments[0].patch.cutoff), 321);
+    await context.close();
+  },
+};

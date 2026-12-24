@@ -1,6 +1,6 @@
 // A song with its empty cells squeezed out: about a tenth of the size. Used by share links and the saved songs.
 
-import { validateSong } from './song';
+import { validateSong } from './validate';
 import { emptyCell, isEmptyCell, type Cell, type Song } from './types';
 
 /** 0 for an empty cell, else [note, instrument, volume, effect, parameter]. */

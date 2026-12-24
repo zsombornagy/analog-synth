@@ -12,7 +12,7 @@ import {
   setTrackCount,
   transposeCells,
 } from '../src/song/edit';
-import { validateSong } from '../src/song/song';
+import { validateSong } from '../src/song/validate';
 import { EMPTY, NOTE_OFF, emptyPattern, type Pattern, type Song } from '../src/song/types';
 import { blankSong } from '../src/songs/blank';
 

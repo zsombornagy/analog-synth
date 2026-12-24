@@ -3,7 +3,7 @@ import type { Song } from '../song/types';
 import { Engine } from './engine';
 
 /** How long echoes and reverb ring on after the last row. */
-export const TAIL_SECONDS = 6;
+const TAIL_SECONDS = 6;
 
 const BLOCK = 512;
 

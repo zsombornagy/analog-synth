@@ -24,7 +24,7 @@ flowchart LR
   Mix --> Master[Glue, tape, age, limiter] --> Out[Out]
 ```
 
-A *send* is a copy of an instrument that goes to an effect. The echo also feeds the hall a little, so repeats dissolve instead of stopping. See [`engine.ts`](../src/engine/engine.ts).
+A *send* is a copy of an instrument that goes to an effect. The echo also feeds the hall a little, so repeats dissolve instead of stopping. See [`strip.ts`](../src/engine/strip.ts).
 
 ## A voice
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { decodeSong, encodeSong } from '../src/song/link';
-import { cloneSong, validateSong } from '../src/song/song';
+import { cloneSong } from '../src/song/song';
+import { validateSong } from '../src/song/validate';
 import { NOTE_OFF, emptyPattern, type Song } from '../src/song/types';
 import { SONGS } from '../src/songs';
 import { generateSong } from '../src/songs/generate';

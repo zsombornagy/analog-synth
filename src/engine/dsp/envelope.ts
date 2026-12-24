@@ -83,11 +83,11 @@ export class Envelope {
   }
 }
 
-export const LFO_TRI = 0;
-export const LFO_SINE = 1;
-export const LFO_SQUARE = 2;
-export const LFO_SAW = 3;
-export const LFO_SH = 4;
+// The shapes, in the order of the panel. 0 is a triangle.
+const LFO_SINE = 1;
+const LFO_SQUARE = 2;
+const LFO_SAW = 3;
+const LFO_SH = 4;
 
 /** Free-running LFO with an output in -1..1. */
 export class Lfo {

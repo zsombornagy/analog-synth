@@ -72,7 +72,3 @@ export class Wander {
 }
 
 export const clamp = (x: number, lo: number, hi: number) => (x < lo ? lo : x > hi ? hi : x);
-
-/** One-pole coefficient for a time constant in seconds. */
-export const onePoleCoef = (seconds: number, sampleRate: number) =>
-  seconds <= 0 ? 1 : 1 - Math.exp(-1 / (seconds * sampleRate));

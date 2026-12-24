@@ -1,4 +1,5 @@
 import type { InstrumentEngine } from '../src/engine/instruments/instrument';
+import { normalisePatch } from '../src/song/params';
 import type { Song } from '../src/song/types';
 
 export const SR = 48000;
@@ -65,4 +66,27 @@ export function songWith(song: Song, f: (s: Song) => void): Song {
   const s = structuredClone(song);
   f(s);
   return s;
+}
+
+/** A bare tone of one synth, without anything that moves. */
+export const plain = (model: number) =>
+  normalisePatch('synth', {
+    model,
+    osc2Level: 0,
+    vintage: 0,
+    lfoPitch: 0,
+    cutoff: 8000,
+    filterEnv: 0,
+    resonance: 0,
+    chorus: 0,
+  });
+
+/** How strong one frequency is in a sound. */
+export function strength(x: Float32Array, hz: number) {
+  let [a, b] = [0, 0];
+  x.forEach((v, i) => {
+    a += v * Math.cos((2 * Math.PI * hz * i) / SR);
+    b += v * Math.sin((2 * Math.PI * hz * i) / SR);
+  });
+  return Math.hypot(a, b) / x.length;
 }

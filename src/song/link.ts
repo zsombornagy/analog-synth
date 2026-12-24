@@ -1,5 +1,6 @@
 // Share links: the whole song in the address, compacted, deflated and base64url-encoded.
 
+import { withoutShelves } from './machines';
 import { packSong, unpackSong } from './pack';
 import type { Song } from './types';
 
@@ -18,8 +19,7 @@ const fromBase64Url = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').r
 
 /** Leaves out the sounds kept for switching back to other machines, to keep the link short. */
 export async function encodeSong(song: Song): Promise<string> {
-  const heard = { ...song, instruments: song.instruments.map(({ shelf, ...inst }) => inst) };
-  return toBase64Url(await through(JSON.stringify(packSong(heard)), new CompressionStream('deflate-raw')));
+  return toBase64Url(await through(JSON.stringify(packSong(withoutShelves(song))), new CompressionStream('deflate-raw')));
 }
 
 /** Reads a song back. Throws if the text is not one. */

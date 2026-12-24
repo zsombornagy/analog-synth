@@ -1,0 +1,180 @@
+// Writing patterns, and following a song through them.
+import assert from 'node:assert/strict';
+import { loadSong } from '../browser.mjs';
+
+export const checks = {
+  async 'plays the opening song, and the playhead moves'(page) {
+    await page.keyboard.press('Space');
+    await page.waitForFunction(() => /^00 · 00 · 0[3-9]/.test(document.querySelector('.pos').textContent));
+    await page.waitForFunction(() => parseInt(document.querySelector('.voices').textContent) > 0);
+    assert.equal(await page.locator('.row.play').count(), 1);
+    await page.keyboard.press('Space');
+    await page.waitForFunction(() => !document.querySelector('.play.on'));
+  },
+
+  async 'scrolls smoothly with the song, while the yellow line steps from row to row'(page) {
+    await page.keyboard.press('Space');
+    await page.waitForFunction(() => document.querySelector('.grid-scroll').scrollTop > 60);
+    const frames = await page.evaluate(() => new Promise((done) => {
+      const seen = [];
+      const look = () => {
+        seen.push([document.querySelector('.grid-scroll').scrollTop, Number(document.querySelector('.row.play').dataset.r), document.querySelector('.row.play').getBoundingClientRect().top]);
+        if (seen.length < 60) requestAnimationFrame(look);
+        else done(seen);
+      };
+      look();
+    }));
+    const rows = frames.map(([, row]) => row);
+    assert.ok(new Set(rows).size >= 4 && rows.every((row, i) => !i || row - rows[i - 1] <= 1), `rows ${rows}`);
+    const places = frames.map(([, , top]) => top);
+    assert.ok(Math.max(...places) - Math.min(...places) < 30, 'the playing row strays from the middle');
+    const steps = frames.slice(1).map(([top], i) => top - frames[i][0]);
+    assert.ok(Math.max(...steps) < 15, `the page jumped by ${Math.max(...steps)}`);
+    assert.ok(steps.filter((step) => step > 0).length > 30, 'the page did not glide');
+  },
+
+  async 'writes, moves and undoes notes'(page) {
+    await loadSong(page, "Nobody's Frequency");
+    const cell = (row, track = 0) => page.locator(`.row[data-r="${row}"] [data-t="${track}"]`);
+    const before = await cell(1).textContent();
+    await page.locator('.row[data-r="1"] [data-t="0"] [data-c="0"]').click();
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('KeyZ');
+    assert.match(await cell(1).textContent(), /^C-400/);
+    assert.equal(await page.locator('.row.cur-row').getAttribute('data-r'), '2');
+    await page.keyboard.press('Digit1');
+    assert.match(await cell(2).textContent(), /^===/);
+    // Volume and effect digits.
+    await page.locator('.row[data-r="1"] [data-t="0"] [data-c="3"]').click();
+    for (const key of ['4', '2', 'ArrowUp', 'ArrowRight', 'ArrowRight', 'c', '9', '0']) await page.keyboard.press(key);
+    assert.equal(await cell(1).textContent(), 'C-40042C90');
+    // Copy it down three rows and up an octave.
+    await page.locator('.row[data-r="1"] [data-t="0"] [data-c="0"]').click();
+    await page.keyboard.press('ControlOrMeta+c');
+    await page.locator('.row[data-r="4"] [data-t="0"] [data-c="0"]').click();
+    await page.keyboard.press('ControlOrMeta+v');
+    await page.keyboard.press('ControlOrMeta+Shift+ArrowUp');
+    assert.equal(await cell(4).textContent(), 'C-50042C90');
+    // Nine edits: a note, a note-off, two volume digits, an effect, two parameter digits, a paste, a transpose.
+    for (let i = 0; i < 9; i++) await page.keyboard.press('ControlOrMeta+z');
+    assert.equal(await cell(1).textContent(), before);
+    await page.keyboard.press('Escape');
+  },
+
+  async 'selects by dragging and with Shift'(page) {
+    await page.locator('.row[data-r="2"] [data-t="1"]').hover();
+    await page.mouse.down();
+    await page.locator('.row[data-r="5"] [data-t="2"]').hover();
+    await page.mouse.up();
+    assert.equal(await page.locator('.cell.sel').count(), 8);
+    await page.keyboard.press('Shift+ArrowDown');
+    assert.ok((await page.locator('.cell.sel').count()) > 0);
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('.cell.sel').count(), 0);
+  },
+
+  async 'adds, deletes and restores patterns'(page) {
+    const patterns = () => page.locator('.pat-select option').count();
+    const count = await patterns();
+    const slots = await page.locator('.order-slot').count();
+    await page.click('.pattern-bar >> text=Clone');
+    assert.equal(await patterns(), count + 1);
+    assert.equal(await page.locator('.order-slot').count(), slots + 1);
+    await page.click('.pattern-bar >> text=Delete');
+    assert.equal(await patterns(), count);
+    await page.keyboard.press('ControlOrMeta+z');
+    assert.equal(await patterns(), count + 1);
+  },
+
+  async 'shows the title over the tracker, and renames the song there'(page) {
+    const title = page.locator('.song-headline');
+    const before = await title.inputValue();
+    const notes = await page.locator('.grid-scroll').textContent();
+    await title.fill('');
+    await title.pressSequentially('Zebra Crossing');
+    // A song that plays on to its next pattern leaves the typing alone.
+    await page.locator('.order-slot').nth(1).dispatchEvent('click');
+    assert.equal(await title.inputValue(), 'Zebra Crossing');
+    await page.locator('.order-slot').first().dispatchEvent('click');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('F3');
+    assert.equal(await page.inputValue('.song-title'), 'Zebra Crossing');
+    await page.keyboard.press('F1');
+    assert.equal(await page.locator('.grid-scroll').textContent(), notes, 'typing a title wrote notes');
+    await page.keyboard.press('ControlOrMeta+z');
+    assert.equal(await title.inputValue(), before);
+  },
+
+  async 'opens and plays any part of a playing song'(page) {
+    const slot = (pos) => page.locator(`.order-slot[data-pos="${pos}"]`);
+    const at = (order) => page.waitForFunction((start) => document.querySelector('.pos').textContent.startsWith(start), `0${order} · `);
+    const follows = () => page.locator('.btn.toggle.on:text-is("Follow")').count();
+    // With nothing playing, a click only opens the part.
+    await slot(1).click();
+    assert.equal(await follows(), 1);
+    await slot(0).click();
+    await page.keyboard.press('Space');
+    await at(0);
+    // The song plays on, and the part stays open.
+    await slot(3).click();
+    await page.waitForTimeout(600);
+    assert.match(await slot(3).getAttribute('class'), / on/);
+    assert.match(await slot(0).getAttribute('class'), / playing/);
+    assert.equal(await follows(), 0);
+    await slot(2).locator('.order-play').click();
+    await at(2);
+    assert.match(await slot(2).getAttribute('class'), / on.* playing/);
+    assert.equal(await page.locator('.row.play').count(), 1);
+    assert.equal(await follows(), 1);
+    await page.keyboard.press('Space');
+    await page.waitForFunction(() => !document.querySelector('.play.on'));
+    // It also starts a stopped song.
+    await slot(1).locator('.order-play').click();
+    await at(1);
+    await page.keyboard.press('Space');
+    await page.waitForFunction(() => !document.querySelector('.play.on'));
+  },
+
+  async 'keeps a pattern name being typed while the song plays on'(page) {
+    await page.locator('.pat-rows').fill('8');
+    await page.locator('.pat-rows').blur();
+    const cells = await page.locator('.grid-scroll .rows').textContent();
+    await page.keyboard.press('Space');
+    await page.waitForFunction(() => document.querySelector('.row.play'));
+    const name = page.locator('.pat-name');
+    await name.fill('');
+    await name.pressSequentially('Verse', { delay: 60 });
+    await page.waitForFunction(() => document.querySelector('.pos').textContent.startsWith('01'));
+    assert.equal(await name.inputValue(), 'Verse');
+    await page.keyboard.press('Enter');
+    // The page turns once the name is done.
+    await page.waitForFunction(() => document.querySelector('.pat-name').value === 'Waking');
+    await page.keyboard.press('Space');
+    await page.locator('.order-slot').first().click();
+    assert.equal(await name.inputValue(), 'Verse');
+    assert.equal(await page.locator('.grid-scroll .rows').textContent(), cells);
+  },
+
+  async 'keeps its place in the song order, and never changes it by scrolling'(page) {
+    const slots = page.locator('.order-slot');
+    const order = () => page.locator('.order-pat').allTextContents();
+    const selected = () => slots.evaluateAll((all) => all.findIndex((el) => el.matches('.on')));
+    const before = await order();
+    await slots.nth(2).hover();
+    await page.mouse.wheel(0, 100);
+    await page.mouse.wheel(-60, 0);
+    assert.deepEqual(await order(), before);
+    // Taking out an earlier slot leaves the selected one selected.
+    await slots.nth(2).click();
+    await slots.nth(0).hover();
+    await slots.nth(0).locator('[title="Remove this slot"]').click();
+    assert.equal(await selected(), 1);
+    // A pattern twice in a row: the selection moves along all the same.
+    await page.locator('.pat-rows').fill('8');
+    await page.locator('.pat-rows').blur();
+    await page.click('.add-slot');
+    await slots.nth(1).locator('.order-play').click();
+    await page.waitForFunction(() => document.querySelectorAll('.order-slot')[2].matches('.on.playing'));
+    await page.keyboard.press('Space');
+  },
+};

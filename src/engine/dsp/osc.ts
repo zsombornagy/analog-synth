@@ -7,7 +7,7 @@ export const TRI = 2;
 export const SINE = 3;
 
 /** PolyBLEP residual for a discontinuity at phase 0, for phase t and increment dt. */
-export function blep(t: number, dt: number): number {
+function blep(t: number, dt: number): number {
   if (t < dt) {
     t /= dt;
     return t + t - t * t - 1;

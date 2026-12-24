@@ -108,11 +108,11 @@ describe('arpeggio', () => {
       change(song);
       const engine = new Engine(sr, song);
       const { inner, on, bends } = recorder();
-      const slot = (engine as unknown as { slots: { engine: InstrumentEngine }[] }).slots[0];
-      slot.engine = new Arpeggiator(inner, song.instruments[0].patch);
+      const strip = (engine as unknown as { strips: { engine: InstrumentEngine }[] }).strips[0];
+      strip.engine = new Arpeggiator(inner, song.instruments[0].patch);
       const row = (sr * 60) / song.bpm / song.lpb;
       engine.play('pattern', 0, 0, startRow);
-      live.forEach((note, i) => slot.engine.noteOn(9000 + i, note, 1));
+      live.forEach((note, i) => strip.engine.noteOn(9000 + i, note, 1));
       const n = Math.round(rows * row) - 10;
       for (let done = 0; done < n; done += 128) {
         const k = Math.min(128, n - done);

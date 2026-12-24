@@ -1,5 +1,5 @@
 import { decodeSong, encodeSong } from '../song/link';
-import { validateSong } from '../song/song';
+import { validateSong } from '../song/validate';
 import type { Song } from '../song/types';
 import { isBackup } from '../state/song-library';
 import { store } from '../state/store';

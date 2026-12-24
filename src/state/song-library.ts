@@ -1,10 +1,12 @@
 // The songs people make, kept in this browser on cassettes. Nothing here deletes a song except `purge`, and that takes
 // only songs that are in the trash.
 
+import { withoutShelves } from '../song/machines';
 import { packSong, unpackSong, type PackedSong } from '../song/pack';
-import { validateSong } from '../song/song';
+import { validateSong } from '../song/validate';
 import type { Song } from '../song/types';
 import { storageKey } from '../version';
+import { MemoryStorage, allowed, type Store } from './storage';
 
 /** A folder of songs. */
 export interface Tape {
@@ -48,29 +50,6 @@ const BACKUP_KEY = storageKey('lastBackup.v1');
 const OLD_KEY = storageKey('song.v1');
 const BACKUP_FORMAT = 1;
 
-type Store = Pick<Storage, 'length' | 'key' | 'getItem' | 'setItem' | 'removeItem'>;
-
-/** Stands in where the browser blocks storage: everything works, until the page is closed. */
-export class MemoryStorage implements Store {
-  private readonly items = new Map<string, string>();
-  get length() {
-    return this.items.size;
-  }
-  key = (index: number) => [...this.items.keys()][index] ?? null;
-  getItem = (key: string) => this.items.get(key) ?? null;
-  setItem = (key: string, value: string) => void this.items.set(key, value);
-  removeItem = (key: string) => void this.items.delete(key);
-}
-
-/** The browser's storage, or null if it is blocked, in which case even looking at it fails. */
-function allowed(which: 'localStorage' | 'sessionStorage'): Storage | null {
-  try {
-    return window[which];
-  } catch {
-    return null;
-  }
-}
-
 /** `title`, or `title 2`, `title 3`… whichever is free. */
 export function uniqueTitle(title: string, taken: Iterable<string>): string {
   const titles = new Set(taken);
@@ -103,9 +82,6 @@ const sameMusic = (saved: PackedSong, packed: PackedSong) => {
 };
 
 const hasShelf = (song: PackedSong) => song.instruments.some((inst) => inst.shelf);
-
-/** Without the sounds kept for other machines, as in a share link. */
-const withoutShelf = (song: PackedSong): PackedSong => ({ ...song, instruments: song.instruments.map(({ shelf, ...inst }) => inst) });
 
 /** Methods that store something throw if the browser has no room for it. */
 export class SongLibrary {
@@ -171,7 +147,7 @@ export class SongLibrary {
   add(song: Song, tape = MY_SONGS.id): string {
     const packed = packSong(song);
     // What came by link has no shelf, and is still the same song.
-    const same = this.songs().find((s) => sameMusic(hasShelf(packed) ? s.song : withoutShelf(s.song), packed));
+    const same = this.songs().find((s) => sameMusic(hasShelf(packed) ? s.song : withoutShelves(s.song), packed));
     if (same) return same.id;
     const id = newId();
     this.save(id, { ...song, title: this.freeTitle(song.title) }, tape);
@@ -301,51 +277,54 @@ export class SongLibrary {
   restoreBackup(backup: Backup): { added: number; already: number; broken: number; noRoom: number } {
     if (!(backup.format <= BACKUP_FORMAT)) throw new Error('it was made with a newer version. Reload the page to update');
     if (!Array.isArray(backup.songs) || !Array.isArray(backup.tapes)) throw new Error('the backup is damaged');
+    this.restoreTapes(backup.tapes);
+    const count = { added: 0, already: 0, broken: 0, noRoom: 0 };
+    for (const s of backup.songs) count[this.restoreSong(s)]++;
+    return count;
+  }
+
+  private restoreTapes(tapes: Tape[]) {
     const here = new Set(this.tapes().map((t) => t.id));
-    for (const t of backup.tapes) {
+    for (const t of tapes) {
       if (!isTape(t)) continue;
+      const name = t.name.slice(0, 24);
       try {
-        if (!here.has(t.id)) this.addTape(t.name.slice(0, 24), t.id);
+        if (!here.has(t.id)) this.addTape(name, t.id);
         // My songs is always here, but may have got its name there.
-        else if (t.id === MY_SONGS.id && this.tapes().some((mine) => mine.id === t.id && mine.name === MY_SONGS.name)) this.renameTape(t.id, t.name.slice(0, 24));
+        else if (t.id === MY_SONGS.id && this.tapes().some((mine) => mine.id === t.id && mine.name === MY_SONGS.name)) this.renameTape(t.id, name);
       } catch {
         // No room for a label. The songs then go on My songs.
       }
     }
-    const count = { added: 0, already: 0, broken: 0, noRoom: 0 };
-    for (const s of backup.songs) {
-      let song: PackedSong;
-      try {
-        if (!isSavedSong(s)) throw new Error('Not a song');
-        song = packSong(unpackSong(s.song));
-      } catch {
-        count.broken++;
-        continue;
-      }
-      const sameId = this.find(s.id);
-      // It may have come in next to a changed one before, under an id of its own.
-      const same = sameId && [sameId, ...this.songs(), ...this.trashed()].find((other) => sameMusic(other.song, song));
-      if (same && (!same.deleted || s.deleted)) {
-        count.already++;
-        continue;
-      }
-      const time = (t: unknown) => (typeof t === 'number' && Number.isFinite(t) ? t : this.now());
-      try {
-        if (same) this.restore(same.id);
-        else this.write({
-          id: sameId ? newId() : s.id,
-          tape: String(s.tape),
-          created: time(s.created),
-          updated: time(s.updated),
-          ...(s.deleted ? { deleted: time(s.deleted) } : {}),
-          song: s.deleted ? song : { ...song, title: this.freeTitle(song.title) },
-        });
-        count.added++;
-      } catch {
-        count.noRoom++;
-      }
+  }
+
+  private restoreSong(s: SavedSong): 'added' | 'already' | 'broken' | 'noRoom' {
+    let song: PackedSong;
+    try {
+      if (!isSavedSong(s)) return 'broken';
+      song = packSong(unpackSong(s.song));
+    } catch {
+      return 'broken';
     }
-    return count;
+    const sameId = this.find(s.id);
+    // It may have come in next to a changed one before, under an id of its own.
+    const same = sameId && [sameId, ...this.songs(), ...this.trashed()].find((other) => sameMusic(other.song, song));
+    if (same && (!same.deleted || s.deleted)) return 'already';
+    const time = (t: unknown) => (typeof t === 'number' && Number.isFinite(t) ? t : this.now());
+    try {
+      if (same) this.restore(same.id);
+      else this.write({
+        id: sameId ? newId() : s.id,
+        tape: String(s.tape),
+        created: time(s.created),
+        updated: time(s.updated),
+        ...(s.deleted ? { deleted: time(s.deleted) } : {}),
+        song: s.deleted ? song : { ...song, title: this.freeTitle(song.title) },
+      });
+      return 'added';
+    } catch {
+      return 'noRoom';
+    }
   }
 
   /** Brings in the one song that earlier versions kept, unless it is one of the built-in ones. Returns its id. */
