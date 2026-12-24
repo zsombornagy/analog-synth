@@ -31,7 +31,7 @@ A *send* is a copy of an instrument that goes to an effect. The echo also feeds 
 Each note gets a [`Voice`](../src/engine/instruments/synth/voice.ts):
 
 ```
- OSC 1 ─┬─(sync, cross-mod)─ OSC 2
+ OSC 1 ─┬─(sync, cross-mod)─ OSC 2 ─ OSC 3
  SUB ───┤                              filter envelope
  NOISE ─┴─► mixer ─► FILTER ─► HIGH-PASS ─► AMP ◄─ amp envelope
                        ▲                     ▲
@@ -44,6 +44,8 @@ Each note gets a [`Voice`](../src/engine/instruments/synth/voice.ts):
 **One oscillator, several waves.** Reverie has only one main oscillator, like its original. **Pulse** adds a second wave read from the same position in the cycle, and the sub flips each time that cycle starts over. So all three move as one, without the slow beating of two oscillators. The chorus is there to bring the movement back.
 
 **Bending.** One part of a voice can move another, faster than you can hear it move. Then it no longer sounds like vibrato, but like a new colour. Oscillator 2 can shake the pitch, the width and the filter of oscillator 1, and the filter envelope can bend its pitch and width. This is what Heirloom's original was famous for. It is also there that *Sync* works the other way round: A restarts with every wave of B, so bending A with the envelope does not change the note, only its colour.
+
+**Feedback.** People used to run a cable from the Minimoog's output back into its input. Bedrock has a knob for it: what leaves the filter goes in again with the next sample, held back by saturation so that it cannot run away. A little makes the sound fatter. A lot makes the filter grip the lowest tone and growl.
 
 **Filters.** There are five, because the filter is most of an analog synth's identity. They are named after the circuits they imitate. The number is how steeply they cut: 12 or 24 dB quieter for every octave above the cutoff.
 
@@ -73,7 +75,7 @@ The **Vintage** knob scales the first two together. On top of that, **Chorus** r
 
 ### Switching machines
 
-All six synths are the same code with different settings. Which one an instrument is decides what a plain sound on it is, such as Reverie's single oscillator, and five hidden numbers in [`voice-params.ts`](../src/engine/instruments/synth/voice-params.ts): how much it drifts, how much of that reaches the pitch, how hard the oscillators push the filter, a little more or less brightness, and how wide its voices stand. [The originals](originals/README.md) compares each with the real instrument.
+All six synths are the same code with different settings. Which one an instrument is decides what a plain sound on it is, such as Reverie's single oscillator or Bedrock's three, and five hidden numbers in [`voice-params.ts`](../src/engine/instruments/synth/voice-params.ts): how much it drifts, how much of that reaches the pitch, how hard the oscillators push the filter, a little more or less brightness, and how wide its voices stand. [The originals](originals/README.md) compares each with the real instrument.
 
 When an instrument goes to another machine in the middle of a song, notes may still be sounding on the old one. The new machine takes over the ones being held, and the old one plays on under it for 40 thousandths of a second while it fades. So a long chord does not stop, and there is no click. Between a synth and the drums nothing is handed on, since a drum cannot be held.
 

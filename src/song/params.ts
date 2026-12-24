@@ -44,7 +44,7 @@ export const MODEL_START: Patch[] = [
   { filterType: 2 },
   { filterType: 1, osc2Level: 0, chorus: 1 },
   { filterType: 1 },
-  { filterType: 0, voiceMode: 2 },
+  { filterType: 0, voiceMode: 2, osc3Level: 0.6 },
 ];
 
 /** Describes one control. */
@@ -73,6 +73,11 @@ export const SYNTH_PARAMS: ParamSpec[] = [
   param('osc2Detune', 'Detune', -50, 50, 7, 'lin', { unit: 'ct', help: 'Slightly out of tune with oscillator 1, which makes the sound wider and moving' }),
   param('osc2PW', 'Width', 0.05, 0.95, 0.5, 'lin', { unit: '%', help: 'Shape of the pulse wave, from hollow in the middle to thin at the ends' }),
   param('osc2Level', 'Level', 0, 1, 0.6, 'lin', { help: 'How much of oscillator 2 is in the sound' }),
+  param('osc3Wave', 'Wave', 0, 3, 0, 'int', { options: WAVES, help: 'The shape of the tone: saw is bright, pulse hollow, tri soft, sine pure' }),
+  param('osc3Oct', 'Octave', -2, 2, 0, 'int', { unit: 'oct', help: 'Moves oscillator 3 by whole octaves' }),
+  param('osc3Semi', 'Semi', -12, 12, 0, 'int', { unit: 'st', help: 'Moves oscillator 3 up or down in semitones, for a chord on one key' }),
+  param('osc3Detune', 'Detune', -50, 50, -6, 'lin', { unit: 'ct', help: 'Slightly out of tune with the others, which makes the sound thicker' }),
+  param('osc3Level', 'Level', 0, 1, 0, 'lin', { help: 'How much of oscillator 3 is in the sound' }),
   param('osc2Sync', 'Sync', 0, 1, 0, 'int', { options: ['Off', 'On'], help: 'One oscillator restarts with every wave of the other, for a tearing sound. On Heirloom A follows B, elsewhere 2 follows 1' }),
   param('xmod', 'Cross mod', 0, 1, 0, 'lin', { help: 'Oscillator 2 shakes the pitch of oscillator 1, for bells and clangs' }),
   param('xmodPW', 'Osc 2 → width', 0, 1, 0, 'lin', { help: 'Oscillator 2 shakes the width of oscillator 1, if that is a pulse: rough and reedy' }),
@@ -82,6 +87,8 @@ export const SYNTH_PARAMS: ParamSpec[] = [
 
   param('subLevel', 'Sub', 0, 1, 0, 'lin', { help: 'Square wave one octave below oscillator 1' }),
   param('noiseLevel', 'Noise', 0, 1, 0, 'lin', { help: 'Hiss without a pitch, for breath, wind and wires' }),
+
+  param('feedback', 'Feedback', 0, 1, 0, 'lin', { help: 'Sends the sound back into the filter, as if you plugged its output into its input. Thick at first, then it growls and leans on the lowest octave' }),
 
   param('filterType', 'Filter', 0, 4, 0, 'int', { options: FILTERS, help: 'How the filter cuts: 24 is steep, 12 is gentler' }),
   param('cutoff', 'Cutoff', 30, 18000, 2400, 'log', { unit: 'hz', help: 'Where the filter starts taking the highs away. Lower is duller' }),

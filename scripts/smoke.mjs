@@ -156,7 +156,7 @@ const checks = {
     assert.notEqual(dragged, first);
     // What is not on the panel is under More knobs, which stays open.
     await page.click('.more summary');
-    assert.equal(await page.locator('.more .knob:has-text("Detune")').isVisible(), true);
+    assert.equal(await page.locator('.more .knob:has-text("Detune")').first().isVisible(), true);
     await page.click('.rack-btn:has-text("Bedrock")');
     assert.equal(await name(), 'Bedrock Bass');
     assert.equal(await cutoff(), mine);

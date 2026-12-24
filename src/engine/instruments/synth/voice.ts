@@ -1,20 +1,24 @@
 import { Envelope } from '../../dsp/envelope';
 import { OnePole, SvfHP, TWIN, VoiceFilter } from '../../dsp/filter';
 import { Osc, SAW } from '../../dsp/osc';
-import { Rng, Wander, clamp, mtof } from '../../dsp/util';
+import { Rng, Wander, clamp, mtof, tanh } from '../../dsp/util';
 import type { Mods } from '../instrument';
 import { CHARACTER, POLY, type VoiceParams } from './voice-params';
 
 /** How much of a voice's error is new on each note, when notes go round the voices. The rest is how it was built. */
 const PER_NOTE = 0.25;
 
+/** How hard Feedback pushes at its highest. It is held back by saturation, so it can growl but not run away. */
+const FEEDBACK = 4;
+
 /**
- * One voice: two oscillators, sub and noise into a filter, a high-pass and an amplifier,
+ * One voice: up to three oscillators, sub and noise into a filter, a high-pass and an amplifier,
  * with its own envelopes and drift. No two voices are built quite alike.
  */
 export class Voice {
   readonly osc1: Osc;
   readonly osc2: Osc;
+  readonly osc3: Osc;
   readonly filter = new VoiceFilter();
   private readonly hp2 = new SvfHP();
   private readonly hp1 = new OnePole();
@@ -24,6 +28,7 @@ export class Voice {
   private readonly driftA: Wander;
   private readonly driftB: Wander;
   private readonly driftC: Wander;
+  private readonly driftD: Wander;
 
   channel = -1;
   stamp = 0;
@@ -38,6 +43,7 @@ export class Voice {
   /** What is left of rounding off the sub's last edge. */
   private subEdge = 0;
   private lastV2 = 0;
+  private lastOut = 0;
   private lfoFade = 1;
   /** Stack position: detune in semitones and pan -1..1 */
   offset = 0;
@@ -62,6 +68,8 @@ export class Voice {
     this.driftA = new Wander(this.rng, 0.35, sr);
     this.driftB = new Wander(this.rng, 0.27, sr);
     this.driftC = new Wander(this.rng, 0.18, sr);
+    this.osc3 = new Osc(this.rng.next());
+    this.driftD = new Wander(this.rng, 0.31, sr);
     this.quirk = { pitch: this.rng.bi(), cutoff: this.rng.bi(), time: this.rng.bi(), place: this.rng.bi() };
   }
 
@@ -82,6 +90,7 @@ export class Voice {
       this.filter.reset();
       // It may have stopped half-way when the last note faded, and it can bend the pitch.
       this.fenv.value = 0;
+      this.lastOut = 0;
       this.gain = 0;
     }
     const { drift, detune } = CHARACTER[P.model];
@@ -135,6 +144,8 @@ export class Voice {
     const base = this.pitch + this.bend + this.offset + this.pitchErr + vib;
     const n2 = base + P.oct2 * 12 + P.semi2 + P.det2 / 100 + dB;
     const dt2 = mtof(n2) / sr;
+    const l3 = P.l3;
+    const dt3 = l3 > 0 ? mtof(base + P.oct3 * 12 + P.semi3 + P.det3 / 100 + this.driftD.tick(n) * drift * ch.detune * 0.1) / sr : 0;
     const pwm = lfoV * P.lfoPW * 0.45;
     const pw2 = clamp(P.pw2 - pwm, 0.03, 0.97);
 
@@ -167,7 +178,7 @@ export class Voice {
     const panL = Math.cos((this.pan + 1) * Math.PI * 0.25) * 1.414;
     const panR = Math.sin((this.pan + 1) * Math.PI * 0.25) * 1.414;
 
-    const { osc1, osc2, filter, aenv } = this;
+    const { osc1, osc2, osc3, filter, aenv } = this;
     const w1 = P.w1;
     const w2 = P.w2;
     const l1 = P.l1;
@@ -176,6 +187,8 @@ export class Voice {
     const lp = w1 === SAW ? -P.lp : P.lp;
     const ls = P.sub;
     const ln = P.noise * 0.7;
+    const w3 = P.w3;
+    const fb = P.feedback * FEEDBACK;
     const xm = P.xmod * 0.9;
     const xmPW = P.xmodPW * 0.45;
     const xmCut = P.xmodCut * 2.5;
@@ -187,6 +200,7 @@ export class Voice {
     if (xmPW === 0) osc1.widthMoved = osc1.widthMoves = 0;
     let gain = this.gain;
     let lastV2 = this.lastV2;
+    let lastOut = this.lastOut;
     let subFlip = this.subFlip;
     let subEdge = this.subEdge;
     for (let i = 0; i < n; i++) {
@@ -222,10 +236,12 @@ export class Voice {
       width += osc1.widthMoves;
       if (xmCut > 0) filter.shake(Math.pow(2, xmCut * v2));
       let mix = v1 * l1 + jump + pulse + v2 * l2;
+      if (l3 > 0) mix += osc3.process(w3, dt3, 0.5) * l3;
       if (ls > 0) mix += sub * ls * 0.8;
       if (ln > 0) mix += this.rng.bi() * ln;
-      let y = filter.process(mix * 0.5);
+      let y = filter.process(mix * 0.5 + (fb > 0 ? tanh(lastOut * fb) : 0));
       y = twin ? this.hp2.process(y) : this.hp1.hp(y);
+      lastOut = y;
       gain += gStep;
       const out = y * aenv.process() * gain;
       L[off + i] += out * panL;
@@ -233,6 +249,7 @@ export class Voice {
     }
     this.gain = gain;
     this.lastV2 = lastV2;
+    this.lastOut = lastOut;
     this.subFlip = subFlip;
     this.subEdge = subEdge;
     if (!aenv.active) {

@@ -46,17 +46,18 @@ The *ladder* is named after the drawing of its circuit, which has pairs of trans
 | | Minimoog | Bedrock |
 |---|---|---|
 | Notes at once | 1 | 1 with **Mono**, as its basses have it, or up to 16 |
-| Oscillators | 3 | 2, and a sub an octave below the first |
+| Oscillators | 3 | 3, each with its own wave and octave |
 | Filter | The ladder | **Ladder 24**, which also overloads at every rung and loses bass as resonance rises |
 | Drive | From turning up the mixer | **Drive**, and the oscillators push the filter harder than in any of our others |
+| Feedback | Not a knob: players ran a cable from the output back into the input | **Feedback**, for the same growl |
 | Which note wins | The lowest | The latest, as on most synths today |
 | Vibrato | From the third oscillator | From an LFO of its own, under **More knobs** |
 | Glide | Yes | Yes |
 | Width | One speaker | Our narrowest, which is what a bass wants |
 
-The real one has a third oscillator to thicken the sound, and ours does not. The sub does part of that job. For the rest, turn up **Detune** on the second oscillator until the note begins to beat, slowly, like a drum with one loose lug.
+The three oscillators are the point. Set all of them to **Saw** and turn **Detune 2** and **Detune 3** a few steps apart, one up and one down. The note begins to beat slowly, like a drum whose lugs are not quite even, and it never beats the same way twice. Then put the third an octave lower.
 
-**Try it:** *Bedrock Bass*, *Earth Sub* to test your speakers, *Bedrock Lead* with some **Glide**.
+**Try it:** *Bedrock Bass*, *Earth Sub* to test your speakers, *Mudslide* for the growl, *Bedrock Lead* with some **Glide**.
 
 ## Sources, and where they disagree
 

@@ -18,8 +18,9 @@ New to the words? [Synths, from the beginning](../synth-basics.md) explains osci
 
 They borrow the layout and the character, not the circuits. A real copy would follow every part on the circuit board, and be judged with the original standing next to it. We did not have one.
 
-All six synths in Afterglow share one engine, so each of them can do more than its original in some ways: 16 voices, a chorus on everything, the same waves. What sets them apart is
+All six synths in Afterglow share one engine, so each of them can do more than its original in some ways: 16 voices, a chorus on everything, and whatever the others can do, under **More knobs**. What sets them apart is
 
+- the **oscillators** they start with: Reverie has one that plays two waves at once, Bedrock three, the others two. On Heirloom they can bend each other,
 - the **filter** they start with, of five kinds,
 - how much their voices **drift**, how hard the oscillators push the filter, and how wide they stand,
 - what is on the **front panel**, and the **presets** made for them.

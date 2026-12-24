@@ -41,6 +41,8 @@ export function surprisePatch(model: number): Patch {
     chorus: r() < 0.5 ? pick([1, 2]) : 0,
     chorusMix: 0.3 + r() * 0.4,
     ...MODEL_START[model],
+    // Three oscillators, often with one an octave down.
+    ...(name === 'bedrock' && { osc3Oct: pick([0, 0, -1, -1, 1]), osc3Detune: -3 - r() * 9, feedback: r() < 0.4 ? r() * 0.6 : 0 }),
     // One oscillator, made rich by its second wave and the chorus.
     ...(name === 'reverie' && { ...pick([{ osc1Wave: 0, osc1Pulse: 0.4 }, { osc1Wave: 0, osc1Pulse: 0.8 }, { osc1Wave: 2, osc1Pulse: 0.4 }, { osc1Pulse: 0 }]), xmod: 0, chorus: pick([1, 1, 2, 2, 3]) }),
   });

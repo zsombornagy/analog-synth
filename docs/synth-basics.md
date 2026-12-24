@@ -58,7 +58,7 @@ An oscillator makes a tone by repeating one shape very quickly. The shape decide
 | **Tri** (triangle) | Soft | A flute |
 | **Sine** | Pure, nothing but the note | A tuning fork |
 
-There are two because two are more than twice as good as one. Put them slightly out of tune with **Detune**, and they drift in and out of step. You hear a slow swimming, the same *beating* you get from a drum head whose lugs are not quite even. Musicians spend hours tuning it out of drums. Synth players put it in on purpose, because it makes a sound feel wide and alive.
+There are two because two are more than twice as good as one. Bedrock has a third. Put them slightly out of tune with **Detune**, and they drift in and out of step. You hear a slow swimming, the same *beating* you get from a drum head whose lugs are not quite even. Musicians spend hours tuning it out of drums. Synth players put it in on purpose, because it makes a sound feel wide and alive.
 
 **Width** changes the shape of the pulse wave, from hollow to thin and nasal. **Pulse**, on Reverie, adds that wave to the one you chose, from the same oscillator. **Sync** and **Cross mod** let one oscillator disturb the other, for tearing and bell-like sounds. Heirloom has a whole section for this, *Bending A*, where the second oscillator and an envelope can bend the pitch, width and filter.
 

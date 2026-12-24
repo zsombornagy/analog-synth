@@ -41,6 +41,11 @@ export class VoiceParams {
   det2 = 7;
   pw2 = 0.5;
   l2 = 0.6;
+  w3 = 0;
+  oct3 = 0;
+  semi3 = 0;
+  det3 = -6;
+  l3 = 0;
   sync = false;
   xmod = 0;
   xmodPW = 0;
@@ -49,6 +54,7 @@ export class VoiceParams {
   envPW = 0;
   sub = 0;
   noise = 0;
+  feedback = 0;
   ftype = 0;
   cutoff = 2400;
   reso = 0.2;
@@ -96,6 +102,11 @@ export class VoiceParams {
     this.det2 = p.osc2Detune;
     this.pw2 = p.osc2PW;
     this.l2 = p.osc2Level;
+    this.w3 = p.osc3Wave | 0;
+    this.oct3 = p.osc3Oct | 0;
+    this.semi3 = p.osc3Semi | 0;
+    this.det3 = p.osc3Detune;
+    this.l3 = p.osc3Level;
     this.sync = p.osc2Sync >= 0.5;
     this.xmod = p.xmod;
     this.xmodPW = p.xmodPW;
@@ -105,6 +116,7 @@ export class VoiceParams {
     this.envPW = p.envPW;
     this.sub = p.subLevel;
     this.noise = p.noiseLevel;
+    this.feedback = p.feedback;
     this.ftype = p.filterType | 0;
     this.cutoff = p.cutoff;
     this.reso = p.resonance;

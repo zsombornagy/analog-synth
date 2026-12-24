@@ -149,11 +149,11 @@ export const PRESETS: Preset[] = [
     aA: 0.005, aS: 0.85, aR: 0.35, lfoPitch: 0.05, lfoDelay: 0.6, vintage: 0.5,
   }, { volume: 0.68, delaySend: 0.35, reverbSend: 0.3 }),
   synth('Bedrock Lead', 'Leads', BEDROCK, {
-    osc1Wave: 0, osc2Wave: 0, osc2Detune: -9, osc2Level: 0.7, subLevel: 0.25,
+    osc1Wave: 0, osc2Wave: 0, osc2Detune: 7, osc2Level: 0.7, osc3Wave: 1, osc3Oct: -1, osc3Detune: -5, osc3Level: 0.55, feedback: 0.2,
     voiceMode: 2, glide: 0.12,
     cutoff: 1300, resonance: 0.45, filterEnv: 0.4, fA: 0.01, fD: 0.7, fS: 0.55, drive: 0.4,
     aA: 0.005, aS: 0.95, aR: 0.25, lfoRate: 5.6, lfoPitch: 0.06, lfoDelay: 0.8, vintage: 0.4,
-  }, { volume: 0.5, delaySend: 0.3, reverbSend: 0.25 }),
+  }, { volume: 0.66, delaySend: 0.3, reverbSend: 0.25 }),
   synth('Colossus Unison', 'Leads', COLOSSUS, {
     osc1Wave: 0, osc2Wave: 0, osc2Detune: 12, voiceMode: 1, unison: 3, spread: 0.6, glide: 0.05,
     cutoff: 1300, resonance: 0.25, filterEnv: 0.4, fD: 0.6, fS: 0.5, aA: 0.01, aS: 0.9, aR: 0.4,
@@ -169,15 +169,21 @@ export const PRESETS: Preset[] = [
 
   // ── Bass ───────────────────────────────────────────────────────────────
   synth('Bedrock Bass', 'Bass', BEDROCK, {
-    osc1Wave: 0, osc2Wave: 1, osc2Oct: -1, osc2Level: 0.6, osc2PW: 0.4, osc2Detune: 4,
+    osc1Wave: 0, osc2Wave: 1, osc2Oct: -1, osc2Level: 0.6, osc2PW: 0.4, osc2Detune: 4, osc3Wave: 0, osc3Detune: -7, osc3Level: 0.5,
     voiceMode: 2, glide: 0.025,
     cutoff: 300, resonance: 0.25, filterEnv: 0.5, keyTrack: 0.3, fA: 0.002, fD: 0.32, fS: 0.28, fR: 0.2,
     aA: 0.002, aD: 0.4, aS: 0.9, aR: 0.14, drive: 0.5, velCutoff: 0.45, vintage: 0.35, lfoPitch: 0,
   }, { volume: 0.72, reverbSend: 0.05 }),
   synth('Earth Sub', 'Bass', BEDROCK, {
-    osc1Wave: 2, osc2Wave: 3, osc2Oct: -1, osc2Level: 0.7, osc2Detune: 0,
+    osc1Wave: 2, osc2Wave: 3, osc2Oct: -1, osc2Level: 0.7, osc2Detune: 0, osc3Level: 0,
     voiceMode: 2, cutoff: 420, resonance: 0.1, filterEnv: 0.15, aA: 0.004, aS: 1, aR: 0.2, drive: 0.35, lfoPitch: 0,
   }, { volume: 0.72 }),
+  synth('Mudslide', 'Bass', BEDROCK, {
+    osc1Wave: 0, osc2Wave: 0, osc2Level: 0.7, osc2Detune: 9, osc3Wave: 1, osc3Oct: -1, osc3Detune: -8, osc3Level: 0.7, noiseLevel: 0.03, feedback: 0.6,
+    voiceMode: 2, glide: 0.05,
+    cutoff: 210, resonance: 0.3, filterEnv: 0.42, keyTrack: 0.35, fA: 0.012, fD: 0.7, fS: 0.25, fR: 0.3,
+    aA: 0.004, aD: 0.8, aS: 0.85, aR: 0.2, drive: 0.6, velCutoff: 0.55, vintage: 0.5, lfoPitch: 0,
+  }, { volume: 0.62, reverbSend: 0.08 }),
   synth('Reverie Bass', 'Bass', REVERIE, {
     osc1Wave: 0, subLevel: 0.7, chorus: 0, cutoff: 380, resonance: 0.38, filterEnv: 0.5,
     fD: 0.28, fS: 0.15, aA: 0.002, aD: 0.6, aS: 0.7, aR: 0.15, vintage: 0.2, lfoPitch: 0,
@@ -199,7 +205,7 @@ export const PRESETS: Preset[] = [
     fD: 0.3, fS: 0, aA: 0.001, aD: 1.1, aS: 0, aR: 0.9, chorus: 2, chorusMix: 0.6, lfoPitch: 0,
   }, { volume: 0.55, delaySend: 0.4, reverbSend: 0.4 }),
   synth('Copper Pluck', 'Plucks', BEDROCK, {
-    voiceMode: 0, osc1Wave: 0, osc2Wave: 0, osc2Oct: 1, osc2Detune: 3, osc2Level: 0.35,
+    voiceMode: 0, osc1Wave: 0, osc2Wave: 0, osc2Oct: 1, osc2Detune: 3, osc2Level: 0.35, osc3Level: 0.4, osc3Detune: -8,
     cutoff: 500, resonance: 0.55, filterEnv: 0.6, fD: 0.18, fS: 0, aD: 0.5, aS: 0, aR: 0.4, drive: 0.35, lfoPitch: 0,
   }, { volume: 0.55, delaySend: 0.35, reverbSend: 0.25 }),
   synth('Clockwork', 'Plucks', HEIRLOOM, {

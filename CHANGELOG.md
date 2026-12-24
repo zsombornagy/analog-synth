@@ -3,6 +3,17 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.20.0 — 2026-12-24
+
+**Bedrock gets its third oscillator.**
+
+- Three oscillators, each with a wave, an octave and a level of its own. Its
+  presets are fuller for it.
+- **Feedback** sends the sound back into the filter. A little makes a bass
+  fatter, and a lot makes it growl.
+- A new preset for that: *Mudslide*.
+- The other synths have both as well, under **More knobs**.
+
 ## 0.19.0 — 2026-12-24
 
 **Heirloom learns to bend.**

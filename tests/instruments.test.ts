@@ -100,6 +100,32 @@ describe('synth', () => {
     });
   });
 
+  it('has a third oscillator, with a pitch of its own', () => {
+    const s = new PolySynth(SR, normalisePatch('synth', { ...plain(5), osc1Level: 0, osc3Level: 1, osc3Wave: 3, osc3Oct: 1, osc3Semi: 7, osc3Detune: 0, aS: 1 }));
+    s.noteOn(0, 45, 1);
+    expect(pitchOf(renderInstrument(s, 1).subarray(SR / 2))).toBeCloseTo(110 * 2 ** (19 / 12), -0.5);
+  });
+
+  it('growls with feedback, but never runs away or rings on', () => {
+    const play = (feedback: number, resonance: number, cutoff: number) => {
+      const s = new PolySynth(SR, normalisePatch('synth', { ...plain(5), osc2Level: 1, osc3Level: 1, noiseLevel: 0.2, drive: 1, aS: 1, aR: 0.05, feedback, resonance, cutoff }));
+      s.noteOn(0, 33, 1);
+      const held = renderInstrument(s, 1);
+      s.noteOff(0);
+      renderInstrument(s, 0.5);
+      return { held, voices: s.activeVoices };
+    };
+    for (const resonance of [0, 1]) {
+      for (const cutoff of [60, 600, 12000]) {
+        const { held, voices } = play(1, resonance, cutoff);
+        expect(allFinite(held)).toBe(true);
+        expect(peak(held)).toBeLessThan(2);
+        expect(voices).toBe(0);
+      }
+    }
+    expect(rms(play(0.5, 0.2, 600).held)).toBeGreaterThan(rms(play(0, 0.2, 600).held));
+  });
+
   it('has voices that are each off in their own way, and stay that way', () => {
     const s = new PolySynth(SR, normalisePatch('synth', { ...plain(1), vintage: 1, aS: 0, aD: 0.1, aR: 0.02 }));
     const brightness = Array.from({ length: 32 }, (_, i) => {

@@ -77,10 +77,10 @@ export const PANELS: Record<string, Section[]> = {
   bedrock: [
     {
       title: 'Oscillators',
-      ids: ['osc1Wave', 'osc1Oct', 'osc2Wave', 'osc2Oct', 'osc2Detune'],
-      labels: { osc1Wave: 'Wave 1', osc1Oct: 'Octave 1', osc2Wave: 'Wave 2', osc2Oct: 'Octave 2' },
+      ids: ['osc1Wave', 'osc1Oct', 'osc2Wave', 'osc2Oct', 'osc3Wave', 'osc3Oct', 'osc2Detune', 'osc3Detune'],
+      labels: { osc1Wave: 'Wave 1', osc1Oct: 'Octave 1', osc2Wave: 'Wave 2', osc2Oct: 'Octave 2', osc3Wave: 'Wave 3', osc3Oct: 'Octave 3', osc2Detune: 'Detune 2', osc3Detune: 'Detune 3' },
     },
-    { title: 'Mixer', ids: ['osc1Level', 'osc2Level', 'subLevel', 'noiseLevel'], labels: { osc1Level: 'Osc 1', osc2Level: 'Osc 2' } },
+    { title: 'Mixer', ids: ['osc1Level', 'osc2Level', 'osc3Level', 'noiseLevel', 'feedback'], labels: { osc1Level: 'Osc 1', osc2Level: 'Osc 2', osc3Level: 'Osc 3' } },
     { title: 'Filter', ids: ['cutoff', 'resonance', 'filterEnv', 'drive'] },
     ...ENVELOPES,
     { title: 'Playing', ids: ['voiceMode', 'glide'] },
@@ -100,8 +100,9 @@ export const SPECS: Record<string, ParamSpec> = Object.fromEntries([...SYNTH_PAR
 const ALL: Section[] = [
   { title: 'Oscillator 1', ids: ['osc1Wave', 'osc1Oct', 'osc1PW', 'osc1Level', 'osc1Pulse'] },
   { title: 'Oscillator 2', ids: ['osc2Wave', 'osc2Oct', 'osc2Semi', 'osc2Detune', 'osc2PW', 'osc2Level'], wide: true },
+  { title: 'Oscillator 3', ids: ['osc3Wave', 'osc3Oct', 'osc3Semi', 'osc3Detune', 'osc3Level'] },
   { title: 'Bending', ids: ['osc2Sync', 'xmod', 'xmodPW', 'xmodCut', 'envPitch', 'envPW'], wide: true },
-  { title: 'Source', ids: ['subLevel', 'noiseLevel'] },
+  { title: 'Source', ids: ['subLevel', 'noiseLevel', 'feedback'] },
   { title: 'Filter', ids: ['filterType', 'cutoff', 'resonance', 'filterEnv', 'keyTrack', 'filterMode', 'hpf', 'drive'], wide: true },
   { title: 'LFO', ids: ['lfoShape', 'lfoRate', 'lfoDelay', 'lfoPitch', 'lfoCutoff', 'lfoPW', 'lfoAmp'], wide: true },
   { title: 'Voice', ids: ['voiceMode', 'unison', 'spread', 'glide', 'vintage', 'velCutoff', 'velAmp', 'brilliance'], wide: true },
@@ -118,6 +119,8 @@ export function moreSections(machine: string): Section[] {
 const ADDS: Record<string, [string, number]> = {
   osc1Pulse: ['a pulse', 0],
   osc2Level: ['oscillator 2', 0],
+  osc3Level: ['oscillator 3', 0],
+  feedback: ['feedback', 0],
   osc2Sync: ['sync', 0],
   xmod: ['cross mod', 0],
   xmodPW: ['osc 2 → width', 0],
