@@ -92,7 +92,7 @@ describe('synth', () => {
     it('without leaving its wave on the highest notes', () => {
       const s = new PolySynth(SR, normalisePatch('synth', { ...plain(1), aS: 1, fS: 1, osc1Oct: 2, envPitch: 1, xmod: 1, osc2Wave: 1, osc2PW: 0.05 }));
       s.noteOn(0, 84, 1);
-      const { osc1 } = (s as unknown as { voices: { active: boolean; osc1: { phase: number } }[] }).voices.find((v) => v.active)!;
+      const { osc1 } = (s as unknown as { voices: { all: { active: boolean; osc1: { phase: number } }[] } }).voices.all.find((v) => v.active)!;
       const phases = Array.from({ length: 2000 }, () => (renderInstrument(s, 1 / SR), osc1.phase));
       expect(Math.min(...phases)).toBeGreaterThanOrEqual(0);
       expect(Math.max(...phases)).toBeLessThan(1);
@@ -242,7 +242,7 @@ describe('synth', () => {
     const s = new PolySynth(SR, normalisePatch('synth', { ...plain(5), osc2Level: 1, osc2Oct: 2, osc2Semi: 12, osc3Level: 1, osc3Oct: 2, osc3Semi: 12, aS: 1 }));
     s.noteOn(0, 119, 1);
     renderInstrument(s, 0.5);
-    const { osc2, osc3 } = (s as unknown as { voices: Record<'osc2' | 'osc3', { phase: number }>[] }).voices[0];
+    const { osc2, osc3 } = (s as unknown as { voices: { all: Record<'osc2' | 'osc3', { phase: number }>[] } }).voices.all[0];
     expect(osc2.phase).toBeLessThan(1);
     expect(osc3.phase).toBeLessThan(1);
   });
@@ -371,7 +371,7 @@ describe('synth', () => {
   describe('Horizon in unison', () => {
     const synth = (more: Record<string, number> = {}) => new PolySynth(SR, normalisePatch('synth', { ...plain(4), voiceMode: 1, unison: 4, aS: 1, aR: 0.05, ...more }));
     const voicesOn = (s: PolySynth) => {
-      const all = (s as unknown as { voices: { gated: boolean; target: number }[] }).voices.filter((v) => v.gated);
+      const all = (s as unknown as { voices: { all: { gated: boolean; target: number }[] } }).voices.all.filter((v) => v.gated);
       return Object.fromEntries([...new Set(all.map((v) => v.target))].map((n) => [n, all.filter((v) => v.target === n).length]));
     };
 
@@ -390,7 +390,7 @@ describe('synth', () => {
     });
 
     type Inside = { gated: boolean; target: number; pitch: number; offset: number; pan: number };
-    const inside = (s: PolySynth) => (s as unknown as { voices: Inside[] }).voices.filter((v) => v.gated);
+    const inside = (s: PolySynth) => (s as unknown as { voices: { all: Inside[] } }).voices.all.filter((v) => v.gated);
 
     it('keeps every note of a chord in tune and in balance', () => {
       for (const unison of [1, 2, 4]) {

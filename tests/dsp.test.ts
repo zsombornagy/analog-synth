@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Envelope } from '../src/engine/dsp/envelope';
-import { LADDER, OTA, ROUND, SVF, SVF24, TWIN, VoiceFilter } from '../src/engine/dsp/filter';
+import { LADDER, OTA, ROUND, SVF, SVF24, TWIN, VoiceFilter } from '../src/engine/dsp/voice-filter';
 import { Osc, PULSE, SAW, SINE, TRI } from '../src/engine/dsp/osc';
 import { tanh, warm } from '../src/engine/dsp/util';
 import { SR, allFinite, pitchOf, rms } from './helpers';

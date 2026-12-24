@@ -91,7 +91,7 @@ Add it to the list in [`songs/index.ts`](../src/songs/index.ts) and it appears o
 ## A knob
 
 1. Describe it in [`params.ts`](../src/song/params.ts): id, label, range, default and curve. Choose a default that changes nothing, so that existing songs keep their sound.
-2. Read it in [`voice-params.ts`](../src/engine/instruments/synth/voice-params.ts), and use it in [`voice.ts`](../src/engine/instruments/synth/voice.ts).
+2. Read it in [`readPatch`](../src/engine/instruments/synth/voice-params.ts), and use it in [`voice.ts`](../src/engine/instruments/synth/voice.ts).
 3. Write its `help`: one plain sentence, shown when someone points at it. A test asks for it.
 4. Put its id in the list `ALL` in [`layout.ts`](../src/ui/synth/layout.ts), and in `PANELS` for the machines that should have it on the front. The others show it under **More knobs**. The panel draws it from the description.
 

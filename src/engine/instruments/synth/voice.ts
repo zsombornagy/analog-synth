@@ -1,9 +1,11 @@
-import { Envelope } from '../../dsp/envelope';
-import { OnePole, SvfHP, TWIN, VoiceFilter } from '../../dsp/filter';
+import { OnePole } from '../../dsp/filter';
 import { Osc, SAW } from '../../dsp/osc';
 import { Rng, Wander, clamp, mtof, tanh } from '../../dsp/util';
+import { TWIN } from '../../dsp/voice-filter';
 import type { Mods } from '../instrument';
-import { CHARACTER, POLY, type VoiceParams } from './voice-params';
+import { Layer } from './layer';
+import { SubOsc } from './sub-osc';
+import { CHARACTER, POLY, type LayerParams, type VoiceParams } from './voice-params';
 
 /** How much of a voice's error is new on each note, when notes go round the voices. The rest is how it was built. */
 const PER_NOTE = 0.25;
@@ -20,33 +22,30 @@ const SETTLE = 0.01;
 const FEEDBACK = 0.9;
 const FEEDBACK_MOST = 0.25;
 
+/** The highest pitch and cutoff, as a share of the sample rate. */
+const HIGHEST = 0.45;
+
+const pulseWidth = (width: number) => clamp(width, 0.03, 0.97);
+
 /**
- * One voice: up to three oscillators, sub and noise into a filter, a high-pass and an amplifier,
- * with its own envelopes and drift. With two layers, oscillator 2 has all of that to itself.
- * No two voices are built quite alike.
+ * One voice: up to three oscillators, sub and noise into a layer of filters and envelopes, with a drift of its own.
+ * With two layers, oscillator 2 has the second to itself. No two voices are built quite alike.
  */
 export class Voice {
-  readonly osc1: Osc;
-  readonly osc2: Osc;
-  readonly osc3: Osc;
-  readonly filter = new VoiceFilter();
-  private readonly hp2 = new SvfHP();
-  private readonly hp1 = new OnePole();
-  private readonly hpBack = new OnePole();
-  private readonly fenv = new Envelope();
-  private readonly aenv = new Envelope();
-  // The second layer.
+  private readonly osc1: Osc;
+  private readonly osc2: Osc;
+  private readonly osc3: Osc;
+  private readonly sub = new SubOsc();
+  private readonly first = new Layer();
+  private readonly second = new Layer();
   private layered = false;
-  private readonly filterB = new VoiceFilter();
-  private readonly hp2B = new SvfHP();
-  private readonly hp1B = new OnePole();
-  private readonly fenvB = new Envelope();
-  private readonly aenvB = new Envelope();
+  /** For what is fed back, if that is not what is heard. */
+  private readonly backHighPass = new OnePole();
   private readonly rng: Rng;
-  private readonly driftA: Wander;
-  private readonly driftB: Wander;
-  private readonly driftC: Wander;
-  private readonly driftD: Wander;
+  private readonly drift1: Wander;
+  private readonly drift2: Wander;
+  private readonly drift3: Wander;
+  private readonly driftCutoff: Wander;
 
   channel = -1;
   stamp = 0;
@@ -57,12 +56,10 @@ export class Voice {
   bend = 0;
   velocity = 1;
   private gain = 0;
-  private subFlip = 1;
-  /** What is left of rounding off the sub's last edge. */
-  private subEdge = 0;
-  private lastV2 = 0;
-  private lastOut = 0;
   private lfoFade = 1;
+  // The last sample of oscillator 2, which bends the next one of oscillator 1, and of what goes back into the filter.
+  private last2 = 0;
+  private lastOut = 0;
   /** Stack position: detune in semitones and pan -1..1 */
   private offset = 0;
   private pan = 0;
@@ -83,19 +80,20 @@ export class Voice {
     seed: number,
     private sr: number,
   ) {
+    // The order matters: each takes the next random numbers, so another order would change every sound.
     this.rng = new Rng(seed);
     this.osc1 = new Osc(this.rng.next());
     this.osc2 = new Osc(this.rng.next());
-    this.driftA = new Wander(this.rng, 0.35, sr);
-    this.driftB = new Wander(this.rng, 0.27, sr);
-    this.driftC = new Wander(this.rng, 0.18, sr);
+    this.drift1 = new Wander(this.rng, 0.35, sr);
+    this.drift2 = new Wander(this.rng, 0.27, sr);
+    this.driftCutoff = new Wander(this.rng, 0.18, sr);
     this.osc3 = new Osc(this.rng.next());
-    this.driftD = new Wander(this.rng, 0.31, sr);
+    this.drift3 = new Wander(this.rng, 0.31, sr);
     this.quirk = { pitch: this.rng.bi(), cutoff: this.rng.bi(), time: this.rng.bi(), place: this.rng.bi() };
   }
 
   get active() {
-    return this.aenv.active || (this.layered && this.aenvB.active);
+    return this.first.amp.active || (this.layered && this.second.amp.active);
   }
 
   /** Let go of, and only fading. */
@@ -105,12 +103,13 @@ export class Voice {
 
   /** How far open its amplifier is, 0..1. */
   get level() {
-    return this.layered ? Math.max(this.aenv.value, this.aenvB.value) : this.aenv.value;
+    return this.layered ? Math.max(this.first.amp.value, this.second.amp.value) : this.first.amp.value;
   }
 
   /** Silent at once, and free for another note, with nothing left in the envelopes to start it from. */
   stop() {
-    for (const e of [this.aenv, this.fenv, this.aenvB, this.fenvB]) e.stop();
+    this.first.stop();
+    this.second.stop();
     this.channel = -1;
     this.gated = false;
     this.gain = 0;
@@ -121,6 +120,9 @@ export class Voice {
     if (!wasActive) {
       this.stop();
       this.settle();
+      this.first.filter.reset();
+      this.second.filter.reset();
+      this.lastOut = 0;
     }
     this.channel = channel;
     this.stamp = stamp;
@@ -130,11 +132,19 @@ export class Voice {
     this.bend = 0;
     if (from !== undefined) this.pitch = from;
     else if (!wasActive || glide <= 0) this.pitch = note;
-    if (!wasActive) {
-      this.filter.reset();
-      this.filterB.reset();
-      this.lastOut = 0;
+    this.missALittle(P);
+    this.layered = P.layered;
+    this.configureEnvelopes(P);
+    if (retrigger || !this.gated) {
+      this.first.gateOn();
+      this.second.gateOn();
+      this.lfoFade = P.lfo.delay > 0 ? 0 : 1;
     }
+    this.gated = true;
+  }
+
+  /** Decides how far off this note is. */
+  private missALittle(P: VoiceParams) {
     const { drift, detune } = CHARACTER[P.model];
     const v = P.vintage * drift;
     // In mono and unison the same voices play every note, so all of it is new. Otherwise every note would be off alike.
@@ -143,13 +153,6 @@ export class Voice {
     this.pitchErr = off(this.quirk.pitch) * detune * 0.06;
     this.cutErr = Math.pow(2, off(this.quirk.cutoff) * 0.25);
     this.envErr = 1 + off(this.quirk.time) * 0.15;
-    this.layered = P.layered;
-    this.configureEnvelopes(P);
-    if (retrigger || !this.gated) {
-      for (const e of [this.fenv, this.aenv, this.fenvB, this.aenvB]) e.gateOn();
-      this.lfoFade = P.lfoDelay > 0 ? 0 : 1;
-    }
-    this.gated = true;
   }
 
   /** Takes its place in the stack at once, for a note that was not heard before. */
@@ -160,28 +163,24 @@ export class Voice {
   }
 
   configureEnvelopes(P: VoiceParams) {
-    const e = this.envErr;
-    this.fenv.set(P.fA * e, P.fD * e, P.fS, P.fR * e, this.sr);
-    this.aenv.set(P.aA * e, P.aD * e, P.aS, P.aR * e, this.sr);
-    this.fenvB.set(P.f2A * e, P.f2D * e, P.f2S, P.f2R * e, this.sr);
-    this.aenvB.set(P.a2A * e, P.a2D * e, P.a2S, P.a2R * e, this.sr);
+    this.first.configure(P.first, this.envErr, this.sr);
+    this.second.configure(P.second, this.envErr, this.sr);
     // A note that is only ringing on keeps its layers until it has faded.
     if (this.gated) this.layered = P.layered;
   }
 
   release() {
     this.gated = false;
-    for (const e of [this.fenv, this.aenv, this.fenvB, this.aenvB]) e.gateOff();
+    this.first.gateOff();
+    this.second.gateOff();
   }
 
-  render(L: Float32Array, R: Float32Array, off: number, n: number, P: VoiceParams, lfo: number, mods: Mods) {
-    const sr = this.sr;
-    const ch = CHARACTER[P.model];
+  /** Moves the pitch, the place in the stack and the LFO's fade on by n samples. */
+  private move(n: number, lfoDelay: number) {
+    const { sr } = this;
     const near = 1 - Math.exp(-n / (SETTLE * sr));
     this.offset += (this.offsetTo - this.offset) * near;
     this.pan += (this.panTo - this.pan) * near;
-
-    // Pitch: glide, drift, vibrato, bends.
     if (this.glideTime > 0 && this.pitch !== this.target) {
       const c = 1 - Math.exp((-n * 3) / (this.glideTime * sr));
       this.pitch += (this.target - this.pitch) * c;
@@ -189,157 +188,142 @@ export class Voice {
     } else {
       this.pitch = this.target;
     }
-    if (this.lfoFade < 1) this.lfoFade = Math.min(1, this.lfoFade + n / (P.lfoDelay * sr));
-    const lfoV = lfo * this.lfoFade;
-    const drift = P.vintage * ch.drift;
-    const dA = this.driftA.tick(n) * drift * ch.detune * 0.1;
-    const dB = this.driftB.tick(n) * drift * ch.detune * 0.1;
-    const dC = this.driftC.tick(n);
-    const vib = lfoV * (P.lfoPitch + mods.mod * 0.6) * 2;
-    const base = this.pitch + this.bend + this.offset + this.pitchErr + vib;
-    const n2 = base + P.oct2 * 12 + P.semi2 + P.det2 / 100 + dB;
-    const dt2 = Math.min(0.45, mtof(n2) / sr);
-    const l3 = P.l3;
-    const n3 = base + P.oct3 * 12 + P.semi3 + P.det3 / 100 + this.driftD.tick(n) * drift * ch.detune * 0.1;
-    const dt3 = Math.min(0.45, mtof(n3) / sr);
-    const pwm = lfoV * P.lfoPW * 0.45;
-    const pw2 = clamp(P.pw2 - pwm, 0.03, 0.97);
+    if (this.lfoFade < 1) this.lfoFade = Math.min(1, this.lfoFade + n / (lfoDelay * sr));
+  }
 
-    // Filter envelope runs per sample, but the cutoff follows it per control block.
-    let fe = 0;
-    for (let i = 0; i < n; i++) fe = this.fenv.process();
-    const n1 = base + P.oct1 * 12 + dA + P.envPitch * fe;
-    const dt1 = Math.min(0.45, mtof(n1) / sr);
-    const width1 = P.pw1 + pwm + P.envPW * fe * 0.45;
-    const pw1 = clamp(width1, 0.03, 0.97);
-    const vel = this.velocity;
-    // Where a filter stands, in octaves from its cutoff knob, before its own envelope.
-    const octs =
-      P.ktrack * ((this.pitch - 60) / 12) +
-      P.velCut * (vel - 0.7) * 1.5 +
-      lfoV * P.lfoCutoff * 3 +
+  /** Adds a short block to L and R. All that moves slowly is worked out once for the block, and the rest for each sample. */
+  render(L: Float32Array, R: Float32Array, off: number, n: number, P: VoiceParams, lfoNow: number, mods: Mods) {
+    const { sr, osc1, osc2, osc3, first, second, layered, velocity } = this;
+    const model = CHARACTER[P.model];
+    this.move(n, P.lfo.delay);
+    const lfo = lfoNow * this.lfoFade;
+
+    // Pitch. These four share one source of random numbers, so they have to keep their order.
+    const drift = P.vintage * model.drift;
+    const astray = (wander: Wander) => wander.tick(n) * drift * model.detune * 0.1;
+    const astray1 = astray(this.drift1);
+    const astray2 = astray(this.drift2);
+    const cutoffDrift = this.driftCutoff.tick(n);
+    const astray3 = astray(this.drift3);
+    const vibrato = lfo * (P.lfo.pitch + mods.mod * 0.6) * 2;
+    const base = this.pitch + this.bend + this.offset + this.pitchErr + vibrato;
+    const brightness = first.advance(n);
+    const perSample = (note: number) => Math.min(HIGHEST, mtof(note) / sr);
+    const dt1 = perSample(base + P.osc1.octave * 12 + astray1 + P.envPitch * brightness);
+    const dt2 = perSample(base + P.osc2.octave * 12 + P.osc2.semi + P.osc2.detune / 100 + astray2);
+    const dt3 = perSample(base + P.osc3.octave * 12 + P.osc3.semi + P.osc3.detune / 100 + astray3);
+    const pwm = lfo * P.lfo.width * 0.45;
+    const width1 = P.osc1.width + pwm + P.envWidth * brightness * 0.45;
+    const width2 = pulseWidth(P.osc2.width - pwm);
+
+    // Filters. Where they stand, in octaves from the cutoff knob, before their own envelopes.
+    const twin = P.filterType === TWIN;
+    const octaves =
+      P.keyTrack * ((this.pitch - 60) / 12) +
+      P.velocity.cutoff * (velocity - 0.7) * 1.5 +
+      lfo * P.lfo.cutoff * 3 +
       mods.cutoff +
-      P.brill * 1.3 +
-      dC * drift * 0.12;
-    const envOcts = 6 + P.velCut * (vel - 0.6) * 4;
-    const tune = (f: VoiceFilter, cutoff: number, reso: number, env: number) => {
-      const hz = clamp(cutoff * this.cutErr * ch.bright * Math.pow(2, octs + env * envOcts), 15, sr * 0.45);
-      f.type = P.ftype;
-      f.gentle = P.gentle;
-      f.set(hz, clamp(reso + mods.reso, 0, 1), P.drive + ch.sat, P.fmode, sr);
+      P.brilliance * 1.3 +
+      cutoffDrift * drift * 0.12;
+    const reach = 6 + P.velocity.cutoff * (velocity - 0.6) * 4;
+    const tune = ({ filter, highPass }: Layer, set: LayerParams, envelope: number) => {
+      const hz = clamp(set.cutoff * this.cutErr * model.bright * Math.pow(2, octaves + set.envelope * envelope * reach), 15, sr * HIGHEST);
+      filter.type = P.filterType;
+      filter.gentle = P.gentle;
+      filter.set(hz, clamp(set.resonance + mods.reso, 0, 1), P.drive + model.sat, P.filterMode, sr);
+      highPass.set(set.highPass, set.highPassResonance, twin, sr);
     };
-    tune(this.filter, P.cutoff, P.reso, P.fenv * fe);
-    if (P.ftype === TWIN) this.hp2.set(P.hpf, P.hpfReso, sr);
-    else this.hp1.set(P.hpf, sr);
-    const layered = this.layered;
-    if (layered) {
-      let feB = 0;
-      for (let i = 0; i < n; i++) feB = this.fenvB.process();
-      tune(this.filterB, P.cutoff2, P.resonance2, P.filterEnv2 * feB);
-      if (P.ftype === TWIN) this.hp2B.set(P.hpf2, P.hpfReso2, sr);
-      else this.hp1B.set(P.hpf2, sr);
-    }
+    tune(first, P.first, brightness);
+    if (layered) tune(second, P.second, second.advance(n));
 
-    const velGain = 1 - P.velAmp + P.velAmp * vel;
-    const trem = 1 - P.lfoAmp * 0.5 * (1 + lfoV);
-    const targetGain = velGain * trem * 0.45;
-    const gStep = (targetGain - this.gain) / n;
-    const panL = Math.cos((this.pan + 1) * Math.PI * 0.25) * 1.414;
-    const panR = Math.sin((this.pan + 1) * Math.PI * 0.25) * 1.414;
+    // Loudness and place.
+    const loudness = 1 - P.velocity.amp + P.velocity.amp * velocity;
+    const tremolo = 1 - P.lfo.amp * 0.5 * (1 + lfo);
+    const gainStep = (loudness * tremolo * 0.45 - this.gain) / n;
+    const left = Math.cos((this.pan + 1) * Math.PI * 0.25) * 1.414;
+    const right = Math.sin((this.pan + 1) * Math.PI * 0.25) * 1.414;
 
-    const { osc1, osc2, osc3, filter, filterB, aenv, aenvB } = this;
-    const w1 = P.w1;
-    const w2 = P.w2;
-    const l1 = P.l1;
-    const l2 = P.l2;
-    // A saw starts low and a pulse high, so together they would cancel out the lowest tone. Upside down, they add up.
-    const lp = w1 === SAW ? -P.lp : P.lp;
-    const ls = P.sub;
-    const ln = P.noise * 0.7;
-    const w3 = P.w3;
-    const xm = P.xmod * 0.9;
-    const xmPW = P.xmodPW * 0.45;
-    const xmCut = P.xmodCut * 2.5;
-    const sync1 = P.sync && ch.firstFollows;
-    const sync2 = P.sync && !ch.firstFollows;
-    const twin = P.ftype === TWIN;
-    const fb = (P.feedback * FEEDBACK) / (this.filter.boost * (twin ? this.hp2.boost : 1));
-    // On the gentle slope the steep output comes back, as the filter rings in step with the other one.
-    const steepBack = fb > 0 && P.gentle && filter.isCascade;
-    if (steepBack) this.hpBack.set(P.hpf, sr);
+    // What goes into the mix. A saw starts low and a pulse high, so together they would cancel out the lowest tone.
+    // Upside down, they add up. The same goes for a saw and its sine.
+    const wave1 = P.osc1.wave;
+    const wave2 = P.osc2.wave;
+    const wave3 = P.osc3.wave;
+    const level1 = P.osc1.level;
+    const level2 = P.osc2.level;
+    const level3 = P.osc3.level;
+    const levelPulse = wave1 === SAW ? -P.osc1.pulse : P.osc1.pulse;
+    const levelSub = P.sub;
+    const levelNoise = P.noise * 0.7;
+    const levelSine1 = P.sine1 * (wave1 === SAW ? -0.5 : 0.5);
+    const levelSine2 = P.sine2 * (wave2 === SAW ? -0.5 : 0.5);
+
+    // Who bends whom. In sync, the sine follows the oscillator that leads: that is the pitch you hear, and it never jumps.
+    const sync1 = P.sync && model.firstFollows;
+    const sync2 = P.sync && !model.firstFollows;
+    const lead1 = sync1 ? osc2 : osc1;
+    const lead2 = sync2 ? osc1 : osc2;
+    const toPitch = P.xmod * 0.9;
+    const toWidth = P.xmodWidth * 0.45;
+    const toCutoff = P.xmodCutoff * 2.5;
     // Oscillator 2 moves the width on every sample, one sample late.
-    let width = xmPW > 0 ? clamp(width1 + xmPW * this.lastV2, 0.03, 0.97) : pw1;
-    if (xmPW === 0) osc1.widthMoved = osc1.widthMoves = 0;
-    // Turned over with a saw, like the pulse above. In sync, the sine follows the oscillator that leads: that is the
-    // pitch you hear, and it never jumps.
-    const s1 = P.sine1 * (w1 === SAW ? -0.5 : 0.5);
-    const s2 = P.sine2 * (w2 === SAW ? -0.5 : 0.5);
-    const sine1 = sync1 ? osc2 : osc1;
-    const sine2 = sync2 ? osc1 : osc2;
-    let gain = this.gain;
-    let lastV2 = this.lastV2;
-    let lastOut = this.lastOut;
-    let subFlip = this.subFlip;
-    let subEdge = this.subEdge;
+    let width = toWidth > 0 ? pulseWidth(width1 + toWidth * this.last2) : pulseWidth(width1);
+    if (toWidth === 0) osc1.widthMoved = osc1.widthMoves = 0;
+
+    // Feedback. On the gentle slope the steep output goes back, as the filter rings in step with the other one.
+    const { filter, highPass, amp } = first;
+    const back = (P.feedback * FEEDBACK) / (filter.boost * highPass.boost);
+    const steepBack = back > 0 && P.gentle && filter.isCascade;
+    if (steepBack) this.backHighPass.set(P.first.highPass, sr);
+
+    let { gain, last2, lastOut } = this;
     for (let i = 0; i < n; i++) {
-      const step = xm > 0 ? clamp(dt1 * (1 + xm * lastV2), 0, 0.45) : dt1;
-      let v2 = sync2 ? lastV2 : osc2.process(w2, dt2, pw2);
-      if (xmPW > 0) {
-        const next = clamp(width1 + xmPW * v2, 0.03, 0.97);
+      const step = toPitch > 0 ? clamp(dt1 * (1 + toPitch * last2), 0, HIGHEST) : dt1;
+      let v2 = sync2 ? last2 : osc2.process(wave2, dt2, width2);
+      if (toWidth > 0) {
+        const next = pulseWidth(width1 + toWidth * v2);
         osc1.widthMoved = osc1.widthMoves;
         osc1.widthMoves = next - width;
       }
-      const pulse = lp !== 0 ? osc1.pulse(step, width) * lp : 0;
-      const v1 = osc1.process(w1, step, width);
+      const pulse = levelPulse !== 0 ? osc1.pulse(step, width) * levelPulse : 0;
+      const v1 = osc1.process(wave1, step, width);
       let jump = 0;
       if (sync1) {
         jump = osc1.takeTail();
-        if (osc2.wrapped) jump += osc1.sync(w1, step, width, osc2.wrapFrac, l1, lp);
+        if (osc2.wrapped) jump += osc1.sync(wave1, step, width, osc2.wrapFrac, level1, levelPulse);
       }
-      // The sub flips whenever the leading oscillator starts over, with both sides of the edge rounded off.
-      const lead = sync1 ? osc2 : osc1;
-      let sub = subFlip + subEdge;
-      subEdge = 0;
-      if (lead.wrapped) {
-        const past = Math.min(1, lead.wrapFrac);
-        sub -= subFlip * past * past;
-        subEdge = subFlip * (1 - past) * (1 - past);
-        subFlip = -subFlip;
-      }
+      const sub = this.sub.next(lead1);
       if (sync2) {
-        v2 = osc2.process(w2, dt2, pw2) + osc2.takeTail();
-        if (osc1.wrapped) v2 += osc2.sync(w2, dt2, pw2, osc1.wrapFrac);
+        v2 = osc2.process(wave2, dt2, width2) + osc2.takeTail();
+        if (osc1.wrapped) v2 += osc2.sync(wave2, dt2, width2, osc1.wrapFrac);
       }
-      lastV2 = v2;
+      last2 = v2;
       width += osc1.widthMoves;
-      if (xmCut > 0) filter.shake(Math.pow(2, xmCut * v2));
-      let mix = v1 * l1 + jump + pulse;
-      if (!layered) mix += v2 * l2;
-      if (l3 > 0) mix += osc3.process(w3, dt3, 0.5) * l3;
-      if (ls > 0) mix += sub * ls * 0.8;
-      if (ln > 0) mix += this.rng.bi() * ln;
-      let y = filter.process(mix * 0.5 + (fb > 0 ? FEEDBACK_MOST * tanh((lastOut * fb) / FEEDBACK_MOST) : 0));
-      y = twin ? this.hp2.process(y) : this.hp1.hp(y);
-      lastOut = steepBack ? this.hpBack.hp(filter.whole) : y;
-      gain += gStep;
-      if (s1 !== 0) y += Math.sin(TAU * sine1.phase) * s1;
-      const sineB = s2 !== 0 ? Math.sin(TAU * sine2.phase) * s2 : 0;
+      if (toCutoff > 0) filter.shake(Math.pow(2, toCutoff * v2));
+
+      let mix = v1 * level1 + jump + pulse;
+      if (!layered) mix += v2 * level2;
+      if (level3 > 0) mix += osc3.process(wave3, dt3, 0.5) * level3;
+      if (levelSub > 0) mix += sub * levelSub * 0.8;
+      if (levelNoise > 0) mix += this.rng.bi() * levelNoise;
+      let y = highPass.process(filter.process(mix * 0.5 + (back > 0 ? FEEDBACK_MOST * tanh((lastOut * back) / FEEDBACK_MOST) : 0)));
+      lastOut = steepBack ? this.backHighPass.hp(filter.whole) : y;
+
+      if (levelSine1 !== 0) y += Math.sin(TAU * lead1.phase) * levelSine1;
+      const sine2 = levelSine2 !== 0 ? Math.sin(TAU * lead2.phase) * levelSine2 : 0;
+      gain += gainStep;
       let out: number;
       if (layered) {
-        const x = filterB.process(v2 * l2 * 0.5);
-        const b = (twin ? this.hp2B.process(x) : this.hp1B.hp(x)) + sineB;
-        out = (y * aenv.process() + b * aenvB.process()) * gain;
+        const other = second.highPass.process(second.filter.process(v2 * level2 * 0.5)) + sine2;
+        out = (y * amp.process() + other * second.amp.process()) * gain;
       } else {
-        out = (y + sineB) * aenv.process() * gain;
+        out = (y + sine2) * amp.process() * gain;
       }
-      L[off + i] += out * panL;
-      R[off + i] += out * panR;
+      L[off + i] += out * left;
+      R[off + i] += out * right;
     }
     this.gain = gain;
-    this.lastV2 = lastV2;
+    this.last2 = last2;
     this.lastOut = lastOut;
-    this.subFlip = subFlip;
-    this.subEdge = subEdge;
     if (!this.active) this.stop();
   }
 }
