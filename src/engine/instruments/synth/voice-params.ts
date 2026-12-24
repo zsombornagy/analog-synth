@@ -1,16 +1,16 @@
 import type { Patch } from '../../../song/params';
 
 /**
- * Hidden character of each model, on top of the patch: how much the voices drift,
- * how hard the oscillators push the filter, and a small brightness bias.
+ * Hidden character of each model, on top of the patch: how much the voices drift
+ * in brightness and timing, how much of that reaches the pitch, how hard the oscillators push the filter, and a small brightness bias.
  */
 export const CHARACTER = [
-  { drift: 1.0, sat: 0.1, bright: 1.0, spread: 1.0 }, // Cinema
-  { drift: 1.5, sat: 0.18, bright: 0.92, spread: 1.0 }, // Heirloom
-  { drift: 1.15, sat: 0.12, bright: 1.05, spread: 1.4 }, // Colossus
-  { drift: 0.45, sat: 0.05, bright: 0.95, spread: 0.8 }, // Reverie (stable DCOs)
-  { drift: 0.8, sat: 0.08, bright: 1.1, spread: 1.2 }, // Horizon
-  { drift: 1.25, sat: 0.3, bright: 0.9, spread: 0.6 }, // Bedrock
+  { drift: 1.0, detune: 1, sat: 0.1, bright: 1.0, spread: 1.0 }, // Cinema
+  { drift: 1.5, detune: 1, sat: 0.18, bright: 0.92, spread: 1.0 }, // Heirloom
+  { drift: 1.15, detune: 1, sat: 0.12, bright: 1.05, spread: 1.4 }, // Colossus
+  { drift: 0.45, detune: 0.15, sat: 0.05, bright: 0.95, spread: 0.8 }, // Reverie (a clock keeps its oscillator in tune)
+  { drift: 0.8, detune: 1, sat: 0.08, bright: 1.1, spread: 1.2 }, // Horizon
+  { drift: 1.25, detune: 1, sat: 0.3, bright: 0.9, spread: 0.6 }, // Bedrock
 ];
 
 /** Patch values copied into fields, so the audio loop never looks up strings. */
@@ -20,6 +20,7 @@ export class VoiceParams {
   oct1 = 0;
   pw1 = 0.5;
   l1 = 0.8;
+  lp = 0;
   w2 = 0;
   oct2 = 0;
   semi2 = 0;
@@ -70,6 +71,7 @@ export class VoiceParams {
     this.oct1 = p.osc1Oct | 0;
     this.pw1 = p.osc1PW;
     this.l1 = p.osc1Level;
+    this.lp = p.osc1Pulse;
     this.w2 = p.osc2Wave | 0;
     this.oct2 = p.osc2Oct | 0;
     this.semi2 = p.osc2Semi | 0;

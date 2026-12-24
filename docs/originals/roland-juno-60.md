@@ -44,15 +44,15 @@ You can hear it on "Take On Me" by a-ha, "Time After Time" by Cyndi Lauper and "
 | | Juno-60 | Reverie |
 |---|---|---|
 | Notes at once | 6 | 16 |
-| Oscillators | One, and a sub | One, and a sub. A second waits under **More knobs**, and some presets use it |
+| Oscillators | One, with saw and pulse together, and a sub | The same. **Pulse** and **Sub** follow the main wave exactly, so nothing beats. A second oscillator waits under **More knobs**, turned down |
 | Filter | 24 dB low-pass | **OTA 24**, steep and clean |
-| Envelopes | One for both jobs | Two |
+| Envelopes | One for both jobs | Two, which is easier to shape |
 | Chorus | I, II, or both | The same three choices, and **Mix** for how much |
 | Speed of the chorus | About 0.4 and 0.6 times a second | About 0.5 and 0.9. Both together are a quick shimmer |
-| Drift | Hardly any, thanks to the clock | The least of our six, for the same reason |
+| Drift | The pitch hardly moves, thanks to the clock | The same. Only the brightness and timing of its voices differ a little |
 | Arpeggiator | Yes | No. In the tracker, effect `0` breaks up chords, or you write the notes out |
 
-This is probably the pair with the most in common. The panel follows the same order, and the recipe is the same: a plain sound, a soft filter, and a chorus to make it wide.
+This is probably the pair with the most in common. The panel follows the same order, and the recipe is the same: one steady oscillator, a soft filter, and a chorus to make it wide. The chorus is on from the start.
 
 **Try it:** play *Melancholy Strings* and switch **Chorus** off and on. Then *Felt Piano* and *Dream Pluck*.
 

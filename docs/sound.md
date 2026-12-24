@@ -41,6 +41,8 @@ Each note gets a [`Voice`](../src/engine/instruments/synth/voice.ts):
 
 **Oscillators.** A saw drawn naively has perfectly sharp edges, and sharp edges contain frequencies too high for digital sound to hold. They fold back down as harsh, out-of-tune whistles, called *aliasing*. It is what makes wheels seem to turn backwards on film, but in sound. A method called PolyBLEP rounds each edge over a sample or two, which removes most of it for very little work.
 
+**One oscillator, several waves.** Reverie has only one main oscillator, like its original. **Pulse** adds a second wave read from the same position in the cycle, and the sub flips each time that cycle starts over. So all three move as one, without the slow beating of two oscillators. The chorus is there to bring the movement back.
+
 **Filters.** There are four, because the filter is most of an analog synth's identity. They are named after the circuits they imitate. The number is how steeply they cut: 12 or 24 dB quieter for every octave above the cutoff.
 
 | Filter | First choice of | Behaviour |
@@ -60,15 +62,15 @@ All are *zero-delay feedback* designs. A simple digital filter feeds back its pr
 
 Old instruments sounded alive because they were never quite right twice. Three things copy that:
 
-1. **Every note rolls small errors** in pitch, cutoff and envelope time, and keeps them until it ends.
+1. **Every voice was built a little off** in pitch, cutoff, envelope time and where it stands, and stays that way. Notes go round the 16 voices, so a repeated note is never quite the same twice in a row, much as no two drums of a kit are tuned alike. A quarter of the error is new on each note.
 2. **Every voice wanders.** Three slow random movements bend its two oscillators and its cutoff while it sounds.
-3. **Machines differ.** Heirloom wanders most. Reverie least, as its original had a digital clock to keep it in tune.
+3. **Machines differ.** Heirloom wanders most. Reverie least, and hardly at all in pitch, as its original had a digital clock to keep it in tune.
 
 The **Vintage** knob scales the first two together. On top of that, **Chorus** runs the sound through a delay whose length is swept by an LFO, left and right moving in opposite directions. It copies the chips of the time, which passed the sound along like a row of people handing on buckets, and dulled the highs on the way.
 
 ### Switching machines
 
-All six synths are the same code with different settings. Which one an instrument is decides the filter it starts with and four hidden numbers in [`voice-params.ts`](../src/engine/instruments/synth/voice-params.ts): how much it drifts, how hard the oscillators push the filter, a little more or less brightness, and how wide its voices stand. [The originals](originals/README.md) compares each with the real instrument.
+All six synths are the same code with different settings. Which one an instrument is decides what a plain sound on it is, such as Reverie's single oscillator, and five hidden numbers in [`voice-params.ts`](../src/engine/instruments/synth/voice-params.ts): how much it drifts, how much of that reaches the pitch, how hard the oscillators push the filter, a little more or less brightness, and how wide its voices stand. [The originals](originals/README.md) compares each with the real instrument.
 
 When an instrument goes to another machine in the middle of a song, notes may still be sounding on the old one. The new machine takes over the ones being held, and the old one plays on under it for 40 thousandths of a second while it fades. So a long chord does not stop, and there is no click. Between a synth and the drums nothing is handed on, since a drum cannot be held.
 

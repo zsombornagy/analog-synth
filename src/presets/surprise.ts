@@ -1,15 +1,15 @@
 import { DRUM_SOUNDS } from '../song/drum-sounds';
-import { MODEL_FILTER, normalisePatch, type Patch } from '../song/params';
+import { MODELS, MODEL_START, normalisePatch, type Patch } from '../song/params';
 
 /** A patch for one of the synths, rolled at random but within ranges that tend to sound good. */
 export function surprisePatch(model: number): Patch {
   const r = Math.random;
   const pick = <T,>(a: T[]) => a[Math.floor(r() * a.length)];
-  const pad = r() < 0.45;
+  const name = MODELS[model].id;
+  const pad = name !== 'bedrock' && r() < 0.45;
   const pluck = !pad && r() < 0.5;
   return normalisePatch('synth', {
     model,
-    filterType: MODEL_FILTER[model],
     osc1Wave: pick([0, 0, 1, 2]),
     osc2Wave: pick([0, 1, 1, 2, 3]),
     osc2Oct: pick([0, 0, 0, -1, 1]),
@@ -40,6 +40,9 @@ export function surprisePatch(model: number): Patch {
     vintage: 0.2 + r() * 0.6,
     chorus: r() < 0.5 ? pick([1, 2]) : 0,
     chorusMix: 0.3 + r() * 0.4,
+    ...MODEL_START[model],
+    // One oscillator, made rich by its second wave and the chorus.
+    ...(name === 'reverie' && { osc1Pulse: pick([0, 0.4, 0.8]), chorus: pick([1, 1, 2, 2, 3]) }),
   });
 }
 

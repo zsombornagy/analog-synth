@@ -4,7 +4,7 @@ import { surpriseKit, surprisePatch } from '../../presets/surprise';
 import { saveUserPreset, userPresets } from '../../presets/user';
 import { hex2 } from '../../song/notes';
 import { machineOf } from '../../song/machines';
-import { MODEL_FILTER, defaultPatch } from '../../song/params';
+import { MODEL_START, defaultPatch } from '../../song/params';
 import type { Instrument } from '../../song/types';
 import { store } from '../../state/store';
 import { ARROW_LEFT, ARROW_RIGHT, button, h, textField } from '../dom';
@@ -49,7 +49,7 @@ export function panelHeader(inst: Instrument): HTMLElement {
 
 /** A plain sound to start from, on the same machine. */
 function plainPatch({ kind, patch: { model } }: Instrument) {
-  return kind === 'drums' ? defaultPatch(kind) : { ...defaultPatch(kind), model, filterType: MODEL_FILTER[model] };
+  return kind === 'drums' ? defaultPatch(kind) : { ...defaultPatch(kind), model, ...MODEL_START[model] };
 }
 
 function presetTools(inst: Instrument) {

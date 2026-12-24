@@ -28,6 +28,55 @@ describe('synth', () => {
     expect(pitchOf(x.subarray(SR * 0.2))).toBeCloseTo(220, -0.5);
   });
 
+  it('plays two waves from one oscillator, which never drift apart', () => {
+    // How much the loudness of the held sound moves, from one fifth of a second to the next.
+    const swing = (values: Record<string, number>) => {
+      const s = new PolySynth(SR, normalisePatch('synth', { ...plain(3), vintage: 1, aS: 1, ...values }));
+      s.noteOn(0, 57, 1);
+      const x = renderInstrument(s, 3);
+      const levels = Array.from({ length: 12 }, (_, i) => rms(x, SR / 2 + i * 9600, SR / 2 + (i + 1) * 9600));
+      return Math.max(...levels) / Math.min(...levels);
+    };
+    expect(swing({ osc1Pulse: 0.8 })).toBeLessThan(1.02);
+    expect(swing({ osc2Level: 0.8, osc2Wave: 1 })).toBeGreaterThan(1.1);
+  });
+
+  it('has voices that are each off in their own way, and stay that way', () => {
+    const s = new PolySynth(SR, normalisePatch('synth', { ...plain(1), vintage: 1, aS: 0, aD: 0.1, aR: 0.02 }));
+    const brightness = Array.from({ length: 32 }, (_, i) => {
+      s.noteOn(0, 57, 1);
+      const x = renderInstrument(s, 0.05);
+      s.noteOff(0);
+      renderInstrument(s, 0.15);
+      const edges = x.map((v, k) => (k ? v - x[k - 1] : 0));
+      return [i % 16, rms(edges) / rms(x)] as const;
+    });
+    const of = (voice: number) => brightness.filter(([v]) => v === voice).map(([, b]) => b);
+    const all = brightness.map(([, b]) => b);
+    const between = Math.max(...all) - Math.min(...all);
+    const within = Array.from({ length: 16 }, (_, v) => Math.abs(of(v)[0] - of(v)[1])).reduce((a, b) => a + b) / 16;
+    expect(within).toBeLessThan(between * 0.35);
+    expect(within).toBeGreaterThan(0);
+  });
+
+  it('has a sub without false tones', () => {
+    const s = new PolySynth(SR, { ...plain(3), osc1Level: 0, subLevel: 1, cutoff: 18000 });
+    s.noteOn(0, 93, 1); // The sub is at 880 Hz.
+    const x = renderInstrument(s, 1.5).subarray(SR * 0.5);
+    // Its own tones are at 880 Hz times 1, 3, 5... Anything at 2 or between is folded back.
+    const at = (hz: number) => {
+      let [a, b] = [0, 0];
+      x.forEach((v, i) => {
+        const hann = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / x.length);
+        a += v * hann * Math.cos((2 * Math.PI * hz * i) / SR);
+        b += v * hann * Math.sin((2 * Math.PI * hz * i) / SR);
+      });
+      return Math.hypot(a, b);
+    };
+    // The 29th would be at 25,520 Hz, which folds down to 22,480; the 53rd to 1,360.
+    expect(at(1360)).toBeLessThan(at(880) * 0.003);
+  });
+
   it('releases to silence and frees its voices', () => {
     const s = new PolySynth(SR, defaultPatch('synth'));
     s.noteOn(0, 60, 1);

@@ -32,6 +32,8 @@ export class PolySynth implements InstrumentEngine {
     seed = 1,
   ) {
     for (let i = 0; i < VOICES; i++) this.voices.push(new Voice(seed * 7919 + i * 104729 + 1, sr));
+    // The first voice is the one that plays alone, so that is the one tuned with care.
+    this.voices[0].quirk.pitch = 0;
     this.lfo = new Lfo(() => this.rng.next());
     this.chorus = new Chorus(sr);
     this.setPatch(patch);
@@ -64,8 +66,8 @@ export class PolySynth implements InstrumentEngine {
       v.pan = clamp(t * sp, -1, 1);
     } else {
       v.offset = 0;
-      // Each voice sits in a slightly different place, like a poly with per-voice panning.
-      v.pan = clamp(this.rng.bi() * sp * 0.45, -1, 1);
+      // Each voice of a poly has a place of its own. A single voice stands in the middle.
+      v.pan = P.mode === POLY ? clamp(v.quirk.place * sp * 0.45, -1, 1) : 0;
     }
   }
 

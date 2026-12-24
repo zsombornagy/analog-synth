@@ -108,7 +108,7 @@ The panel gets its button, and the tests check that it sounds, stays in range an
 
 One more synth in the row, on the engine that is there:
 
-1. Add its name to the end of `MODELS` in [`params.ts`](../src/song/params.ts), with a filter in `MODEL_FILTER`, and its hidden character in [`voice-params.ts`](../src/engine/instruments/synth/voice-params.ts). Songs save a machine by its place in the list, so the order must not change.
+1. Add its name to the end of `MODELS` in [`params.ts`](../src/song/params.ts), with what makes a plain sound on it in `MODEL_START`, and its hidden character in [`voice-params.ts`](../src/engine/instruments/synth/voice-params.ts). Songs save a machine by its place in the list, so the order must not change.
 2. Describe it in [`machines.ts`](../src/song/machines.ts): mood, colour, what it is good for.
 3. Give it a front panel in [`layout.ts`](../src/ui/synth/layout.ts), a few presets in [`factory.ts`](../src/presets/factory.ts), and choose there which one it starts with.
 4. Build it in [`photograph.py`](../art/photograph.py), print it with [`reproduce.py`](../art/reproduce.py), and add both sizes of the photo to [`rack.ts`](../src/ui/synth/rack.ts).

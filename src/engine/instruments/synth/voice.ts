@@ -1,13 +1,16 @@
 import { Envelope } from '../../dsp/envelope';
 import { OnePole, SvfHP, TWIN, VoiceFilter } from '../../dsp/filter';
-import { Osc } from '../../dsp/osc';
+import { Osc, SAW } from '../../dsp/osc';
 import { Rng, Wander, clamp, mtof } from '../../dsp/util';
 import type { Mods } from '../instrument';
 import { CHARACTER, type VoiceParams } from './voice-params';
 
+/** How much of a voice's error is new on each note. The rest is how it was built. */
+const PER_NOTE = 0.25;
+
 /**
  * One voice: two oscillators, sub and noise into a filter, a high-pass and an amplifier,
- * with its own envelopes, drift and small per-note errors.
+ * with its own envelopes and drift. No two voices are built quite alike.
  */
 export class Voice {
   readonly osc1: Osc;
@@ -32,12 +35,19 @@ export class Voice {
   velocity = 1;
   private gain = 0;
   private subFlip = 1;
+  /** What is left of rounding off the sub's last edge. */
+  private subEdge = 0;
   private lastV2 = 0;
   private lfoFade = 1;
   /** Stack position: detune in semitones and pan -1..1 */
   offset = 0;
   pan = 0;
-  // Static per-note imperfections, rolled at every note-on.
+  /**
+   * What is off about this voice, -1..1: it was built that way and stays so, like one drum of a kit. As notes go round
+   * the voices, a repeated note sounds a little different each time, and the same again when its turn comes.
+   */
+  readonly quirk: { pitch: number; cutoff: number; time: number; place: number };
+  // How far off it is on this note.
   private pitchErr = 0;
   private cutErr = 1;
   private envErr = 1;
@@ -52,6 +62,7 @@ export class Voice {
     this.driftA = new Wander(this.rng, 0.35, sr);
     this.driftB = new Wander(this.rng, 0.27, sr);
     this.driftC = new Wander(this.rng, 0.18, sr);
+    this.quirk = { pitch: this.rng.bi(), cutoff: this.rng.bi(), time: this.rng.bi(), place: this.rng.bi() };
   }
 
   get active() {
@@ -71,10 +82,12 @@ export class Voice {
       this.filter.reset();
       this.gain = 0;
     }
-    const v = P.vintage * CHARACTER[P.model].drift;
-    this.pitchErr = this.rng.bi() * v * 0.06;
-    this.cutErr = Math.pow(2, this.rng.bi() * v * 0.25);
-    this.envErr = 1 + this.rng.bi() * v * 0.15;
+    const { drift, detune } = CHARACTER[P.model];
+    const v = P.vintage * drift;
+    const off = (fixed: number) => (fixed * (1 - PER_NOTE) + this.rng.bi() * PER_NOTE) * v;
+    this.pitchErr = off(this.quirk.pitch) * detune * 0.06;
+    this.cutErr = Math.pow(2, off(this.quirk.cutoff) * 0.25);
+    this.envErr = 1 + off(this.quirk.time) * 0.15;
     this.configureEnvelopes(P);
     if (retrigger || !this.gated) {
       this.fenv.gateOn();
@@ -111,8 +124,8 @@ export class Voice {
     if (this.lfoFade < 1) this.lfoFade = Math.min(1, this.lfoFade + n / (P.lfoDelay * sr));
     const lfoV = lfo * this.lfoFade;
     const drift = P.vintage * ch.drift;
-    const dA = this.driftA.tick(n) * drift * 0.1;
-    const dB = this.driftB.tick(n) * drift * 0.1;
+    const dA = this.driftA.tick(n) * drift * ch.detune * 0.1;
+    const dB = this.driftB.tick(n) * drift * ch.detune * 0.1;
     const dC = this.driftC.tick(n);
     const vib = lfoV * (P.lfoPitch + mods.mod * 0.6) * 2;
     const base = this.pitch + this.bend + this.offset + this.pitchErr + vib;
@@ -154,6 +167,8 @@ export class Voice {
     const w2 = P.w2;
     const l1 = P.l1;
     const l2 = P.l2;
+    // A saw starts low and a pulse high, so together they would cancel out the lowest tone. Upside down, they add up.
+    const lp = w1 === SAW ? -P.lp : P.lp;
     const ls = P.sub;
     const ln = P.noise * 0.7;
     const xm = P.xmod * 0.9;
@@ -162,9 +177,20 @@ export class Voice {
     let gain = this.gain;
     let lastV2 = this.lastV2;
     let subFlip = this.subFlip;
+    let subEdge = this.subEdge;
     for (let i = 0; i < n; i++) {
-      const v1 = osc1.process(w1, xm > 0 ? dt1 * (1 + xm * lastV2) : dt1, pw1);
-      if (osc1.wrapped) subFlip = -subFlip;
+      const step = xm > 0 ? dt1 * (1 + xm * lastV2) : dt1;
+      const pulse = lp !== 0 ? osc1.pulse(step, pw1) * lp : 0;
+      const v1 = osc1.process(w1, step, pw1);
+      // The sub flips whenever oscillator 1 starts over, with both sides of the edge rounded off.
+      let sub = subFlip + subEdge;
+      subEdge = 0;
+      if (osc1.wrapped) {
+        const past = Math.min(1, osc1.wrapFrac);
+        sub -= subFlip * past * past;
+        subEdge = subFlip * (1 - past) * (1 - past);
+        subFlip = -subFlip;
+      }
       let v2: number;
       if (sync && osc1.wrapped) {
         const corr = osc2.sync(w2, dt2, pw2, osc1.wrapFrac);
@@ -173,8 +199,8 @@ export class Voice {
         v2 = osc2.process(w2, dt2, pw2);
       }
       lastV2 = v2;
-      let mix = v1 * l1 + v2 * l2;
-      if (ls > 0) mix += subFlip * ls * 0.8;
+      let mix = v1 * l1 + pulse + v2 * l2;
+      if (ls > 0) mix += sub * ls * 0.8;
       if (ln > 0) mix += this.rng.bi() * ln;
       let y = filter.process(mix * 0.5);
       y = twin ? this.hp2.process(y) : this.hp1.hp(y);
@@ -186,6 +212,7 @@ export class Voice {
     this.gain = gain;
     this.lastV2 = lastV2;
     this.subFlip = subFlip;
+    this.subEdge = subEdge;
     if (!aenv.active) {
       this.channel = -1;
       this.gated = false;

@@ -3,6 +3,20 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.18.0 — 2026-12-24
+
+**Reverie finds its own voice.** The first of the synths to become more of an
+instrument of its own.
+
+- One steady oscillator that can play two waves at once, a sub that follows it
+  exactly, and the chorus on from the start. The new slider is **Pulse**.
+- All its presets were redone that way, and the piano in the songs with them.
+- On every synth, each voice now has small flaws that it keeps, as in a real
+  one, so repeated notes sound more alive. A bass or solo stays in the middle.
+- The **Sub** is cleaner on high notes.
+- **Init** and **Surprise** give each synth what is typical for it: Bedrock
+  plays one note at a time, and Reverie has its chorus.
+
 ## 0.17.0 — 2026-12-24
 
 **Seven machines instead of six voices.**

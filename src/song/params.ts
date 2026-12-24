@@ -37,8 +37,15 @@ export const LFO_SHAPES = ['Tri', 'Sine', 'Square', 'Saw', 'S&H'];
 export const VOICE_MODES = ['Poly', 'Unison', 'Mono'];
 export const CHORUS_MODES = ['Off', 'I', 'II', 'I+II'];
 
-/** Per-model filter type: what a model starts with when you switch to it. */
-export const MODEL_FILTER = [3, 0, 2, 1, 1, 0];
+/** What makes a plain sound on each synth, in the order of MODELS. Presets and Init start from it. */
+export const MODEL_START: Patch[] = [
+  { filterType: 3 },
+  { filterType: 0 },
+  { filterType: 2 },
+  { filterType: 1, osc2Level: 0, chorus: 1 },
+  { filterType: 1 },
+  { filterType: 0, voiceMode: 2 },
+];
 
 /** Describes one control. */
 export const param = (
@@ -58,6 +65,7 @@ export const SYNTH_PARAMS: ParamSpec[] = [
   param('osc1Oct', 'Octave', -2, 2, 0, 'int', { unit: 'oct', help: 'Moves oscillator 1 by whole octaves' }),
   param('osc1PW', 'Width', 0.05, 0.95, 0.5, 'lin', { unit: '%', help: 'Shape of the pulse wave, from hollow in the middle to thin at the ends' }),
   param('osc1Level', 'Level', 0, 1, 0.8, 'lin', { help: 'How much of oscillator 1 is in the sound' }),
+  param('osc1Pulse', 'Pulse', 0, 1, 0, 'lin', { help: 'Adds a pulse wave from the same oscillator, so that both always move as one' }),
 
   param('osc2Wave', 'Wave', 0, 3, 0, 'int', { options: WAVES, help: 'The shape of the tone: saw is bright, pulse hollow, tri soft, sine pure' }),
   param('osc2Oct', 'Octave', -2, 2, 0, 'int', { unit: 'oct', help: 'Moves oscillator 2 by whole octaves' }),

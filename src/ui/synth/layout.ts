@@ -50,10 +50,10 @@ export const PANELS: Record<string, Section[]> = {
     ...ENVELOPES,
     { title: 'Modulation', ids: ['lfoShape', 'lfoRate', 'lfoDelay', 'lfoPitch', 'lfoCutoff', 'lfoPW', 'lfoAmp'], wide: true },
   ],
-  // One oscillator, a sub under it, and the chorus.
+  // One oscillator that plays two waves at once, a sub under it, and the chorus.
   reverie: [
     { title: 'LFO', ids: ['lfoRate', 'lfoDelay', 'lfoPitch', 'lfoPW', 'lfoCutoff'], sliders: true },
-    { title: 'Oscillator', ids: ['osc1Wave', 'osc1Oct', 'osc1PW', 'osc1Level', 'subLevel', 'noiseLevel'], sliders: true, wide: true },
+    { title: 'Oscillator', ids: ['osc1Wave', 'osc1Oct', 'osc1Level', 'osc1Pulse', 'osc1PW', 'subLevel', 'noiseLevel'], labels: { osc1Level: 'Wave' }, sliders: true, wide: true },
     { title: 'Filter', ids: ['hpf', 'cutoff', 'resonance', 'filterEnv', 'keyTrack'], sliders: true },
     ...SLIDING_ENVELOPES,
     { title: 'Chorus', ids: ['chorus', 'chorusMix'], sliders: true },
@@ -93,7 +93,7 @@ export const SPECS: Record<string, ParamSpec> = Object.fromEntries([...SYNTH_PAR
 
 /** Everything the synths can do, by section, to pick from for "More knobs". */
 const ALL: Section[] = [
-  { title: 'Oscillator 1', ids: ['osc1Wave', 'osc1Oct', 'osc1PW', 'osc1Level'] },
+  { title: 'Oscillator 1', ids: ['osc1Wave', 'osc1Oct', 'osc1PW', 'osc1Level', 'osc1Pulse'] },
   { title: 'Oscillator 2', ids: ['osc2Wave', 'osc2Oct', 'osc2Semi', 'osc2Detune', 'osc2PW', 'osc2Level', 'osc2Sync', 'xmod'], wide: true },
   { title: 'Source', ids: ['subLevel', 'noiseLevel'] },
   { title: 'Filter', ids: ['filterType', 'cutoff', 'resonance', 'filterEnv', 'keyTrack', 'filterMode', 'hpf', 'drive'], wide: true },
@@ -110,6 +110,7 @@ export function moreSections(machine: string): Section[] {
 
 /** Controls that add something to the sound when they are up from here, and what to call it. */
 const ADDS: Record<string, [string, number]> = {
+  osc1Pulse: ['a pulse', 0],
   osc2Level: ['oscillator 2', 0],
   osc2Sync: ['sync', 0],
   xmod: ['cross mod', 0],

@@ -138,7 +138,7 @@ export function nobodysFrequency(): Song {
     [
       instrument('Night Pad', 0.285),
       instrument('Earth Sub', 0.86, {}, { cutoff: 380 }),
-      instrument('Felt Piano', 0.9, { pan: -0.08 }),
+      instrument('Felt Piano', 0.82, { pan: -0.08 }),
       instrument('Low Reed', 0.5, { pan: 0.12 }),
       instrument('Bowed Metal', 0.54, { pan: 0.25 }),
       instrument('Clockwork', 0.78, { pan: -0.25 }),

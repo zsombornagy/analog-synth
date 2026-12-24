@@ -1,7 +1,7 @@
 // The sounds that come with Afterglow, by category.
 
 import { drumSounds } from '../song/drum-sounds';
-import { MODEL_FILTER, normalisePatch, type Patch } from '../song/params';
+import { MODEL_START, normalisePatch, type Patch } from '../song/params';
 import type { Machine } from '../song/machines';
 import type { Preset } from './preset';
 
@@ -23,7 +23,7 @@ function synth(
     name,
     category,
     kind: 'synth',
-    patch: normalisePatch('synth', { model, filterType: MODEL_FILTER[model], ...values }),
+    patch: normalisePatch('synth', { model, ...MODEL_START[model], ...values }),
     mix,
   };
 }
@@ -42,14 +42,14 @@ export const PRESETS: Preset[] = [
     unison: 2, spread: 0.55, vintage: 0.5, velCutoff: 0.2, drive: 0.2,
   }, { volume: 0.62, delaySend: 0.08, reverbSend: 0.5 }),
   synth('Melancholy Strings', 'Pads', REVERIE, {
-    osc1Wave: 0, osc2Wave: 1, osc2Level: 0.35, osc2PW: 0.3, osc2Detune: 0, subLevel: 0.3,
+    osc1Wave: 0, osc1Pulse: 0.35, osc1PW: 0.3, subLevel: 0.3,
     cutoff: 2200, resonance: 0.12, filterEnv: 0.15, hpf: 160,
     fA: 0.7, fD: 2, fS: 0.7, fR: 2, aA: 0.65, aD: 1.5, aS: 0.9, aR: 2.2,
     lfoRate: 0.6, lfoPW: 0.45, lfoPitch: 0.015, lfoDelay: 0.6,
     chorus: 2, chorusMix: 0.65, vintage: 0.3,
-  }, { volume: 0.6, reverbSend: 0.45 }),
+  }, { volume: 0.56, reverbSend: 0.45 }),
   synth('Dust Choir', 'Pads', REVERIE, {
-    osc1Wave: 1, osc1PW: 0.22, osc2Wave: 0, osc2Level: 0.45, osc2Detune: 4,
+    osc1Wave: 0, osc1Level: 0.45, osc1Pulse: 0.8, osc1PW: 0.22,
     filterType: 2, filterMode: 0.36, cutoff: 1050, resonance: 0.42, filterEnv: 0.08, keyTrack: 0.7,
     aA: 0.9, aD: 1, aS: 1, aR: 2.6, fA: 0.9, fS: 0.8,
     lfoRate: 5.2, lfoShape: 1, lfoPitch: 0.03, lfoDelay: 1.2, lfoPW: 0.2,
@@ -117,10 +117,10 @@ export const PRESETS: Preset[] = [
     aA: 0.002, aD: 3.2, aS: 0, aR: 3.2, chorus: 1, chorusMix: 0.5, vintage: 0.25,
   }, { volume: 0.5, delaySend: 0.4, reverbSend: 0.65 }),
   synth('Felt Piano', 'Keys', REVERIE, {
-    osc1Wave: 2, osc2Wave: 3, osc2Oct: 1, osc2Level: 0.28, osc2Detune: 3, noiseLevel: 0.025,
+    osc1Wave: 2, osc1Pulse: 0.35, osc1PW: 0.25, noiseLevel: 0.025, chorusMix: 0.35,
     cutoff: 620, resonance: 0.06, filterEnv: 0.42, keyTrack: 0.6, fA: 0.004, fD: 0.5, fS: 0.08, fR: 0.5,
     aA: 0.005, aD: 3.4, aS: 0, aR: 0.9, velCutoff: 0.75, velAmp: 0.7, lfoPitch: 0, vintage: 0.45, drive: 0.2,
-  }, { volume: 0.7, delaySend: 0.06, reverbSend: 0.32 }),
+  }, { volume: 0.65, delaySend: 0.06, reverbSend: 0.32 }),
   synth('Rust Reed', 'Keys', HEIRLOOM, {
     osc1Wave: 1, osc1PW: 0.2, osc2Wave: 1, osc2PW: 0.34, osc2Detune: 11, osc2Level: 0.6, noiseLevel: 0.03,
     cutoff: 1250, resonance: 0.16, filterEnv: 0.08, keyTrack: 0.5, hpf: 130,
@@ -173,7 +173,7 @@ export const PRESETS: Preset[] = [
     voiceMode: 2, cutoff: 420, resonance: 0.1, filterEnv: 0.15, aA: 0.004, aS: 1, aR: 0.2, drive: 0.35, lfoPitch: 0,
   }, { volume: 0.72 }),
   synth('Reverie Bass', 'Bass', REVERIE, {
-    osc1Wave: 0, osc2Level: 0, subLevel: 0.7, cutoff: 380, resonance: 0.38, filterEnv: 0.5,
+    osc1Wave: 0, subLevel: 0.7, chorus: 0, cutoff: 380, resonance: 0.38, filterEnv: 0.5,
     fD: 0.28, fS: 0.15, aA: 0.002, aD: 0.6, aS: 0.7, aR: 0.15, vintage: 0.2, lfoPitch: 0,
   }, { volume: 0.7 }),
   synth('Raider Pulse', 'Bass', HEIRLOOM, {
@@ -189,11 +189,11 @@ export const PRESETS: Preset[] = [
     aA: 0.001, aD: 0.45, aS: 0.2, aR: 0.3, velCutoff: 0.5, vintage: 0.3, lfoPitch: 0,
   }, { volume: 0.5, delaySend: 0.45, reverbSend: 0.35 }),
   synth('Dream Pluck', 'Plucks', REVERIE, {
-    osc1Wave: 1, osc1PW: 0.32, osc2Level: 0, subLevel: 0.2, cutoff: 900, resonance: 0.3, filterEnv: 0.55,
+    osc1Wave: 1, osc1PW: 0.32, subLevel: 0.2, cutoff: 900, resonance: 0.3, filterEnv: 0.55,
     fD: 0.3, fS: 0, aA: 0.001, aD: 1.1, aS: 0, aR: 0.9, chorus: 2, chorusMix: 0.6, lfoPitch: 0,
   }, { volume: 0.55, delaySend: 0.4, reverbSend: 0.4 }),
   synth('Copper Pluck', 'Plucks', BEDROCK, {
-    osc1Wave: 0, osc2Wave: 0, osc2Oct: 1, osc2Detune: 3, osc2Level: 0.35,
+    voiceMode: 0, osc1Wave: 0, osc2Wave: 0, osc2Oct: 1, osc2Detune: 3, osc2Level: 0.35,
     cutoff: 500, resonance: 0.55, filterEnv: 0.6, fD: 0.18, fS: 0, aD: 0.5, aS: 0, aR: 0.4, drive: 0.35, lfoPitch: 0,
   }, { volume: 0.55, delaySend: 0.35, reverbSend: 0.25 }),
   synth('Clockwork', 'Plucks', HEIRLOOM, {
@@ -222,7 +222,7 @@ export const PRESETS: Preset[] = [
     cutoff: 6000, filterEnv: 0, aA: 0.003, aD: 4, aS: 0, aR: 4, lfoRate: 7, lfoAmp: 0.3, lfoDelay: 0, lfoPitch: 0,
   }, { volume: 0.42, delaySend: 0.55, reverbSend: 0.6 }),
   synth('Low Orbit', 'Atmosphere', REVERIE, {
-    osc1Wave: 1, osc1PW: 0.5, osc2Level: 0, subLevel: 0.5,
+    osc1Wave: 1, osc1PW: 0.5, subLevel: 0.5,
     cutoff: 350, resonance: 0.7, filterEnv: 0.3, fA: 4, fD: 5, fS: 0.2,
     aA: 2, aS: 1, aR: 5, lfoRate: 0.15, lfoPW: 0.8, lfoCutoff: 0.2, lfoDelay: 0, lfoPitch: 0,
     chorus: 1, chorusMix: 0.6,

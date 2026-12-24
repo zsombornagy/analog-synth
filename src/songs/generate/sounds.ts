@@ -23,8 +23,8 @@ export const SOUNDS: Record<Role, Sound[]> = {
   pad: [
     { preset: 'Haven Pad', volume: 0.31 },
     { preset: 'Night Pad', volume: 0.33 },
-    { preset: 'Melancholy Strings', volume: 0.46 },
-    { preset: 'Dust Choir', volume: 0.49 },
+    { preset: 'Melancholy Strings', volume: 0.42 },
+    { preset: 'Dust Choir', volume: 0.46 },
     { preset: 'Cinema Strings', volume: 0.4 },
     { preset: 'Horizon Glow', volume: 0.39 },
   ],
@@ -48,7 +48,7 @@ export const SOUNDS: Record<Role, Sound[]> = {
     { preset: 'Rust Reed', volume: 0.67, changes: { pan: 0.1 }, octave: -1 },
   ],
   keys: [
-    { preset: 'Felt Piano', volume: 0.77, changes: { pan: -0.08 } },
+    { preset: 'Felt Piano', volume: 0.73, changes: { pan: -0.08 } },
     { preset: 'Hearth Keys', volume: 0.71, changes: { pan: -0.1 } },
     { preset: 'Solar Keys', volume: 0.75, changes: { pan: -0.1 } },
   ],

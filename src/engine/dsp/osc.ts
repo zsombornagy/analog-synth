@@ -53,6 +53,11 @@ export class Osc {
     }
   }
 
+  /** A pulse wave from this same oscillator, in step with whatever it plays. Ask before process(), which moves on. */
+  pulse(dt: number, pw: number): number {
+    return this.shape(PULSE, dt, pw);
+  }
+
   process(wave: number, dt: number, pw: number): number {
     const v = this.shape(wave, dt, pw);
     this.phase += dt;
