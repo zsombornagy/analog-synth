@@ -86,6 +86,31 @@ describe('arpeggio', () => {
     expect(played({ arpGate: 1 }).off).toEqual([]);
   });
 
+  it('goes on at once when the speed is turned, also down', () => {
+    for (const [from, to] of [[3, 1], [5, 0], [0, 5], [3, 2]]) {
+      const { inner, on } = recorder();
+      const arp = new Arpeggiator(inner, patch({ arpRate: from }));
+      let beat = 0;
+      const play = (seconds: number) => {
+        for (let left = seconds * SR; left > 0; left -= 100) {
+          arp.follow({ playing: true, part: 0, beat, perSample: 2 / SR });
+          arp.render(new Float32Array(100), new Float32Array(100), 0, 100);
+          beat += 200 / SR;
+        }
+      };
+      [60, 64, 67].forEach((note, ch) => arp.noteOn(ch, note, 1));
+      play(2.05);
+      const before = on.length;
+      arp.setPatch(patch({ arpRate: to }));
+      play(2);
+      // On the grid of the new speed, every step of it.
+      const step = SR / 2 / [1, 2, 3, 4, 6, 8][to];
+      const heard = on.slice(before).map((e) => e.at / step);
+      expect(heard.length, `${from} to ${to}`).toBe(Math.floor((4.05 * SR) / step) - Math.floor((2.05 * SR) / step));
+      for (const at of heard) expect(Math.abs(at - Math.round(at))).toBeLessThan(0.001);
+    }
+  });
+
   it('starts over with a new chord, but goes on when a key is added', () => {
     const { arp, on } = played({}, [60, 64, 67], 0.14);
     arp.noteOn(3, 72, 1);

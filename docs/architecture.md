@@ -177,6 +177,7 @@ Some things are promises to people's saved work, and must not change: the share-
 |---|---|
 | [`dsp`](../tests/dsp.test.ts) | Oscillators in tune, filters stable at full resonance, envelopes on time |
 | [`synth-sound`](../tests/synth-sound.test.ts), [`synth-voices`](../tests/synth-voices.test.ts), [`drums`](../tests/drums.test.ts) | Every synth in tune, every preset clean, voices shared out and freed, hats choking |
+| [`strip`](../tests/strip.test.ts) | A machine that is switched away fades out by itself |
 | [`keys`](../tests/keys.test.ts) | The piano shows the notes a song plays, however short, and only those |
 | [`sequencer`](../tests/sequencer.test.ts) | Notes on the right sample, each effect, every song without going over the top, exports the right length |
 | [`song`](../tests/song.test.ts), [`edit`](../tests/edit.test.ts), [`history`](../tests/history.test.ts) | Files and links survive a round trip, editing, undo |

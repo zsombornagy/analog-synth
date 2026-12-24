@@ -1,5 +1,5 @@
 import type { Instrument } from '../song/types';
-import type { StereoBus } from './bus';
+import { StereoBus } from './bus';
 import { isLive, type InstrumentEngine } from './instruments/instrument';
 
 /** Mute and solo fade this fast, in seconds, so that they do not click. */
@@ -30,8 +30,8 @@ export class Strip {
   /** Pan set by the P effect, or null to use the instrument's own. */
   panMod: number | null = null;
   peak = 0;
-  /** The machine it was switched from, and how loud that still is. */
-  private leaving: { engine: InstrumentEngine; level: number } | null = null;
+  /** The machine it was switched from, how loud that still is, and a bus of its own, clear of the effects of the new one. */
+  private leaving: { engine: InstrumentEngine; level: number; bus: StereoBus } | null = null;
   private readonly struck = new Set<number>();
   private readonly bent = new Set<number>();
 
@@ -62,8 +62,8 @@ export class Strip {
   /** Bends a note, and remembers the key it gets to: an effect may be there for a moment only. */
   setBend(ch: number, semis: number) {
     this.engine.setBend(ch, semis);
-    const bent = this.sounding.find((n) => n.ch === ch);
-    if (bent) this.bent.add(bent.note + Math.round(semis));
+    const note = this.engine.noteAt?.(ch);
+    if (note !== undefined) this.bent.add(note + Math.round(semis));
   }
 
   /**
@@ -74,7 +74,7 @@ export class Strip {
     this.panMod = old.panMod;
     Object.assign(this.engine.mods, old.engine.mods);
     if (holds) for (const { ch, note, vel } of old.engine.held) this.engine.noteOn(ch, note, vel);
-    this.leaving = { engine: old.engine, level: old.gate };
+    this.leaving = { engine: old.engine, level: old.gate, bus: new StereoBus() };
   }
 
   /** Forgets what the effects of a song have set. */
@@ -86,8 +86,8 @@ export class Strip {
   /** Adds n samples to the outputs, from `off`. `open` is whether the mixer lets it through, and `dry` a bus to work in. */
   render({ pan, volume, delaySend, reverbSend }: Instrument, open: boolean, dry: StereoBus, { L, R, delay, reverb }: Outputs, off: number, n: number) {
     dry.clear(n);
-    if (this.leaving) this.renderLeaving(dry, n);
     this.engine.render(dry.L, dry.R, 0, n);
+    if (this.leaving) this.addLeaving(dry, n);
     const { L: dryL, R: dryR } = dry;
     const { L: delayL, R: delayR } = delay;
     const { L: reverbL, R: reverbR } = reverb;
@@ -118,15 +118,17 @@ export class Strip {
     this.gate = gate;
   }
 
-  /** Fills the bus with what is left of the machine it was switched from. */
-  private renderLeaving({ L, R }: StereoBus, n: number) {
+  /** Adds what is left of the machine it was switched from. */
+  private addLeaving({ L, R }: StereoBus, n: number) {
     const leaving = this.leaving!;
-    leaving.engine.render(L, R, 0, n);
+    const { bus } = leaving;
+    bus.clear(n);
+    leaving.engine.render(bus.L, bus.R, 0, n);
     const step = 1 / (HANDOVER_TIME * this.sr);
     for (let j = 0; j < n; j++) {
       leaving.level = Math.max(0, leaving.level - step);
-      L[j] *= leaving.level;
-      R[j] *= leaving.level;
+      L[j] += bus.L[j] * leaving.level;
+      R[j] += bus.R[j] * leaving.level;
     }
     if (leaving.level === 0) this.leaving = null;
   }

@@ -65,7 +65,12 @@ export class Arpeggiator implements InstrumentEngine {
 
   private load(patch: Patch) {
     this.mode = patch.arpMode | 0;
-    this.steps = STEPS[patch.arpRate | 0] ?? 4;
+    const steps = STEPS[patch.arpRate | 0] ?? 4;
+    if (steps !== this.steps) {
+      this.steps = steps;
+      // The steps counted so far were of another length.
+      this.startCounting();
+    }
     this.octaves = patch.arpRange | 0;
     this.gate = patch.arpGate;
   }
@@ -85,6 +90,10 @@ export class Arpeggiator implements InstrumentEngine {
 
   get sounding() {
     return this.inner.sounding ?? this.inner.held;
+  }
+
+  noteAt(ch: number) {
+    return this.mode === OFF ? this.inner.noteAt?.(ch) : undefined;
   }
 
   get onStrike() {
@@ -205,8 +214,15 @@ export class Arpeggiator implements InstrumentEngine {
 
   /** Plays the next note, if it is time for one. */
   private step() {
-    const chord = [...this.notes.values()].filter((h) => !h.leaving);
-    const newChord = chord.length > 0 && chord.every((h) => h.fresh);
+    // Many times a second, so without making lists.
+    let playable = false;
+    let allFresh = true;
+    for (const h of this.notes.values()) {
+      if (h.leaving) continue;
+      playable = true;
+      if (!h.fresh) allFresh = false;
+    }
+    const newChord = playable && allFresh;
     if (newChord && !this.playing) {
       this.beat = 0;
       this.startCounting();
@@ -222,7 +238,7 @@ export class Arpeggiator implements InstrumentEngine {
       this.next();
     } else if (due) {
       if (this.notes.size === 0) this.letGo();
-      else if (chord.length > 0 && !this.skip) this.next();
+      else if (playable && !this.skip) this.next();
       this.skip = false;
     }
   }

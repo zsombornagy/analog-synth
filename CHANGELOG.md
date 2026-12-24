@@ -3,6 +3,13 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.25.4 — 2026-12-24
+
+- An **Arpeggio** goes on at once when you turn its speed down. It could stay
+  silent for the rest of the pattern.
+- Switching an instrument to another synth no longer smears the end of the old
+  sound through the new one's chorus.
+
 ## 0.25.3 — 2026-12-24
 
 - Songs written by chance have many more titles, which suit how fast they are.

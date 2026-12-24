@@ -58,6 +58,8 @@ export interface InstrumentEngine {
   readonly held: HeldNote[];
   /** What sounds of them right now, for an instrument that may hold more than it plays. */
   readonly sounding?: HeldNote[];
+  /** The note that sounds on a channel, for looking one up without making a list of all of them. */
+  noteAt?(ch: number): number | undefined;
   /** Called for each note that starts, so that the shortest one can be seen on the piano. */
   onStrike: ((ch: number, note: number) => void) | null;
   readonly activeVoices: number;

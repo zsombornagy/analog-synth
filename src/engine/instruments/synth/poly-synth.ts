@@ -205,6 +205,12 @@ export class PolySynth implements InstrumentEngine {
     return this.oneNote ? this.held.slice(-1) : this.held;
   }
 
+  noteAt(ch: number) {
+    const top = this.queue.at(-1);
+    if (this.oneNote) return top?.ch === ch ? top.note : undefined;
+    return this.voices.all.find((v) => v.gated && v.channel === ch)?.target;
+  }
+
   get activeVoices() {
     return this.voices.all.reduce((a, v) => a + (v.active ? 1 : 0), 0);
   }

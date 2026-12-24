@@ -68,18 +68,25 @@ export const isBackup = (data: unknown): data is Backup => {
   return d?.app === 'afterglow' && d.kind === 'backup';
 };
 
-/** The same music, whatever it is called. `saved` may be from before some of today's controls existed. */
-const sameMusic = (saved: PackedSong, packed: PackedSong) => {
-  const text = (song: PackedSong) => JSON.stringify({ ...song, title: '' });
-  if (text(saved) === text(packed)) return true;
-  // Reading a song takes time, so only one with the same notes is worth it.
-  if (JSON.stringify(saved.patterns) !== JSON.stringify(packed.patterns)) return false;
-  try {
-    return text(packSong(unpackSong(saved))) === text(packed);
-  } catch {
-    return false;
-  }
-};
+/**
+ * Finds the same music, whatever it is called. What there is to know about `packed` is worked out once, for a whole
+ * library of songs to be compared with it. Those may be from before some of today's controls existed.
+ */
+function sameMusicAs(packed: PackedSong): (saved: PackedSong) => boolean {
+  const textOf = (song: PackedSong) => JSON.stringify({ ...song, title: '' });
+  const text = textOf(packed);
+  const patterns = JSON.stringify(packed.patterns);
+  return (saved) => {
+    if (textOf(saved) === text) return true;
+    // Reading a song takes time, so only one with the same notes is worth it.
+    if (JSON.stringify(saved.patterns) !== patterns) return false;
+    try {
+      return textOf(packSong(unpackSong(saved))) === text;
+    } catch {
+      return false;
+    }
+  };
+}
 
 const hasShelf = (song: PackedSong) => song.instruments.some((inst) => inst.shelf);
 
@@ -147,7 +154,9 @@ export class SongLibrary {
   add(song: Song, tape = MY_SONGS.id): string {
     const packed = packSong(song);
     // What came by link has no shelf, and is still the same song.
-    const same = this.songs().find((s) => sameMusic(hasShelf(packed) ? s.song : withoutShelves(s.song), packed));
+    const shelf = hasShelf(packed);
+    const isSame = sameMusicAs(packed);
+    const same = this.songs().find((s) => isSame(shelf ? s.song : withoutShelves(s.song)));
     if (same) return same.id;
     const id = newId();
     this.save(id, { ...song, title: this.freeTitle(song.title) }, tape);
@@ -308,7 +317,8 @@ export class SongLibrary {
     }
     const sameId = this.find(s.id);
     // It may have come in next to a changed one before, under an id of its own.
-    const same = sameId && [sameId, ...this.songs(), ...this.trashed()].find((other) => sameMusic(other.song, song));
+    const isSame = sameMusicAs(song);
+    const same = sameId && [sameId, ...this.songs(), ...this.trashed()].find((other) => isSame(other.song));
     if (same && (!same.deleted || s.deleted)) return 'already';
     const time = (t: unknown) => (typeof t === 'number' && Number.isFinite(t) ? t : this.now());
     try {
