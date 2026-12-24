@@ -10,9 +10,14 @@ export interface Mods {
   mod: number;
 }
 
+/** Moments closer together than this, in samples, are the same one: the rest is rounding. For everything that keeps time. */
+export const SAME_TIME = 1e-6;
+
 /** Where the song is. */
 export interface Clock {
   playing: boolean;
+  /** Another number each time the song jumps or a pattern begins, as the beat then starts from somewhere else. */
+  part: number;
   /** Beats since the start of the pattern. */
   beat: number;
   /** Beats in one sample. */
@@ -30,6 +35,8 @@ export interface InstrumentEngine {
   setPatch(patch: Patch): void;
   noteOn(ch: number, note: number, vel: number, glide?: number): void;
   noteOff(ch: number): void;
+  /** The note of this channel will be replaced by another before the row is over, for instruments that look ahead. */
+  noteComing?(ch: number): void;
   glideTo(ch: number, note: number, seconds: number, vel: number): void;
   setBend(ch: number, semis: number): void;
   setVelocity(ch: number, vel: number): void;

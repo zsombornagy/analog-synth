@@ -8,7 +8,7 @@ import { Master } from './fx/master';
 import { Reverb } from './fx/reverb';
 import { Arpeggiator } from './instruments/arpeggiator';
 import { DrumMachine } from './instruments/drums/drum-machine';
-import type { InstrumentEngine } from './instruments/instrument';
+import { SAME_TIME, type InstrumentEngine } from './instruments/instrument';
 import { PolySynth } from './instruments/synth/poly-synth';
 import { Sequencer, type PlayMode, type Position, type SeqSink } from './sequencer';
 
@@ -60,6 +60,7 @@ export class Engine {
     const sink: SeqSink = {
       noteOn: (i, ch, note, vel) => this.slots[i]?.engine.noteOn(ch, note, vel),
       noteOff: (i, ch) => this.slots[i]?.engine.noteOff(ch),
+      noteComing: (i, ch) => this.slots[i]?.engine.noteComing?.(ch),
       glideTo: (i, ch, note, sec, vel) => this.slots[i]?.engine.glideTo(ch, note, sec, vel),
       setBend: (i, ch, semis) => this.slots[i]?.engine.setBend(ch, semis),
       setVelocity: (i, ch, vel) => this.slots[i]?.engine.setVelocity(ch, vel),
@@ -177,13 +178,13 @@ export class Engine {
     while (pos < n) {
       let k = n - pos;
       if (seq.playing) {
-        if (seq.counter <= 0) {
+        if (seq.counter <= SAME_TIME) {
           seq.doTick();
           seq.counter += seq.samplesPerTick;
         }
-        k = Math.min(k, Math.max(1, Math.ceil(seq.counter)));
+        k = Math.min(k, Math.max(1, Math.ceil(seq.counter - SAME_TIME)));
       }
-      const clock = { playing: seq.playing, beat: seq.beat, perSample: seq.bpm / 60 / this.sr };
+      const clock = { playing: seq.playing, part: seq.part, beat: seq.beat, perSample: seq.bpm / 60 / this.sr };
       for (const s of this.slots) s.engine.follow?.(clock);
       this.renderInstruments(L, R, pos, k);
       if (seq.playing) seq.counter -= k;

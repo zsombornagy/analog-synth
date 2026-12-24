@@ -1,6 +1,6 @@
 import type { Patch } from '../../song/params';
 import { Rng } from '../dsp/util';
-import type { Clock, InstrumentEngine } from './instrument';
+import { SAME_TIME, type Clock, type InstrumentEngine } from './instrument';
 
 /** The channel the arpeggio plays on, clear of tracks and keys. */
 const CHANNEL = 5000;
@@ -13,16 +13,18 @@ const DOWN = 2;
 const UP_DOWN = 3;
 const RANDOM = 4;
 
-/** Rounding errors in the clock, in steps and in samples. */
-const TINY_STEP = 1e-6;
-const TINY_SAMPLE = 0.01;
-
 interface Held {
   note: number;
   vel: number;
+  /** Semitones. */
+  bend: number;
   /** Came after the last step. */
   fresh: boolean;
+  /** Its track plays another note in a moment, so it is no longer part of the chord. */
+  leaving: boolean;
 }
+
+const newlyHeld = (note: number, vel: number): Held => ({ note, vel, bend: 0, fresh: true, leaving: false });
 
 /**
  * Stands in front of an instrument and plays the notes it is asked to hold one after another, in time with the song.
@@ -38,10 +40,10 @@ export class Arpeggiator implements InstrumentEngine {
   private readonly rng = new Rng(0xa59);
 
   private playing = false;
+  private part = -1;
   private beat = 0;
   private perSample = 2 / 48000;
   private lastStep = -1;
-  private lastPlace = 0;
   /** A chord has just started between two steps, too close to the next one. */
   private skip = false;
 
@@ -85,7 +87,7 @@ export class Arpeggiator implements InstrumentEngine {
     // Switched on or off under held notes: they change hands.
     if (was === OFF && this.mode !== OFF) {
       for (const { ch } of held) this.inner.noteOff(ch);
-      for (const { ch, note, vel } of held) this.notes.set(ch, { note, vel, fresh: true });
+      for (const { ch, note, vel } of held) this.notes.set(ch, newlyHeld(note, vel));
     }
     this.inner.setPatch(patch);
     if (was !== OFF && this.mode === OFF) {
@@ -99,7 +101,12 @@ export class Arpeggiator implements InstrumentEngine {
     if (this.mode === OFF) return this.inner.noteOn(ch, note, vel, glide);
     // To the end of the list, which is in the order they came.
     this.notes.delete(ch);
-    this.notes.set(ch, { note, vel, fresh: true });
+    this.notes.set(ch, newlyHeld(note, vel));
+  }
+
+  noteComing(ch: number) {
+    const held = this.notes.get(ch);
+    if (held) held.leaving = true;
   }
 
   noteOff(ch: number) {
@@ -111,13 +118,15 @@ export class Arpeggiator implements InstrumentEngine {
   glideTo(ch: number, note: number, seconds: number, vel: number) {
     if (this.mode === OFF) return this.inner.glideTo(ch, note, seconds, vel);
     const held = this.notes.get(ch);
-    if (held) held.note = note;
+    if (held) Object.assign(held, { note, bend: 0 });
     else this.noteOn(ch, note, vel);
   }
 
   setBend(ch: number, semis: number) {
-    if (this.mode === OFF) this.inner.setBend(ch, semis);
-    else if (ch === this.soundingFrom) this.inner.setBend(CHANNEL, semis);
+    if (this.mode === OFF) return this.inner.setBend(ch, semis);
+    const held = this.notes.get(ch);
+    if (held) held.bend = semis;
+    if (ch === this.soundingFrom) this.inner.setBend(CHANNEL, semis);
   }
 
   setVelocity(ch: number, vel: number) {
@@ -133,11 +142,14 @@ export class Arpeggiator implements InstrumentEngine {
     this.inner.allOff(hard);
   }
 
-  follow({ playing, beat, perSample }: Clock) {
+  follow({ playing, part, beat, perSample }: Clock) {
     this.playing = playing;
     this.perSample = perSample;
     // While the song stands still, it counts for itself.
-    if (playing) this.beat = beat;
+    if (!playing) return;
+    this.beat = beat;
+    if (part !== this.part) this.startCounting();
+    this.part = part;
   }
 
   render(L: Float32Array, R: Float32Array, off: number, n: number) {
@@ -145,8 +157,8 @@ export class Arpeggiator implements InstrumentEngine {
     let pos = 0;
     while (pos < n) {
       this.step();
-      const toNext = (Math.floor(this.place + TINY_STEP) + 1 - this.place) * this.stepLength;
-      let k = Math.min(n - pos, Math.max(1, Math.ceil(toNext - TINY_SAMPLE)));
+      const toNext = (this.stepNow + 1 - this.place) * this.stepLength;
+      let k = Math.min(n - pos, Math.max(1, Math.ceil(toNext - SAME_TIME)));
       if (this.soundingFrom !== -1) k = Math.min(k, Math.max(1, this.left));
       this.inner.render(L, R, off + pos, k);
       pos += k;
@@ -166,30 +178,41 @@ export class Arpeggiator implements InstrumentEngine {
     return 1 / (this.steps * this.perSample);
   }
 
+  /** The step it is in. */
+  private get stepNow() {
+    return Math.floor(this.place + SAME_TIME / this.stepLength);
+  }
+
+  /** After a jump: the next step is the one that begins now, or else the first to come. */
+  private startCounting() {
+    this.lastStep = Math.ceil(this.place - SAME_TIME / this.stepLength) - 1;
+  }
+
   /** Plays the next note, if it is time for one. */
   private step() {
-    const held = [...this.notes.values()];
-    const newChord = held.length > 0 && held.every((h) => h.fresh);
-    if (newChord && !this.playing) this.beat = 0;
-    const step = Math.floor(this.place + TINY_STEP);
-    // Going back means that the song has jumped, or gone on to the next pattern. A little is only a change of tempo.
-    const back = this.lastPlace - this.place > 0.5;
-    const due = back || step > this.lastStep;
+    const chord = [...this.notes.values()].filter((h) => !h.leaving);
+    const newChord = chord.length > 0 && chord.every((h) => h.fresh);
+    if (newChord && !this.playing) {
+      this.beat = 0;
+      this.startCounting();
+    }
+    const step = this.stepNow;
+    // The beat may also go back a little when the tempo changes. Those steps have been played.
+    const due = step > this.lastStep;
     if (due) this.lastStep = step;
-    this.lastPlace = this.place;
     if (newChord) {
       this.at = 0;
       this.skip = this.place - step > 0.5;
       this.next();
     } else if (due) {
-      if (held.length === 0) this.letGo();
-      else if (!this.skip) this.next();
+      if (this.notes.size === 0) this.letGo();
+      else if (chord.length > 0 && !this.skip) this.next();
       this.skip = false;
     }
   }
 
   private next() {
-    const chord = [...this.notes].map(([ch, h]) => ({ ch, ...h })).sort((a, b) => a.note - b.note);
+    const chord = [...this.notes].map(([ch, h]) => ({ ch, ...h })).filter((h) => !h.leaving).sort((a, b) => a.note - b.note);
     // The same note on two tracks counts once.
     const once = chord.filter((c, i) => i === 0 || c.note !== chord[i - 1].note);
     const all = Array.from({ length: this.octaves }, (_, o) => once.map((c) => ({ ...c, note: c.note + 12 * o }))).flat();
@@ -206,11 +229,12 @@ export class Arpeggiator implements InstrumentEngine {
       if (this.mode === DOWN) i = count - 1 - i;
       else if (i >= count) i = round - i;
     }
-    const { ch, note, vel } = all[i];
+    const { ch, note, vel, bend } = all[i];
     // At full length the notes touch, so that mono and unison can slide between them.
     const touching = this.gate >= 1;
     if (!touching) this.letGo();
     this.inner.noteOn(CHANNEL, note, vel);
+    if (bend !== 0) this.inner.setBend(CHANNEL, bend);
     this.soundingFrom = ch;
     this.left = touching ? Infinity : Math.max(1, Math.round(this.gate * this.stepLength));
     for (const h of this.notes.values()) h.fresh = false;

@@ -16,6 +16,7 @@ function record(song: Song, ticks: number): Ev[] {
   const events: Ev[] = [];
   let tick = 0;
   const sink: SeqSink = {
+    noteComing() {},
     noteOn: (i, ch, note, vel) => events.push(['on', tick, i, ch, note, Math.round(vel * 127)]),
     noteOff: (i, ch) => events.push(['off', tick, i, ch]),
     glideTo: (i, ch, note) => events.push(['glide', tick, i, ch, note]),
@@ -50,7 +51,7 @@ describe('sequencer', () => {
     const released: number[][] = [];
     const nothing = () => {};
     const seq = new Sequencer(SR, s, {
-      noteOn: nothing, glideTo: nothing, setBend: nothing, setVelocity: nothing, setMod: nothing,
+      noteOn: nothing, noteComing: nothing, glideTo: nothing, setBend: nothing, setVelocity: nothing, setMod: nothing,
       noteOff: (inst, ch) => released.push([inst, ch]),
     });
     seq.start('song', 0, 0);
@@ -106,7 +107,7 @@ describe('sequencer', () => {
       s.order = [0, 1];
     });
     const positions: number[] = [];
-    const seq = new Sequencer(SR, s, { noteOn() {}, noteOff() {}, glideTo() {}, setBend() {}, setVelocity() {}, setMod() {} });
+    const seq = new Sequencer(SR, s, { noteOn() {}, noteOff() {}, glideTo() {}, noteComing() {}, setBend() {}, setVelocity() {}, setMod() {} });
     seq.onRow = (p) => positions.push(p.pattern * 10 + p.row);
     seq.start('song', 0, 0);
     for (let i = 0; i < 6 * 6; i++) seq.doTick();

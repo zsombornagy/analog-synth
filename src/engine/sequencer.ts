@@ -5,6 +5,8 @@ import { EMPTY, NOTE_OFF, type Cell, type Song } from '../song/types';
 export interface SeqSink {
   noteOn(inst: number, ch: number, note: number, vel: number): void;
   noteOff(inst: number, ch: number): void;
+  /** The note that sounds there will be replaced later in this row. */
+  noteComing(inst: number, ch: number): void;
   glideTo(inst: number, ch: number, note: number, seconds: number, vel: number): void;
   setBend(inst: number, ch: number, semis: number): void;
   setVelocity(inst: number, ch: number, vel: number): void;
@@ -59,6 +61,9 @@ export class Sequencer {
   counter = 0;
   /** Beats from the start of the pattern to the last tick. */
   private tickBeat = 0;
+  /** Another number each time it jumps, or begins a pattern. */
+  part = 0;
+  private jumped = false;
   /** Stop at the end of the song instead of starting it again. */
   once = false;
   private over = false;
@@ -104,7 +109,10 @@ export class Sequencer {
     }
     this.pattern = Math.min(Math.max(0, this.pattern), s.patterns.length - 1);
     const rows = s.patterns[this.pattern]?.rows ?? 64;
-    if (this.row >= rows) this.row = 0;
+    if (this.row >= rows) {
+      this.row = 0;
+      this.jumped = true;
+    }
   }
 
   /** Starts playing, or jumps there if it was playing already: what was held is let go first. */
@@ -120,6 +128,7 @@ export class Sequencer {
     this.counter = 0;
     this.bpm = this.song.bpm;
     this.clampPosition();
+    this.jumped = true;
     this.playing = true;
   }
 
@@ -141,6 +150,8 @@ export class Sequencer {
   doTick() {
     if (!this.playing) return;
     if (this.over) return this.stop();
+    if (this.jumped) this.part++;
+    this.jumped = false;
     this.tickBeat = (this.row + this.tick / this.song.tpr) / this.song.lpb;
     if (this.tick === 0) this.processRow();
     else this.processTick();
@@ -157,6 +168,7 @@ export class Sequencer {
     const rows = s.patterns[this.pattern]?.rows ?? 64;
     if (this.row >= rows) {
       this.row = 0;
+      this.jumped = true;
       if (this.mode === 'song' && s.order.length > 0) {
         this.over = this.once && this.order === s.order.length - 1;
         this.order = (this.order + 1) % s.order.length;
@@ -229,6 +241,7 @@ export class Sequencer {
       } else if (cell.note >= 0) {
         if (fx === 'D' && pv > 0 && pv < s.tpr) {
           c.pending = { note: cell.note, inst, vel, at: pv };
+          if (c.active && s.instruments[inst]) this.sink.noteComing(c.inst, t);
         } else {
           this.trigger(t, c, cell.note, inst, vel, fx === 'G' ? Math.max(1, pv) : 0);
         }

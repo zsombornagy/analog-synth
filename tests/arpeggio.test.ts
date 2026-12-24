@@ -16,6 +16,7 @@ function recorder() {
   let now = 0;
   const on: { note: number; at: number; vel: number }[] = [];
   const off: number[] = [];
+  const bends: { semis: number; at: number }[] = [];
   const inner = {
     mods: { cutoff: 0, reso: 0, mod: 0 },
     held: [],
@@ -25,18 +26,18 @@ function recorder() {
     render: (_L: Float32Array, _R: Float32Array, _off: number, n: number) => (now += n),
     setPatch() {},
     glideTo() {},
-    setBend() {},
+    setBend: (_: number, semis: number) => bends.push({ semis, at: now }),
     setVelocity() {},
     allOff() {},
   } as unknown as InstrumentEngine;
-  return { inner, on, off };
+  return { inner, on, off, bends };
 }
 
 /** Plays a chord while the song stands still, at 120 BPM: a sixteenth is 6000 samples. */
 function played(values: Record<string, number>, chord = [60, 64, 67], seconds = 1) {
   const { inner, on, off } = recorder();
   const arp = new Arpeggiator(inner, patch(values));
-  arp.follow({ playing: false, beat: 0, perSample: 2 / SR });
+  arp.follow({ playing: false, part: 0, beat: 0, perSample: 2 / SR });
   chord.forEach((note, i) => arp.noteOn(i, note, 1));
   renderInstrument(arp, seconds);
   return { notes: on.map((e) => e.note), times: on.map((e) => e.at), off, arp, on };
@@ -101,23 +102,26 @@ describe('arpeggio', () => {
 
   describe('in a song', () => {
     /** Records what the first instrument is asked to play while a song plays, in rows since the start. */
-    const perform = (change: (s: Song) => void, rows: number, startRow = 0) => {
+    const play = (change: (s: Song) => void, rows: number, { startRow = 0, sr = SR, live = [] as number[] } = {}) => {
       const song = blankSong();
       song.instruments[0].patch = patch({ arpRate: 3 });
       change(song);
-      const engine = new Engine(SR, song);
-      const { inner, on } = recorder();
+      const engine = new Engine(sr, song);
+      const { inner, on, bends } = recorder();
       const slot = (engine as unknown as { slots: { engine: InstrumentEngine }[] }).slots[0];
       slot.engine = new Arpeggiator(inner, song.instruments[0].patch);
-      const row = (SR * 60) / song.bpm / song.lpb;
+      const row = (sr * 60) / song.bpm / song.lpb;
       engine.play('pattern', 0, 0, startRow);
+      live.forEach((note, i) => slot.engine.noteOn(9000 + i, note, 1));
       const n = Math.round(rows * row) - 10;
       for (let done = 0; done < n; done += 128) {
         const k = Math.min(128, n - done);
         engine.render(new Float32Array(k), new Float32Array(k), k);
       }
-      return on.map((e) => ({ note: e.note, row: Math.round((e.at / row) * 100) / 100 }));
+      const at = (e: { at: number }) => Math.round((e.at / row) * 100) / 100;
+      return { heard: on.map((e) => ({ note: e.note, row: at(e) })), on, bends };
     };
+    const perform = (...args: Parameters<typeof play>) => play(...args).heard;
     const put = (s: Song, row: number, notes: number[]) =>
       notes.forEach((note, t) => Object.assign(s.patterns[0].cells[row][t], { note, inst: 0 }));
 
@@ -137,10 +141,10 @@ describe('arpeggio', () => {
         s.instruments[0].patch = patch({ arpRate: 1 });
         put(s, 0, [60]);
         put(s, 8, [62]);
-        Object.assign(s.patterns[0].cells[4][3], { inst: 0, fx: 'T', param: 60 });
+        Object.assign(s.patterns[0].cells[4][3], { inst: 0, fx: 'F', param: 60 });
       };
       expect(perform(change, 4).map((h) => h.row)).toEqual([0, 2]);
-      expect(perform(change, 4, 8).map((h) => h.row)).toEqual([0, 2]);
+      expect(perform(change, 4, { startRow: 8 }).map((h) => h.row)).toEqual([0, 2]);
     });
 
     it('plays a note that comes between two steps at once, and then finds the beat', () => {
@@ -151,6 +155,50 @@ describe('arpeggio', () => {
       }, 16);
       // From row 11 the next beat is too close to play again.
       expect(heard.map((h) => h.row)).toEqual([1, 4, 8, 11]);
+    });
+
+    it('plays nothing extra when a chord ends or changes, at any tempo', () => {
+      for (const sr of [44100, 48000]) {
+        for (const bpm of [60, 72, 97, 108, 120, 144, 157, 180]) {
+          const heard = perform((s) => {
+            s.bpm = bpm;
+            put(s, 0, [60, 64, 67]);
+            put(s, 4, [57, 60, 65]);
+            put(s, 8, [NOTE_OFF, NOTE_OFF, NOTE_OFF]);
+          }, 10, { sr });
+          expect(heard.map((h) => h.note), `${bpm} BPM at ${sr}`).toEqual([60, 64, 67, 60, 57, 60, 65, 57]);
+        }
+      }
+    });
+
+    it('goes on through a loop shorter than its steps', () => {
+      const short = (s: Song) => {
+        s.instruments[0].patch = patch({ arpRate: 0 });
+        s.patterns[0].rows = 2;
+        s.patterns[0].cells.length = 2;
+      };
+      expect(perform(short, 8, { live: [60, 64, 67] })).toEqual([{ note: 60, row: 0 }, { note: 64, row: 2 }, { note: 67, row: 4 }, { note: 60, row: 6 }]);
+    });
+
+    it('starts each note where a slide has got to', () => {
+      const { on, bends } = play((s) => {
+        put(s, 0, [60]);
+        Object.assign(s.patterns[0].cells[0][0], { fx: '1', param: 0x10 });
+      }, 3);
+      expect(on.length).toBe(3);
+      expect(on.slice(1).map((e) => bends.find((b) => b.at === e.at)?.semis)).toEqual([5, 10]);
+    });
+
+    it('leaves the old chord on the row where a new one begins, even if some of its notes come late', () => {
+      const late = (delays: number[]) =>
+        perform((s) => {
+          put(s, 0, [60, 64, 67]);
+          put(s, 4, [57, 60, 65]);
+          delays.forEach((param, t) => param && Object.assign(s.patterns[0].cells[4][t], { fx: 'D', param }));
+        }, 7).slice(4);
+      expect(late([0, 1, 2])).toEqual([{ note: 57, row: 4 }, { note: 60, row: 5 }, { note: 65, row: 6 }]);
+      // All of it behind the beat.
+      expect(late([1, 1, 1])).toEqual([{ note: 57, row: 4.17 }, { note: 60, row: 5 }, { note: 65, row: 6 }]);
     });
   });
 });
