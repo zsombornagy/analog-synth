@@ -10,6 +10,15 @@ export interface Mods {
   mod: number;
 }
 
+/** Where the song is. */
+export interface Clock {
+  playing: boolean;
+  /** Beats since the start of the pattern. */
+  beat: number;
+  /** Beats in one sample. */
+  perSample: number;
+}
+
 /**
  * What the sequencer and the live keyboard can ask of any instrument. To add a new kind
  * of instrument, implement this and create it in Engine.makeEngine().
@@ -28,6 +37,8 @@ export interface InstrumentEngine {
   /** The notes being held, oldest first, so another machine can take them over. */
   readonly held: { ch: number; note: number; vel: number }[];
   readonly activeVoices: number;
+  /** Told before every render(), for instruments that keep time. */
+  follow?(clock: Clock): void;
   /** Adds into L/R from off for n samples. */
   render(L: Float32Array, R: Float32Array, off: number, n: number): void;
 }

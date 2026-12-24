@@ -233,6 +233,13 @@ export const PRESETS: Preset[] = [
     cutoff: 1500, resonance: 0.42, filterEnv: 0.45, fA: 0.001, fD: 0.22, fS: 0.12, fR: 0.25,
     aA: 0.001, aD: 0.45, aS: 0.2, aR: 0.3, velCutoff: 0.5, vintage: 0.3, lfoPitch: 0,
   }, { volume: 0.5, delaySend: 0.45, reverbSend: 0.35 }),
+  synth('Night Train', 'Plucks', HORIZON, {
+    // Hold a chord.
+    arpMode: 3, arpRate: 3, arpRange: 2, arpGate: 0.45,
+    osc1Wave: 0, osc2Wave: 1, osc2PW: 0.3, osc2Detune: 7, osc2Level: 0.6, slope: 1,
+    cutoff: 900, resonance: 0.3, filterEnv: 0.4, keyTrack: 0.6, fA: 0.001, fD: 0.28, fS: 0.1, fR: 0.3, hpf: 90,
+    aA: 0.001, aD: 0.6, aS: 0.25, aR: 0.35, velCutoff: 0.4, vintage: 0.35, lfoPitch: 0, chorus: 1, chorusMix: 0.25,
+  }, { volume: 0.55, delaySend: 0.4, reverbSend: 0.35 }),
   synth('Dream Pluck', 'Plucks', REVERIE, {
     osc1Wave: 1, osc1PW: 0.32, subLevel: 0.2, cutoff: 900, resonance: 0.3, filterEnv: 0.55,
     fD: 0.3, fS: 0, aA: 0.001, aD: 1.1, aS: 0, aR: 0.9, chorus: 2, chorusMix: 0.6, lfoPitch: 0,

@@ -136,6 +136,11 @@ export const SYNTH_PARAMS: ParamSpec[] = [
   param('ringA', 'A', 0.001, 10, 0.01, 'log', { unit: 's', help: 'Attack: how long the sweep takes to get there' }),
   param('ringD', 'D', 0.005, 10, 1.2, 'log', { unit: 's', help: 'Decay: how long it takes to come back' }),
 
+  param('arpMode', 'Arpeggio', 0, 4, 0, 'int', { options: ['Off', 'Up', 'Down', 'Up & down', 'Random'], help: 'Plays the notes you hold one after another, in time with the song' }),
+  param('arpRate', 'Speed', 0, 5, 3, 'int', { options: ['1/4', '1/8', '1/8T', '1/16', '1/16T', '1/32'], help: 'The length of a step. 1/16 is four in a beat, and a T squeezes three into the time of two' }),
+  param('arpRange', 'Octaves', 1, 4, 1, 'int', { help: 'Repeats the chord this many times, an octave higher each time' }),
+  param('arpGate', 'Length', 0.05, 1, 0.5, 'lin', { unit: '%', help: 'How long each note is held, from a tap to touching the next. When they touch, Mono and Unison can slide' }),
+
   param('lfoRate', 'Rate', 0.03, 20, 4.5, 'log', { unit: 'hz', help: 'How fast the LFO, a slow hand on a knob, moves back and forth' }),
   param('lfoShape', 'Shape', 0, 4, 0, 'int', { options: LFO_SHAPES, help: 'How it moves. S&H jumps to a new random place each time' }),
   param('lfoDelay', 'Delay', 0, 5, 0.4, 'sq', { unit: 's', help: 'Time for the LFO to fade in after each note' }),

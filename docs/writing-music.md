@@ -132,6 +132,18 @@ A slow filter sweep        A bass that slides       A drum roll          A lazy 
 
 `037` is a minor chord squeezed into one track, and `047` a major one. Old game consoles could only play a few notes at once and used this trick all the time, so it is the sound of their music.
 
+### A chord that plays itself
+
+For a real arpeggio, let the synth do it. Pick *Night Train*, or switch **Arpeggio** on for any synth, and write a chord across a few tracks:
+
+```
+00  C-4 02 64   E-4 02 64   G-4 02 64
+10  A-3 02 64   C-4 02 64   E-4 02 64
+20  ===         ===         ===
+```
+
+It runs through each chord from its lowest note until the next one comes, and stops at `===`. The steps follow the beat, whatever the tempo.
+
 ## Building a song
 
 - **Clone** copies the pattern you are in and puts the copy next in the song order. Change it a little and you have a second verse.

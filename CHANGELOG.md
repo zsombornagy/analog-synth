@@ -3,6 +3,18 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.24.0 — 2026-12-24
+
+**Hold a chord, and Horizon plays it note by note.**
+
+- An **Arpeggio** section on Horizon: up, down, up and down or random, over up
+  to four octaves, in time with the song.
+- In the tracker, write a chord over a few tracks and it runs until the next
+  one, also in an exported WAV.
+- *Night Train* is a new preset for it. Pick it and hold a chord.
+- The other synths can do it too, under **More knobs**. It is off until you
+  switch it on.
+
 ## 0.23.0 — 2026-12-24
 
 **Colossus gets even bigger.**

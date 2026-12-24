@@ -184,6 +184,23 @@ const checks = {
     await page.waitForFunction(() => parseInt(document.querySelector('.voices').textContent) === 0, null, { timeout: 15000 });
   },
 
+  async 'plays a held chord note by note'(page) {
+    await page.keyboard.press('F2');
+    await page.click('.rack-btn:has-text("Horizon")');
+    await page.selectOption('.preset-select', { label: 'Night Train' });
+    const voices = async () => parseInt(await page.locator('.voices').first().textContent(), 10);
+    const keys = ['KeyQ', 'KeyE', 'KeyT'];
+    for (const k of keys) await page.keyboard.down(k);
+    // Its voices come and go, where a chord would just stay.
+    const seen = new Set();
+    for (let i = 0; i < 25; i++) {
+      seen.add(await voices());
+      await page.waitForTimeout(60);
+    }
+    for (const k of keys) await page.keyboard.up(k);
+    assert.ok(seen.size > 1, `always ${[...seen]} voices`);
+    await page.waitForFunction(() => /^0 /.test(document.querySelector('.voices').textContent), null, { timeout: 5000 });
+  },
   async 'adds an instrument from the picker'(page) {
     const count = await page.locator('.inst-row').count();
     await page.click('.side-head .btn');

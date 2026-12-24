@@ -154,7 +154,7 @@ The big **oscilloscope** in the mixer draws the sound itself: time goes from lef
 | Word | Meaning |
 |---|---|
 | **Analog** | Made with electricity flowing through parts, not with numbers. Afterglow is digital and imitates it |
-| **Arpeggio** | A chord played one note after another |
+| **Arpeggio** | A chord played one note after another. An *arpeggiator* does it for you while you hold the chord |
 | **Bar, beat** | As in any music. Here a bar is 16 rows and a beat is 4 |
 | **BPM** | Beats per minute, the tempo |
 | **Detune** | To put slightly out of tune, on purpose |

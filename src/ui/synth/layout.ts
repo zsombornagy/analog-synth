@@ -79,6 +79,7 @@ export const PANELS: Record<string, Section[]> = {
     ...SLIDING_ENVELOPES,
     { title: 'LFO', ids: ['lfoShape', 'lfoRate', 'lfoDelay', 'lfoPitch', 'lfoCutoff', 'lfoPW'], sliders: true, wide: true },
     { title: 'Voices', ids: ['voiceMode', 'unison', 'spread', 'glide'], wide: true },
+    { title: 'Arpeggio', ids: ['arpMode', 'arpRate', 'arpRange', 'arpGate'], labels: { arpMode: 'Order' }, wide: true },
     { title: 'Chorus', ids: ['chorus', 'chorusMix'] },
   ],
   // Few knobs, all of them big.
@@ -118,6 +119,7 @@ const ALL: Section[] = [
   { title: 'Ring modulator', ids: ['ringMix', 'ringSpeed', 'ringEnv', 'ringA', 'ringD'] },
   { title: 'LFO', ids: ['lfoShape', 'lfoRate', 'lfoDelay', 'lfoPitch', 'lfoCutoff', 'lfoPW', 'lfoAmp'], wide: true },
   { title: 'Voice', ids: ['voiceMode', 'unison', 'spread', 'glide', 'vintage', 'velCutoff', 'velAmp', 'brilliance'], wide: true },
+  { title: 'Arpeggio', ids: ['arpMode', 'arpRate', 'arpRange', 'arpGate'], wide: true },
   { title: 'Chorus', ids: ['chorus', 'chorusMix'] },
 ];
 
@@ -153,6 +155,7 @@ const ADDS: Record<string, [string, number]> = {
   lfoAmp: ['tremolo', 0],
   unison: ['stack', 1],
   glide: ['glide', 0],
+  arpMode: ['arpeggio', 0],
   chorus: ['chorus', 0],
 };
 

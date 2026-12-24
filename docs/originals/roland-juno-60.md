@@ -50,7 +50,7 @@ You can hear it on "Take On Me" by a-ha, "Time After Time" by Cyndi Lauper and "
 | Chorus | I, II, or both | The same three choices, and **Mix** for how much |
 | Speed of the chorus | About 0.4 and 0.6 times a second | About 0.5 and 0.9. Both together are a quick shimmer |
 | Drift | The pitch hardly moves, thanks to the clock | The same. Only the brightness and timing of its voices differ a little |
-| Arpeggiator | Yes | No. In the tracker, effect `0` breaks up chords, or you write the notes out |
+| Arpeggiator | Yes | Yes, under **More knobs** |
 
 This is probably the pair with the most in common. The panel follows the same order, and the recipe is the same: one steady oscillator, a soft filter, and a chorus to make it wide. The chorus is on from the start.
 

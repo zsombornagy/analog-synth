@@ -72,6 +72,8 @@ All are *zero-delay feedback* designs. A simple digital filter feeds back its pr
 
 **Voices.** Poly gives every note a voice, or a small stack of them. Mono gives everything to the last note. Unison puts a crowd on that one note. On Horizon the crowd is shared: one key gets all of it, a second key takes half, and four keys get a quarter each. A melody on one track of the tracker keeps the whole crowd and slides.
 
+**Arpeggio.** On Horizon's panel, and under **More knobs** elsewhere. It stands in front of the synth, takes the notes you hold and plays them one at a time, on the song's own grid of beats, so it stays in time through changes of tempo and in a WAV file. A new chord starts at once and from its first note, even between two steps, and then finds the beat again. The code is in [`arpeggiator.ts`](../src/engine/instruments/arpeggiator.ts).
+
 **Speed.** Pitch, cutoff and LFO are worked out every 16 samples, which is far faster than anyone can hear them move. Oscillators, filters and the amp envelope run on every one.
 
 ## Why it sounds old

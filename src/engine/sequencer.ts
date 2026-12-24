@@ -57,6 +57,8 @@ export class Sequencer {
   bpm = 120;
   /** Samples until the next tick. */
   counter = 0;
+  /** Beats from the start of the pattern to the last tick. */
+  private tickBeat = 0;
   /** Stop at the end of the song instead of starting it again. */
   once = false;
   private over = false;
@@ -74,6 +76,12 @@ export class Sequencer {
   get samplesPerTick() {
     const s = this.song;
     return (this.sr * 60) / (this.bpm * s.lpb * s.tpr);
+  }
+
+  /** Beats since the start of the pattern. */
+  get beat() {
+    const { lpb, tpr } = this.song;
+    return this.tickBeat + (1 - this.counter / this.samplesPerTick) / (lpb * tpr);
   }
 
   setSong(song: Song) {
@@ -133,6 +141,7 @@ export class Sequencer {
   doTick() {
     if (!this.playing) return;
     if (this.over) return this.stop();
+    this.tickBeat = (this.row + this.tick / this.song.tpr) / this.song.lpb;
     if (this.tick === 0) this.processRow();
     else this.processTick();
     this.tick++;

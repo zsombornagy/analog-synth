@@ -6,6 +6,7 @@ import { StereoBus } from './bus';
 import { TapeDelay } from './fx/delay';
 import { Master } from './fx/master';
 import { Reverb } from './fx/reverb';
+import { Arpeggiator } from './instruments/arpeggiator';
 import { DrumMachine } from './instruments/drums/drum-machine';
 import type { InstrumentEngine } from './instruments/instrument';
 import { PolySynth } from './instruments/synth/poly-synth';
@@ -77,7 +78,7 @@ export class Engine {
   }
 
   private makeEngine(inst: Instrument, index: number): InstrumentEngine {
-    return inst.kind === 'drums' ? new DrumMachine(this.sr, inst.patch) : new PolySynth(this.sr, inst.patch, index + 1);
+    return inst.kind === 'drums' ? new DrumMachine(this.sr, inst.patch) : new Arpeggiator(new PolySynth(this.sr, inst.patch, index + 1), inst.patch);
   }
 
   /** Takes a new song, keeping instrument engines (and their sounding notes) that still fit. */
@@ -182,6 +183,8 @@ export class Engine {
         }
         k = Math.min(k, Math.max(1, Math.ceil(seq.counter)));
       }
+      const clock = { playing: seq.playing, beat: seq.beat, perSample: seq.bpm / 60 / this.sr };
+      for (const s of this.slots) s.engine.follow?.(clock);
       this.renderInstruments(L, R, pos, k);
       if (seq.playing) seq.counter -= k;
       pos += k;
