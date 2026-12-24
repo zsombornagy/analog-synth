@@ -93,8 +93,9 @@ export class PolySynth implements InstrumentEngine {
 
   noteOn(ch: number, note: number, vel: number, glide = -1) {
     const P = this.P;
-    // One ring modulator for the whole instrument. It sweeps at the start of a phrase, not on every note.
-    if (!this.voices.some((v) => v.gated)) this.ring.start();
+    // One ring modulator for the whole instrument. It sweeps when a note comes while no other is held.
+    // In poly, a new note on the same track ends the one before it, so that one does not count.
+    if (!this.voices.some((v) => v.gated && !(P.mode === POLY && v.channel === ch))) this.ring.start();
     if (P.mode === POLY) {
       this.releaseChannel(ch);
       const count = this.stackSize();

@@ -242,8 +242,8 @@ export function firstLight(): Song {
   const volumes = [0.38, 0.92, 0.83, 0.68, 0.59, 0.8, 0.36];
   volumes.forEach((v, i) => (instruments[i].volume = v));
   // The brass sits inside the mix rather than on top of it: quieter, darker, chorused.
-  Object.assign(instruments[BRASS].patch, { cutoff: 650, filterEnv: 0.45, chorus: 2, chorusMix: 0.5 });
-  instruments[BRASS].volume = 0.51;
+  Object.assign(instruments[BRASS].patch, { cutoff: 650, filterEnv: 0.45, cutoff2: 480, filterEnv2: 0.48, chorus: 2, chorusMix: 0.5 });
+  instruments[BRASS].volume = 0.48;
   // A gated snare and a clap in a hall, for the retro half of the mood. Kick and hats stay with the machine.
   Object.assign(instruments[DRUMS].patch, {
     ...drumSounds({ snareSound: 'Gate', clapSound: 'Hall', tomSound: 'Skin', shakerSound: 'Sand', cymbalSound: 'Wash' }),

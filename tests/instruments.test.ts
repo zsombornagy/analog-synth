@@ -154,6 +154,42 @@ describe('synth', () => {
       expect(peak(renderInstrument(s, 0.2))).toBe(0);
     });
 
+    it('and a note that rings on keeps them when the filters are shared again', () => {
+      const values = { aR: 0.02, a2R: 2, osc1Level: 0 };
+      const s = synth(values);
+      s.noteOn(0, 57, 1);
+      renderInstrument(s, 0.3);
+      s.noteOff(0);
+      renderInstrument(s, 0.5);
+      s.setPatch(normalisePatch('synth', { ...plain(0), ...values, osc2Level: 0.8, layers: 0 }));
+      expect(rms(renderInstrument(s, 0.1))).toBeGreaterThan(0.005);
+      renderInstrument(s, 8);
+      expect(s.activeVoices).toBe(0);
+      // The next note is played with what is set now.
+      s.noteOn(0, 57, 1);
+      renderInstrument(s, 0.1);
+      s.noteOff(0);
+      renderInstrument(s, 0.3);
+      expect(s.activeVoices).toBe(0);
+    });
+
+    it('and a sine that adds to the lowest tone of every wave', () => {
+      for (const wave of [0, 1]) {
+        const [without, half] = [0, 0.5].map((sine1) => strength(play({ osc1Wave: wave, osc2Level: 0, cutoff: 18000, vintage: 0, sine1 }, 2).subarray(SR), 220));
+        expect(half).toBeGreaterThan(without * 1.2);
+      }
+    });
+
+    it('and a sine that stays pure in sync', () => {
+      // Heirloom's A follows B, elsewhere 2 follows 1.
+      for (const [model, sine] of [[1, 'sine1'], [0, 'sine2']] as const) {
+        const x = play({ model, vintage: 0, osc1Level: 0, osc2Level: 0, osc2Sync: 1, osc2Semi: model ? 0 : 7, osc2Detune: 0, envPitch: model ? 0.5 : 0, fS: 1, [sine]: 1 }, 2).subarray(SR);
+        const pure = strength(x, 220);
+        expect(pure).toBeGreaterThan(0.05);
+        for (const k of [2, 3, 5]) expect(strength(x, 220 * k)).toBeLessThan(pure * 0.01);
+      }
+    });
+
     it('and a sine that goes around a closed filter', () => {
       const shut = { cutoff: 30, keyTrack: 0, hpf: 2000, osc2Level: 0 };
       expect(rms(play(shut))).toBeLessThan(0.01);
@@ -181,6 +217,19 @@ describe('synth', () => {
     expect(at(wet, 220)).toBeLessThan(at(dry, 220) * 0.02);
     for (const hz of [120, 320]) expect(at(wet, hz)).toBeGreaterThan(at(dry, 220) * 0.5);
     expect([...play({ ringSpeed: 1000 })]).toEqual([...dry]);
+  });
+
+  it('sweeps the ring modulator on every note of a melody, but not on the notes of a chord', () => {
+    const values = { ...plain(0), layers: 0, osc1Wave: 3, cutoff: 18000, vintage: 0, aS: 1, ringMix: 1, ringSpeed: 100, ringEnv: 1, ringA: 0.001, ringD: 0.3 };
+    // How much of the settled ring tone is there right after a second note.
+    const second = (ch: number) => {
+      const s = new PolySynth(SR, normalisePatch('synth', values));
+      s.noteOn(0, 57, 1);
+      renderInstrument(s, 1);
+      s.noteOn(ch, 57, 1);
+      return strength(renderInstrument(s, 0.1), 320);
+    };
+    expect(second(0)).toBeLessThan(second(1) * 0.3);
   });
 
   it('has a third oscillator, with a pitch of its own', () => {

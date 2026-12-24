@@ -132,6 +132,7 @@ export class Voice {
     this.pitchErr = off(this.quirk.pitch) * detune * 0.06;
     this.cutErr = Math.pow(2, off(this.quirk.cutoff) * 0.25);
     this.envErr = 1 + off(this.quirk.time) * 0.15;
+    this.layered = P.layered;
     this.configureEnvelopes(P);
     if (retrigger || !this.gated) {
       for (const e of [this.fenv, this.aenv, this.fenvB, this.aenvB]) e.gateOn();
@@ -146,7 +147,8 @@ export class Voice {
     this.aenv.set(P.aA * e, P.aD * e, P.aS, P.aR * e, this.sr);
     this.fenvB.set(P.f2A * e, P.f2D * e, P.f2S, P.f2R * e, this.sr);
     this.aenvB.set(P.a2A * e, P.a2D * e, P.a2S, P.a2R * e, this.sr);
-    this.layered = P.layered;
+    // A note that is only ringing on keeps its layers until it has faded.
+    if (this.gated) this.layered = P.layered;
   }
 
   release() {
@@ -243,8 +245,12 @@ export class Voice {
     // Oscillator 2 moves the width on every sample, one sample late.
     let width = xmPW > 0 ? clamp(width1 + xmPW * this.lastV2, 0.03, 0.97) : pw1;
     if (xmPW === 0) osc1.widthMoved = osc1.widthMoves = 0;
-    const s1 = P.sine1 * 0.5;
-    const s2 = P.sine2 * 0.5;
+    // Turned over with a saw, like the pulse above. In sync, the sine follows the oscillator that leads: that is the
+    // pitch you hear, and it never jumps.
+    const s1 = P.sine1 * (w1 === SAW ? -0.5 : 0.5);
+    const s2 = P.sine2 * (w2 === SAW ? -0.5 : 0.5);
+    const sine1 = sync1 ? osc2 : osc1;
+    const sine2 = sync2 ? osc1 : osc2;
     let gain = this.gain;
     let lastV2 = this.lastV2;
     let lastOut = this.lastOut;
@@ -291,8 +297,8 @@ export class Voice {
       y = twin ? this.hp2.process(y) : this.hp1.hp(y);
       lastOut = y;
       gain += gStep;
-      if (s1 > 0) y += Math.sin(TAU * osc1.phase) * s1;
-      const sineB = s2 > 0 ? Math.sin(TAU * osc2.phase) * s2 : 0;
+      if (s1 !== 0) y += Math.sin(TAU * sine1.phase) * s1;
+      const sineB = s2 !== 0 ? Math.sin(TAU * sine2.phase) * s2 : 0;
       let out: number;
       if (layered) {
         const x = filterB.process(v2 * l2 * 0.5);
