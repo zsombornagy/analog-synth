@@ -84,7 +84,7 @@ export class Arpeggiator implements InstrumentEngine {
   }
 
   get sounding() {
-    return this.inner.held;
+    return this.inner.sounding ?? this.inner.held;
   }
 
   get onStrike() {

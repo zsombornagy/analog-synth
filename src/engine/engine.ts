@@ -116,7 +116,7 @@ export class Engine {
   takeKeys(): Keys[] {
     return this.strips.map((s, i) => {
       const keys = s.takeKeys();
-      return isInstrumentAudible(this.song, i) ? keys : { down: [], struck: [] };
+      return isInstrumentAudible(this.song, i) ? keys : { down: [], struck: [], bent: [] };
     });
   }
 

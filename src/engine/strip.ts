@@ -21,6 +21,8 @@ export interface Keys {
   down: number[];
   /** The ones struck since the last look, also if they are up again. */
   struck: number[];
+  /** The ones a bend passed through since then, without a new stroke. */
+  bent: number[];
 }
 
 /** One instrument in the mixer: the machine that plays it, and its way to the outputs. */
@@ -31,6 +33,7 @@ export class Strip {
   /** The machine it was switched from, and how loud that still is. */
   private leaving: { engine: InstrumentEngine; level: number } | null = null;
   private readonly struck = new Set<number>();
+  private readonly bent = new Set<number>();
 
   constructor(
     private readonly sr: number,
@@ -46,20 +49,21 @@ export class Strip {
   /** Which keys are played, without those of someone playing live. */
   takeKeys(): Keys {
     const down = this.sounding.filter((n) => !isLive(n.ch)).map((n) => n.note + Math.round(n.bend));
-    const struck = [...this.struck];
+    const keys = { down, struck: [...this.struck], bent: [...this.bent] };
     this.struck.clear();
-    return { down, struck };
+    this.bent.clear();
+    return keys;
   }
 
   private get sounding() {
     return this.engine.sounding ?? this.engine.held;
   }
 
-  /** Bends a note. If that takes it to another key, this one counts as struck: an effect may be there for a moment only. */
+  /** Bends a note, and remembers the key it gets to: an effect may be there for a moment only. */
   setBend(ch: number, semis: number) {
     this.engine.setBend(ch, semis);
     const bent = this.sounding.find((n) => n.ch === ch);
-    if (bent) this.struck.add(bent.note + Math.round(semis));
+    if (bent) this.bent.add(bent.note + Math.round(semis));
   }
 
   /**

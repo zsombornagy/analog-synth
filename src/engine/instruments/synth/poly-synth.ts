@@ -200,6 +200,11 @@ export class PolySynth implements InstrumentEngine {
     return [...new Map(oldestFirst.map((v) => [v.channel, { ch: v.channel, note: v.target, vel: v.velocity, bend: v.bend }])).values()];
   }
 
+  /** When only one note plays at a time, the others that are held wait in silence. */
+  get sounding() {
+    return this.oneNote ? this.held.slice(-1) : this.held;
+  }
+
   get activeVoices() {
     return this.voices.all.reduce((a, v) => a + (v.active ? 1 : 0), 0);
   }

@@ -10,7 +10,7 @@ const BLACK_KEYS = new Set([1, 3, 6, 8, 10]);
 /** A key that the song strikes stays lit for at least this long, in ms, or the eye would miss a drum. */
 const SEEN_MS = 110;
 /** A key that is struck again while it is lit goes up for this long, so that both can be seen. */
-const UP_MS = 60;
+const UP_MS = 45;
 
 const firstNote = (octave: number) => (octave + 1) * 12;
 
@@ -72,8 +72,10 @@ export function createPiano(): HTMLElement {
 /** Lights the keys that the song plays on the selected instrument, and tells which ones are lit. */
 function playAlong(keys: Map<number, HTMLElement>, onChange: (lit: number[]) => void) {
   let lit = new Set<number>();
-  /** When each note was struck, for as long as that keeps it lit. */
-  const struckAt = new Map<number, number>();
+  /** When each note was last struck or bent to, for as long as that keeps it lit. */
+  const seenAt = new Map<number, number>();
+  /** When each key last went up. In a fast roll it can not do so every time, or it would never be seen down. */
+  const upAt = new Map<number, number>();
   const show = (now: Set<number>) => {
     for (const note of lit) if (!now.has(note)) keys.get(note)?.classList.remove('played');
     for (const note of now) if (!lit.has(note)) keys.get(note)?.classList.add('played');
@@ -81,18 +83,21 @@ function playAlong(keys: Map<number, HTMLElement>, onChange: (lit: number[]) => 
     onChange([...lit]);
   };
   store.on('instrument', () => {
-    struckAt.clear();
+    seenAt.clear();
+    upAt.clear();
     show(new Set());
   });
   store.on('meters', (m) => {
-    const { down, struck } = m.keys[store.instrumentIndex] ?? { down: [], struck: [] };
+    const { down, struck, bent } = m.keys[store.instrumentIndex] ?? { down: [], struck: [], bent: [] };
     const time = performance.now();
     for (const note of struck) {
-      if (lit.has(note) && !struckAt.has(note)) keys.get(note)?.animate({ background: ['var(--up)', 'var(--up)'] }, UP_MS);
-      struckAt.set(note, time);
+      if (!lit.has(note) || time - (upAt.get(note) ?? -Infinity) < 2 * UP_MS) continue;
+      keys.get(note)?.animate({ background: ['var(--up)', 'var(--up)'] }, UP_MS);
+      upAt.set(note, time);
     }
-    for (const [note, at] of struckAt) if (time - at > SEEN_MS) struckAt.delete(note);
-    show(new Set([...down, ...struckAt.keys()]));
+    for (const note of [...struck, ...bent]) seenAt.set(note, time);
+    for (const [note, at] of seenAt) if (time - at > SEEN_MS) seenAt.delete(note);
+    show(new Set([...down, ...seenAt.keys()]));
   });
 }
 

@@ -3,6 +3,11 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.25.1 — 2026-12-24
+
+- On the piano, fast strokes on the same drum or note can be told apart.
+- A synth that plays one note at a time lights only the key you hear.
+
 ## 0.25.0 — 2026-12-24
 
 **The piano plays along.**
@@ -19,9 +24,9 @@ the app. Each change bumps it, and each heading carries the day it came out.
 
 - Songs from before the synths got their own characters play in the right key
   again if they use **Sync** on Heirloom, and Cinema rings as it did in them.
-- **Sync** now lets you choose which oscillator leads, on every synth. If you
-  switched it on yourself on Heirloom in the last few versions, set it to
-  **B → A**.
+- **Sync** now lets you choose which oscillator leads, on every synth. A
+  Heirloom sound with Sync that you saved between 0.19.0 and 0.24.1, *Sync
+  Signal* too, plays too high until you set it to **B → A**.
 - A random **Arpeggio** can start on any note of a chord, also the lowest.
 
 ## 0.24.1 — 2026-12-24

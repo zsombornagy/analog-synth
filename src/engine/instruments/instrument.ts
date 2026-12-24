@@ -56,7 +56,7 @@ export interface InstrumentEngine {
   allOff(hard?: boolean): void;
   /** The notes being held, oldest first, so another machine can take them over. */
   readonly held: HeldNote[];
-  /** What sounds of them right now, for an instrument that plays them one by one. */
+  /** What sounds of them right now, for an instrument that may hold more than it plays. */
   readonly sounding?: HeldNote[];
   /** Called for each note that starts, so that the shortest one can be seen on the piano. */
   onStrike: ((ch: number, note: number) => void) | null;

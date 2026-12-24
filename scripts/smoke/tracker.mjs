@@ -65,6 +65,29 @@ export const checks = {
     await page.waitForFunction(() => !document.querySelector('.pk.played'));
   },
 
+  async 'lets a piano key go up between fast strokes on the same drum'(page) {
+    const ups = await page.evaluate(async () => {
+      const { store } = await import('/src/state/store.ts');
+      store.change((s) => {
+        s.bpm = 125;
+        for (const row of s.patterns[0].cells) Object.assign(row[7], { note: 64, inst: 4 });
+      });
+      store.selectInstrument(4);
+      const key = document.querySelector('.pk[data-note="64"]');
+      const { animate } = key;
+      let ups = 0;
+      key.animate = (...args) => {
+        ups++;
+        return animate.apply(key, args);
+      };
+      await store.play();
+      await new Promise((done) => setTimeout(done, 3000));
+      return ups;
+    });
+    // A stroke every 120 ms.
+    assert.ok(ups > 12, `it went up ${ups} times`);
+  },
+
   async 'writes, moves and undoes notes'(page) {
     await loadSong(page, "Nobody's Frequency");
     const cell = (row, track = 0) => page.locator(`.row[data-r="${row}"] [data-t="${track}"]`);

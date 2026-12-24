@@ -43,16 +43,23 @@ describe('the keys a song plays', () => {
 
   it('are the same however the synth shares out its voices', () => {
     for (const voiceMode of [0, 1, 2]) for (const model of [1, 4]) {
-      expect(watch(songOf({ 0: { note: 60 } }, { model, voiceMode, unison: 4 }), 1)[0]).toEqual({ down: [60], struck: [60] });
+      expect(watch(songOf({ 0: { note: 60 } }, { model, voiceMode, unison: 4 }), 1)[0]).toEqual({ down: [60], struck: [60], bent: [] });
     }
+  });
+
+  it('are only the ones that sound, on a synth that plays one note at a time', () => {
+    const song = songOf({ 0: { note: 36 } }, { voiceMode: 2 });
+    Object.assign(song.patterns[0].cells[1][1], { note: 48, inst: 0 });
+    Object.assign(song.patterns[0].cells[2][1], { note: NOTE_OFF });
+    expect(watch(song, 3).map((k) => k.down)).toEqual([[36], [48], [36]]);
   });
 
   it('include a note that is over before anyone looks, and drums', () => {
     const cut = watch(songOf({ 1: { note: 60, fx: 'K', param: 1 } }), 3);
-    expect(cut[1]).toEqual({ down: [], struck: [60] });
+    expect(cut[1]).toEqual({ down: [], struck: [60], bent: [] });
     const drums = songOf({ 0: { note: 62 }, 1: { note: 62 } });
     Object.assign(drums.instruments[0], { kind: 'drums', patch: normalisePatch('drums', {}) });
-    expect(watch(drums, 3)).toEqual([{ down: [], struck: [62] }, { down: [], struck: [62] }, { down: [], struck: [] }]);
+    expect(watch(drums, 3)).toEqual([{ down: [], struck: [62], bent: [] }, { down: [], struck: [62], bent: [] }, { down: [], struck: [], bent: [] }]);
   });
 
   it('follow a slide, and show every note of a broken chord', () => {
@@ -61,7 +68,9 @@ describe('the keys a song plays', () => {
     // Twelve ticks further, each a semitone.
     expect(slide[3].down).toEqual([72]);
     const chord = watch(songOf({ 0: { note: 60, fx: '0', param: 0x47 } }), 2);
-    expect(new Set([...chord[0].struck, ...chord[1].struck])).toEqual(new Set([60, 64, 67]));
+    expect(new Set([...chord[0].bent, ...chord[1].bent])).toEqual(new Set([60, 64, 67]));
+    // It is struck only once.
+    expect(chord.map((k) => k.struck)).toEqual([[60], []]);
   });
 
   it('are the steps of an arpeggio, not the chord that is held', () => {
@@ -81,8 +90,8 @@ describe('the keys a song plays', () => {
     engine.liveNoteOn(0, 72, 1);
     engine.play('pattern', 0, 0);
     run(engine, 0.5);
-    expect(engine.takeKeys()[0]).toEqual({ down: [60], struck: [60] });
+    expect(engine.takeKeys()[0]).toEqual({ down: [60], struck: [60], bent: [] });
     song.instruments[0].mute = true;
-    expect(engine.takeKeys()[0]).toEqual({ down: [], struck: [] });
+    expect(engine.takeKeys()[0]).toEqual({ down: [], struck: [], bent: [] });
   });
 });
