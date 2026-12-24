@@ -3,6 +3,7 @@
 import type { Patch } from '../song/params';
 import type { Song } from '../song/types';
 import type { PlayMode } from './sequencer';
+import type { Keys } from './strip';
 
 export type ToWorklet =
   | { type: 'song'; song: Song }
@@ -14,7 +15,7 @@ export type ToWorklet =
 
 export type FromWorklet =
   | { type: 'pos'; order: number; pattern: number; row: number; playing: boolean }
-  | { type: 'meters'; peaks: number[]; master: [number, number, number]; voices: number; playing: boolean; bpm: number };
+  | { type: 'meters'; peaks: number[]; keys: Keys[]; master: [number, number, number]; voices: number; playing: boolean; bpm: number };
 
 export type ExportRequest = { song: Song; sampleRate: number };
 export type ExportReply = { type: 'progress'; value: number } | { type: 'done'; wav: Uint8Array } | { type: 'error'; message: string };

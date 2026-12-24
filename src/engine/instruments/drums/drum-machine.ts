@@ -30,6 +30,7 @@ export class DrumMachine implements InstrumentEngine {
   private room: Room;
   private live = 0;
   mods = { cutoff: 0, reso: 0, mod: 0 };
+  onStrike: InstrumentEngine['onStrike'] = null;
 
   constructor(
     private sr: number,
@@ -52,6 +53,7 @@ export class DrumMachine implements InstrumentEngine {
   }
 
   noteOn(ch: number, note: number, vel: number) {
+    this.onStrike?.(ch, note);
     const kind = ((note % 12) + 12) % 12;
     // The octave nudges the tuning: C-4 is as set, each octave a few semitones away.
     const shift = Math.pow(2, (Math.floor(note / 12) - 5) * (3 / 12));

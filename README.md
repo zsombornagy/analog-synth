@@ -17,9 +17,10 @@ It is also an experiment in [making things with AI](https://zsombor42.dev/#ai-ex
 1. Open it and click **Power on**. Browsers only allow sound after a click.
 2. Press **Space**. "First Light" plays.
 3. Press **F2** and turn some knobs while it plays. **F3**, or a click on the green scope, is the mixer, **F1** goes back to the tracker.
-4. Play along on the computer keyboard: `Z` to `M` is one octave, `Q` to `U` the next. A MIDI keyboard works too.
-5. Click **Songs** for three more songs on the demo tape, or **Surprise me** there for one that nobody has heard before.
-6. Click **New** to write your own.
+4. Click an instrument on the left, and the piano at the bottom shows in yellow what the song plays on it.
+5. Play along on the computer keyboard: `Z` to `M` is one octave, `Q` to `U` the next. A MIDI keyboard works too.
+6. Click **Songs** for three more songs on the demo tape, or **Surprise me** there for one that nobody has heard before.
+7. Click **New** to write your own.
 
 On a phone, tap **Power on**, then the red play button. **Songs** has the other songs, and the piano at the bottom plays whichever instrument is selected.
 

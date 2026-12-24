@@ -8,13 +8,10 @@ import { Master } from './fx/master';
 import { Reverb } from './fx/reverb';
 import { Arpeggiator } from './instruments/arpeggiator';
 import { DrumMachine } from './instruments/drums/drum-machine';
-import { SAME_TIME, type InstrumentEngine } from './instruments/instrument';
+import { LIVE_CHANNEL, SAME_TIME, type InstrumentEngine } from './instruments/instrument';
 import { PolySynth } from './instruments/synth/poly-synth';
-import { Strip, type Outputs } from './strip';
+import { Strip, type Keys, type Outputs } from './strip';
 import { Sequencer, type PlayMode, type Position, type SeqSink } from './sequencer';
-
-/** Channels used by the live keyboard, kept clear of tracker tracks. */
-const LIVE_CHANNEL = 1000;
 
 /**
  * Everything that makes sound: instruments, the tracker, effects and the master bus.
@@ -44,7 +41,7 @@ export class Engine {
       noteOff: (i, ch) => this.strips[i]?.engine.noteOff(ch),
       noteComing: (i, ch) => this.strips[i]?.engine.noteComing?.(ch),
       glideTo: (i, ch, note, sec, vel) => this.strips[i]?.engine.glideTo(ch, note, sec, vel),
-      setBend: (i, ch, semis) => this.strips[i]?.engine.setBend(ch, semis),
+      setBend: (i, ch, semis) => this.strips[i]?.setBend(ch, semis),
       setVelocity: (i, ch, vel) => this.strips[i]?.engine.setVelocity(ch, vel),
       setMod: (i, kind, value) => {
         const s = this.strips[i];
@@ -113,6 +110,14 @@ export class Engine {
 
   get peaks(): number[] {
     return this.strips.map((s) => s.peak);
+  }
+
+  /** The keys that the song plays on each instrument, since this was last asked. None if nobody can hear it. */
+  takeKeys(): Keys[] {
+    return this.strips.map((s, i) => {
+      const keys = s.takeKeys();
+      return isInstrumentAudible(this.song, i) ? keys : { down: [], struck: [] };
+    });
   }
 
   get masterPeak(): [number, number, number] {

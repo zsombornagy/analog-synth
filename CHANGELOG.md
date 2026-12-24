@@ -3,6 +3,18 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.25.0 — 2026-12-24
+
+**The piano plays along.**
+
+- While a song plays, the piano at the bottom shows what the selected
+  instrument plays, in yellow, like a player piano. Your own keys stay red.
+- It works for every instrument: chords, a bass line, the steps of an
+  arpeggio, and which drum is hit.
+- The piano has one more octave at the low end, where the basses are.
+- On a phone, an arrow next to the piano lights up when notes are out of
+  sight on that side.
+
 ## 0.24.2 — 2026-12-24
 
 - Songs from before the synths got their own characters play in the right key

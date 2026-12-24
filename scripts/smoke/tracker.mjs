@@ -33,6 +33,38 @@ export const checks = {
     assert.ok(steps.filter((step) => step > 0).length > 30, 'the page did not glide');
   },
 
+  async 'shows on the piano what the selected instrument plays'(page) {
+    // Everything that lit up in a while, from the moment it is asked.
+    const seen = (ms) => page.evaluate(async (ms) => {
+      const notes = new Set();
+      for (const end = performance.now() + ms; performance.now() < end; await new Promise(requestAnimationFrame)) {
+        for (const key of document.querySelectorAll('.pk.played')) notes.add(Number(key.dataset.note));
+      }
+      return [...notes];
+    }, ms);
+    await loadSong(page, 'Something Moves');
+    const lit = () => page.locator('.pk.played').count();
+    assert.equal(await lit(), 0);
+    const written = (index) => page.evaluate(async (index) => {
+      const { store } = await import('/src/state/store.ts');
+      return store.song.patterns.flatMap((p) => p.cells.flat()).filter((c) => c.inst === index && c.note >= 0).map((c) => c.note);
+    }, index);
+    await page.click('.order-slot >> nth=4');
+    await page.click('.play');
+    for (const name of ['Tunnel Kit', 'Raider Pulse']) {
+      const row = page.locator('.inst-row', { hasText: name });
+      await row.click();
+      const index = parseInt(await row.locator('.inst-idx').textContent(), 16);
+      await page.waitForFunction(() => document.querySelector('.pk.played'));
+      const notes = await seen(2500);
+      const own = await written(index);
+      assert.ok(notes.length > 0, `${name} lit nothing`);
+      assert.deepEqual(notes.filter((n) => !own.includes(n)), [], name);
+    }
+    await page.click('.play');
+    await page.waitForFunction(() => !document.querySelector('.pk.played'));
+  },
+
   async 'writes, moves and undoes notes'(page) {
     await loadSong(page, "Nobody's Frequency");
     const cell = (row, track = 0) => page.locator(`.row[data-r="${row}"] [data-t="${track}"]`);

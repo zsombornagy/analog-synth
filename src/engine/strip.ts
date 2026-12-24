@@ -1,6 +1,6 @@
 import type { Instrument } from '../song/types';
 import type { StereoBus } from './bus';
-import type { InstrumentEngine } from './instruments/instrument';
+import { isLive, type InstrumentEngine } from './instruments/instrument';
 
 /** Mute and solo fade this fast, in seconds, so that they do not click. */
 const GATE_TIME = 0.005;
@@ -16,6 +16,13 @@ export interface Outputs {
   reverb: StereoBus;
 }
 
+/** The keys of an instrument that the song is playing, or its arpeggio. */
+export interface Keys {
+  down: number[];
+  /** The ones struck since the last look, also if they are up again. */
+  struck: number[];
+}
+
 /** One instrument in the mixer: the machine that plays it, and its way to the outputs. */
 export class Strip {
   /** Pan set by the P effect, or null to use the instrument's own. */
@@ -23,6 +30,7 @@ export class Strip {
   peak = 0;
   /** The machine it was switched from, and how loud that still is. */
   private leaving: { engine: InstrumentEngine; level: number } | null = null;
+  private readonly struck = new Set<number>();
 
   constructor(
     private readonly sr: number,
@@ -31,7 +39,28 @@ export class Strip {
     readonly engine: InstrumentEngine,
     /** 1 while the mixer lets it through, 0 while it is muted or another is soloed. */
     private gate: number,
-  ) {}
+  ) {
+    engine.onStrike = (ch, note) => !isLive(ch) && this.struck.add(note);
+  }
+
+  /** Which keys are played, without those of someone playing live. */
+  takeKeys(): Keys {
+    const down = this.sounding.filter((n) => !isLive(n.ch)).map((n) => n.note + Math.round(n.bend));
+    const struck = [...this.struck];
+    this.struck.clear();
+    return { down, struck };
+  }
+
+  private get sounding() {
+    return this.engine.sounding ?? this.engine.held;
+  }
+
+  /** Bends a note. If that takes it to another key, this one counts as struck: an effect may be there for a moment only. */
+  setBend(ch: number, semis: number) {
+    this.engine.setBend(ch, semis);
+    const bent = this.sounding.find((n) => n.ch === ch);
+    if (bent) this.struck.add(bent.note + Math.round(semis));
+  }
 
   /**
    * Goes on where the machine before it was: with what the song has set by effects, and if it `holds` notes, with those.

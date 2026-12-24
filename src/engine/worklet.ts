@@ -63,6 +63,7 @@ class AfterglowProcessor extends AudioWorkletProcessor {
       this.port.postMessage({
         type: 'meters',
         peaks: e.peaks,
+        keys: e.takeKeys(),
         master: e.masterPeak,
         voices: e.voiceCount,
         playing: e.seq.playing,

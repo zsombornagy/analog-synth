@@ -84,6 +84,20 @@ export const checks = {
     });
   },
 
+  async 'lights the way to the keys that the song plays out of sight'(page) {
+    await loadSong(page, 'First Light');
+    await page.tap('.inst-row:has-text("Bedrock Bass")');
+    // The bass comes in with the second part.
+    await page.tap('.order-play >> nth=1');
+    await page.waitForSelector('.oct-btn.played');
+    assert.match(await page.locator('.oct-btn.played').getAttribute('title'), /down/);
+    for (let i = 0; i < 3; i++) await page.tap('.oct-btn >> nth=0');
+    await page.waitForFunction(() => {
+      const { left, right } = document.querySelector('.piano-view').getBoundingClientRect();
+      return [...document.querySelectorAll('.pk.played')].some((k) => k.getBoundingClientRect().left >= left - 1 && k.getBoundingClientRect().right <= right + 1);
+    });
+  },
+
   async 'turns a knob by its dial, and scrolls the page by its label'(page) {
     await page.tap('.tab:has-text("Synth")');
     const knob = page.locator('.knob', { hasText: 'Width' }).first();

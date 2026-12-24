@@ -263,7 +263,7 @@
   .piano-keys {
     width: max(100%, var(--whites) * 36px);
   }
-  .pk.black {
+  .pk.black:not(.played, .held) {
     background: linear-gradient(90deg, #4b454e 3px, transparent 3px), linear-gradient(transparent 88%, #4b454e 88%), var(--ink);
   }
   .oct-btn {
@@ -273,6 +273,10 @@
     background: #3d3840;
     color: var(--paper);
     font-size: 14px;
+  }
+  .oct-btn.played {
+    background: var(--yellow);
+    color: var(--ink);
   }
   .statusbar {
     position: absolute;

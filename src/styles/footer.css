@@ -28,7 +28,8 @@
   flex: 1;
   position: relative;
   margin-right: 2px;
-  background: var(--paper);
+  --up: var(--paper);
+  background: var(--up);
 }
 .pk.white::before {
   content: '';
@@ -47,6 +48,14 @@
   z-index: 2;
   background: linear-gradient(90deg, #4b454e 3px, transparent 3px), linear-gradient(transparent 32px, #4b454e 32px), var(--ink);
   border: 1.5px solid var(--ink);
+  --up: var(--ink);
+}
+/* Yellow is the song, like the line in the tracker. Red is you. */
+.pk.played {
+  background: var(--yellow);
+}
+.pk.white.played::before {
+  background: #a06a00;
 }
 .pk.held {
   background: var(--red);

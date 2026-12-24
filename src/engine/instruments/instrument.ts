@@ -24,6 +24,19 @@ export interface Clock {
   perSample: number;
 }
 
+/** The first of the channels for notes played live, one for each key. The tracker's tracks are far below. */
+export const LIVE_CHANNEL = 1000;
+
+export const isLive = (ch: number) => ch >= LIVE_CHANNEL && ch < LIVE_CHANNEL + 128;
+
+export interface HeldNote {
+  ch: number;
+  note: number;
+  vel: number;
+  /** Semitones away from the note, as a slide or an effect has it now. */
+  bend: number;
+}
+
 /**
  * What the sequencer and the live keyboard can ask of any instrument. To add a new kind
  * of instrument, implement this and create it in Engine.makeEngine().
@@ -42,7 +55,11 @@ export interface InstrumentEngine {
   setVelocity(ch: number, vel: number): void;
   allOff(hard?: boolean): void;
   /** The notes being held, oldest first, so another machine can take them over. */
-  readonly held: { ch: number; note: number; vel: number }[];
+  readonly held: HeldNote[];
+  /** What sounds of them right now, for an instrument that plays them one by one. */
+  readonly sounding?: HeldNote[];
+  /** Called for each note that starts, so that the shortest one can be seen on the piano. */
+  onStrike: ((ch: number, note: number) => void) | null;
   readonly activeVoices: number;
   /** Told before every render(), for instruments that keep time. */
   follow?(clock: Clock): void;

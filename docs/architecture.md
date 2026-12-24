@@ -38,7 +38,7 @@ Browsers calculate sound on a thread of its own, in a small program called an Au
 | Web Worker | [`export-worker.ts`](../src/engine/export-worker.ts) | WAV export, without freezing the page |
 | Node | [`offline.ts`](../src/engine/offline.ts) | Tests and the scripts |
 
-The page talks to the worklet only through the messages in [`protocol.ts`](../src/engine/protocol.ts). It sends a copy of the song after each edit, which is simple and always right, since songs are small. A turning knob sends only its instrument's patch, as that happens many times a second. The worklet reports its position on each row, and meter levels 30 times a second.
+The page talks to the worklet only through the messages in [`protocol.ts`](../src/engine/protocol.ts). It sends a copy of the song after each edit, which is simple and always right, since songs are small. A turning knob sends only its instrument's patch, as that happens many times a second. The worklet reports its position on each row, and 30 times a second the meter levels and the keys the song is playing. A note that came and went in between is in the report too, so the piano misses nothing.
 
 ## The store
 
@@ -50,7 +50,7 @@ The page talks to the worklet only through the messages in [`protocol.ts`](../sr
 | `library` | Another song was opened, or the saved songs or cassettes changed | Songs window, the way back, title |
 | `cursor` | Cursor, selection, octave, step or edit mode moved | Tracker, header, status bar |
 | `instrument`, `view` | Another instrument or page was chosen | Panels |
-| `transport`, `meters` | Playback moved | Playhead, meters, lights |
+| `transport`, `meters` | Playback moved | Playhead, meters, lights, the piano |
 | `notes` | A live note started or stopped | The piano |
 | `status` | There is something to tell the user | Status bar |
 
@@ -177,6 +177,7 @@ Some things are promises to people's saved work, and must not change: the share-
 |---|---|
 | [`dsp`](../tests/dsp.test.ts) | Oscillators in tune, filters stable at full resonance, envelopes on time |
 | [`synth-sound`](../tests/synth-sound.test.ts), [`synth-voices`](../tests/synth-voices.test.ts), [`drums`](../tests/drums.test.ts) | Every synth in tune, every preset clean, voices shared out and freed, hats choking |
+| [`keys`](../tests/keys.test.ts) | The piano shows the notes a song plays, however short, and only those |
 | [`sequencer`](../tests/sequencer.test.ts) | Notes on the right sample, each effect, every song without going over the top, exports the right length |
 | [`song`](../tests/song.test.ts), [`edit`](../tests/edit.test.ts), [`history`](../tests/history.test.ts) | Files and links survive a round trip, editing, undo |
 | [`machines`](../tests/machines.test.ts) | Switching back and forth loses nothing and does not click, and every panel has every control |

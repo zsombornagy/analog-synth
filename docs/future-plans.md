@@ -6,12 +6,6 @@ Many of the ideas about the synths come from two reviews that compared them with
 
 ## Next, probably
 
-### A keyboard that plays along
-
-While a song plays, the piano at the bottom shows which keys the chosen instrument is playing, like a player piano. You could see what a bass line does, or learn a part by watching it. With the drum machine, it would show which drum is hit.
-
-What it takes: the audio thread already reports the levels 30 times a second, and would add the notes being held. Very short notes need a moment longer on the screen than in the sound, or you would miss them.
-
 ### Oscillators that move other knobs
 
 Let oscillator 2 on Heirloom, or 3 on Bedrock, run very slowly and ignore the keys. You then no longer hear it as a tone. It becomes a hand that turns other knobs: a slow wave in the pitch, or a filter that opens and closes by itself. On both originals this was a large part of how people used them.

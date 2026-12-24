@@ -80,7 +80,19 @@ export class Arpeggiator implements InstrumentEngine {
 
   get held() {
     if (this.mode === OFF) return this.inner.held;
-    return [...this.notes].map(([ch, { note, vel }]) => ({ ch, note, vel }));
+    return [...this.notes].map(([ch, { note, vel, bend }]) => ({ ch, note, vel, bend }));
+  }
+
+  get sounding() {
+    return this.inner.held;
+  }
+
+  get onStrike() {
+    return this.inner.onStrike;
+  }
+
+  set onStrike(fn) {
+    this.inner.onStrike = fn;
   }
 
   setPatch(patch: Patch) {

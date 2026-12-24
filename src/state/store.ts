@@ -1,5 +1,6 @@
 import { AudioHost } from '../audio/host';
 import type { FromWorklet } from '../engine/protocol';
+import type { Keys } from '../engine/strip';
 import type { Region } from '../song/edit';
 import { cloneSong, isInstrumentAudible } from '../song/song';
 import type { Instrument, Pattern, Song } from '../song/types';
@@ -27,6 +28,8 @@ export interface Transport {
 export interface Meters {
   /** One per instrument. */
   peaks: number[];
+  /** The keys the song plays on each. */
+  keys: Keys[];
   /** Left, right, and how much the compressor is holding back. */
   master: [number, number, number];
   voices: number;

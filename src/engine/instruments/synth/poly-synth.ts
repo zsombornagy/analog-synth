@@ -31,6 +31,7 @@ export class PolySynth implements InstrumentEngine {
   private time = 0;
   private last: { time: number; voice?: Voice } = { time: -1 };
   mods: Mods = { cutoff: 0, reso: 0, mod: 0 };
+  onStrike: InstrumentEngine['onStrike'] = null;
 
   constructor(
     private sr: number,
@@ -75,6 +76,7 @@ export class PolySynth implements InstrumentEngine {
   }
 
   noteOn(ch: number, note: number, vel: number, glide?: number) {
+    this.onStrike?.(ch, note);
     // One ring modulator for the whole instrument. It sweeps when a note comes while no other is held.
     // In poly, a new note on the same track ends the one before it, so that one does not count.
     if (!this.voices.held.some((v) => this.P.mode !== POLY || v.channel !== ch)) this.ring.start();
@@ -193,9 +195,9 @@ export class PolySynth implements InstrumentEngine {
   }
 
   get held() {
-    if (this.oneNote) return [...this.queue];
+    if (this.oneNote) return this.queue.map((e) => ({ ...e, bend: this.voices.heldBy(e.ch)[0]?.bend ?? 0 }));
     const oldestFirst = this.voices.held.sort((a, b) => a.stamp - b.stamp);
-    return [...new Map(oldestFirst.map((v) => [v.channel, { ch: v.channel, note: v.target, vel: v.velocity }])).values()];
+    return [...new Map(oldestFirst.map((v) => [v.channel, { ch: v.channel, note: v.target, vel: v.velocity, bend: v.bend }])).values()];
   }
 
   get activeVoices() {
