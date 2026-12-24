@@ -31,7 +31,7 @@ const PHOTOS: Record<string, [string, string]> = {
 
 export const photoOf = (machine: Machine) => PHOTOS[machine.id][0];
 
-/** All the machines in a row. Clicking one plays the instrument's notes on it. */
+/** All the machines in a row. Clicking one plays the instrument's notes on it. A ribbon marks those that still have a sound from before. */
 export function rack(inst: Instrument): HTMLElement {
   const current = machineOf(inst);
   const choose = (to: Machine) => {
@@ -39,11 +39,15 @@ export function rack(inst: Instrument): HTMLElement {
     store.change((s) => switchMachine(s.instruments[store.instrumentIndex], to, firstSound(to)));
     store.status(`Now played on ${to.name}. ${current.name} keeps its sound, for when you switch back.`);
   };
+  const hint = (m: Machine) => {
+    const kept = inst.shelf?.[m.id];
+    return `${m.name}: ${m.mood}. Good for ${m.goodFor.toLowerCase()}.${kept ? ` Your sound from before is still here: ${kept.name}.` : ''}`;
+  };
   return h('div', { class: 'rack', attrs: { role: 'group', 'aria-label': 'Machine' } },
     ...MACHINES.map((m) => h('button', {
-      class: `rack-btn${m.id === current.id ? ' on' : ''}`,
+      class: `rack-btn${m.id === current.id ? ' on' : ''}${inst.shelf?.[m.id] ? ' kept' : ''}`,
       type: 'button',
-      title: `${m.name}: ${m.mood}. Good for ${m.goodFor.toLowerCase()}.`,
+      title: hint(m),
       attrs: { 'aria-pressed': String(m.id === current.id) },
       vars: { '--c': m.color },
       on: { click: () => choose(m) },

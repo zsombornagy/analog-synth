@@ -47,7 +47,7 @@ A synth builds a sound from scratch: something that vibrates, a filter that make
 
 ![The synth page: a row of seven machines with their photos, and under it the front panel of Cinema with two rows of sliders, laid out as coupons with dashed cutting lines](docs/images/synth.jpg)
 
-Click another machine to play an instrument's notes on it, also in the middle of a song. A bass line can become brass, or a drum beat. Each machine keeps its sound, so you can always switch back.
+Click another machine to play an instrument's notes on it, also in the middle of a song. A bass line can become brass, or a drum beat. Each machine keeps its sound, so you can always switch back. A small ribbon marks the ones with a sound waiting.
 
 ![Switching an arpeggio from machine to machine while the song plays: the photo, the colours and the whole front panel change](docs/images/switching.gif)
 

@@ -3,6 +3,11 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.24.1 — 2026-12-24
+
+- Switch an instrument to another machine, and a small ribbon marks the ones
+  that still have your sound from before, with every knob where you left it.
+
 ## 0.24.0 — 2026-12-24
 
 **Hold a chord, and Horizon plays it note by note.**
