@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # A new preview: publish the site again, with it.
+  workflow_run:
+    workflows: [Test preview]
+    types: [completed]
 
 # One deploy at a time, so two quick pushes cannot leave the site half-written.
 concurrency:
@@ -13,6 +17,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -23,6 +28,16 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # The next version, if there is one in the works, goes to /preview/. If it does not build, the site goes without it.
+      - if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        run: |
+          git fetch --depth 1 origin preview
+          git worktree add ../preview FETCH_HEAD
+          cd ../preview
+          npm ci
+          PREVIEW=1 npm run build
+          cp -r dist "$GITHUB_WORKSPACE/dist/preview"
       - if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
         with:

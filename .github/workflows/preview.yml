@@ -1,0 +1,22 @@
+# Tests the preview branch. When this passes, "Test and deploy" publishes the branch at /preview/, next to the
+# current version: only main may publish the site, so this cannot do it by itself.
+name: Test preview
+
+on:
+  push:
+    branches: [preview]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
