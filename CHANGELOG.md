@@ -3,6 +3,17 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.23.0 — 2026-12-24
+
+**Colossus gets even bigger.**
+
+- **Second sound**: the second oscillator can have a filter and envelopes of
+  its own, so every key plays two sounds. *Double Wide* and *Slow Avalanche*
+  are new presets for it.
+- **Slope** switches its filter between gentle and steep. Both can still
+  sweep from the lows to the highs.
+- Sounds you already have stay as they are.
+
 ## 0.22.0 — 2026-12-24
 
 **Horizon shares out its voices.**

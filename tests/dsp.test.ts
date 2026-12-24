@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Envelope } from '../src/engine/dsp/envelope';
-import { LADDER, OTA, ROUND, SVF, TWIN, VoiceFilter } from '../src/engine/dsp/filter';
+import { LADDER, OTA, ROUND, SVF, SVF24, TWIN, VoiceFilter } from '../src/engine/dsp/filter';
 import { Osc, PULSE, SAW, SINE, TRI } from '../src/engine/dsp/osc';
 import { tanh, warm } from '../src/engine/dsp/util';
 import { SR, allFinite, pitchOf, rms } from './helpers';
@@ -72,7 +72,7 @@ describe('filters', () => {
     };
   };
 
-  it.each([LADDER, OTA, SVF, TWIN, ROUND])('type %i stays stable at full resonance across the whole range', (type) => {
+  it.each([LADDER, OTA, SVF, TWIN, ROUND, SVF24])('type %i stays stable at full resonance across the whole range', (type) => {
     const f = new VoiceFilter();
     f.type = type;
     const rnd = noise();
@@ -94,7 +94,7 @@ describe('filters', () => {
     expect(rms(x, 2000)).toBeLessThan(0.02);
   });
 
-  it.each([LADDER, OTA, SVF, TWIN, ROUND])('type %i stays stable while its cutoff is shaken on every sample', (type) => {
+  it.each([LADDER, OTA, SVF, TWIN, ROUND, SVF24])('type %i stays stable while its cutoff is shaken on every sample', (type) => {
     const f = new VoiceFilter();
     f.type = type;
     f.set(6000, 1, 1, 0, SR);
@@ -107,7 +107,7 @@ describe('filters', () => {
     expect(Math.max(...out.map(Math.abs))).toBeLessThan(4);
   });
 
-  it.each([LADDER, OTA, ROUND])('type %i cuts half as steeply on the gentle slope', (type) => {
+  it.each([LADDER, OTA, ROUND, SVF24])('type %i cuts half as steeply on the gentle slope', (type) => {
     // How much is lost, in dB, over one octave well above the cutoff.
     const cut = (gentle: boolean) => {
       const level = (hz: number) => {
@@ -122,6 +122,20 @@ describe('filters', () => {
     };
     expect(cut(false)).toBeCloseTo(24, -0.6);
     expect(cut(true)).toBeCloseTo(12, -0.6);
+  });
+
+  it('SVF 24 is the SVF 12 on the gentle slope, and still turns into a high-pass on the steep one', () => {
+    const rnd = noise();
+    const [a, b, high] = [SVF, SVF24, SVF24].map((type) => Object.assign(new VoiceFilter(), { type }));
+    b.gentle = true;
+    for (const f of [a, b]) f.set(700, 0.5, 0.3, 0.3, SR);
+    for (let i = 0; i < 2000; i++) {
+      const x = rnd();
+      expect(b.process(x)).toBe(a.process(x));
+    }
+    high.set(2000, 0, 0, 1, SR);
+    const level = (hz: number) => rms(new Float32Array(SR / 4).map((_, i) => high.process(0.05 * Math.sin((2 * Math.PI * hz * i) / SR))), SR / 8);
+    expect(level(250)).toBeLessThan(level(12000) * 0.01);
   });
 
   it('shaking by nothing changes nothing', () => {

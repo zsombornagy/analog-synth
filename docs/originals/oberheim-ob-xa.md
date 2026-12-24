@@ -38,20 +38,20 @@ New instruments in its spirit appeared not long ago: the OB-X8 in 2022, which To
 
 ## Next to our Colossus
 
-![Colossus's front panel in Afterglow: two oscillators, a filter with a choice of four kinds, and a Crowd section with Stack and Spread](../images/machines/colossus.jpg)
+![Colossus's front panel in Afterglow: two oscillators, a filter with a steep and a gentle slope, a Crowd section with Stack and Spread, and a second sound with a filter and envelopes of its own](../images/machines/colossus.jpg)
 
 | | OB-Xa | Colossus |
 |---|---|---|
 | Notes at once | 4, 6 or 8 | 16, or fewer when they are stacked |
-| Filter | 12 or 24 dB low-pass | Starts on **SVF 12**, the gentle one. A steep one is a click away |
+| Filter | 12 or 24 dB low-pass | The same: **Slope** is *Gentle* or *Steep* |
 | Low to high | Low-pass only | **LP–HP** turns the filter from keeping the lows to keeping the highs. Older Oberheims were known for that, this one did not have it |
-| Two sounds at once | Split or layer | No, but **Stack** puts up to four copies on every note |
+| Two sounds at once | Split, or two whole sounds on every key | **Second sound** gives the second oscillator a filter and envelopes of its own. No split. **Stack** puts up to four copies on every note |
 | Width | | The widest of our six. **Spread** places the copies from left to right |
 | Velocity | No | Yes |
 
 The size of the sound comes from a crowd that does not quite agree. Each copy in a stack is slightly out of tune and stands somewhere else, like several players on one part.
 
-**Try it:** *Haven Pad* from "First Light", *Big Sky Brass* for the wall, *Colossus Unison* for all of it on one note.
+**Try it:** *Haven Pad* from "First Light", *Big Sky Brass* for the wall, *Double Wide* and *Slow Avalanche* for two sounds on a key, *Colossus Unison* for all of it on one note.
 
 ## Sources, and where they disagree
 

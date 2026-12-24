@@ -32,7 +32,7 @@ export const MODELS = [
 ] as const;
 
 export const WAVES = ['Saw', 'Pulse', 'Tri', 'Sine'];
-export const FILTERS = ['Ladder 24', 'OTA 24', 'SVF 12', 'Twin 12', 'Round 24'];
+export const FILTERS = ['Ladder 24', 'OTA 24', 'SVF 12', 'Twin 12', 'Round 24', 'SVF 24'];
 export const LFO_SHAPES = ['Tri', 'Sine', 'Square', 'Saw', 'S&H'];
 export const VOICE_MODES = ['Poly', 'Unison', 'Mono'];
 export const CHORUS_MODES = ['Off', 'I', 'II', 'I+II'];
@@ -41,7 +41,7 @@ export const CHORUS_MODES = ['Off', 'I', 'II', 'I+II'];
 export const MODEL_START: Patch[] = [
   { filterType: 3, layers: 1 },
   { filterType: 4 },
-  { filterType: 2 },
+  { filterType: 5, slope: 1 },
   { filterType: 1, osc2Level: 0, chorus: 1 },
   { filterType: 1 },
   { filterType: 0, voiceMode: 2, osc3Level: 0.6 },
@@ -90,13 +90,13 @@ export const SYNTH_PARAMS: ParamSpec[] = [
 
   param('feedback', 'Feedback', 0, 1, 0, 'lin', { help: 'Sends the sound back into the filter, as if you plugged its output into its input. A little makes it thicker, a lot makes it rough' }),
 
-  param('filterType', 'Filter', 0, 4, 0, 'int', { options: FILTERS, help: 'How the filter cuts: 24 is steep, 12 is gentler' }),
-  param('slope', 'Slope', 0, 1, 0, 'int', { options: ['Steep', 'Gentle'], help: 'For the filters called 24. Gentle takes the sound out after two of their four steps, so more of the highs stay' }),
+  param('filterType', 'Filter', 0, 5, 0, 'int', { options: FILTERS, help: 'How the filter cuts: 24 is steep, 12 is gentler' }),
+  param('slope', 'Slope', 0, 1, 0, 'int', { options: ['Steep', 'Gentle'], help: 'For the filters called 24. Gentle takes the sound out half-way through, so more of the highs stay' }),
   param('cutoff', 'Cutoff', 30, 18000, 2400, 'log', { unit: 'hz', help: 'Where the filter starts taking the highs away. Lower is duller' }),
   param('resonance', 'Reso', 0, 1, 0.2, 'lin', { help: 'Makes the sound ring at the cutoff, up to a whistle' }),
   param('filterEnv', 'Env amt', -1, 1, 0.35, 'lin', { unit: 'bi', help: 'How far the filter envelope opens the filter on each note. Below zero, it closes it' }),
   param('keyTrack', 'Key track', 0, 1, 0.5, 'lin', { help: 'How much brighter higher notes are than lower ones' }),
-  param('filterMode', 'LP–HP', 0, 1, 0, 'lin', { help: 'SVF 12 only: sweep from low-pass through band-pass to high-pass' }),
+  param('filterMode', 'LP–HP', 0, 1, 0, 'lin', { help: 'SVF 12 and 24 only: sweep from low-pass through band-pass to high-pass' }),
   param('hpf', 'HPF', 10, 2000, 20, 'log', { unit: 'hz', help: 'High-pass filter: takes the lows away, after the main filter' }),
   param('drive', 'Drive', 0, 1, 0.15, 'lin', { help: 'Overloads the filter: warmer, then grittier' }),
 
@@ -201,6 +201,11 @@ export function normalisePatch(kind: InstrumentKind, patch: Partial<Patch> | und
     let c = Math.min(s.max, Math.max(s.min, v));
     if (s.curve === 'int') c = Math.round(c);
     out[s.id] = c;
+  }
+  // From before there was a switch for the slope: the same filter, now under a name that the switch works with.
+  if (kind === 'synth' && patch.slope === undefined && out.filterType === FILTERS.indexOf('SVF 12')) {
+    out.filterType = FILTERS.indexOf('SVF 24');
+    out.slope = 1;
   }
   return out;
 }

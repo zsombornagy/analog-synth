@@ -361,6 +361,13 @@ describe('synth', () => {
     expect(s.activeVoices).toBe(1);
   });
 
+  it('keeps the gentle filter of songs from before the slope switch, and shows it as gentle', () => {
+    const old = normalisePatch('synth', { model: 2, filterType: 2 });
+    expect([FILTERS[old.filterType], old.slope]).toEqual(['SVF 24', 1]);
+    // Someone who picks the SVF 12 today keeps it.
+    expect(FILTERS[normalisePatch('synth', { filterType: 2, slope: 0 }).filterType]).toBe('SVF 12');
+  });
+
   describe('Horizon in unison', () => {
     const synth = (more: Record<string, number> = {}) => new PolySynth(SR, normalisePatch('synth', { ...plain(4), voiceMode: 1, unison: 4, aS: 1, aR: 0.05, ...more }));
     const voicesOn = (s: PolySynth) => {

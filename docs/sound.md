@@ -45,7 +45,7 @@ Each note gets a [`Voice`](../src/engine/instruments/synth/voice.ts):
 
 **Bending.** One part of a voice can move another, faster than you can hear it move. Then it no longer sounds like vibrato, but like a new colour. Oscillator 2 can shake the pitch, the width and the filter of oscillator 1, and the filter envelope can bend its pitch and width. This is what Heirloom's original was famous for. It is also there that *Sync* works the other way round: A restarts with every wave of B, so bending A with the envelope does not change the note, only its colour.
 
-**Layers.** Usually both oscillators go through the same filter and envelopes. On Cinema, oscillator 2 has a set for itself: a low-pass, a high-pass and two envelopes. That makes one key play two instruments. One can speak at once and the other swell in after it, like brass answered by strings. It takes about half as much computing again, so only sounds that use it pay for it.
+**Layers.** Usually both oscillators go through the same filter and envelopes. On Cinema, oscillator 2 has a set for itself: a low-pass, a high-pass and two envelopes. That makes one key play two instruments. One can speak at once and the other swell in after it, like brass answered by strings. It takes about half as much computing again, so only sounds that use it pay for it. Colossus has it on its panel too, switched off to begin with.
 
 **Sine.** A pure tone at the pitch of an oscillator that goes around the filter and straight to the amplifier. However far the filter closes, the note keeps its body.
 
@@ -53,17 +53,18 @@ Each note gets a [`Voice`](../src/engine/instruments/synth/voice.ts):
 
 **Feedback.** People used to run a cable from the Minimoog's output back into its input. Bedrock has a knob for it: what leaves the filter goes in again with the next sample, with a ceiling, so that the filter never starts to play notes of its own, as the real one could. A little makes the sound fatter, a lot makes it rough.
 
-**Filters.** There are five, because the filter is most of an analog synth's identity. They are named after the circuits they imitate. The number is how steeply they cut: 12 or 24 dB quieter for every octave above the cutoff.
+**Filters.** There are six, because the filter is most of an analog synth's identity. They are named after the circuits they imitate. The number is how steeply they cut: 12 or 24 dB quieter for every octave above the cutoff.
 
 | Filter | First choice of | Behaviour |
 |---|---|---|
 | Ladder 24 | Bedrock | Four steps in a row, each overloading a little. Loses bass as resonance rises |
 | OTA 24 | Reverie, Horizon | Overloads only at its input, so it is cleaner, with a rounder resonance |
 | Round 24 | Heirloom | Four steps that can each only move so fast. Loud, bright sounds are rounded off instead of overloaded |
-| SVF 12 | Colossus | Cuts gently, and can sweep from keeping the lows, to only the middle, to only the highs |
+| SVF 24 | Colossus | Two filters in a row. Can sweep from keeping the lows, to only the middle, to only the highs. Colossus starts with it on the gentle slope, which uses just the first |
+| SVF 12 | | That first one alone |
 | Twin 12 | Cinema | Cuts from both sides at once, each with a resonance of its own, for a vocal, hollow sound |
 
-Three of them have four steps in a row, and for those **Slope** chooses where to take the sound out: after the fourth, which cuts steeply, or after the second, which is gentler and leaves more air. It is on Horizon's panel, as on its original.
+For the ones called 24, **Slope** chooses where to take the sound out: at the end, which cuts steeply, or half-way through, which is gentler and leaves more air. It is on the panels of Horizon and Colossus, as on their originals.
 
 All are *zero-delay feedback* designs. A simple digital filter feeds back its previous sample, and that tiny delay puts it out of tune and lets it blow up when moved quickly. These solve the loop exactly for each sample, so they stay in tune and stable however fast the cutoff moves.
 

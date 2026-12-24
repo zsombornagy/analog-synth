@@ -1,6 +1,6 @@
 import { tanh } from './util';
 
-// Five filter characters, all zero-delay-feedback (topology-preserving) designs, so they
+// Six filter characters, all zero-delay-feedback (topology-preserving) designs, so they
 // stay stable and in tune right up to the top of the range and under fast modulation.
 //
 //  0  Ladder 24: transistor ladder, saturating at every stage; resonance eats the bass.
@@ -8,19 +8,24 @@ import { tanh } from './util';
 //  2  SVF 12:    two-pole state-variable, sweeps low-pass → band-pass → high-pass.
 //  3  Twin 12:   two-pole low-pass, paired with a resonant two-pole high-pass after it.
 //  4  Round 24:  four poles that can each only move so fast, so loud highs are rounded off rather than overloaded.
+//  5  SVF 24:    two of the SVF 12 in a row, so it is steep and still sweeps from low-pass to high-pass.
 
 export const LADDER = 0;
 export const OTA = 1;
 export const SVF = 2;
 export const TWIN = 3;
 export const ROUND = 4;
+export const SVF24 = 5;
 
 /** tan(π · 0.45), the highest cutoff there is. */
 const TOP = Math.tan(Math.PI * 0.45);
 
+/** How much the second half of SVF 24 is held back from ringing. */
+const SECOND_K = 1.6;
+
 export class VoiceFilter {
   type = LADDER;
-  /** Takes the sound after two of the four steps, for 12 dB per octave. The resonance still goes round all four. */
+  /** For the filters called 24: takes the sound out half-way, for 12 dB per octave. The resonance of the ones with four steps still goes round all of them. */
   gentle = false;
   /** The most it makes a quiet sound louder, at any frequency it lets through in step. For whoever feeds it its own output. */
   boost = 1;
@@ -34,6 +39,9 @@ export class VoiceFilter {
   // SVF states
   private ic1 = 0;
   private ic2 = 0;
+  // The second one, for SVF 24
+  private ic3 = 0;
+  private ic4 = 0;
   // Coefficients
   private g = 0;
   private G = 0;
@@ -41,6 +49,9 @@ export class VoiceFilter {
   private a1 = 0;
   private a2 = 0;
   private a3 = 0;
+  private b1 = 0;
+  private b2 = 0;
+  private b3 = 0;
   private drive = 1;
   private makeup = 1;
   private comp = 0;
@@ -48,7 +59,7 @@ export class VoiceFilter {
 
   reset() {
     this.s1 = this.s2 = this.s3 = this.s4 = 0;
-    this.ic1 = this.ic2 = 0;
+    this.ic1 = this.ic2 = this.ic3 = this.ic4 = 0;
   }
 
   /** cutoff in Hz, resonance 0..1, drive 0..1, mode 0..1 (SVF only). */
@@ -85,6 +96,10 @@ export class VoiceFilter {
     this.a1 = 1 / (1 + g * (g + this.k));
     this.a2 = g * this.a1;
     this.a3 = g * this.a2;
+    if (this.type !== SVF24) return;
+    this.b1 = 1 / (1 + g * (g + SECOND_K));
+    this.b2 = g * this.b1;
+    this.b3 = g * this.b2;
   }
 
   /** Moves the cutoff for the next sample only, as a multiple of what set() was given. */
@@ -169,15 +184,26 @@ export class VoiceFilter {
     // Saturating the band-pass state tames the peak the way real circuits do.
     this.ic1 = 2 * tanh((2 * v1 - this.ic1) * 0.5);
     this.ic2 = 2 * v2 - this.ic2;
-    let out: number;
-    if (this.type === TWIN || this.mode <= 0.001) {
-      out = v2;
-    } else {
-      const hp = v0 - this.k * v1 - v2;
-      const m = this.mode * 2;
-      out = m < 1 ? v2 * (1 - m) + v1 * m * 1.4 : v1 * (2 - m) * 1.4 + hp * (m - 1);
-    }
+    let out = this.type === TWIN ? v2 : this.between(v2, v1, v0 - this.k * v1 - v2);
+    if (this.type === SVF24 && !this.gentle) out = this.second(out);
     return out * this.makeup;
+  }
+
+  /** The same again, but with hardly any ring of its own. */
+  private second(x: number): number {
+    const v3 = x - this.ic4;
+    const v1 = this.b1 * this.ic3 + this.b2 * v3;
+    const v2 = this.ic4 + this.b2 * this.ic3 + this.b3 * v3;
+    this.ic3 = 2 * v1 - this.ic3;
+    this.ic4 = 2 * v2 - this.ic4;
+    return this.between(v2, v1, x - SECOND_K * v1 - v2);
+  }
+
+  /** From low-pass through band-pass to high-pass. */
+  private between(low: number, band: number, high: number): number {
+    if (this.mode <= 0.001) return low;
+    const m = this.mode * 2;
+    return m < 1 ? low * (1 - m) + band * m * 1.4 : band * (2 - m) * 1.4 + high * (m - 1);
   }
 }
 

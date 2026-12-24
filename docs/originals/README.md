@@ -22,7 +22,7 @@ All six synths in Afterglow share one engine, so each of them can do more than i
 
 - the **oscillators** they start with: Reverie has one that plays two waves at once, Bedrock three, the others two. On Heirloom they can bend each other, and on Cinema each has filters and envelopes of its own,
 - how the voices are **shared out**: Horizon's unison divides itself over a chord,
-- the **filter** they start with, of five kinds,
+- the **filter** they start with, of six kinds,
 - how much their voices **drift**, how hard the oscillators push the filter, and how wide they stand,
 - what is on the **front panel**, and the **presets** made for them.
 

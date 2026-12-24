@@ -41,6 +41,13 @@ export const PRESETS: Preset[] = [
     lfoRate: 0.35, lfoShape: 1, lfoDelay: 0, lfoPitch: 0.02, lfoCutoff: 0.08,
     unison: 2, spread: 0.55, vintage: 0.5, velCutoff: 0.2, drive: 0.2,
   }, { volume: 0.62, delaySend: 0.08, reverbSend: 0.5 }),
+  synth('Slow Avalanche', 'Pads', COLOSSUS, {
+    // Dark and steep, with a bright layer that takes four seconds to roll in.
+    osc1Wave: 0, osc3Wave: 1, osc3Oct: -1, osc3Detune: 5, osc3Level: 0.4, osc2Wave: 0, osc2Detune: 9, osc2Level: 0.6, slope: 0, layers: 1,
+    cutoff: 480, resonance: 0.2, filterEnv: 0.15, keyTrack: 0.4, fA: 1.5, fD: 3, fS: 0.6, fR: 3, aA: 0.9, aD: 2, aS: 0.9, aR: 3.5,
+    cutoff2: 600, resonance2: 0.3, filterEnv2: 0.5, f2A: 5, f2D: 4, f2S: 0.6, f2R: 4, a2A: 4, a2D: 3, a2S: 0.9, a2R: 4,
+    lfoRate: 0.11, lfoShape: 1, lfoDelay: 0, lfoCutoff: 0.1, lfoPitch: 0, unison: 2, spread: 0.65, vintage: 0.6, velCutoff: 0.2,
+  }, { volume: 0.5, delaySend: 0.08, reverbSend: 0.55 }),
   synth('Melancholy Strings', 'Pads', REVERIE, {
     osc1Wave: 0, osc1Pulse: 0.35, osc1PW: 0.3, subLevel: 0.3,
     cutoff: 2200, resonance: 0.12, filterEnv: 0.15, hpf: 160,
@@ -104,6 +111,13 @@ export const PRESETS: Preset[] = [
     aA: 0.01, aD: 0.6, aS: 0.85, aR: 0.45,
     unison: 2, spread: 0.4, vintage: 0.45, velCutoff: 0.4,
   }, { volume: 0.6, reverbSend: 0.3 }),
+  synth('Double Wide', 'Brass', COLOSSUS, {
+    // Two low saws hit first, and a third an octave up opens after them.
+    osc1Wave: 0, osc3Wave: 0, osc3Detune: -9, osc3Level: 0.6, osc2Wave: 0, osc2Oct: 1, osc2Detune: 6, osc2Level: 0.5, slope: 0, layers: 1,
+    cutoff: 620, resonance: 0.15, filterEnv: 0.52, fA: 0.02, fD: 0.5, fS: 0.4, fR: 0.5, aA: 0.006, aD: 0.8, aS: 0.8, aR: 0.4,
+    cutoff2: 700, resonance2: 0.2, filterEnv2: 0.5, f2A: 0.5, f2D: 1.5, f2S: 0.6, f2R: 0.8, a2A: 0.25, a2D: 1, a2S: 0.85, a2R: 0.8,
+    unison: 2, spread: 0.5, vintage: 0.45, velCutoff: 0.4, lfoPitch: 0,
+  }, { volume: 0.55, reverbSend: 0.35 }),
   synth('Heirloom Horns', 'Brass', HEIRLOOM, {
     osc1Wave: 0, osc2Wave: 1, osc2PW: 0.42, osc2Detune: 5,
     cutoff: 950, resonance: 0.22, filterEnv: 0.5, fA: 0.08, fD: 0.8, fS: 0.5,

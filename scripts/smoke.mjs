@@ -467,8 +467,12 @@ const checks = {
     await page.waitForFunction(() => document.querySelector('.tbtn.play').textContent === '■');
     const first = await title();
     assert.equal(await page.locator('text=Last one').isVisible(), false);
-    await strip('Another one');
-    const second = await title();
+    // Two songs in a row may get the same title, once in a few hundred.
+    let second = first;
+    for (let i = 0; i < 5 && second === first; i++) {
+      await strip('Another one');
+      second = await title();
+    }
     assert.notEqual(second, first);
     await strip('Last one');
     assert.equal(await title(), first);

@@ -51,13 +51,16 @@ export const PANELS: Record<string, Section[]> = {
     { title: 'Wobble', ids: ['lfoShape', 'lfoRate', 'lfoPitch', 'lfoCutoff', 'lfoPW'], wide: true },
     { title: 'Voices', ids: ['voiceMode', 'glide', 'vintage'] },
   ],
-  // A crowd of voices, and a filter that turns from low to high.
+  // A crowd of voices, two sounds on a key, and a filter that turns from low to high.
   colossus: [
     { title: 'Oscillator 1', ids: ['osc1Wave', 'osc1Oct', 'osc1PW', 'osc1Level'], wide: true },
     { title: 'Oscillator 2', ids: ['osc2Wave', 'osc2Oct', 'osc2Semi', 'osc2Detune', 'osc2PW', 'osc2Level'], wide: true },
-    { title: 'Filter', ids: ['filterType', 'cutoff', 'resonance', 'filterEnv', 'keyTrack', 'filterMode'], wide: true },
+    { title: 'Filter', ids: ['slope', 'cutoff', 'resonance', 'filterEnv', 'keyTrack', 'filterMode'], wide: true },
     { title: 'Crowd', ids: ['voiceMode', 'unison', 'spread', 'vintage', 'glide'], wide: true },
     ...ENVELOPES,
+    { title: 'Second sound', ids: ['layers', 'cutoff2', 'resonance2', 'filterEnv2'], labels: { layers: 'Oscillator 2 has filter and envelopes' }, wide: true },
+    { title: 'Its filter envelope', ids: ['f2A', 'f2D', 'f2S', 'f2R'], envelope: true },
+    { title: 'Its amp envelope', ids: ['a2A', 'a2D', 'a2S', 'a2R'], envelope: true },
     { title: 'Modulation', ids: ['lfoShape', 'lfoRate', 'lfoDelay', 'lfoPitch', 'lfoCutoff', 'lfoPW', 'lfoAmp'], wide: true },
   ],
   // One oscillator that plays two waves at once, a sub under it, and the chorus.
