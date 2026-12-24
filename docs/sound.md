@@ -43,7 +43,7 @@ Each note gets a [`Voice`](../src/engine/instruments/synth/voice.ts):
 
 **Filters.** There are four, because the filter is most of an analog synth's identity. They are named after the circuits they imitate. The number is how steeply they cut: 12 or 24 dB quieter for every octave above the cutoff.
 
-| Filter | Used by | Behaviour |
+| Filter | First choice of | Behaviour |
 |---|---|---|
 | Ladder 24 | Heirloom, Bedrock | Four steps in a row, each overloading a little. Loses bass as resonance rises |
 | OTA 24 | Reverie, Horizon | Overloads only at its input, so it is cleaner, with a rounder resonance |
@@ -62,9 +62,15 @@ Old instruments sounded alive because they were never quite right twice. Three t
 
 1. **Every note rolls small errors** in pitch, cutoff and envelope time, and keeps them until it ends.
 2. **Every voice wanders.** Three slow random movements bend its two oscillators and its cutoff while it sounds.
-3. **Models differ.** Heirloom wanders most. Reverie least, as its original had a digital clock to keep it in tune.
+3. **Machines differ.** Heirloom wanders most. Reverie least, as its original had a digital clock to keep it in tune.
 
 The **Vintage** knob scales the first two together. On top of that, **Chorus** runs the sound through a delay whose length is swept by an LFO, left and right moving in opposite directions. It copies the chips of the time, which passed the sound along like a row of people handing on buckets, and dulled the highs on the way.
+
+### Switching machines
+
+All six synths are the same code with different settings. Which one an instrument is decides the filter it starts with and four hidden numbers in [`voice-params.ts`](../src/engine/instruments/synth/voice-params.ts): how much it drifts, how hard the oscillators push the filter, a little more or less brightness, and how wide its voices stand. [The originals](originals/README.md) compares each with the real instrument.
+
+When an instrument goes to another machine in the middle of a song, notes may still be sounding on the old one. The engine lets that one play on under the new one for 40 thousandths of a second while it fades, so there is no click.
 
 ## Drums
 

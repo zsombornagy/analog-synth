@@ -33,19 +33,19 @@ A saved setting of all the knobs is a **preset**, also called a *patch*, because
 
 ## Hear it in five minutes
 
-1. Open [Afterglow](https://zsombornagy.github.io/analog-synth/), click **Power on**, then **Synth** at the top. Click **Init**, which gives the plainest sound there is.
+1. Open [Afterglow](https://zsombornagy.github.io/analog-synth/), click **Power on**, then **Synth** at the top. Choose **Heirloom** in the row of machines and click **Init**, which gives the plainest sound there is.
 2. Hold `Z` on the computer keyboard, or a key on the piano at the bottom. That buzz is the raw material.
 3. Under **Filter**, turn **Cutoff** down slowly while you hold the note. It gets duller, as if someone laid a blanket over it. You are taking away the high part of the sound.
 4. Turn **Reso** up to about 70 and move Cutoff again. Now it says "wow". Resonance makes the sound ring at the point where the filter cuts.
 5. Put **Reso** back down. Under **Amp envelope**, turn **A** up to about one second. The note no longer starts at once; it swells, like a cymbal played with soft mallets.
 6. Turn **R** up to about two seconds and let the key go. The note rings on, like a drum without damping.
-7. Under **Voice**, turn **Vintage** all the way up and play three keys together. Every note is now slightly off in its own way, and the chord starts to move.
+7. Under **Voices**, turn **Vintage** all the way up and play three keys together. Every note is now slightly off in its own way, and the chord starts to move.
 
 That is most of it. The rest is variations on those moves, and **⌘/Ctrl + Z** undoes every one.
 
 ## The parts, one by one
 
-The headings are the names on the panel.
+Each machine has its own front panel and shows what it is best at. The rest is at the bottom, under **More knobs**. The headings here are the usual names, and some panels have their own: *Tone I* is oscillator 1, and *Wobble* is an LFO.
 
 ### Oscillator 1 and 2
 
@@ -127,7 +127,7 @@ A drum has a surprisingly complete synth inside it:
 - The **envelope**: instant attack, no sustain, only decay. A drum has nothing to hold. **Decay** is your damping: short is a pillow in the kick, long is an open tom.
 - **Velocity**: a soft hit is not only quieter, it is darker as well.
 
-The drum machine here is built from the same parts. Every drum has several sounds to choose from. **Machine** is the classic electronic one, where a soft hit is only quieter, as it was on the old boxes. Most of the others copy real objects being struck, and those do get darker.
+The drum machine here, **Heartbeat**, is built from the same parts. Every drum has several sounds to choose from. **Machine** is the classic electronic one, where a soft hit is only quieter, as it was on the old boxes. Most of the others copy real objects being struck, and those do get darker.
 
 ## The room and the tape
 

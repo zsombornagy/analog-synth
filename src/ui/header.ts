@@ -14,7 +14,7 @@ export function createHeader(): HTMLElement {
     h('div', { class: 'logo' },
       h('span', { class: 'logo-row' }, h('span', { class: 'logo-word' }, 'Afterglow'), versionButton()),
       PREVIEW
-        ? h('a', { class: 'logo-sub preview', href: '../', title: 'A try-out of the next version, with songs of its own. Click for the regular one.' }, 'preview of the next issue')
+        ? h('a', { class: 'logo-sub preview', href: '../', title: 'A try-out of the next version, with songs of its own. Click for the regular one.' }, 'preview', h('span', { class: 'wide-only' }, ' of the next issue'))
         : h('span', { class: 'logo-sub' }, 'analog polysynth & tracker'),
     ),
     transport(),

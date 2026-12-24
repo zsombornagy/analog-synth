@@ -37,7 +37,7 @@ export function rack(inst: Instrument): HTMLElement {
   const choose = (to: Machine) => {
     if (to.id === current.id) return;
     store.change((s) => switchMachine(s.instruments[store.instrumentIndex], to, firstSound(to)));
-    store.status(`${store.instrument.name} on the ${to.name}. The ${current.name} keeps its sound, for when you switch back.`);
+    store.status(`Now played on ${to.name}. ${current.name} keeps its sound, for when you switch back.`);
   };
   return h('div', { class: 'rack', attrs: { role: 'group', 'aria-label': 'Machine' } },
     ...MACHINES.map((m) => h('button', {

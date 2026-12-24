@@ -8,8 +8,10 @@ Recipes for programmers who want to change something, from easiest to largest. [
 - [An effect command](#an-effect-command)
 - [A knob](#a-knob)
 - [A drum sound](#a-drum-sound)
+- [A machine](#a-machine)
 - [A new kind of instrument](#a-new-kind-of-instrument)
 - [A release](#a-release)
+- [A preview](#a-preview)
 
 ## A preset
 
@@ -91,7 +93,7 @@ Add it to the list in [`songs/index.ts`](../src/songs/index.ts) and it appears o
 1. Describe it in [`params.ts`](../src/song/params.ts): id, label, range, default and curve. Choose a default that changes nothing, so that existing songs keep their sound.
 2. Read it in [`voice-params.ts`](../src/engine/instruments/synth/voice-params.ts), and use it in [`voice.ts`](../src/engine/instruments/synth/voice.ts).
 3. Write its `help`: one plain sentence, shown when someone points at it. A test asks for it.
-4. Put its id in a section of [`layout.ts`](../src/ui/synth/layout.ts). The panel draws it from the description.
+4. Put its id in the list `ALL` in [`layout.ts`](../src/ui/synth/layout.ts), and in `PANELS` for the machines that should have it on the front. The others show it under **More knobs**. The panel draws it from the description.
 
 Saving, sharing, undo and presets need no changes.
 
@@ -102,6 +104,17 @@ Saving, sharing, undo and presets need no changes.
 
 The panel gets its button, and the tests check that it sounds, stays in range and dies away.
 
+## A machine
+
+One more synth in the row, on the engine that is there:
+
+1. Add its name to the end of `MODELS` in [`params.ts`](../src/song/params.ts), with a filter in `MODEL_FILTER`, and its hidden character in [`voice-params.ts`](../src/engine/instruments/synth/voice-params.ts). Songs save a machine by its place in the list, so the order must not change.
+2. Describe it in [`machines.ts`](../src/song/machines.ts): mood, colour, what it is good for.
+3. Give it a front panel in [`layout.ts`](../src/ui/synth/layout.ts), a few presets in [`factory.ts`](../src/presets/factory.ts), and choose there which one it starts with.
+4. Build it in [`photograph.py`](../art/photograph.py), print it with [`reproduce.py`](../art/reproduce.py), and add both sizes of the photo to [`rack.ts`](../src/ui/synth/rack.ts).
+
+No names of real makers in the app: a test looks for them. They belong in [the originals](originals/README.md), where a page about its model would be welcome.
+
 ## A new kind of instrument
 
 A sampler, say, or an FM synth.
@@ -109,7 +122,7 @@ A sampler, say, or an FM synth.
 1. Add it to `InstrumentKind` and list its parameters in [`params.ts`](../src/song/params.ts).
 2. Write a class that implements [`InstrumentEngine`](../src/engine/instruments/instrument.ts): start and stop notes, and add samples to a block.
 3. Create it in `Engine.makeEngine`.
-4. Give it sections in [`layout.ts`](../src/ui/synth/layout.ts), a name and colour in [`instrument-look.ts`](../src/ui/instrument-look.ts), and a preset or two.
+4. Add it to the row as [a machine](#a-machine), with a panel, a photo and a preset or two.
 
 The tracker, mixer and effects treat all kinds alike.
 
@@ -119,3 +132,11 @@ The tracker, mixer and effects treat all kinds alike.
 2. Add an entry at the top of [CHANGELOG.md](../CHANGELOG.md), written for people who use the app. It is what they see under **What's new**.
 3. Run `npm test`, `npm run smoke` and `npm run build`.
 4. If the look changed, run `npm run screens` and `npm run gifs`.
+
+## A preview
+
+Whatever is on the branch `preview` is published at [`/preview/`](https://zsombornagy.github.io/analog-synth/preview/), next to the regular site, once its tests pass. It is for trying out something large on real phones and computers before it replaces what people use.
+
+It is the same app, built with `PREVIEW=1`. That adds a label in the top corner, and gives it songs of its own in the browser, so a mistake there cannot touch anyone's real ones. To bring songs along, use **Back up all** in one and open the file in the other.
+
+The way it works: only `main` may publish, so [`preview.yml`](../.github/workflows/preview.yml) tests the branch, and then [`deploy.yml`](../.github/workflows/deploy.yml) runs on `main` and builds both. If the preview does not build, the site is published without it.

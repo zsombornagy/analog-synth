@@ -4,7 +4,7 @@ import floppy from '../assets/print/floppy.webp';
 import headphones from '../assets/print/headphones.webp';
 import synth from '../assets/print/synth.webp';
 import { PRESETS } from '../presets/factory';
-import { MODELS } from '../song/params';
+import { MACHINES } from '../song/machines';
 import { SONGS } from '../songs';
 import { VERSION } from '../version';
 import { h } from './dom';
@@ -30,7 +30,7 @@ export function showPowerOn(onStart: () => void) {
       photo('synth', synth),
       photo('floppy', floppy),
       photo('cassette', cassette),
-      coverLine('one', `${MODELS.length} synths in one`),
+      coverLine('one', `${MACHINES.length} machines in one`),
       coverLine('two', `${PRESETS.length} sounds to try`),
       coverLine('three', `${SONGS.length} songs on the tape`),
       h('button', { class: 'power-btn', type: 'button' }, 'Power on'),

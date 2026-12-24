@@ -6,7 +6,7 @@ import { EFFECTS } from '../src/song/types';
 import { SONGS } from '../src/songs';
 
 const ROOT = resolve(import.meta.dirname, '..');
-const pages = ['README.md', ...readdirSync(resolve(ROOT, 'docs')).filter((f) => f.endsWith('.md')).map((f) => `docs/${f}`)];
+const pages = ['README.md', ...['docs', 'docs/originals'].flatMap((dir) => readdirSync(resolve(ROOT, dir)).filter((f) => f.endsWith('.md')).map((f) => `${dir}/${f}`))];
 const read = (page: string) => readFileSync(resolve(ROOT, page), 'utf8');
 
 /** The anchor GitHub gives a heading. */
@@ -28,6 +28,17 @@ describe('documentation', () => {
     const readme = read('README.md');
     expect(readme).toContain(`${PRESETS.length} presets`);
     for (const { title } of SONGS) expect(readme).toContain(title);
+  });
+
+  it('credits every photo of an original, where it is shown and in the list', () => {
+    const photos = readdirSync(resolve(ROOT, 'docs/originals/photos'));
+    const shown = pages.filter((p) => p.startsWith('docs/originals/') && !p.endsWith('README.md')).map(read).join('\n');
+    for (const photo of photos) {
+      const caption = shown.split(`(photos/${photo})`)[1]?.trim().split('\n')[0];
+      expect(caption, photo).toMatch(/^\*.*(Photo|photo): \[.+\]\(https:\/\/commons\.wikimedia\.org\/.+(creativecommons\.org|public domain)/);
+      const [page] = caption!.match(/https:\/\/commons\.wikimedia\.org\/wiki\/[^\s]+?(?=\))/)!;
+      expect(read('docs/originals/README.md'), photo).toContain(page);
+    }
   });
 
   it('explains every effect', () => {

@@ -18,7 +18,7 @@ Each folder in `src/` may import only from those below it. [A test](../tests/arc
 
 | Folder | Job | Knows nothing about |
 |---|---|---|
-| [`song/`](../src/song) | What a song *is*: its types, parameters, validation, share links, and functions that edit it | Sound, screens |
+| [`song/`](../src/song) | What a song *is*: its types, parameters, the [machines](../src/song/machines.ts), validation, share links, and functions that edit it | Sound, screens |
 | [`engine/`](../src/engine) | Turns a song into samples | Browsers, screens |
 | [`presets/`](../src/presets) | Named sounds | How they are played |
 | [`songs/`](../src/songs) | The built-in songs, written in code, and the [generator](extending.md#the-song-generator) of new ones | How they are played |
@@ -92,6 +92,18 @@ That leaves no room for a history of earlier versions, as each would be another 
 - A song changed in another tab is shown as that tab left it, unless this tab has changes of its own.
 - A backup is JSON: `app: 'afterglow'`, `kind: 'backup'`, a `format` number, and the cassettes and songs as they are stored. A new `format` must still read the older ones.
 
+## Machines
+
+The six synths and the drum machine look like seven instruments, and are two: `kind` is `synth` or `drums`, and a synth's `patch.model` says which of the six. [`machines.ts`](../src/song/machines.ts) turns those two fields into one list, so the rest of the app can treat all seven alike and old songs open as they are.
+
+`switchMachine` puts an instrument on another one. It changes the name and the patch, and nothing else: notes and the mixer strip stay. The sound it had goes on the instrument's `shelf`, under the id of its machine, and comes back from there. The shelf is saved with the song and in files, but left out of share links, which should be short.
+
+The panel for each is a list of sections in [`layout.ts`](../src/ui/synth/layout.ts). What is not on the front goes under **More knobs**, by comparing with the list of everything, so no control can be forgotten. A test checks that each is there exactly once.
+
+## The preview
+
+The branch `preview` is published next to the site, from the same address, so the browser would give both the same `localStorage`. [`version.ts`](../src/version.ts) has `storageKey`, which puts the preview's songs and presets under other names. Anything new that is stored has to go through it. [How to use it](extending.md#a-preview).
+
 ## What happens when you press a key
 
 Pressing `Z` in the tracker, in edit mode:
@@ -143,7 +155,7 @@ A song is JSON, described in [`types.ts`](../src/song/types.ts):
   "instruments": [{
     "name": "Haven Pad", "kind": "synth",
     "patch": { "model": 2, "cutoff": 900 },   // every knob, by id
-    "volume": 0.5, "pan": 0, "delaySend": 0.1, "reverbSend": 0.5   // and "mute" or "solo", if on
+    "volume": 0.5, "pan": 0, "delaySend": 0.1, "reverbSend": 0.5   // and "mute" or "solo", if on, and "shelf"
   }],
   "patterns": [{
     "name": "Dawn", "rows": 64,
@@ -164,9 +176,10 @@ Some things are promises to people's saved work, and must not change: the share-
 | | Checks |
 |---|---|
 | [`dsp`](../tests/dsp.test.ts) | Oscillators in tune, filters stable at full resonance, envelopes on time |
-| [`instruments`](../tests/instruments.test.ts) | Every model in tune, every preset clean, voices freed, hats choking |
+| [`instruments`](../tests/instruments.test.ts) | Every synth in tune, every preset clean, voices freed, hats choking |
 | [`sequencer`](../tests/sequencer.test.ts) | Notes on the right sample, each effect, every song without going over the top, exports the right length |
 | [`song`](../tests/song.test.ts), [`edit`](../tests/edit.test.ts), [`history`](../tests/history.test.ts) | Files and links survive a round trip, editing, undo |
+| [`machines`](../tests/machines.test.ts) | Switching back and forth loses nothing and does not click, and every panel has every control |
 | [`presets`](../tests/presets.test.ts), [`scope`](../tests/scope.test.ts) | Saved presets do not overwrite each other, the oscilloscope names the right pitch |
 | [`generate`](../tests/generate.test.ts), [`reroll`](../tests/reroll.test.ts) | 150 generated songs are valid, singable and free of sour notes, and rolling one part leaves the others alone |
 | [`playhead`](../tests/playhead.test.ts) | The pattern scrolls evenly and stays with the song |

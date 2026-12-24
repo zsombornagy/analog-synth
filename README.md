@@ -29,26 +29,33 @@ Nothing you do can break anything: **⌘/Ctrl + Z** undoes every change, includi
 
 ## What it does
 
-### Six synths in one
+### Seven machines
 
-A synth builds a sound from scratch: something that vibrates, a filter that makes it brighter or duller, and a shape for how each note starts and fades. Each of these six does it in the manner of a different classic.
+A synth builds a sound from scratch: something that vibrates, a filter that makes it brighter or duller, and a shape for how each note starts and fades. There are six of them here, each in the manner of a different classic, and a drum machine. Each has its own front panel, with what it is best at within reach.
 
-| Voice | After the | Character | Good for |
+| Machine | After the | Character | Good for |
 |---|---|---|---|
-| **Cinema** | Yamaha CS-80 | Organic, expressive, cinematic | Brass and leads |
-| **Heirloom** | Sequential Prophet-5 | Warm, nostalgic, slightly unstable | Keys and plucks |
-| **Colossus** | Oberheim OB-Xa | Massive, lush, atmospheric | Big pads |
-| **Reverie** | Roland Juno-60 | Dreamy, melancholic, soft | Soft keys |
-| **Horizon** | Roland Jupiter-8 | Rich, expansive, retro-futuristic | Arpeggios and strings |
-| **Bedrock** | Moog Minimoog | Deep, earthy, powerful | Deep bass |
+| **Cinema** | [Yamaha CS-80](docs/originals/yamaha-cs-80.md) | Organic, expressive, cinematic | Brass and leads |
+| **Heirloom** | [Sequential Prophet-5](docs/originals/prophet-5.md) | Warm, nostalgic, slightly unstable | Keys and plucks |
+| **Colossus** | [Oberheim OB-Xa](docs/originals/oberheim-ob-xa.md) | Massive, lush, atmospheric | Big pads |
+| **Reverie** | [Roland Juno-60](docs/originals/roland-juno-60.md) | Dreamy, melancholic, soft | Soft keys |
+| **Horizon** | [Roland Jupiter-8](docs/originals/roland-jupiter-8.md) | Rich, expansive, retro-futuristic | Arpeggios and strings |
+| **Bedrock** | [Moog Minimoog](docs/originals/minimoog.md) | Deep, earthy, powerful | Deep bass |
+| **Heartbeat** | [Roland TR-808](docs/originals/roland-tr-808.md) | Round, dusty, a little uneven | Drums and beats |
 
-New to synths? [Synths, from the beginning](docs/synth-basics.md) explains every part by comparing it with acoustic instruments, and starts with five minutes of listening. In the app, point at any knob to see what it does.
+[The originals](docs/originals/README.md) has a page on each of the real ones, with photos, their history, what was in them, and how ours compares.
 
-![The Cinema panel: model buttons, oscillators, filter, envelopes, LFO and voice controls, laid out as coupons with dashed cutting lines](docs/images/synth.jpg)
+![The synth page: a row of seven machines with their photos, and under it the front panel of Cinema with two rows of sliders, laid out as coupons with dashed cutting lines](docs/images/synth.jpg)
 
-Knobs drag up and down. Hold Shift for fine control, scroll, use the arrow keys, or double-click to reset. The envelope curves redraw as you turn.
+Click another machine to play an instrument's notes on it, also in the middle of a song. A bass line can become brass, or a drum beat. Each machine keeps its sound, so you can always switch back.
 
-![Turning the cutoff and envelope knobs: their values change and the envelope curves bend to follow](docs/images/shaping.gif)
+![Switching an arpeggio from machine to machine while the song plays: the photo, the colours and the whole front panel change](docs/images/switching.gif)
+
+New to synths? [Synths, from the beginning](docs/synth-basics.md) explains every part by comparing it with acoustic instruments, and starts with five minutes of listening. In the app, point at any knob to see what it does. **More knobs**, at the bottom of a panel, has the rest of what a machine can do.
+
+Knobs and sliders drag up and down. Hold Shift for fine control, scroll, use the arrow keys, or double-click to reset. The envelope curves redraw as you turn.
+
+![Moving the cutoff and envelope sliders: their values change and the envelope curves bend to follow](docs/images/shaping.gif)
 
 The **Vintage** knob is the heart of it. It puts every note very slightly out of tune, each in its own way, and lets it wander while it sounds, as an old instrument does while warming up. Turn it down and the sound is steady and modern. Turn it up and chords start to swim.
 
@@ -60,7 +67,7 @@ Twelve drums, each with five to seven sounds. **Machine** is the classic electro
 
 Playing a drum an octave higher or lower shifts its tuning.
 
-![The Rhythm Composer panel: twelve pads, a row of sounds to choose from for each drum, and knobs for kick, snare and hats](docs/images/drums.jpg)
+![The panel of Heartbeat, the drum machine: twelve pads, a row of sounds to choose from for each drum, and knobs for kick, snare and hats](docs/images/drums.jpg)
 
 ### A tracker
 
@@ -112,7 +119,7 @@ A song can also be saved as a file, rendered to a **WAV**, or shared: **Share** 
 
 It looks like a computer music magazine from the 80s that someone has been at with scissors. The tracker is a type-in program listing on green-striped printer paper, and each panel is a page of coupons.
 
-The photos started as 3D models. [`art/photograph.py`](art/photograph.py) builds a synth, a cassette, a monitor and the rest in Blender and photographs them under a hard studio light. [`art/reproduce.py`](art/reproduce.py) then prints them: it separates each picture into cyan, magenta, yellow and black, screens every ink into dots at its own angle, shifts the plates slightly out of line, and cuts the result out in short straight snips.
+The photos started as 3D models. [`art/photograph.py`](art/photograph.py) builds the seven machines, a cassette, a monitor and the rest in Blender and photographs them under a hard studio light. [`art/reproduce.py`](art/reproduce.py) then prints them: it separates each picture into cyan, magenta, yellow and black, screens every ink into dots at its own angle, shifts the plates slightly out of line, and cuts the result out in short straight snips.
 
 ## How it works, briefly
 
@@ -167,17 +174,17 @@ src/
   ui/        everything on screen
   styles/    one stylesheet per part of the screen
   assets/    the printed photos
-docs/        the guides
+docs/        the guides, and pages about the original instruments
 public/      the picture for shared links
 art/         the 3D models behind the photos, and how they are printed
 ```
 
-Each release bumps the version in `package.json` and adds an entry to [CHANGELOG.md](CHANGELOG.md), which the app shows when you click its version number. A push to `main` runs the tests and publishes the site with GitHub Pages.
+Each release bumps the version in `package.json` and adds an entry to [CHANGELOG.md](CHANGELOG.md), which the app shows when you click its version number. A push to `main` runs the tests and publishes the site with GitHub Pages. The branch `preview` is published next to it, for [trying out what comes next](docs/extending.md#a-preview).
 
 ## Limits
 
 - Writing patterns needs a computer keyboard and a wide window. On a phone or tablet you can listen, play the piano, shape the sounds and mix.
-- The voices borrow the character of the originals. They are not exact copies, and are not connected with the companies that made them, whose names belong to them.
+- The machines borrow the character of [the originals](docs/originals/README.md). They are not exact copies, and are not connected with the companies that made them, whose names belong to them.
 - Ideas for later: a simpler grid just for drums, the pitch and modulation wheels of MIDI keyboards, and an instrument that plays recordings.
 
 ## Built with AI
@@ -186,4 +193,4 @@ Built with Claude Code. Claude wrote the code, the sounds and the songs, and the
 
 ## License
 
-MIT
+MIT, except for the photos of the original instruments in `docs/originals/photos`. Those belong to their photographers and have [licences of their own](docs/originals/README.md#photo-credits).

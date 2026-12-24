@@ -194,6 +194,8 @@
   .panel-photo,
   .panel.drums .panel-photo {
     width: 150px;
+    max-height: 118px;
+    object-fit: contain;
     left: auto;
     right: -8px;
     top: -6px;

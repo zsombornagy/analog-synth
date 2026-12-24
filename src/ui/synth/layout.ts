@@ -74,7 +74,6 @@ export const PANELS: Record<string, Section[]> = {
       title: 'Oscillators',
       ids: ['osc1Wave', 'osc1Oct', 'osc2Wave', 'osc2Oct', 'osc2Detune'],
       labels: { osc1Wave: 'Wave 1', osc1Oct: 'Octave 1', osc2Wave: 'Wave 2', osc2Oct: 'Octave 2' },
-      wide: true,
     },
     { title: 'Mixer', ids: ['osc1Level', 'osc2Level', 'subLevel', 'noiseLevel'], labels: { osc1Level: 'Osc 1', osc2Level: 'Osc 2' } },
     { title: 'Filter', ids: ['cutoff', 'resonance', 'filterEnv', 'drive'] },

@@ -211,6 +211,10 @@ input.inst-name {
 .machine-colossus .knob svg {
   background-image: url('../assets/print/knob-blue.webp');
 }
+/* Wide enough for four of the big knobs. */
+.machine-bedrock .panel-body > .psec {
+  flex-basis: 358px;
+}
 .machine-bedrock .panel-body > .psec .knob {
   width: 78px;
 }

@@ -15,6 +15,8 @@ async function record(page, clip, act) {
   const frames = [];
   let done = false;
   const acting = act().finally(() => (done = true));
+  // If a screenshot fails first, nobody is left to wait for this one.
+  acting.catch(() => {});
   while (!done) {
     const at = performance.now();
     const png = PNG.sync.read(await page.screenshot({ clip }));
@@ -84,19 +86,37 @@ const films = {
     });
   },
 
-  /** Opening the filter and stretching its envelope while the song plays. */
-  async shaping(page) {
+  /** The arpeggio goes from machine to machine while the song plays. */
+  async switching(page) {
     await page.click('.order-slot[data-pos="3"]');
     await page.keyboard.press('F2');
-    await page.click('.inst-row:has-text("Rain City Brass")');
+    await page.click('.inst-row:has-text("Horizon Arp")');
     await page.keyboard.press('Space');
-    const filter = await page.locator('.psec', { has: page.locator('h3:text-is("Filter")') }).boundingBox();
-    const amp = await page.locator('.psec', { has: page.locator('h3:text-is("Amp envelope")') }).boundingBox();
+    const { x } = await page.locator('.main').boundingBox();
+    return record(page, { x, y: 72, width: 1440 - x, height: 560 }, async () => {
+      await wait(page, 900);
+      for (const name of ['Reverie', 'Bedrock', 'Heartbeat', 'Cinema', 'Horizon']) {
+        await page.click(`.rack-btn:has-text("${name}")`);
+        await wait(page, 1300);
+      }
+    });
+  },
+
+  /** Opening the filter and stretching its envelope while the song plays. */
+  async shaping(page) {
+    // Tall enough for the whole panel, clear of the piano.
+    await page.setViewportSize({ width: 1440, height: 1500 });
+    await page.click('.order-slot[data-pos="3"]');
+    await page.keyboard.press('F2');
+    await page.click('.inst-row:has-text("Horizon Arp")');
+    await page.keyboard.press('Space');
+    const filter = await page.locator('.panel-body > .psec', { has: page.locator('h3:text-is("Filter")') }).boundingBox();
+    const amp = await page.locator('.panel-body > .psec', { has: page.locator('h3:text-is("Amp envelope")') }).boundingBox();
     const clip = { x: filter.x, y: filter.y, width: amp.x + amp.width - filter.x, height: filter.height };
     const drag = async (section, label, by) => {
-      const knob = page.locator('.psec', { has: page.locator(`h3:text-is("${section}")`) }).locator('.knob', { has: page.locator(`:text-is("${label}")`) });
+      const knob = page.locator('.panel-body > .psec', { has: page.locator(`h3:text-is("${section}")`) }).locator('.knob', { has: page.locator(`:text-is("${label}")`) });
       const box = await knob.boundingBox();
-      const [cx, cy] = [box.x + box.width / 2, box.y + 22];
+      const [cx, cy] = [box.x + box.width / 2, box.y + 30];
       await page.mouse.move(cx, cy);
       await page.mouse.down();
       for (let i = 1; i <= 14; i++) {
@@ -107,14 +127,14 @@ const films = {
       await wait(page, 150);
     };
     return record(page, clip, async () => {
-      await drag('Filter', 'Cutoff', 60);
-      await drag('Filter envelope', 'A', 50);
-      await drag('Filter envelope', 'S', -60);
-      await drag('Amp envelope', 'R', 50);
-      await drag('Filter envelope', 'A', -50);
-      await drag('Filter envelope', 'S', 60);
-      await drag('Amp envelope', 'R', -50);
-      await drag('Filter', 'Cutoff', -60);
+      await drag('Filter', 'Cutoff', 20);
+      await drag('Filter envelope', 'A', 38);
+      await drag('Filter envelope', 'S', 34);
+      await drag('Amp envelope', 'R', 26);
+      await drag('Filter envelope', 'A', -38);
+      await drag('Filter envelope', 'S', -34);
+      await drag('Amp envelope', 'R', -26);
+      await drag('Filter', 'Cutoff', -20);
     });
   },
 };
@@ -124,7 +144,10 @@ await withApp(async (open) => {
     Object.entries(films).map(async ([name, film]) => {
       const page = await open();
       await powerOn(page);
-      encode(await film(page), `${out}/${name}.gif`);
+      const frames = await film(page).catch((e) => {
+        throw new Error(`${name}: ${e.message}`);
+      });
+      encode(frames, `${out}/${name}.gif`);
     }),
   );
 });

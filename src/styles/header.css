@@ -189,7 +189,7 @@
 }
 /* The try-out version says so, on every screen. */
 a.preview {
-  display: inline-block !important;
+  display: block !important;
   padding: 2px 5px 1px;
   background: var(--marker);
   color: var(--ink);
