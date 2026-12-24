@@ -43,7 +43,7 @@ export const SOUNDS: Record<Role, Sound[]> = {
     // As in "First Light": inside the mix rather than on top of it.
     { preset: 'Rain City Brass', volume: 0.55, patch: { cutoff: 650, filterEnv: 0.45, chorus: 2, chorusMix: 0.5 } },
     { preset: 'Heirloom Horns', volume: 0.58, patch: { cutoff: 750 }, octave: -1 },
-    { preset: 'Low Reed', volume: 0.48, changes: { pan: 0.1 }, octave: -1 },
+    { preset: 'Low Reed', volume: 0.46, changes: { pan: 0.1 }, octave: -1 },
     { preset: 'Sunset Lead', volume: 0.48, patch: { cutoff: 1100 } },
     { preset: 'Rust Reed', volume: 0.62, changes: { pan: 0.1 }, octave: -1 },
   ],

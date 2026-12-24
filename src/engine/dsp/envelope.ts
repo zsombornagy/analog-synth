@@ -38,7 +38,12 @@ export class Envelope {
     if (this.stage !== IDLE) this.stage = RELEASE;
   }
 
-  /** Very fast release, for voices that must be freed quickly. */
+  /** Silent at once. */
+  stop() {
+    this.stage = IDLE;
+    this.value = 0;
+  }
+
   get active() {
     return this.stage !== IDLE;
   }

@@ -41,6 +41,25 @@ export function surprisePatch(model: number): Patch {
     chorus: r() < 0.5 ? pick([1, 2]) : 0,
     chorusMix: 0.3 + r() * 0.4,
     ...MODEL_START[model],
+    // Two layers, the second near the first or going its own way, and now and then the ring modulator.
+    ...(name === 'cinema' && {
+      cutoff2: 300 * Math.pow(12, r()),
+      resonance2: r() * 0.4,
+      filterEnv2: r() * 0.5,
+      hpf: 20 * Math.pow(15, r()),
+      hpf2: 20 * Math.pow(25, r()),
+      hpfReso: r() * 0.5,
+      hpfReso2: r() * 0.5,
+      f2A: pad ? 0.3 + r() * 3 : 0.002 + r() * 0.2,
+      f2S: r() * 0.7,
+      a2A: pad ? 0.3 + r() * 2.5 : 0.001 + r() * 0.05,
+      a2S: pluck ? 0 : 0.6 + r() * 0.4,
+      a2R: pad ? 1.5 + r() * 3 : 0.2 + r() * 0.8,
+      sine1: r() < 0.3 ? r() * 0.5 : 0,
+      ringMix: r() < 0.2 ? 0.2 + r() * 0.6 : 0,
+      ringSpeed: 2 * Math.pow(300, r()),
+      ringEnv: r() * 2 - 1,
+    }),
     // Three oscillators, often with one an octave down.
     ...(name === 'bedrock' && { osc3Oct: pick([0, 0, -1, -1, 1]), osc3Detune: -3 - r() * 9, feedback: r() < 0.4 ? r() : 0 }),
     // One oscillator, made rich by its second wave and the chorus.

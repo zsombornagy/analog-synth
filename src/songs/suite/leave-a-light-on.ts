@@ -158,7 +158,7 @@ export function leaveALightOn(): Song {
       instrument('Night Pad', 0.285, {}, { cutoff: 950 }),
       instrument('Earth Sub', 0.84, {}, { cutoff: 400 }),
       instrument('Felt Piano', 0.82, { pan: -0.08 }),
-      instrument('Low Reed', 0.48, { pan: 0.12 }),
+      instrument('Low Reed', 0.46, { pan: 0.12 }),
       instrument('Bowed Metal', 0.54, { pan: 0.2 }, { xmod: 0.22 }),
       instrument('Clockwork', 0.68, { pan: -0.25 }),
       // The softest kit of the three.

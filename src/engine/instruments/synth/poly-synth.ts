@@ -2,6 +2,7 @@ import type { Patch } from '../../../song/params';
 import { Lfo } from '../../dsp/envelope';
 import { Rng, clamp } from '../../dsp/util';
 import { Chorus } from '../../fx/chorus';
+import { Ring } from '../../fx/ring';
 import type { InstrumentEngine, Mods } from '../instrument';
 import { Voice } from './voice';
 import { CHARACTER, POLY, UNISON, VoiceParams } from './voice-params';
@@ -16,6 +17,7 @@ export class PolySynth implements InstrumentEngine {
   private readonly P = new VoiceParams();
   private readonly lfo: Lfo;
   private readonly chorus: Chorus;
+  private readonly ring: Ring;
   private readonly rng = new Rng(0x51f15e);
   private stamp = 0;
   /** Held notes in mono and unison modes, most recent last. */
@@ -30,6 +32,7 @@ export class PolySynth implements InstrumentEngine {
     for (let i = 0; i < VOICES; i++) this.voices.push(new Voice(seed * 7919 + i * 104729 + 1, sr));
     this.lfo = new Lfo(() => this.rng.next());
     this.chorus = new Chorus(sr);
+    this.ring = new Ring(sr);
     this.setPatch(patch);
   }
 
@@ -42,6 +45,7 @@ export class PolySynth implements InstrumentEngine {
     else if (P.mode !== POLY) for (const v of this.voices.slice(this.stackSize())) if (v.gated) v.release();
     for (const v of this.voices) if (v.active) v.configureEnvelopes(P);
     this.chorus.setMode(P.chorus);
+    this.ring.set(P.ringSpeed, P.ringEnv, P.ringA, P.ringD);
   }
 
   /** How many voices one note uses, and their spread. */
@@ -74,7 +78,7 @@ export class PolySynth implements InstrumentEngine {
       for (const v of this.voices) {
         if (taken.has(v)) continue;
         // Prefer idle voices, then quiet releasing ones, then the oldest.
-        const score = !v.active ? -1e9 + v.stamp : v.aenv.releasing ? -1e6 + v.aenv.value * 1e5 : v.stamp;
+        const score = !v.active ? -1e9 + v.stamp : v.releasing ? -1e6 + v.level * 1e5 : v.stamp;
         if (score < bestScore) {
           bestScore = score;
           best = v;
@@ -89,6 +93,8 @@ export class PolySynth implements InstrumentEngine {
 
   noteOn(ch: number, note: number, vel: number, glide = -1) {
     const P = this.P;
+    // One ring modulator for the whole instrument. It sweeps at the start of a phrase, not on every note.
+    if (!this.voices.some((v) => v.gated)) this.ring.start();
     if (P.mode === POLY) {
       this.releaseChannel(ch);
       const count = this.stackSize();
@@ -169,11 +175,7 @@ export class PolySynth implements InstrumentEngine {
     this.monoStack = [];
     for (const v of this.voices) {
       v.release();
-      if (hard) {
-        v.aenv.value = 0;
-        v.aenv.stage = 0;
-        v.channel = -1;
-      }
+      if (hard) v.stop();
     }
   }
 
@@ -201,6 +203,7 @@ export class PolySynth implements InstrumentEngine {
         v.render(L, R, off + pos, m, P, lfo, this.mods);
       }
     }
+    this.ring.process(L, R, off, n, P.ringMix);
     if (P.chorus > 0 && (any || this.chorus.tail > 0)) this.chorus.process(L, R, off, n, P.chorusMix, any);
   }
 }

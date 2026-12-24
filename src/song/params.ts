@@ -39,7 +39,7 @@ export const CHORUS_MODES = ['Off', 'I', 'II', 'I+II'];
 
 /** What makes a plain sound on each synth, in the order of MODELS. Presets and Init start from it. */
 export const MODEL_START: Patch[] = [
-  { filterType: 3 },
+  { filterType: 3, layers: 1 },
   { filterType: 4 },
   { filterType: 2 },
   { filterType: 1, osc2Level: 0, chorus: 1 },
@@ -99,6 +99,10 @@ export const SYNTH_PARAMS: ParamSpec[] = [
   param('hpf', 'HPF', 10, 2000, 20, 'log', { unit: 'hz', help: 'High-pass filter: takes the lows away, after the main filter' }),
   param('drive', 'Drive', 0, 1, 0.15, 'lin', { help: 'Overloads the filter: warmer, then grittier' }),
 
+  param('hpfReso', 'HPF reso', 0, 1, 0.1, 'lin', { help: 'Twin 12 only: makes the sound ring where the high-pass cuts, which gives it a vowel' }),
+  param('sine1', 'Sine 1', 0, 1, 0, 'lin', { help: 'A pure sine at the pitch of oscillator 1 that goes around the filter, so the note keeps its body however far the filter closes' }),
+  param('sine2', 'Sine 2', 0, 1, 0, 'lin', { help: 'The same for oscillator 2' }),
+
   param('fA', 'A', 0.001, 10, 0.005, 'log', { unit: 's', help: 'Attack: how long the brightness takes to arrive' }),
   param('fD', 'D', 0.005, 10, 0.6, 'log', { unit: 's', help: 'Decay: how long it takes to settle' }),
   param('fS', 'S', 0, 1, 0.3, 'lin', { help: 'Sustain: how bright it stays while the key is held' }),
@@ -108,6 +112,28 @@ export const SYNTH_PARAMS: ParamSpec[] = [
   param('aD', 'D', 0.005, 10, 0.8, 'log', { unit: 's', help: 'Decay: how long it takes to settle' }),
   param('aS', 'S', 0, 1, 0.8, 'lin', { help: 'Sustain: how loud it stays while the key is held' }),
   param('aR', 'R', 0.005, 12, 0.6, 'log', { unit: 's', help: 'Release: how long it rings on when you let go' }),
+
+  // The second layer: a filter and envelopes for oscillator 2 alone.
+  param('layers', 'Filters', 0, 1, 0, 'int', { options: ['Shared', 'Own'], help: 'Shared: both oscillators go through the same filter and envelopes. Own: oscillator 2 has a set for itself, like two instruments on one key' }),
+  param('cutoff2', 'Cutoff', 30, 18000, 2400, 'log', { unit: 'hz', help: 'Where the filter of the second layer starts taking the highs away' }),
+  param('resonance2', 'Reso', 0, 1, 0.1, 'lin', { help: 'Makes the second layer ring at its cutoff' }),
+  param('filterEnv2', 'Env amt', -1, 1, 0.2, 'lin', { unit: 'bi', help: 'How far its own envelope opens the filter of the second layer' }),
+  param('hpf2', 'HPF', 10, 2000, 20, 'log', { unit: 'hz', help: 'High-pass filter: takes the lows away from the second layer' }),
+  param('hpfReso2', 'HPF reso', 0, 1, 0.1, 'lin', { help: 'Twin 12 only: makes the second layer ring where its high-pass cuts' }),
+  param('f2A', 'A', 0.001, 10, 0.02, 'log', { unit: 's', help: 'Attack: how long the brightness of the second layer takes to arrive' }),
+  param('f2D', 'D', 0.005, 10, 0.8, 'log', { unit: 's', help: 'Decay: how long it takes to settle' }),
+  param('f2S', 'S', 0, 1, 0.5, 'lin', { help: 'Sustain: how bright it stays while the key is held' }),
+  param('f2R', 'R', 0.005, 12, 0.8, 'log', { unit: 's', help: 'Release: how long it takes to close when you let go' }),
+  param('a2A', 'A', 0.001, 10, 0.02, 'log', { unit: 's', help: 'Attack: how long the second layer takes to arrive' }),
+  param('a2D', 'D', 0.005, 10, 0.8, 'log', { unit: 's', help: 'Decay: how long it takes to settle' }),
+  param('a2S', 'S', 0, 1, 0.8, 'lin', { help: 'Sustain: how loud it stays while the key is held' }),
+  param('a2R', 'R', 0.005, 12, 0.8, 'log', { unit: 's', help: 'Release: how long it rings on when you let go' }),
+
+  param('ringMix', 'Amount', 0, 1, 0, 'lin', { help: 'Ring modulator: multiplies the sound with another tone. Slow it trembles, fast it turns into bells and broken radios' }),
+  param('ringSpeed', 'Speed', 0.5, 2000, 180, 'log', { unit: 'hz', help: 'The pitch of that other tone. It stays the same whatever you play, so every note clangs differently' }),
+  param('ringEnv', 'Sweep', -1, 1, 0, 'lin', { unit: 'bi', help: 'How far the speed moves at the start of a phrase, up to four octaves' }),
+  param('ringA', 'A', 0.001, 10, 0.01, 'log', { unit: 's', help: 'Attack: how long the sweep takes to get there' }),
+  param('ringD', 'D', 0.005, 10, 1.2, 'log', { unit: 's', help: 'Decay: how long it takes to come back' }),
 
   param('lfoRate', 'Rate', 0.03, 20, 4.5, 'log', { unit: 'hz', help: 'How fast the LFO, a slow hand on a knob, moves back and forth' }),
   param('lfoShape', 'Shape', 0, 4, 0, 'int', { options: LFO_SHAPES, help: 'How it moves. S&H jumps to a new random place each time' }),

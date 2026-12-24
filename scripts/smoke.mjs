@@ -108,7 +108,7 @@ const checks = {
 
   async 'turns knobs, undoes a drag in one step, and loads presets'(page) {
     await page.keyboard.press('F2');
-    const cutoff = page.locator('.knob', { hasText: 'Cutoff' });
+    const cutoff = page.locator('.knob', { hasText: 'Cutoff' }).first();
     const value = () => cutoff.locator('.k-value').textContent();
     const start = await value();
     // The filter has to be in view without scrolling, in a window of this size.

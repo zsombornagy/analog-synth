@@ -3,6 +3,20 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.21.0 — 2026-12-24
+
+**Cinema plays two sounds on every key.**
+
+- Two complete layers: each tone has its own filters and envelopes. One can
+  speak at once while the other swells in behind it. *Rain City Brass*,
+  *Cinema Strings*, *Sunset Lead* and *Low Reed* all use it.
+- A **ring modulator**, for trembling, bells and broken radios.
+- A **sine** for each tone that goes around the filter, so dark sounds keep
+  their body.
+- The high-pass filter has its own resonance.
+- Two new presets: *Second Sunrise* and *Broken Beacon*.
+- The other synths can do all this too, under **More knobs**.
+
 ## 0.20.0 — 2026-12-24
 
 **Bedrock gets its third oscillator.**

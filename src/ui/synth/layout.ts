@@ -21,13 +21,18 @@ const ENVELOPES = [FILTER_ENVELOPE, AMP_ENVELOPE];
 const SLIDING_ENVELOPES = ENVELOPES.map((e) => ({ ...e, sliders: true }));
 
 export const PANELS: Record<string, Section[]> = {
-  // Two rows of the same sliders for two tones, and a lot that answers to your touch.
+  // Two rows of the same sliders for two complete layers, and a lot that answers to your touch.
   cinema: [
-    { title: 'Tone I', ids: ['osc1Wave', 'osc1Oct', 'osc1PW', 'osc1Level'], sliders: true },
-    { title: 'Tone II', ids: ['osc2Wave', 'osc2Oct', 'osc2PW', 'osc2Level', 'osc2Detune'], sliders: true },
-    { title: 'Filters', ids: ['hpf', 'cutoff', 'resonance', 'filterEnv', 'brilliance'], sliders: true },
-    ...SLIDING_ENVELOPES,
-    { title: 'Touch', ids: ['velCutoff', 'velAmp', 'keyTrack', 'glide'], labels: { velCutoff: 'Brighter', velAmp: 'Louder' }, sliders: true },
+    { title: 'Tone I', ids: ['osc1Wave', 'osc1Oct', 'osc1PW', 'osc1Level', 'sine1', 'noiseLevel'], labels: { sine1: 'Sine' }, sliders: true },
+    { title: 'Filters I', ids: ['hpf', 'hpfReso', 'cutoff', 'resonance', 'filterEnv'], sliders: true },
+    { title: 'Filter envelope I', ids: ['fA', 'fD', 'fS', 'fR'], envelope: true, sliders: true },
+    { title: 'Amp envelope I', ids: ['aA', 'aD', 'aS', 'aR'], envelope: true, sliders: true },
+    { title: 'Tone II', ids: ['osc2Wave', 'osc2Oct', 'osc2Detune', 'osc2PW', 'osc2Level', 'sine2'], labels: { sine2: 'Sine' }, sliders: true },
+    { title: 'Filters II', ids: ['layers', 'hpf2', 'hpfReso2', 'cutoff2', 'resonance2', 'filterEnv2'], labels: { layers: 'Filters and envelopes' }, sliders: true },
+    { title: 'Filter envelope II', ids: ['f2A', 'f2D', 'f2S', 'f2R'], envelope: true, sliders: true },
+    { title: 'Amp envelope II', ids: ['a2A', 'a2D', 'a2S', 'a2R'], envelope: true, sliders: true },
+    { title: 'Touch', ids: ['velCutoff', 'velAmp', 'keyTrack', 'brilliance', 'glide'], labels: { velCutoff: 'Brighter', velAmp: 'Louder' }, sliders: true },
+    { title: 'Ring modulator', ids: ['ringMix', 'ringSpeed', 'ringEnv', 'ringA', 'ringD'], sliders: true },
     { title: 'Vibrato and tremolo', ids: ['lfoShape', 'lfoRate', 'lfoDelay', 'lfoPitch', 'lfoCutoff', 'lfoAmp'], sliders: true, wide: true },
     { title: 'Chorus', ids: ['chorus', 'chorusMix'], sliders: true },
   ],
@@ -103,7 +108,11 @@ const ALL: Section[] = [
   { title: 'Oscillator 3', ids: ['osc3Wave', 'osc3Oct', 'osc3Semi', 'osc3Detune', 'osc3Level'] },
   { title: 'Bending', ids: ['osc2Sync', 'xmod', 'xmodPW', 'xmodCut', 'envPitch', 'envPW'], wide: true },
   { title: 'Source', ids: ['subLevel', 'noiseLevel', 'feedback'] },
-  { title: 'Filter', ids: ['filterType', 'cutoff', 'resonance', 'filterEnv', 'keyTrack', 'filterMode', 'hpf', 'drive'], wide: true },
+  { title: 'Filter', ids: ['filterType', 'cutoff', 'resonance', 'filterEnv', 'keyTrack', 'filterMode', 'hpf', 'hpfReso', 'drive', 'sine1', 'sine2'], wide: true },
+  { title: 'Second layer', ids: ['layers', 'cutoff2', 'resonance2', 'filterEnv2', 'hpf2', 'hpfReso2'], wide: true },
+  { title: 'Second filter envelope', ids: ['f2A', 'f2D', 'f2S', 'f2R'] },
+  { title: 'Second amp envelope', ids: ['a2A', 'a2D', 'a2S', 'a2R'] },
+  { title: 'Ring modulator', ids: ['ringMix', 'ringSpeed', 'ringEnv', 'ringA', 'ringD'] },
   { title: 'LFO', ids: ['lfoShape', 'lfoRate', 'lfoDelay', 'lfoPitch', 'lfoCutoff', 'lfoPW', 'lfoAmp'], wide: true },
   { title: 'Voice', ids: ['voiceMode', 'unison', 'spread', 'glide', 'vintage', 'velCutoff', 'velAmp', 'brilliance'], wide: true },
   { title: 'Chorus', ids: ['chorus', 'chorusMix'] },
@@ -131,6 +140,10 @@ const ADDS: Record<string, [string, number]> = {
   noiseLevel: ['noise', 0],
   hpf: ['HPF', 25],
   drive: ['drive', 0],
+  sine1: ['sine 1', 0],
+  sine2: ['sine 2', 0],
+  layers: ['a second layer', 0],
+  ringMix: ['ring modulator', 0],
   lfoPitch: ['vibrato', 0],
   lfoCutoff: ['wah', 0],
   lfoPW: ['PWM', 0],

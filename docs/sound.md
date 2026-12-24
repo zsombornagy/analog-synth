@@ -45,6 +45,12 @@ Each note gets a [`Voice`](../src/engine/instruments/synth/voice.ts):
 
 **Bending.** One part of a voice can move another, faster than you can hear it move. Then it no longer sounds like vibrato, but like a new colour. Oscillator 2 can shake the pitch, the width and the filter of oscillator 1, and the filter envelope can bend its pitch and width. This is what Heirloom's original was famous for. It is also there that *Sync* works the other way round: A restarts with every wave of B, so bending A with the envelope does not change the note, only its colour.
 
+**Layers.** Usually both oscillators go through the same filter and envelopes. On Cinema, oscillator 2 has a set for itself: a low-pass, a high-pass and two envelopes. That makes one key play two instruments. One can speak at once and the other swell in after it, like brass answered by strings. It takes about half as much computing again, so only sounds that use it pay for it.
+
+**Sine.** A pure tone at the pitch of an oscillator that goes around the filter and straight to the amplifier. However far the filter closes, the note keeps its body.
+
+**Ring modulator.** Multiplies the whole instrument with another tone. If that one is slow, the sound trembles. If it is fast, every note splits into two that do not belong to any scale, one above and one below, and you hear bells, clangs and broken radios. Its speed can sweep at the start of a phrase, which is a note played while no other is held.
+
 **Feedback.** People used to run a cable from the Minimoog's output back into its input. Bedrock has a knob for it: what leaves the filter goes in again with the next sample, with a ceiling, so that the filter never starts to play notes of its own, as the real one could. A little makes the sound fatter, a lot makes it rough.
 
 **Filters.** There are five, because the filter is most of an analog synth's identity. They are named after the circuits they imitate. The number is how steeply they cut: 12 or 24 dB quieter for every octave above the cutoff.
@@ -55,7 +61,7 @@ Each note gets a [`Voice`](../src/engine/instruments/synth/voice.ts):
 | OTA 24 | Reverie, Horizon | Overloads only at its input, so it is cleaner, with a rounder resonance |
 | Round 24 | Heirloom | Four steps that can each only move so fast. Loud, bright sounds are rounded off instead of overloaded |
 | SVF 12 | Colossus | Cuts gently, and can sweep from keeping the lows, to only the middle, to only the highs |
-| Twin 12 | Cinema | Cuts from both sides at once, for a vocal, hollow sound |
+| Twin 12 | Cinema | Cuts from both sides at once, each with a resonance of its own, for a vocal, hollow sound |
 
 All are *zero-delay feedback* designs. A simple digital filter feeds back its previous sample, and that tiny delay puts it out of tune and lets it blow up when moved quickly. These solve the loop exactly for each sample, so they stay in tune and stable however fast the cutoff moves.
 
@@ -75,7 +81,7 @@ The **Vintage** knob scales the first two together. On top of that, **Chorus** r
 
 ### Switching machines
 
-All six synths are the same code with different settings. Which one an instrument is decides what a plain sound on it is, such as Reverie's single oscillator or Bedrock's three, and five hidden numbers in [`voice-params.ts`](../src/engine/instruments/synth/voice-params.ts): how much it drifts, how much of that reaches the pitch, how hard the oscillators push the filter, a little more or less brightness, and how wide its voices stand. [The originals](originals/README.md) compares each with the real instrument.
+All six synths are the same code with different settings. Which one an instrument is decides what a plain sound on it is, such as Reverie's single oscillator, Bedrock's three or Cinema's two layers, and five hidden numbers in [`voice-params.ts`](../src/engine/instruments/synth/voice-params.ts): how much it drifts, how much of that reaches the pitch, how hard the oscillators push the filter, a little more or less brightness, and how wide its voices stand. [The originals](originals/README.md) compares each with the real instrument.
 
 When an instrument goes to another machine in the middle of a song, notes may still be sounding on the old one. The new machine takes over the ones being held, and the old one plays on under it for 40 thousandths of a second while it fades. So a long chord does not stop, and there is no click. Between a synth and the drums nothing is handed on, since a drum cannot be held.
 

@@ -63,9 +63,11 @@ export const PRESETS: Preset[] = [
     unison: 2, spread: 0.45, chorus: 1, chorusMix: 0.4, vintage: 0.35,
   }, { volume: 0.55, delaySend: 0.15, reverbSend: 0.55 }),
   synth('Cinema Strings', 'Pads', CINEMA, {
-    osc1Wave: 0, osc2Wave: 1, osc2PW: 0.35, osc2Level: 0.55, osc2Detune: 9,
-    cutoff: 2600, resonance: 0.1, filterEnv: 0.12, hpf: 200,
+    // The bows first, then a thinner, brighter section that comes in over them.
+    osc1Wave: 0, osc2Wave: 1, osc2PW: 0.35, osc2Level: 0.65, osc2Detune: 9,
+    cutoff: 2200, resonance: 0.1, filterEnv: 0.12, hpf: 160, hpfReso: 0.15,
     aA: 0.8, aD: 2, aS: 0.9, aR: 2.8, fA: 0.8,
+    cutoff2: 3000, resonance2: 0.12, filterEnv2: 0.18, hpf2: 420, hpfReso2: 0.3, f2A: 2.4, f2D: 3, f2S: 0.6, f2R: 3, a2A: 1.9, a2D: 3, a2S: 0.85, a2R: 3.4,
     lfoRate: 5.5, lfoPitch: 0.035, lfoDelay: 1.5, velCutoff: 0.5,
     chorus: 1, chorusMix: 0.45, vintage: 0.45,
   }, { volume: 0.58, reverbSend: 0.5 }),
@@ -82,7 +84,9 @@ export const PRESETS: Preset[] = [
   synth('Rain City Brass', 'Brass', CINEMA, {
     osc1Wave: 0, osc2Wave: 0, osc2Detune: 9, osc2Level: 0.7,
     cutoff: 850, resonance: 0.18, filterEnv: 0.55, keyTrack: 0.5, hpf: 90,
-    fA: 0.16, fD: 1.4, fS: 0.45, fR: 1.5, aA: 0.07, aD: 1.2, aS: 0.85, aR: 1.6,
+    fA: 0.16, fD: 1.4, fS: 0.45, fR: 1.5, aA: 0.07, aD: 1.2, aS: 0.85, aR: 1.6, sine1: 0.12,
+    // The second layer opens later and further, so the chord swells after it has started.
+    cutoff2: 620, resonance2: 0.22, filterEnv2: 0.6, hpf2: 140, hpfReso2: 0.25, f2A: 0.55, f2D: 2.2, f2S: 0.5, f2R: 1.8, a2A: 0.16, a2D: 1.8, a2S: 0.85, a2R: 2,
     lfoRate: 5.3, lfoShape: 1, lfoPitch: 0.06, lfoDelay: 0.7,
     velCutoff: 0.65, velAmp: 0.4, brilliance: 0.1, vintage: 0.55,
     chorus: 1, chorusMix: 0.3,
@@ -112,7 +116,7 @@ export const PRESETS: Preset[] = [
     chorus: 1, chorusMix: 0.45, velCutoff: 0.5,
   }, { volume: 0.62, delaySend: 0.2, reverbSend: 0.35 }),
   synth('Glass Cathedral', 'Keys', CINEMA, {
-    osc1Wave: 3, osc2Wave: 2, osc2Oct: 1, osc2Semi: 7, osc2Level: 0.4, osc2Detune: 3, xmod: 0.38,
+    layers: 0, osc1Wave: 3, osc2Wave: 2, osc2Oct: 1, osc2Semi: 7, osc2Level: 0.4, osc2Detune: 3, xmod: 0.38,
     cutoff: 5200, resonance: 0.05, filterEnv: 0.2, fD: 2, fS: 0.1, hpf: 220,
     aA: 0.002, aD: 3.2, aS: 0, aR: 3.2, chorus: 1, chorusMix: 0.5, vintage: 0.25,
   }, { volume: 0.5, delaySend: 0.4, reverbSend: 0.65 }),
@@ -138,7 +142,8 @@ export const PRESETS: Preset[] = [
     osc1Wave: 0, osc2Wave: 1, osc2PW: 0.45, osc2Level: 0.5, osc2Detune: 6,
     voiceMode: 2, glide: 0.09,
     cutoff: 1500, resonance: 0.25, filterEnv: 0.35, fA: 0.05, fD: 1, fS: 0.6,
-    aA: 0.02, aS: 0.9, aR: 0.6,
+    aA: 0.02, aS: 0.9, aR: 0.6, sine1: 0.15,
+    cutoff2: 1300, resonance2: 0.2, filterEnv2: 0.45, hpf2: 220, hpfReso2: 0.35, f2A: 0.3, f2D: 1.6, f2S: 0.55, a2A: 0.12, a2S: 0.9, a2R: 0.7,
     lfoRate: 5.4, lfoShape: 1, lfoPitch: 0.08, lfoDelay: 0.5, brilliance: 0.15, vintage: 0.45,
   }, { volume: 0.55, delaySend: 0.35, reverbSend: 0.4 }),
   synth('Sync Signal', 'Leads', HEIRLOOM, {
@@ -160,7 +165,8 @@ export const PRESETS: Preset[] = [
     vintage: 0.5,
   }, { volume: 0.48, reverbSend: 0.3 }),
   synth('Low Reed', 'Leads', CINEMA, {
-    osc1Wave: 1, osc1PW: 0.46, osc2Wave: 0, osc2Level: 0.4, osc2Detune: 6, noiseLevel: 0.05,
+    osc1Wave: 1, osc1PW: 0.46, osc2Wave: 0, osc2Level: 0.45, osc2Detune: 6, noiseLevel: 0.05,
+    cutoff2: 640, resonance2: 0.15, filterEnv2: 0.35, hpf2: 160, hpfReso2: 0.4, f2A: 0.6, f2D: 2, f2S: 0.55, f2R: 0.9, a2A: 0.3, a2D: 1.5, a2S: 0.85, a2R: 1,
     voiceMode: 2, glide: 0.05,
     cutoff: 720, resonance: 0.14, filterEnv: 0.28, keyTrack: 0.5, hpf: 70, fA: 0.25, fD: 1.6, fS: 0.6, fR: 0.8,
     aA: 0.14, aD: 1.5, aS: 0.85, aR: 0.9, lfoRate: 4.7, lfoShape: 1, lfoPitch: 0.05, lfoDelay: 0.9,
@@ -223,8 +229,22 @@ export const PRESETS: Preset[] = [
     lfoRate: 0.07, lfoShape: 0, lfoDelay: 0, lfoCutoff: 0.4, lfoPitch: 0,
     unison: 2, spread: 0.7, vintage: 0.8,
   }, { volume: 0.5, delaySend: 0.1, reverbSend: 0.6 }),
+  synth('Second Sunrise', 'Atmosphere', CINEMA, {
+    // A low, round tone at once, and five seconds later a bright one an octave up.
+    osc1Wave: 2, osc1Level: 0.7, sine1: 0.35, osc2Wave: 0, osc2Oct: 1, osc2Level: 0.6, osc2Detune: 6,
+    cutoff: 700, resonance: 0.1, filterEnv: 0.1, hpf: 40, fA: 1, aA: 0.5, aD: 5, aS: 0.7, aR: 4,
+    cutoff2: 500, resonance2: 0.3, filterEnv2: 0.55, hpf2: 350, hpfReso2: 0.5, f2A: 6, f2D: 5, f2S: 0.5, f2R: 5, a2A: 5, a2D: 4, a2S: 0.9, a2R: 5,
+    lfoRate: 0.3, lfoCutoff: 0.08, lfoDelay: 2, lfoPitch: 0, vintage: 0.6, chorus: 1, chorusMix: 0.4,
+  }, { volume: 0.55, delaySend: 0.2, reverbSend: 0.65 }),
+  synth('Broken Beacon', 'Atmosphere', CINEMA, {
+    // The ring modulator starts high and falls, and every note clangs differently.
+    osc1Wave: 2, osc1Level: 0.8, osc2Wave: 3, osc2Oct: 1, osc2Level: 0.5, osc2Detune: -8,
+    cutoff: 3200, resonance: 0.15, filterEnv: 0.2, hpf: 150, hpfReso: 0.3, aA: 0.003, aD: 2.6, aS: 0, aR: 2.4,
+    cutoff2: 5000, hpf2: 300, a2A: 0.4, a2D: 3, a2S: 0, a2R: 3,
+    ringMix: 0.8, ringSpeed: 210, ringEnv: 0.35, ringA: 0.002, ringD: 1.6, lfoPitch: 0, vintage: 0.6,
+  }, { volume: 0.55, delaySend: 0.4, reverbSend: 0.6 }),
   synth('Rust Wind', 'Atmosphere', CINEMA, {
-    osc1Level: 0, osc2Level: 0, noiseLevel: 1,
+    layers: 0, osc1Level: 0, osc2Level: 0, noiseLevel: 1,
     filterType: 2, filterMode: 0.5, cutoff: 900, resonance: 0.8, filterEnv: 0, keyTrack: 1,
     aA: 2.5, aS: 1, aR: 4, lfoRate: 0.11, lfoShape: 4, lfoCutoff: 0.45, lfoDelay: 0, lfoPitch: 0,
     vintage: 0.6,
@@ -246,13 +266,13 @@ export const PRESETS: Preset[] = [
     chorus: 1, chorusMix: 0.6,
   }, { volume: 0.5, reverbSend: 0.6 }),
   synth('Bowed Metal', 'Atmosphere', CINEMA, {
-    osc1Wave: 3, osc2Wave: 3, osc2Oct: 1, osc2Semi: 7, osc2Detune: 7, osc2Level: 0.12, xmod: 0.3, noiseLevel: 0.03,
+    layers: 0, osc1Wave: 3, osc2Wave: 3, osc2Oct: 1, osc2Semi: 7, osc2Detune: 7, osc2Level: 0.12, xmod: 0.3, noiseLevel: 0.03,
     cutoff: 2300, resonance: 0.22, filterEnv: 0.25, keyTrack: 0.5, hpf: 180, fA: 1.4, fD: 3, fS: 0.5, fR: 2.5,
     aA: 0.7, aD: 2, aS: 0.85, aR: 3, lfoRate: 3.6, lfoShape: 1, lfoAmp: 0.2, lfoPitch: 0.03, lfoDelay: 0.8,
     vintage: 0.7, velCutoff: 0.4,
   }, { volume: 0.5, delaySend: 0.25, reverbSend: 0.65 }),
   synth('Scrap Metal', 'Atmosphere', CINEMA, {
-    osc1Wave: 3, osc2Wave: 3, osc2Oct: 1, osc2Semi: 6, osc2Detune: 31, osc2Level: 0.3, xmod: 0.72, noiseLevel: 0.12,
+    layers: 0, osc1Wave: 3, osc2Wave: 3, osc2Oct: 1, osc2Semi: 6, osc2Detune: 31, osc2Level: 0.3, xmod: 0.72, noiseLevel: 0.12,
     cutoff: 1900, resonance: 0.25, filterEnv: 0.3, fA: 0.001, fD: 0.3, fS: 0.1, fR: 0.6, hpf: 150,
     aA: 0.001, aD: 0.9, aS: 0, aR: 0.9, lfoPitch: 0, vintage: 0.8, velCutoff: 0.7, velAmp: 0.7,
   }, { volume: 0.5, delaySend: 0.15, reverbSend: 0.6 }),

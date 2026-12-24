@@ -110,6 +110,79 @@ describe('synth', () => {
     });
   });
 
+  describe('Cinema has two layers', () => {
+    const synth = (values: Record<string, number>) => new PolySynth(SR, normalisePatch('synth', { ...plain(0), layers: 1, osc2Level: 0.8, aS: 1, a2S: 1, a2A: 0.001, ...values }));
+    const play = (values: Record<string, number>, seconds = 1) => {
+      const s = synth(values);
+      s.noteOn(0, 57, 1);
+      return renderInstrument(s, seconds);
+    };
+
+    it('the second with an amplifier of its own', () => {
+      const x = play({ osc1Level: 0, a2A: 1.5 }, 2);
+      expect(rms(x.subarray(0, SR / 10))).toBeLessThan(rms(x.subarray(SR * 1.8)) * 0.1);
+      expect(rms(play({ osc1Level: 0, a2A: 1.5, layers: 0 }).subarray(0, SR / 10))).toBeGreaterThan(0.05);
+    });
+
+    it('the second with filters of its own', () => {
+      const low = { osc1Level: 0, cutoff: 100, keyTrack: 0 };
+      const open = rms(play({ ...low, cutoff2: 8000 }));
+      expect(rms(play({ ...low, cutoff2: 100 }))).toBeLessThan(open * 0.5);
+      expect(rms(play({ ...low, cutoff2: 8000, hpf2: 2000 }))).toBeLessThan(open * 0.5);
+    });
+
+    it('and a note lasts until both have faded', () => {
+      const s = synth({ aR: 0.02, a2R: 1 });
+      s.noteOn(0, 57, 1);
+      renderInstrument(s, 0.2);
+      s.noteOff(0);
+      renderInstrument(s, 0.2);
+      expect(s.activeVoices).toBe(1);
+      renderInstrument(s, 3);
+      expect(s.activeVoices).toBe(0);
+    });
+
+    it('and no old notes come back when the second is switched on', () => {
+      const values = { layers: 0, aR: 0.02, a2R: 5 };
+      const s = synth(values);
+      s.noteOn(0, 57, 1);
+      renderInstrument(s, 0.2);
+      s.noteOff(0);
+      renderInstrument(s, 0.5);
+      s.setPatch(normalisePatch('synth', { ...plain(0), ...values, layers: 1 }));
+      expect(s.activeVoices).toBe(0);
+      expect(peak(renderInstrument(s, 0.2))).toBe(0);
+    });
+
+    it('and a sine that goes around a closed filter', () => {
+      const shut = { cutoff: 30, keyTrack: 0, hpf: 2000, osc2Level: 0 };
+      expect(rms(play(shut))).toBeLessThan(0.01);
+      const x = play({ ...shut, sine1: 1 });
+      expect(rms(x)).toBeGreaterThan(0.05);
+      expect(pitchOf(x.subarray(SR / 2))).toBeCloseTo(220, -0.5);
+    });
+  });
+
+  it('has a ring modulator that splits a tone in two, and leaves it alone when it is down', () => {
+    const at = (x: Float32Array, hz: number) => {
+      let [a, b] = [0, 0];
+      x.forEach((v, i) => {
+        a += v * Math.cos((2 * Math.PI * hz * i) / SR);
+        b += v * Math.sin((2 * Math.PI * hz * i) / SR);
+      });
+      return Math.hypot(a, b) / x.length;
+    };
+    const play = (values: Record<string, number>) => {
+      const s = new PolySynth(SR, normalisePatch('synth', { ...plain(0), layers: 0, osc1Wave: 3, cutoff: 18000, vintage: 0, aS: 1, ...values }));
+      s.noteOn(0, 57, 1);
+      return renderInstrument(s, 2).subarray(SR);
+    };
+    const [dry, wet] = [play({}), play({ ringMix: 1, ringSpeed: 100 })];
+    expect(at(wet, 220)).toBeLessThan(at(dry, 220) * 0.02);
+    for (const hz of [120, 320]) expect(at(wet, hz)).toBeGreaterThan(at(dry, 220) * 0.5);
+    expect([...play({ ringSpeed: 1000 })]).toEqual([...dry]);
+  });
+
   it('has a third oscillator, with a pitch of its own', () => {
     const s = new PolySynth(SR, normalisePatch('synth', { ...plain(5), osc1Level: 0, osc3Level: 1, osc3Wave: 3, osc3Oct: 1, osc3Semi: 7, osc3Detune: 0, aS: 1 }));
     s.noteOn(0, 45, 1);

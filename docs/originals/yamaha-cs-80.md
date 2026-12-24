@@ -36,22 +36,23 @@ A *ring modulator* multiplies the sound with another tone, which gives clangs an
 
 ## Next to our Cinema
 
-![Cinema's front panel in Afterglow: two rows of red sliders for Tone I and Tone II, filters, envelopes and touch](../images/machines/cinema.jpg)
+![Cinema's front panel in Afterglow: two rows of the same red sliders for two layers, and touch, ring modulator and vibrato under them](../images/machines/cinema.jpg)
 
 | | CS-80 | Cinema |
 |---|---|---|
 | Notes at once | 8 | 16 |
-| Two tones per note | Two full layers, each with its own filters and envelopes | Two oscillators that share one filter and one pair of envelopes |
-| Filter | High-pass, then low-pass, both resonant | The same idea: **Twin 12**, a low-pass followed by a resonant high-pass |
+| Two tones per note | Two full layers, each with its own filters and envelopes | The same. A switch lets the second layer share the first one's, which saves computing |
+| Filter | High-pass, then low-pass, both resonant | The same pair, called **Twin 12**, but the low-pass comes first |
+| Sine | Goes around the filters | The same, one for each layer |
 | Touch | Hitting, and pressing each key | Only hitting. **Brighter** and **Louder** set how much it matters |
 | Ribbon | Yes | No. In the tracker, slides are written as effects |
-| Ring modulator | Yes | No. **Cross mod**, under **More knobs**, gives some of the clang |
+| Ring modulator | One for the whole instrument, with its own attack and decay | The same |
 | Chorus and tremolo | Yes | Yes |
 | Drift | Famous for it | The middle of our range. **Vintage**, under **More knobs**, sets how much |
 
-What carries over best is the vocal, slightly hollow filter that cuts from both sides, and sounds that open up as you play harder. What is missing most is the pressure on single keys, which was the heart of the instrument.
+What carries over best is two sounds on one key, where the second opens after the first, the vocal, slightly hollow filters that cut from both sides, and sounds that open up as you play harder. What is missing most is the pressure on single keys, which was the heart of the instrument.
 
-**Try it:** *Rain City Brass* for the slow swell, *Sunset Lead* for a solo, *Cinema Strings* for chords.
+**Try it:** *Rain City Brass* for the slow swell, *Sunset Lead* for a solo, *Cinema Strings* for chords, *Second Sunrise* to hear the two layers one after the other, *Broken Beacon* for the ring modulator.
 
 ## Sources, and where they disagree
 

@@ -143,9 +143,9 @@ export function somethingMoves(): Song {
     TRACKS,
     [
       instrument('Night Pad', 0.285),
-      instrument('Raider Pulse', 0.88, { delaySend: 0, reverbSend: 0 }, { cutoff: 300, filterEnv: 0.5, resonance: 0.3 }),
-      instrument('Felt Piano', 0.82, { pan: -0.08 }),
-      instrument('Low Reed', 0.43, { pan: 0.1 }, { cutoff: 640, drive: 0.55 }),
+      instrument('Raider Pulse', 0.8, { delaySend: 0, reverbSend: 0 }, { cutoff: 300, filterEnv: 0.5, resonance: 0.3 }),
+      instrument('Felt Piano', 0.87, { pan: -0.08 }),
+      instrument('Low Reed', 0.41, { pan: 0.1 }, { cutoff: 640, drive: 0.55 }),
       instrument('Bowed Metal', 0.5, { pan: 0.25 }, { xmod: 0.42 }),
       instrument('Clockwork', 0.68, { pan: -0.25 }),
       // Stones, scrap and oil drums.

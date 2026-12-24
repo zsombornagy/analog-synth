@@ -8,6 +8,8 @@ import { CHARACTER, POLY, type VoiceParams } from './voice-params';
 /** How much of a voice's error is new on each note, when notes go round the voices. The rest is how it was built. */
 const PER_NOTE = 0.25;
 
+const TAU = Math.PI * 2;
+
 /**
  * Feedback at its highest: how much comes back of a quiet sound, and the most that comes back of a loud one. If any more
  * came back than went in, the filter would start to play notes of its own.
@@ -17,7 +19,8 @@ const FEEDBACK_MOST = 0.25;
 
 /**
  * One voice: up to three oscillators, sub and noise into a filter, a high-pass and an amplifier,
- * with its own envelopes and drift. No two voices are built quite alike.
+ * with its own envelopes and drift. With two layers, oscillator 2 has all of that to itself.
+ * No two voices are built quite alike.
  */
 export class Voice {
   readonly osc1: Osc;
@@ -26,8 +29,15 @@ export class Voice {
   readonly filter = new VoiceFilter();
   private readonly hp2 = new SvfHP();
   private readonly hp1 = new OnePole();
-  readonly fenv = new Envelope();
-  readonly aenv = new Envelope();
+  private readonly fenv = new Envelope();
+  private readonly aenv = new Envelope();
+  // The second layer.
+  private layered = false;
+  private readonly filterB = new VoiceFilter();
+  private readonly hp2B = new SvfHP();
+  private readonly hp1B = new OnePole();
+  private readonly fenvB = new Envelope();
+  private readonly aenvB = new Envelope();
   private readonly rng: Rng;
   private readonly driftA: Wander;
   private readonly driftB: Wander;
@@ -78,11 +88,29 @@ export class Voice {
   }
 
   get active() {
-    return this.aenv.active;
+    return this.aenv.active || (this.layered && this.aenvB.active);
+  }
+
+  /** Let go of, and only fading. */
+  get releasing() {
+    return this.active && !this.gated;
+  }
+
+  /** How far open its amplifier is, 0..1. */
+  get level() {
+    return this.layered ? Math.max(this.aenv.value, this.aenvB.value) : this.aenv.value;
+  }
+
+  /** Silent at once, and free for another note, with nothing left in the envelopes to start it from. */
+  stop() {
+    for (const e of [this.aenv, this.fenv, this.aenvB, this.fenvB]) e.stop();
+    this.channel = -1;
+    this.gated = false;
   }
 
   start(channel: number, note: number, velocity: number, P: VoiceParams, glide: number, stamp: number, retrigger = true) {
     const wasActive = this.active;
+    if (!wasActive) this.stop();
     this.channel = channel;
     this.stamp = stamp;
     this.velocity = velocity;
@@ -92,8 +120,7 @@ export class Voice {
     if (!wasActive || glide <= 0) this.pitch = note;
     if (!wasActive) {
       this.filter.reset();
-      // It may have stopped half-way when the last note faded, and it can bend the pitch.
-      this.fenv.value = 0;
+      this.filterB.reset();
       this.lastOut = 0;
       this.gain = 0;
     }
@@ -107,8 +134,7 @@ export class Voice {
     this.envErr = 1 + off(this.quirk.time) * 0.15;
     this.configureEnvelopes(P);
     if (retrigger || !this.gated) {
-      this.fenv.gateOn();
-      this.aenv.gateOn();
+      for (const e of [this.fenv, this.aenv, this.fenvB, this.aenvB]) e.gateOn();
       this.lfoFade = P.lfoDelay > 0 ? 0 : 1;
     }
     this.gated = true;
@@ -118,12 +144,14 @@ export class Voice {
     const e = this.envErr;
     this.fenv.set(P.fA * e, P.fD * e, P.fS, P.fR * e, this.sr);
     this.aenv.set(P.aA * e, P.aD * e, P.aS, P.aR * e, this.sr);
+    this.fenvB.set(P.f2A * e, P.f2D * e, P.f2S, P.f2R * e, this.sr);
+    this.aenvB.set(P.a2A * e, P.a2D * e, P.a2S, P.a2R * e, this.sr);
+    this.layered = P.layered;
   }
 
   release() {
     this.gated = false;
-    this.fenv.gateOff();
-    this.aenv.gateOff();
+    for (const e of [this.fenv, this.aenv, this.fenvB, this.aenvB]) e.gateOff();
   }
 
   render(L: Float32Array, R: Float32Array, off: number, n: number, P: VoiceParams, lfo: number, mods: Mods) {
@@ -162,19 +190,31 @@ export class Voice {
     const width1 = P.pw1 + pwm + P.envPW * fe * 0.45;
     const pw1 = clamp(width1, 0.03, 0.97);
     const vel = this.velocity;
+    // Where a filter stands, in octaves from its cutoff knob, before its own envelope.
     const octs =
       P.ktrack * ((this.pitch - 60) / 12) +
-      P.fenv * fe * (6 + P.velCut * (vel - 0.6) * 4) +
       P.velCut * (vel - 0.7) * 1.5 +
       lfoV * P.lfoCutoff * 3 +
       mods.cutoff +
       P.brill * 1.3 +
       dC * drift * 0.12;
-    const cutoff = clamp(P.cutoff * this.cutErr * ch.bright * Math.pow(2, octs), 15, sr * 0.45);
-    this.filter.type = P.ftype;
-    this.filter.set(cutoff, clamp(P.reso + mods.reso, 0, 1), P.drive + ch.sat, P.fmode, sr);
-    if (P.ftype === TWIN) this.hp2.set(P.hpf, P.reso * 0.5, sr);
+    const envOcts = 6 + P.velCut * (vel - 0.6) * 4;
+    const tune = (f: VoiceFilter, cutoff: number, reso: number, env: number) => {
+      const hz = clamp(cutoff * this.cutErr * ch.bright * Math.pow(2, octs + env * envOcts), 15, sr * 0.45);
+      f.type = P.ftype;
+      f.set(hz, clamp(reso + mods.reso, 0, 1), P.drive + ch.sat, P.fmode, sr);
+    };
+    tune(this.filter, P.cutoff, P.reso, P.fenv * fe);
+    if (P.ftype === TWIN) this.hp2.set(P.hpf, P.hpfReso, sr);
     else this.hp1.set(P.hpf, sr);
+    const layered = this.layered;
+    if (layered) {
+      let feB = 0;
+      for (let i = 0; i < n; i++) feB = this.fenvB.process();
+      tune(this.filterB, P.cutoff2, P.resonance2, P.filterEnv2 * feB);
+      if (P.ftype === TWIN) this.hp2B.set(P.hpf2, P.hpfReso2, sr);
+      else this.hp1B.set(P.hpf2, sr);
+    }
 
     const velGain = 1 - P.velAmp + P.velAmp * vel;
     const trem = 1 - P.lfoAmp * 0.5 * (1 + lfoV);
@@ -183,7 +223,7 @@ export class Voice {
     const panL = Math.cos((this.pan + 1) * Math.PI * 0.25) * 1.414;
     const panR = Math.sin((this.pan + 1) * Math.PI * 0.25) * 1.414;
 
-    const { osc1, osc2, osc3, filter, aenv } = this;
+    const { osc1, osc2, osc3, filter, filterB, aenv, aenvB } = this;
     const w1 = P.w1;
     const w2 = P.w2;
     const l1 = P.l1;
@@ -203,6 +243,8 @@ export class Voice {
     // Oscillator 2 moves the width on every sample, one sample late.
     let width = xmPW > 0 ? clamp(width1 + xmPW * this.lastV2, 0.03, 0.97) : pw1;
     if (xmPW === 0) osc1.widthMoved = osc1.widthMoves = 0;
+    const s1 = P.sine1 * 0.5;
+    const s2 = P.sine2 * 0.5;
     let gain = this.gain;
     let lastV2 = this.lastV2;
     let lastOut = this.lastOut;
@@ -240,7 +282,8 @@ export class Voice {
       lastV2 = v2;
       width += osc1.widthMoves;
       if (xmCut > 0) filter.shake(Math.pow(2, xmCut * v2));
-      let mix = v1 * l1 + jump + pulse + v2 * l2;
+      let mix = v1 * l1 + jump + pulse;
+      if (!layered) mix += v2 * l2;
       if (l3 > 0) mix += osc3.process(w3, dt3, 0.5) * l3;
       if (ls > 0) mix += sub * ls * 0.8;
       if (ln > 0) mix += this.rng.bi() * ln;
@@ -248,7 +291,16 @@ export class Voice {
       y = twin ? this.hp2.process(y) : this.hp1.hp(y);
       lastOut = y;
       gain += gStep;
-      const out = y * aenv.process() * gain;
+      if (s1 > 0) y += Math.sin(TAU * osc1.phase) * s1;
+      const sineB = s2 > 0 ? Math.sin(TAU * osc2.phase) * s2 : 0;
+      let out: number;
+      if (layered) {
+        const x = filterB.process(v2 * l2 * 0.5);
+        const b = (twin ? this.hp2B.process(x) : this.hp1B.hp(x)) + sineB;
+        out = (y * aenv.process() + b * aenvB.process()) * gain;
+      } else {
+        out = (y + sineB) * aenv.process() * gain;
+      }
       L[off + i] += out * panL;
       R[off + i] += out * panR;
     }
@@ -257,9 +309,6 @@ export class Voice {
     this.lastOut = lastOut;
     this.subFlip = subFlip;
     this.subEdge = subEdge;
-    if (!aenv.active) {
-      this.channel = -1;
-      this.gated = false;
-    }
+    if (!this.active) this.stop();
   }
 }
