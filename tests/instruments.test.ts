@@ -5,7 +5,7 @@ import { PRESETS } from '../src/presets/factory';
 import { DRUM_NAMES, SNARE } from '../src/song/drum-map';
 import { DRUM_SOUNDS } from '../src/song/drum-sounds';
 import { RECIPES } from '../src/engine/instruments/drums/recipes';
-import { MODELS, defaultPatch, normalisePatch } from '../src/song/params';
+import { FILTERS, MODELS, defaultPatch, normalisePatch } from '../src/song/params';
 import { SR, allFinite, peak, pitchOf, renderInstrument, rms } from './helpers';
 
 const plain = (model: number) =>
@@ -258,6 +258,16 @@ describe('synth', () => {
     }
   });
 
+  it.each(FILTERS.map((name, filterType) => ({ name, filterType })))('plays no note of its own with feedback through $name', ({ filterType }) => {
+    for (const slope of [0, 1]) {
+      for (const resonance of [0, 0.4, 0.8]) {
+        const s = new PolySynth(SR, normalisePatch('synth', { ...plain(5), osc1Level: 0, osc3Level: 0, noiseLevel: 0.001, aS: 1, cutoff: 600, filterType, slope, resonance, feedback: 1 }));
+        s.noteOn(0, 45, 1);
+        expect(rms(renderInstrument(s, 0.8).subarray(SR / 2))).toBeLessThan(0.002);
+      }
+    }
+  });
+
   it('is thicker with feedback, but never runs away or rings on', () => {
     const play = (feedback: number, resonance: number, cutoff: number) => {
       const s = new PolySynth(SR, normalisePatch('synth', { ...plain(5), osc2Level: 1, osc3Level: 1, noiseLevel: 0.2, drive: 1, aS: 1, aR: 0.05, feedback, resonance, cutoff }));
@@ -370,6 +380,51 @@ describe('synth', () => {
       expect(s.held.map((h) => h.note).sort()).toEqual([48, 55, 60, 64]);
       for (let i = 4; i < 14; i++) s.noteOn(i, 70 + i, 1);
       expect(Object.values(voicesOn(s)).every((n) => n === 1)).toBe(true);
+    });
+
+    type Inside = { gated: boolean; target: number; pitch: number; offset: number; pan: number };
+    const inside = (s: PolySynth) => (s as unknown as { voices: Inside[] }).voices.filter((v) => v.gated);
+
+    it('keeps every note of a chord in tune and in balance', () => {
+      for (const unison of [1, 2, 4]) {
+        const s = synth({ unison, spread: 1 });
+        for (let i = 0; i < 10; i++) {
+          s.noteOn(i, 48 + i, 1);
+          renderInstrument(s, 0.15);
+          for (const note of new Set(inside(s).map((v) => v.target))) {
+            const crowd = inside(s).filter((v) => v.target === note);
+            for (const side of ['offset', 'pan'] as const) expect(crowd.reduce((sum, v) => sum + v[side], 0)).toBeCloseTo(0, 4);
+          }
+        }
+      }
+    });
+
+    it('gives a melody its voices back after a chord, and as many as the stack says', () => {
+      const s = synth();
+      [48, 55, 60, 64].forEach((note, ch) => s.noteOn(ch, note, 1));
+      for (const ch of [1, 2, 3]) s.noteOff(ch);
+      s.noteOn(0, 50, 1);
+      expect(voicesOn(s)).toEqual({ 50: 8 });
+      const small = { ...plain(4), voiceMode: 1, aS: 1, aR: 0.05 };
+      s.setPatch(normalisePatch('synth', { ...small, unison: 1 }));
+      expect(voicesOn(s)).toEqual({ 50: 4 });
+      s.setPatch(normalisePatch('synth', { ...small, unison: 4 }));
+      s.noteOn(0, 52, 1);
+      expect(voicesOn(s)).toEqual({ 52: 8 });
+    });
+
+    it('slides from key to key, but not between the notes of a chord', () => {
+      const s = synth({ glide: 1 });
+      s.noteOn(0, 48, 1);
+      s.noteOn(1, 60, 1);
+      for (const v of inside(s)) expect(v.pitch).toBe(v.target);
+      renderInstrument(s, 0.1);
+      s.noteOn(2, 72, 1);
+      const last = inside(s).filter((v) => v.target === 72);
+      expect(last.length).toBe(2);
+      for (const v of last) expect(v.pitch).toBe(60);
+      renderInstrument(s, 3);
+      for (const v of last) expect(v.pitch).toBeCloseTo(72, 1);
     });
 
     it('leaves nothing hanging, in any order', () => {

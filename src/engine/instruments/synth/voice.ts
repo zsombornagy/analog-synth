@@ -10,11 +10,14 @@ const PER_NOTE = 0.25;
 
 const TAU = Math.PI * 2;
 
+/** How long a voice takes to move to another place in the stack, in seconds. */
+const SETTLE = 0.01;
+
 /**
- * Feedback at its highest: how much comes back of a quiet sound, and the most that comes back of a loud one. If any more
- * came back than went in, the filter would start to play notes of its own.
+ * Feedback at its highest: how much of a quiet sound is left after one time round, and the most that comes back of a loud
+ * one. If it came back louder than it went in, the filter would start to play notes of its own.
  */
-const FEEDBACK = 1;
+const FEEDBACK = 0.9;
 const FEEDBACK_MOST = 0.25;
 
 /**
@@ -29,6 +32,7 @@ export class Voice {
   readonly filter = new VoiceFilter();
   private readonly hp2 = new SvfHP();
   private readonly hp1 = new OnePole();
+  private readonly hpBack = new OnePole();
   private readonly fenv = new Envelope();
   private readonly aenv = new Envelope();
   // The second layer.
@@ -60,8 +64,11 @@ export class Voice {
   private lastOut = 0;
   private lfoFade = 1;
   /** Stack position: detune in semitones and pan -1..1 */
-  offset = 0;
-  pan = 0;
+  private offset = 0;
+  private pan = 0;
+  /** Where it is going. It takes a moment, as a jump would click. */
+  offsetTo = 0;
+  panTo = 0;
   /**
    * What is off about this voice, -1..1: it was built that way and stays so, like one drum of a kit. As notes go round
    * the voices, a repeated note sounds a little different each time, and the same again when its turn comes.
@@ -106,23 +113,27 @@ export class Voice {
     for (const e of [this.aenv, this.fenv, this.aenvB, this.fenvB]) e.stop();
     this.channel = -1;
     this.gated = false;
+    this.gain = 0;
   }
 
-  start(channel: number, note: number, velocity: number, P: VoiceParams, glide: number, stamp: number, retrigger = true) {
+  start(channel: number, note: number, velocity: number, P: VoiceParams, glide: number, stamp: number, retrigger = true, from?: number) {
     const wasActive = this.active;
-    if (!wasActive) this.stop();
+    if (!wasActive) {
+      this.stop();
+      this.settle();
+    }
     this.channel = channel;
     this.stamp = stamp;
     this.velocity = velocity;
     this.target = note;
     this.glideTime = glide;
     this.bend = 0;
-    if (!wasActive || glide <= 0) this.pitch = note;
+    if (from !== undefined) this.pitch = from;
+    else if (!wasActive || glide <= 0) this.pitch = note;
     if (!wasActive) {
       this.filter.reset();
       this.filterB.reset();
       this.lastOut = 0;
-      this.gain = 0;
     }
     const { drift, detune } = CHARACTER[P.model];
     const v = P.vintage * drift;
@@ -139,6 +150,13 @@ export class Voice {
       this.lfoFade = P.lfoDelay > 0 ? 0 : 1;
     }
     this.gated = true;
+  }
+
+  /** Takes its place in the stack at once, for a note that was not heard before. */
+  settle() {
+    if (this.gain > 0) return;
+    this.offset = this.offsetTo;
+    this.pan = this.panTo;
   }
 
   configureEnvelopes(P: VoiceParams) {
@@ -159,6 +177,9 @@ export class Voice {
   render(L: Float32Array, R: Float32Array, off: number, n: number, P: VoiceParams, lfo: number, mods: Mods) {
     const sr = this.sr;
     const ch = CHARACTER[P.model];
+    const near = 1 - Math.exp(-n / (SETTLE * sr));
+    this.offset += (this.offsetTo - this.offset) * near;
+    this.pan += (this.panTo - this.pan) * near;
 
     // Pitch: glide, drift, vibrato, bends.
     if (this.glideTime > 0 && this.pitch !== this.target) {
@@ -236,13 +257,16 @@ export class Voice {
     const ls = P.sub;
     const ln = P.noise * 0.7;
     const w3 = P.w3;
-    const fb = P.feedback * FEEDBACK;
     const xm = P.xmod * 0.9;
     const xmPW = P.xmodPW * 0.45;
     const xmCut = P.xmodCut * 2.5;
     const sync1 = P.sync && ch.firstFollows;
     const sync2 = P.sync && !ch.firstFollows;
     const twin = P.ftype === TWIN;
+    const fb = (P.feedback * FEEDBACK) / (this.filter.boost * (twin ? this.hp2.boost : 1));
+    // On the gentle slope the steep output comes back, as the filter rings in step with the other one.
+    const steepBack = fb > 0 && P.gentle && filter.isCascade;
+    if (steepBack) this.hpBack.set(P.hpf, sr);
     // Oscillator 2 moves the width on every sample, one sample late.
     let width = xmPW > 0 ? clamp(width1 + xmPW * this.lastV2, 0.03, 0.97) : pw1;
     if (xmPW === 0) osc1.widthMoved = osc1.widthMoves = 0;
@@ -296,7 +320,7 @@ export class Voice {
       if (ln > 0) mix += this.rng.bi() * ln;
       let y = filter.process(mix * 0.5 + (fb > 0 ? FEEDBACK_MOST * tanh((lastOut * fb) / FEEDBACK_MOST) : 0));
       y = twin ? this.hp2.process(y) : this.hp1.hp(y);
-      lastOut = y;
+      lastOut = steepBack ? this.hpBack.hp(filter.whole) : y;
       gain += gStep;
       if (s1 !== 0) y += Math.sin(TAU * sine1.phase) * s1;
       const sineB = s2 !== 0 ? Math.sin(TAU * sine2.phase) * s2 : 0;

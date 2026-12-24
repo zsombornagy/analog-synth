@@ -22,6 +22,9 @@ export class PolySynth implements InstrumentEngine {
   private stamp = 0;
   /** Held notes when only one plays at a time, most recent last. */
   private monoStack: { ch: number; note: number; vel: number }[] = [];
+  /** Samples played so far, and the last note of a shared crowd. */
+  private time = 0;
+  private last: { time: number; voice?: Voice } = { time: -1 };
   mods: Mods = { cutoff: 0, reso: 0, mod: 0 };
 
   constructor(
@@ -42,7 +45,7 @@ export class PolySynth implements InstrumentEngine {
     P.load(patch);
     if (this.mode !== mode || this.oneNote !== oneNote) this.allOff(true);
     // A smaller stack lets go of the voices it no longer uses.
-    else if (this.sharing) this.share(this.channels().length);
+    else if (this.sharing) for (const ch of this.channels()) this.trim(ch, this.part(this.channels().length));
     else if (oneNote) for (const v of this.voices.slice(this.stackSize())) if (v.gated) v.release();
     for (const v of this.voices) if (v.active) v.configureEnvelopes(P);
     this.chorus.setMode(P.chorus);
@@ -68,18 +71,43 @@ export class PolySynth implements InstrumentEngine {
     return [...new Set(this.voices.filter((v) => v.gated).map((v) => v.channel))];
   }
 
-  /** Leaves every held note its part of the crowd, if that is divided over so many notes, and returns how much that is. */
-  private share(notes: number): number {
-    const each = Math.max(1, Math.floor(this.stackSize() / Math.max(1, notes)));
-    for (const ch of this.channels()) {
-      const crowd = this.voices.filter((v) => v.gated && v.channel === ch).sort((a, b) => a.offset - b.offset);
-      if (crowd.length <= each) continue;
-      // The ones that stay are spread as evenly as the crowd was.
-      const step = each > 1 ? (crowd.length - 1) / (each - 1) : 0;
-      const stay = new Set(Array.from({ length: each }, (_, i) => crowd[each > 1 ? Math.round(i * step) : crowd.length >> 1]));
-      for (const v of crowd) if (!stay.has(v)) v.release();
-    }
-    return each;
+  /** How many voices each note gets when the crowd is divided over so many. */
+  private part(notes: number) {
+    return Math.max(1, Math.floor(this.stackSize() / Math.max(1, notes)));
+  }
+
+  /** The voices that hold the note of a channel, from flat to sharp. */
+  private crowdOf(ch: number) {
+    return this.voices.filter((v) => v.gated && v.channel === ch).sort((a, b) => a.offsetTo - b.offsetTo);
+  }
+
+  /** Lets go of the voices of a note that are more than its part. The others spread out again. */
+  private trim(ch: number, part: number) {
+    const crowd = this.crowdOf(ch);
+    if (crowd.length <= part) return;
+    const stay = Array.from({ length: part }, (_, i) => crowd[part > 1 ? Math.round((i * (crowd.length - 1)) / (part - 1)) : crowd.length >> 1]);
+    for (const v of crowd) if (!stay.includes(v)) v.release();
+    stay.forEach((v, i) => this.layout(v, i, part));
+  }
+
+  /** A note for a crowd that is shared: the others make room, and a melody on one channel slides on with its whole part. */
+  private shareNote(ch: number, note: number, vel: number, glide: number) {
+    const P = this.P;
+    const others = this.channels().filter((c) => c !== ch);
+    const part = this.part(others.length + 1);
+    for (const c of [...others, ch]) this.trim(c, part);
+    const own = this.crowdOf(ch);
+    // It slides from the note before, but the notes of a chord that start together do not slide from each other.
+    const before = own[0] ?? (this.time !== this.last.time ? this.last.voice : undefined);
+    const from = glide > 0 && before?.active ? before.pitch : note;
+    const stamp = ++this.stamp;
+    for (const v of own) v.start(ch, note, vel, P, glide, stamp, false);
+    const added = this.allocate(part - own.length);
+    for (const v of added) v.start(ch, note, vel, P, glide, stamp, true, from);
+    const all = [...own, ...added];
+    all.forEach((v, i) => this.layout(v, i, part));
+    for (const v of added) v.settle();
+    this.last = { time: this.time, voice: all[0] };
   }
 
   /** How many voices one note uses, and their spread. */
@@ -94,12 +122,12 @@ export class PolySynth implements InstrumentEngine {
     const sp = P.spread * CHARACTER[P.model].spread;
     if (count > 1) {
       const t = (i / (count - 1)) * 2 - 1;
-      v.offset = t * sp * 0.22;
-      v.pan = clamp(t * sp, -1, 1);
+      v.offsetTo = t * sp * 0.22;
+      v.panTo = clamp(t * sp, -1, 1);
     } else {
-      v.offset = 0;
+      v.offsetTo = 0;
       // Each voice of a poly has a place of its own. A single voice stands in the middle.
-      v.pan = P.mode === POLY ? clamp(v.quirk.place * sp * 0.45, -1, 1) : 0;
+      v.panTo = P.mode === POLY ? clamp(v.quirk.place * sp * 0.45, -1, 1) : 0;
     }
   }
 
@@ -131,15 +159,9 @@ export class PolySynth implements InstrumentEngine {
     // In poly, a new note on the same track ends the one before it, so that one does not count.
     if (!this.voices.some((v) => v.gated && !(P.mode === POLY && v.channel === ch))) this.ring.start();
     if (!this.oneNote) {
-      const own = this.sharing ? this.voices.filter((v) => v.gated && v.channel === ch) : [];
-      if (own.length > 0) {
-        // A melody on one track slides on with the voices it has.
-        const stamp = ++this.stamp;
-        for (const v of own) v.start(ch, note, vel, P, glide >= 0 ? glide : P.glide, stamp, false);
-        return;
-      }
+      if (this.sharing) return this.shareNote(ch, note, vel, glide >= 0 ? glide : P.glide);
       this.releaseChannel(ch);
-      const count = this.sharing ? this.share(this.channels().length + 1) : this.stackSize();
+      const count = this.stackSize();
       const vs = this.allocate(count);
       const stamp = ++this.stamp;
       vs.forEach((v, i) => {
@@ -236,6 +258,7 @@ export class PolySynth implements InstrumentEngine {
   render(L: Float32Array, R: Float32Array, off: number, n: number) {
     const P = this.P;
     let any = false;
+    this.time += n;
     for (let pos = 0; pos < n; pos += CTRL) {
       const m = Math.min(CTRL, n - pos);
       const lfo = this.lfo.tick(P.lfoRate, P.lfoShape, m, this.sr);

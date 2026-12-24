@@ -22,6 +22,10 @@ export class VoiceFilter {
   type = LADDER;
   /** Takes the sound after two of the four steps, for 12 dB per octave. The resonance still goes round all four. */
   gentle = false;
+  /** The most it makes a quiet sound louder, at any frequency it lets through in step. For whoever feeds it its own output. */
+  boost = 1;
+  /** What it would have given on the steep slope. */
+  whole = 0;
   // Ladder / OTA stage states
   private s1 = 0;
   private s2 = 0;
@@ -62,14 +66,18 @@ export class VoiceFilter {
       this.k = resonance * (this.type === LADDER ? 4.15 : this.type === ROUND ? 4.2 : 4.0);
       // Gain makeup for the passband loss resonance causes (only partly: the loss is part of the sound).
       this.comp = this.type === OTA ? 0.75 : 0.45;
+      // Its ring comes back upside down, so only the drive counts.
+      this.boost = this.drive * this.makeup;
     } else {
       const res = Math.min(resonance, 1);
       this.k = 2 - 1.96 * res;
+      this.boost = this.drive * this.makeup * Math.max(1, 1.4 / this.k);
       this.solve(g);
     }
   }
 
-  private get isCascade() {
+  /** Four steps in a row, rather than one filter that does it all. */
+  get isCascade() {
     return this.type === LADDER || this.type === OTA || this.type === ROUND;
   }
 
@@ -149,7 +157,8 @@ export class VoiceFilter {
       y = v + this.s4;
       this.s4 = y + v;
     }
-    return (this.gentle ? half : y) * this.makeup;
+    this.whole = y * this.makeup;
+    return this.gentle ? half * this.makeup : this.whole;
   }
 
   private svf(x: number): number {
@@ -186,6 +195,10 @@ export class SvfHP {
     this.a1 = 1 / (1 + g * (g + this.k));
     this.a2 = g * this.a1;
     this.a3 = g * this.a2;
+  }
+  /** The most it makes a sound louder. */
+  get boost() {
+    return Math.max(1, 1.4 / this.k);
   }
   process(x: number): number {
     const v3 = x - this.ic2;
