@@ -25,8 +25,8 @@ export function pad(p: Pattern, h: Harmony, level: Level, inst: number) {
   }
 }
 
-export type BassStyle = 'long' | 'with the kick' | 'octaves' | 'walking';
-export const BASS_STYLES: BassStyle[] = ['long', 'with the kick', 'with the kick', 'octaves', 'walking'];
+export type BassStyle = 'long' | 'with the kick' | 'octaves' | 'walking' | 'off the beat' | 'three three two' | 'steady';
+export const BASS_STYLES: BassStyle[] = ['long', 'with the kick', 'with the kick', 'octaves', 'walking', 'off the beat', 'three three two', 'steady'];
 
 export function bass(p: Pattern, plan: Plan, section: Section, style: BassStyle, kicks: (bar: number) => number[], inst: number, dice: Dice) {
   const level = section.bass ?? 0;
@@ -57,6 +57,13 @@ export function bass(p: Pattern, plan: Plan, section: Section, style: BassStyle,
         hit(at + 8, root, 3, 0x64);
         hit(at + 12, root, 2, 0x54);
         if (level === 3) hit(at + 14, root + 12, 2, 0x50);
+      } else if (style === 'off the beat') {
+        // Between the kicks rather than with them.
+        for (const r of [2, 6, 10, 14]) hit(at + r, root, 2, r % 8 === 2 ? 0x6a : 0x5c);
+      } else if (style === 'three three two') {
+        for (const r of [0, 3, 6, 8, 11, 14]) hit(at + r, r === 6 || r === 14 ? root + 12 : root, 2, r % 8 ? 0x58 : 0x6e);
+      } else if (style === 'steady') {
+        for (let r = 0; r < BAR; r += 2) hit(at + r, root, 1, r % 4 ? 0x54 : 0x66);
       } else {
         hit(at, root, 7, 0x6c);
         hit(at + 8, root, 3, 0x58);
@@ -82,6 +89,10 @@ const FIGURES = [
   [0, 1, 2, 3, 4, 3, 2, 1],
   [0, 2, 3],
   [4, 2, 3, 1, 2, 0, 1],
+  // A low note that keeps coming back, with the others jumping over it.
+  [0, 4, 0, 3, 0, 2, 0, 3],
+  [0, 0, 4, 0, 0, 3, 0, 2],
+  [4, 3, 2, 1, 0],
 ];
 
 export interface ArpStyle {
@@ -92,7 +103,7 @@ export interface ArpStyle {
   rest: number;
 }
 
-const RATES: ArpStyle['rates'][] = [[2, 1, 1], [2, 1, 1], [2, 2, 1], [2, 2, 2], [1, 1, 1], [3, 3, 1]];
+const RATES: ArpStyle['rates'][] = [[2, 1, 1], [2, 1, 1], [2, 2, 1], [2, 2, 2], [1, 1, 1], [3, 3, 1], [3, 3, 3], [4, 2, 1]];
 
 export function chooseArp(dice: Dice): ArpStyle {
   const figure = dice.pick(FIGURES);

@@ -165,6 +165,20 @@ The demo songs under **Songs** show how a finished song is built. Single tracks 
 
 **Songs → Surprise me** generates a complete song. **Keep it** saves it, and it can then be edited like any other song. **Non-stop** plays generated songs one after another. It switches itself off when a song is changed.
 
+Generated songs are in one of six moods, each with its own scale, chords and range of tempos. Most of them also have one to three less usual turns:
+
+| Turn | What happens |
+|---|---|
+| **Key change** | The last big part and the ending are one to three semitones higher |
+| **Borrowed chord** | One chord comes from outside the key |
+| **Stop** | Everything is silent for two beats before the loudest part |
+| **Late drums** | The loudest part starts without bass and drums, which come in two bars later |
+| **Two grooves** | Some parts have another drum pattern |
+| **Slow ending** | The tempo falls over the last two bars |
+| **Stutter** | The arpeggio repeats its notes quickly before a new part |
+| **Worn tape** | The pitch wavers more, as on an old tape |
+| **Long echoes** | The echoes last longer and overlap |
+
 The die next to an instrument, in the list and in the mixer, generates its part again:
 
 | Die on | New part |

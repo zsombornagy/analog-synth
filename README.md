@@ -98,6 +98,8 @@ They are on the demo tape, under **Songs**. **First Light** has a brass lead ove
 
 ![A song written by chance, playing in the tracker. The strip above it offers another one or to keep it, and there is a die next to most instruments](docs/images/chance.jpg)
 
+Songs differ in mood, tempo, form and instruments. Most of them also have one to three less usual turns, such as a key change, a chord from outside the key, a sudden stop or an ending that slows down.
+
 - **Another one** generates the next song, and **Keep it** saves the current one. Songs that are not kept are discarded.
 - **Non-stop** starts a new song whenever one ends.
 - The **die** next to an instrument generates only its part again. The new part fits the chords of the song.

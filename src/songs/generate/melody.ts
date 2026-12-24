@@ -24,13 +24,18 @@ const RHYTHMS: Rhythm[] = [
   [[2, 4], [6, 6], [12, 4], [16, 10]],
   [[0, 6], [6, 6], [12, 4], [16, 4], [20, 8]],
   [[0, 4], [4, 4], [8, 8], [16, 4], [20, 8]],
+  // Off the beat, and with long waits.
+  [[3, 3], [6, 6], [12, 4], [19, 9]],
+  [[0, 3], [6, 3], [12, 4], [16, 10]],
+  [[0, 14], [16, 3], [19, 9]],
+  [[6, 2], [8, 8], [22, 6]],
 ];
 
 /** Steps up and down the five-note scale from where the idea starts. */
 const SHAPES: Record<number, number[][]> = {
-  3: [[0, 2, 1], [0, 3, 2], [2, 1, 0], [0, -1, 1], [0, 1, 3]],
-  4: [[0, 3, 2, -1], [0, 1, 2, 4], [3, 2, 1, 0], [0, 2, 1, -1], [0, 1, 3, 2], [2, 3, 1, 0]],
-  5: [[0, 1, 2, 4, 3], [0, 2, 1, 2, -1], [3, 2, 1, 2, 0], [0, 1, 3, 2, 1]],
+  3: [[0, 2, 1], [0, 3, 2], [2, 1, 0], [0, -1, 1], [0, 1, 3], [0, 4, 3], [3, 0, 1]],
+  4: [[0, 3, 2, -1], [0, 1, 2, 4], [3, 2, 1, 0], [0, 2, 1, -1], [0, 1, 3, 2], [2, 3, 1, 0], [0, 4, 3, 1], [0, -2, 1, 0], [3, 0, 2, 1]],
+  5: [[0, 1, 2, 4, 3], [0, 2, 1, 2, -1], [3, 2, 1, 2, 0], [0, 1, 3, 2, 1], [0, 0, 3, 2, 0], [4, 3, 1, 2, 0]],
 };
 
 /** What two bars of the tune do: play an idea, starting this many semitones from the middle, or rest. */
@@ -78,7 +83,8 @@ const ladder = (five: number[], tonic: number) => {
   return Array.from({ length: 60 }, (_, i) => 40 + i).filter((n) => classes.includes(n % 12));
 };
 
-const sour = (note: number, chord: Chord) => chord.voicing.some((v) => rubs(note, v));
+/** Whether a note clashes with the chord, or is just above a note its bass plays. */
+const sour = (note: number, chord: Chord) => chord.voicing.some((v) => rubs(note, v)) || (note - chord.root + 120) % 12 === 1;
 
 /** How far the tune may go below and above its middle: a range somebody could sing. */
 const BELOW = 8;
@@ -91,7 +97,10 @@ const HOME = 2;
 function strain(notes: number[], shape: number[], before: number | null, target: number): number {
   let cost = Math.abs(notes[0] - target) * 0.5;
   // From the end of the last phrase there may be a jump, but not a huge one.
-  if (before !== null) cost += Math.max(0, Math.abs(notes[0] - before) - 5) * 0.8;
+  if (before !== null) {
+    const jump = Math.abs(notes[0] - before);
+    cost += Math.max(0, jump - 5) * 0.8 + Math.max(0, jump - 9) * 3;
+  }
   for (let i = 1; i < notes.length; i++) {
     const move = notes[i] - notes[i - 1];
     if (Math.sign(move) !== Math.sign(shape[i] - shape[i - 1])) cost += move === 0 ? 3 : 5;

@@ -69,9 +69,10 @@ Add it to the list in [`songs/index.ts`](../src/songs/index.ts) and it appears o
 
 | To change | Edit |
 |---|---|
-| Grooves and fills | [`drums.ts`](../src/songs/generate/drums.ts). They are drawn as grids of sixteen characters, so adding one is a matter of copying a line |
+| Grooves and fills | [`drums.ts`](../src/songs/generate/drums.ts). They are drawn as grids of sixteen characters, so a new one can start as a copy of another |
 | Chords and moods | [`harmony.ts`](../src/songs/generate/harmony.ts) |
 | How a tune is made | [`melody.ts`](../src/songs/generate/melody.ts): one short idea, repeated, varied and answered. Of all the ways to fit it to the chords, it takes the one that sings best |
+| Key changes, stops and other surprises | [`twists.ts`](../src/songs/generate/twists.ts). They change patterns that are otherwise finished, so most of them do not affect the other files |
 | Bass, arpeggio, bells | [`parts.ts`](../src/songs/generate/parts.ts) |
 | Who can play what | [`sounds.ts`](../src/songs/generate/sounds.ts). After adding a sound, run `npm run balance-sounds` to find its volume |
 

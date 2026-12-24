@@ -3,6 +3,19 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.27.0 — 2026-12-24
+
+- Generated songs differ more from each other. There are three new moods, three
+  new forms, and a wider range of tempos, from slow to fast.
+- Most of them have one to three less usual turns: a key change, a chord from
+  outside the key, a stop, drums that come in late, a second groove, an ending
+  that slows down, a stuttering arpeggio, a worn tape or long echoes.
+- They have more to choose from: six more grooves, three more bass styles, and
+  more rhythms, tunes, arpeggios and sounds.
+- Generated songs that were kept earlier stay as they are. Their parts can no
+  longer be generated again, because the new parts would not fit.
+- A song or a looped pattern with a tempo change starts over at its own tempo.
+
 ## 0.26.2 — 2026-12-24
 
 - The lock screen of a phone, and the display of a car, show the title of the

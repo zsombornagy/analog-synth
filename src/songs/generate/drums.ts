@@ -119,6 +119,78 @@ const GROOVES: Groove[] = [
     perc: 'g.o.g.o.g.o.g.o.',
     percSound: SHAKER,
   },
+  {
+    // Three, three and two: the rhythm under a lot of Latin and dance music.
+    name: 'Three three two',
+    kick: ['X..x..x.X..x..x.', 'X..x..x.X..x..o.'],
+    snare: '....X.......X...',
+    ghosts: '..........g....g',
+    back: CLAP,
+    hats: '..x...x...x...x.',
+    wide: 'g.xgg.xgg.xgg.O.',
+    perc: 'o..o..o.o..o..o.',
+    percSound: SHAKER,
+  },
+  {
+    name: 'Breakbeat',
+    kick: ['X.x.......xx....', 'X.x.......x..x..'],
+    snare: '....X..x.x..X..x',
+    ghosts: '.g............g.',
+    back: SNARE,
+    hats: 'x.x.x.x.x.x.x.x.',
+    wide: 'x.xgx.xgx.xgx.O.',
+    perc: '......o.......o.',
+    percSound: RIM,
+    from: 80,
+  },
+  {
+    // Straight ahead without a break, as on an empty road.
+    name: 'Straight on',
+    kick: ['X.x...x.X.x...x.', 'X.x...x.X.x...xo'],
+    snare: '....X.......X...',
+    ghosts: '..............g.',
+    back: SNARE,
+    hats: 'x.x.x.x.x.x.x.x.',
+    wide: 'x.x.x.x.x.x.x.O.',
+    perc: '..o...o...o...o.',
+    percSound: SHAKER,
+    from: 94,
+  },
+  {
+    // The one is left out, and the kick falls on the three.
+    name: 'One drop',
+    kick: ['........X.......', '........X.....o.'],
+    snare: '........x.......',
+    ghosts: '...g.......g....',
+    back: RIM,
+    hats: '..x...x...x...x.',
+    wide: 'o.x.o.xgo.x.o.O.',
+    perc: '..o...o...o...o.',
+    percSound: SHAKER,
+  },
+  {
+    name: 'Ritual',
+    kick: ['X..x....X..x....', 'X..x....X..x..x.'],
+    snare: '............x...',
+    ghosts: '.....g.......g..',
+    back: SNARE,
+    hats: '....o.......o...',
+    wide: '..o...o...o...o.',
+    perc: '..o..oo...o..oxo',
+    percSound: TOM_M,
+  },
+  {
+    // It hesitates: the second backbeat comes late.
+    name: 'Stumble',
+    kick: ['X.....x..x......', 'X..o..x..x......'],
+    snare: '....X........X..',
+    ghosts: '..........g.....',
+    back: SNARE,
+    hats: 'x.o.x.ox.o.x.o..',
+    wide: 'xgo.xgox.ogxgoO.',
+    perc: '..........o.....',
+    percSound: RIM,
+  },
 ];
 
 /** Fills for the last bar before something new. S and s are snare, H M L toms, K kick. Small letters are softer. */
@@ -132,6 +204,9 @@ const FILLS = [
   // Stopping short is a fill too: the hole makes the next beat land.
   'K...S...S.......',
   'K...S...L.L.....',
+  'K..s..S..s..S.SS',
+  'H.H.M.M.L.L.K...',
+  '............S.S.',
 ];
 const FILL_SOUND: Record<string, number> = { S: SNARE, H: TOM_H, M: TOM_M, L: TOM_L, K: KICK };
 
@@ -168,7 +243,7 @@ function build(p: Pattern, at: number, grid: string, kit: number) {
 }
 
 /** The groove a song keeps, whichever part is playing. The bass listens to it too. */
-export const chooseGroove = (bpm: number, dice: Dice): Groove => dice.pick(GROOVES.filter((g) => bpm >= (g.from ?? 0)));
+export const chooseGroove = (bpm: number, dice: Dice, not?: Groove): Groove => dice.pick(GROOVES.filter((g) => g !== not && bpm >= (g.from ?? 0)));
 
 /** The rows of a bar where the kick falls. */
 export const kickRows = (groove: Groove, barNumber: number) =>

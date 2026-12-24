@@ -30,3 +30,8 @@ export const TRACKS_OF: Record<Role, number[]> = {
   drone: [T_DRONE],
   air: [T_AIR],
 };
+
+/** The rows of a bar, of a beat, and of a pattern. */
+export const BAR = 16;
+export const BEAT = BAR / 4;
+export const ROWS = 8 * BAR;

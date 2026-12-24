@@ -26,11 +26,9 @@ for (const role of ROLES.filter((r) => !only || r === only)) {
     const heard = SEEDS.map((seed) => {
       const plan = makePlan(newRecipe(seed));
       plan.band[role] = sound;
-      // Some sounds can play two roles. Leave this one to the role being measured.
-      if (role === 'bells') plan.band.keys = SOUNDS.keys[0];
       const at = plan.sections.findIndex(TARGETS[role].where);
       const song = writeSong(plan);
-      const index = song.instruments.findIndex((i) => i.name === sound.preset);
+      const index = song.instruments.findIndex((i) => i.role === role);
       return levels(song, index, at, at + 1)[0];
     });
     const db = heard.reduce((a, b) => a + b, 0) / heard.length;

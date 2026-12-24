@@ -198,6 +198,30 @@ describe('engine timing', () => {
     expect(second.settings.mods[0]).toEqual({ cutoff: 0, reso: 0, mod: 0, pan: null });
   });
 
+  it.each(['song', 'pattern'] as const)('starts a %s over at its own tempo after a slow ending', (mode) => {
+    const s = songWith(base(), (s) => {
+      s.bpm = 120;
+      s.order = [0];
+      Object.assign(s.patterns[0].cells[s.patterns[0].rows - 1][0], { fx: 'F', param: 80 });
+    });
+    const sink = Object.fromEntries(['noteComing', 'noteOn', 'noteOff', 'glideTo', 'setBend', 'setVelocity', 'setMod'].map((k) => [k, () => {}])) as unknown as SeqSink;
+    const seq = new Sequencer(SR, s, sink);
+    seq.start(mode, 0, 0);
+    const ticks = s.patterns[0].rows * s.tpr;
+    for (let i = 0; i < ticks; i++) seq.doTick();
+    expect(seq.bpm).toBe(80);
+    seq.doTick();
+    expect(seq.bpm).toBe(120);
+    // A song that plays once keeps the slow tempo while it rings out, or its echoes would change pitch.
+    if (mode === 'pattern') return;
+    seq.start(mode, 0, 0);
+    seq.once = true;
+    seq.ringOut = 1;
+    for (let i = 0; i < ticks + 5; i++) seq.doTick();
+    expect(seq.playing).toBe(true);
+    expect(seq.bpm).toBe(80);
+  });
+
   it('exports a song once, to its last row, whatever its tempo does', () => {
     const s = songWith(blankSong(), (s) => {
       s.bpm = 97; // Its end falls inside a block of samples.

@@ -72,6 +72,8 @@ export class Sequencer {
   /** Called when it has stopped by itself. */
   onEnd: (() => void) | null = null;
   private over = false;
+  /** The next row is the first one once more, of the song or of a looped pattern. */
+  private again = false;
   private chans: Chan[] = [];
   onRow: ((p: Position) => void) | null = null;
 
@@ -123,7 +125,7 @@ export class Sequencer {
   /** Starts playing, or jumps there if it was playing already: what was held is let go first. */
   start(mode: PlayMode, order: number, pattern: number, row = 0) {
     this.stop();
-    this.over = false;
+    this.over = this.again = false;
     this.mode = mode;
     this.order = order;
     this.pattern = mode === 'song' ? (this.song.order[order] ?? pattern) : pattern;
@@ -155,6 +157,9 @@ export class Sequencer {
     if (!this.playing) return;
     if (this.over && this.once) return this.finish();
     this.over = false;
+    // Starting over means at the tempo of the song, also if it got slower at the end.
+    if (this.again) this.bpm = this.song.bpm;
+    this.again = false;
     if (this.jumped) this.part++;
     this.jumped = false;
     this.tickBeat = (this.row + this.tick / this.song.tpr) / this.song.lpb;
@@ -185,8 +190,9 @@ export class Sequencer {
     if (this.row >= rows) {
       this.row = 0;
       this.jumped = true;
+      this.again = this.mode === 'pattern';
       if (this.mode === 'song' && s.order.length > 0) {
-        this.over = this.order === s.order.length - 1;
+        this.over = this.again = this.order === s.order.length - 1;
         this.resting = 0;
         this.order = (this.order + 1) % s.order.length;
         this.pattern = s.order[this.order];

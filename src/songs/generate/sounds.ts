@@ -27,17 +27,22 @@ export const SOUNDS: Record<Role, Sound[]> = {
     { preset: 'Dust Choir', volume: 0.46 },
     { preset: 'Cinema Strings', volume: 0.4 },
     { preset: 'Horizon Glow', volume: 0.39 },
+    { preset: 'Silver Strings', volume: 0.4 },
+    { preset: 'Slow Avalanche', volume: 0.33 },
   ],
   bass: [
     { preset: 'Bedrock Bass', volume: 0.93 },
     { preset: 'Earth Sub', volume: 0.85 },
     { preset: 'Reverie Bass', volume: 0.98 },
+    { preset: 'Mudslide', volume: 0.95 },
+    { preset: 'Raider Pulse', volume: 1 },
   ],
   arp: [
     { preset: 'Horizon Arp', volume: 0.74, changes: { pan: -0.15 } },
     { preset: 'Clockwork', volume: 0.74, changes: { pan: -0.25 } },
     { preset: 'Dream Pluck', volume: 0.65, changes: { pan: -0.2 } },
     { preset: 'Copper Pluck', volume: 0.87, changes: { pan: -0.2 }, patch: { cutoff: 900, resonance: 0.4, aD: 0.8, fD: 0.26 } },
+    { preset: 'Tin Bells', volume: 0.63, changes: { pan: -0.2, reverbSend: 0.35 } },
   ],
   lead: [
     // As in "First Light": inside the mix rather than on top of it.
@@ -46,16 +51,24 @@ export const SOUNDS: Record<Role, Sound[]> = {
     { preset: 'Low Reed', volume: 0.46, changes: { pan: 0.1 }, octave: -1 },
     { preset: 'Sunset Lead', volume: 0.45, patch: { cutoff: 1100, cutoff2: 950 } },
     { preset: 'Rust Reed', volume: 0.62, changes: { pan: 0.1 }, octave: -1 },
+    // Louder characters, held back a little by the filter.
+    { preset: 'Bedrock Lead', volume: 0.64, patch: { cutoff: 900, resonance: 0.3 }, octave: -1 },
+    { preset: 'Sync Signal', volume: 0.69, patch: { cutoff: 1500, envPitch: 0.45 }, octave: -1 },
+    { preset: 'All Hands', volume: 0.34, patch: { cutoff: 1000 }, octave: -1 },
+    { preset: 'Double Wide', volume: 0.48, octave: -1 },
   ],
   keys: [
     { preset: 'Felt Piano', volume: 0.73, changes: { pan: -0.08 } },
     { preset: 'Hearth Keys', volume: 0.65, changes: { pan: -0.1 } },
     { preset: 'Solar Keys', volume: 0.75, changes: { pan: -0.1 } },
+    { preset: 'Dream Pluck', volume: 0.95, changes: { pan: -0.1, delaySend: 0.2 } },
   ],
   bells: [
     { preset: 'Glass Cathedral', volume: 0.82, changes: { pan: 0.25 } },
     { preset: 'Bowed Metal', volume: 0.6, changes: { pan: 0.25 }, patch: { xmod: 0.22 } },
     { preset: 'Solar Keys', volume: 0.92, changes: { pan: 0.25, delaySend: 0.35, reverbSend: 0.6 } },
+    { preset: 'Tin Bells', volume: 1, changes: { pan: 0.25, reverbSend: 0.6 } },
+    { preset: 'Signal Beacon', volume: 0.92, changes: { pan: 0.25 }, patch: { xmod: 0.3, osc2Semi: 0 } },
   ],
   kit: [
     // Two of these are the kits of the written songs.
@@ -71,8 +84,9 @@ export const SOUNDS: Record<Role, Sound[]> = {
   drone: [
     { preset: 'Arc Drone', volume: 0.35, patch: { cutoff: 260 } },
     { preset: 'Low Orbit', volume: 0.5 },
+    { preset: 'Second Sunrise', volume: 0.53 },
   ],
-  air: [{ preset: 'Radio Static', volume: 0.33 }],
+  air: [{ preset: 'Radio Static', volume: 0.33 }, { preset: 'Rust Wind', volume: 0.23 }],
 };
 
 export type Band = Record<Role, Sound>;
@@ -80,9 +94,13 @@ export type Band = Record<Role, Sound>;
 /** Picks a sound for every role, none of them the one it has in `before` if there is another. */
 export function chooseBand(dice: Dice, before?: Band): Band {
   const others = (role: Role) => (SOUNDS[role].length > 1 ? SOUNDS[role].filter((s) => s !== before?.[role]) : SOUNDS[role]);
-  const band = Object.fromEntries(ROLES.map((role) => [role, dice.pick(others(role))])) as Band;
-  // The same sound on two parts would blur them together.
-  while (band.bells.preset === band.keys.preset) band.bells = dice.pick(others('bells'));
+  const band = {} as Band;
+  const taken = new Set<string>();
+  for (const role of ROLES) {
+    // The same sound on two parts would blur them together.
+    band[role] = dice.pick(others(role).filter((s) => !taken.has(s.preset)));
+    taken.add(band[role].preset);
+  }
   return band;
 }
 

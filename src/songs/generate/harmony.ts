@@ -22,6 +22,15 @@ export interface Harmony {
   rows: number;
 }
 
+/** A chord from outside the scale: how many semitones its root is above the tonic, and whether it is a minor one. */
+export interface Borrowed {
+  up: number;
+  minor: boolean;
+}
+
+/** A chord by its step in the scale, counted from 1, or a borrowed one. */
+export type Step = number | Borrowed;
+
 export interface Mood {
   name: string;
   /** Semitones above the tonic. */
@@ -32,6 +41,8 @@ export interface Mood {
   /** Chord progressions as steps of the scale: the main one, and one for the other half of the song. */
   main: number[][];
   other: number[][];
+  /** Chords from outside the scale that can take the place of one. */
+  borrowed: Borrowed[];
   /** The step the drone holds. In major it is the fifth, because the tonic rubs against the V chord. */
   drone: number;
 }
@@ -46,6 +57,8 @@ export const MOODS: Mood[] = [
     bpm: [74, 90],
     main: [[1, 6, 3, 7], [1, 6, 4, 7], [1, 3, 7, 4], [1, 7, 6, 4], [1, 6, 4, 1], [1, 5, 6, 4], [1, 4, 6, 7]],
     other: [[6, 7, 1, 1], [4, 1, 6, 7], [6, 3, 7, 4], [3, 7, 4, 6], [4, 6, 3, 7]],
+    // The major chord that pulls home the most, a bright one, and a dark one just above home.
+    borrowed: [{ up: 7, minor: false }, { up: 5, minor: false }, { up: 1, minor: false }],
     drone: 1,
   },
   {
@@ -55,6 +68,7 @@ export const MOODS: Mood[] = [
     bpm: [82, 102],
     main: [[1, 3, 7, 4], [1, 7, 4, 1], [1, 4, 3, 7], [1, 5, 7, 4], [1, 4, 1, 4]],
     other: [[3, 7, 1, 4], [7, 4, 1, 1], [7, 3, 4, 1], [3, 4, 1, 7]],
+    borrowed: [{ up: 8, minor: false }, { up: 7, minor: false }],
     drone: 1,
   },
   {
@@ -64,7 +78,39 @@ export const MOODS: Mood[] = [
     bpm: [74, 94],
     main: [[1, 5, 6, 4], [1, 6, 4, 5], [6, 4, 1, 5], [1, 3, 6, 4], [1, 4, 6, 5]],
     other: [[4, 1, 5, 6], [6, 5, 4, 1], [2, 4, 1, 5], [4, 6, 1, 5]],
+    // The first is the sad one that so many ballads have.
+    borrowed: [{ up: 5, minor: true }, { up: 10, minor: false }, { up: 8, minor: false }, { up: 4, minor: false }],
     drone: 5,
+  },
+  {
+    name: 'night',
+    scale: [0, 1, 3, 5, 7, 8, 10], // Phrygian: minor, with a dark second just above home
+    five: MINOR_FIVE,
+    bpm: [66, 84],
+    main: [[1, 2, 1, 7], [1, 6, 2, 1], [1, 4, 2, 1], [1, 7, 6, 2], [1, 2, 3, 2]],
+    other: [[6, 7, 1, 1], [4, 6, 2, 1], [3, 2, 1, 7], [6, 3, 4, 2]],
+    borrowed: [{ up: 7, minor: false }, { up: 5, minor: false }],
+    drone: 7, // the tonic would be right below the root of the second chord
+  },
+  {
+    name: 'sky',
+    scale: [0, 2, 4, 6, 7, 9, 11], // Lydian: major, with a raised fourth that never quite settles
+    five: [0, 2, 4, 7, 9],
+    bpm: [84, 112],
+    main: [[1, 2, 1, 2], [1, 2, 6, 5], [1, 5, 2, 6], [6, 2, 1, 5], [1, 3, 2, 5]],
+    other: [[6, 2, 3, 5], [2, 1, 5, 6], [3, 6, 2, 1], [5, 2, 6, 1]],
+    borrowed: [{ up: 10, minor: false }, { up: 8, minor: false }, { up: 5, minor: true }],
+    drone: 2,
+  },
+  {
+    name: 'chase',
+    scale: [0, 2, 3, 5, 7, 8, 10], // natural minor again, but fast, and staying longer on one chord
+    five: MINOR_FIVE,
+    bpm: [108, 124],
+    main: [[1, 1, 6, 7], [1, 7, 6, 7], [1, 1, 4, 6], [1, 3, 7, 6], [1, 1, 7, 7]],
+    other: [[6, 6, 7, 1], [4, 4, 1, 7], [3, 7, 6, 4], [6, 7, 5, 1]],
+    borrowed: [{ up: 7, minor: false }, { up: 5, minor: false }, { up: 1, minor: false }],
+    drone: 1,
   },
 ];
 
@@ -138,13 +184,20 @@ function chordOn(step: number, tonic: number, scale: number[], richness: number,
   return { root, tones, near, bass: above(BASS_LOW, root) };
 }
 
+/** A plain chord, without colours: those of the scale would not fit. */
+function borrow({ up, minor }: Borrowed, tonic: number): Unvoiced {
+  const root = mod12(tonic + up);
+  const tones = [root, mod12(root + (minor ? 3 : 4)), mod12(root + 7)];
+  return { root, tones, near: tones, bass: above(BASS_LOW, root) };
+}
+
 /** Chords for a progression, each voiced to move as little as it can from the one before. */
-export function harmonise(steps: number[], rows: number, tonic: number, scale: number[], richness: number, dice: Dice): Harmony {
+export function harmonise(steps: Step[], rows: number, tonic: number, scale: number[], richness: number, dice: Dice): Harmony {
   let before: number[] | null = null;
   // The same step gets the same chord each time, or it would sound like a slip.
-  const known = new Map<number, Unvoiced>();
+  const known = new Map<Step, Unvoiced>();
   const chords = steps.map((step) => {
-    if (!known.has(step)) known.set(step, chordOn(step, tonic, scale, richness, dice));
+    if (!known.has(step)) known.set(step, typeof step === 'number' ? chordOn(step, tonic, scale, richness, dice) : borrow(step, tonic));
     const { near, ...chord } = known.get(step)!;
     const voicing = (before = voice(chord.tones, before));
     return { ...chord, voicing, stable: near.filter((n) => !voicing.some((v) => rubs(n, v))) };
