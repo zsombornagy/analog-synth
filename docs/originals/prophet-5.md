@@ -45,13 +45,14 @@ It is all over the records of the time. Every drummer knows one of them: Phil Co
 |---|---|---|
 | Notes at once | 5 | 16 |
 | Oscillators | A and B | A and B |
-| Filter | 24 dB low-pass | **Ladder 24**, steep and warm |
-| Poly-Mod | B or the envelope can move A's pitch, its width, or the filter | The part most used: **Cross mod** lets B bend A. **Sync** is there too |
+| Filter | 24 dB low-pass, on chips by SSM and later Curtis | **Ladder 24**. As steep, but modelled on Moog's kind of filter, which is not what a Prophet had |
+| Poly-Mod | B or the envelope can move A's pitch, its width, or the filter | One part of it: **Cross mod** lets B bend A's pitch |
+| Sync | A restarts with every wave of B | The other way round: B restarts with A |
 | Drift | Depends on its age and the last repair | The most of our six, by design |
 | Velocity | No | Yes |
 | Chorus | No | Under **More knobs**, off unless a preset asks for it |
 
-Heirloom leans on the romantic idea of an old Prophet: a little darker than the others, and never quite in tune with itself. One in good repair is steadier than that. Turn **Vintage** down and Heirloom is, too.
+Heirloom leans on the romantic idea of an old Prophet: a little darker than the others, and never quite in tune with itself. One in good repair is steadier than that. Turn **Vintage** down and Heirloom is, too. The missing parts of Poly-Mod are the largest gap: many of the Prophet's best-known odd sounds come from the envelope bending an oscillator.
 
 **Try it:** *Hearth Keys* for chords, *Sync Signal* for the tearing sound of one oscillator forcing another, *Heirloom Horns* for soft brass.
 

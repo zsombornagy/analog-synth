@@ -17,11 +17,13 @@ import { createWayBack } from './way-back';
 
 /** Puts the interface together and starts it. */
 export function startApp(root: HTMLElement) {
-  const views = { tracker: new TrackerView().el, synth: new SynthView().el, mixer: new MixerView().el };
+  const views: Record<string, HTMLElement> = {};
   const showView = () => {
     for (const [name, el] of Object.entries(views)) el.hidden = name !== store.view;
   };
+  // Before the views listen themselves, so that they are on screen and can measure when they draw.
   store.on('view', showView);
+  Object.assign(views, { tracker: new TrackerView().el, synth: new SynthView().el, mixer: new MixerView().el });
   showView();
 
   root.append(

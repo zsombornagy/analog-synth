@@ -92,6 +92,11 @@ export const isBackup = (data: unknown): data is Backup => {
 /** The same music, whatever it is called. */
 const sameMusic = (a: PackedSong, b: PackedSong) => JSON.stringify({ ...a, title: '' }) === JSON.stringify({ ...b, title: '' });
 
+const hasShelf = (song: PackedSong) => song.instruments.some((inst) => inst.shelf);
+
+/** Without the sounds kept for other machines, as in a share link. */
+const withoutShelf = (song: PackedSong): PackedSong => ({ ...song, instruments: song.instruments.map(({ shelf, ...inst }) => inst) });
+
 /** Methods that store something throw if the browser has no room for it. */
 export class SongLibrary {
   /** False when nothing is left after the page closes. */
@@ -155,7 +160,8 @@ export class SongLibrary {
   /** Adds a song that came from elsewhere, and returns its id. If the same music is already here, that is the one. */
   add(song: Song, tape = MY_SONGS.id): string {
     const packed = packSong(song);
-    const same = this.songs().find((s) => sameMusic(s.song, packed));
+    // What came by link has no shelf, and is still the same song.
+    const same = this.songs().find((s) => sameMusic(hasShelf(packed) ? s.song : withoutShelf(s.song), packed));
     if (same) return same.id;
     const id = newId();
     this.save(id, { ...song, title: this.freeTitle(song.title) }, tape);

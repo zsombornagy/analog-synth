@@ -25,6 +25,8 @@ export interface InstrumentEngine {
   setBend(ch: number, semis: number): void;
   setVelocity(ch: number, vel: number): void;
   allOff(hard?: boolean): void;
+  /** The notes being held, oldest first, so another machine can take them over. */
+  readonly held: { ch: number; note: number; vel: number }[];
   readonly activeVoices: number;
   /** Adds into L/R from off for n samples. */
   render(L: Float32Array, R: Float32Array, off: number, n: number): void;

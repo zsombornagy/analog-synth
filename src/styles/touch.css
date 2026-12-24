@@ -35,11 +35,12 @@
     padding: 9px 7px;
   }
 
-  /* The dial turns; the label under it scrolls the page. */
+  /* The dial turns or the slider moves; the label under it scrolls the page. */
   .knob {
     touch-action: pan-x pan-y;
   }
-  .knob svg {
+  .knob svg,
+  .sl-slot {
     touch-action: none;
   }
   /* The value moves out from under the finger. */

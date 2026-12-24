@@ -7,6 +7,7 @@ import { SYNTH_PARAMS } from '../src/song/params';
 import { cloneSong, validateSong } from '../src/song/song';
 import type { Song } from '../src/song/types';
 import { SONGS } from '../src/songs';
+import { SongLibrary } from '../src/state/song-library';
 import { PANELS, SPECS, moreSections } from '../src/ui/synth/layout';
 
 const machine = (id: string) => MACHINES.find((m) => m.id === id)!;
@@ -63,26 +64,86 @@ describe('machines', () => {
     expect([...ids].sort()).toEqual(SYNTH_PARAMS.map((p) => p.id).filter((i) => i !== 'model').sort());
   });
 
-  it('hand over without a click while a song plays', () => {
-    const sr = 48000;
+  it('open their own link as the song it came from', async () => {
+    const library = new SongLibrary(null, null);
     const song = firstLight();
-    song.instruments[0].solo = true;
-    const engine = new Engine(sr, cloneSong(song));
-    engine.bypassMaster = true;
-    engine.play('song', 0, 0);
-    const second = (count = 1) => {
-      const out = new Float32Array(sr * count);
-      engine.render(out, new Float32Array(out.length), out.length);
-      return out;
+    switchTo(song, BASS, 'heartbeat');
+    const id = library.add(song);
+    expect(library.add(await decodeSong(await encodeSong(song)))).toBe(id);
+    // A file with something else on the shelf is another song.
+    switchTo(song, BASS, 'reverie');
+    switchTo(song, BASS, 'heartbeat');
+    expect(library.add(song)).not.toBe(id);
+  });
+
+  describe('in the middle of a song', () => {
+    const sr = 48000;
+    const start = (change: (song: Song) => void = () => {}) => {
+      const song = firstLight();
+      song.instruments[0].solo = true;
+      change(song);
+      const engine = new Engine(sr, cloneSong(song));
+      engine.bypassMaster = true;
+      const second = (count = 1) => {
+        const [L, R] = [new Float32Array(sr * count), new Float32Array(sr * count)];
+        engine.render(L, R, L.length);
+        return { L, R };
+      };
+      return { song, engine, second };
     };
     const steepest = (x: Float32Array) => x.reduce((most, v, i) => (i ? Math.max(most, Math.abs(v - x[i - 1])) : most), 0);
-    const held = second(3);
-    switchTo(song, 0, 'heartbeat');
-    // Nothing new is played, so all that is heard is the old machine going.
-    engine.stop();
-    engine.setSong(cloneSong(song));
-    const after = second();
-    expect(Math.abs(after[0] - held[held.length - 1])).toBeLessThan(0.02);
-    expect(steepest(after)).toBeLessThan(steepest(held.subarray(-sr)) * 1.5);
+    const peak = (x: Float32Array) => x.reduce((most, v) => Math.max(most, Math.abs(v)), 0);
+
+    it.each(['heartbeat', 'bedrock', 'reverie', 'cinema'])('go to %s without a click', (id) => {
+      const { song, engine, second } = start();
+      engine.play('song', 0, 0);
+      const held = second(3).L;
+      switchTo(song, 0, id);
+      // The new one is made silent, so all that is heard is the old machine going.
+      if (id !== 'heartbeat') Object.assign(song.instruments[0].patch, { osc1Level: 0, osc2Level: 0, subLevel: 0, noiseLevel: 0 });
+      else engine.stop();
+      engine.setSong(cloneSong(song));
+      const after = second().L;
+      expect(Math.abs(after[0] - held[held.length - 1])).toBeLessThan(0.02);
+      expect(steepest(after)).toBeLessThan(steepest(held.subarray(-sr)) * 1.5);
+    });
+
+    it('take over held notes, and let go of them', () => {
+      const { song, engine, second } = start();
+      for (const note of [48, 55, 60]) engine.liveNoteOn(0, note, 0.8);
+      second();
+      switchTo(song, 0, 'reverie');
+      Object.assign(song.instruments[0].patch, { aS: 1, aR: 0.05 });
+      engine.setSong(cloneSong(song));
+      second();
+      expect(engine.voiceCount).toBe(3);
+      expect(peak(second().L)).toBeGreaterThan(0.01);
+      for (const note of [48, 55, 60]) engine.liveNoteOff(0, note);
+      second();
+      expect(engine.voiceCount).toBe(0);
+    });
+
+    it('keep the pan and filter that the song has set', () => {
+      const { song, engine, second } = start((s) => Object.assign(s.patterns[s.order[0]].cells[0][0], { fx: 'P', param: 0 }));
+      engine.play('song', 0, 0);
+      second();
+      switchTo(song, 0, 'reverie');
+      engine.setSong(cloneSong(song));
+      const { L, R } = second();
+      expect(peak(R.subarray(sr / 10))).toBeLessThan(peak(L) * 0.2);
+    });
+
+    it('stay silent when they were muted', () => {
+      const { song, engine, second } = start((s) => Object.assign(s.instruments[0], { solo: false, mute: true }));
+      for (const inst of song.instruments) inst.mute = true;
+      for (const inst of song.instruments) inst.reverbSend = inst.delaySend = 0;
+      engine.setSong(cloneSong(song));
+      engine.liveNoteOn(0, 60, 1);
+      second(2);
+      switchTo(song, 0, 'heartbeat');
+      song.instruments[0].mute = false;
+      engine.setSong(cloneSong(song));
+      expect(peak(second().L)).toBeLessThan(0.0001);
+    });
   });
 });

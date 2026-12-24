@@ -1,3 +1,4 @@
+import { machineOf } from '../song/machines';
 import type { Patch } from '../song/params';
 import { isInstrumentAudible } from '../song/song';
 import type { Instrument, Song } from '../song/types';
@@ -16,11 +17,12 @@ export const LIVE_CHANNEL = 1000;
 /** Mute and solo fade this fast, in seconds, so that they do not click. */
 const GATE_TIME = 0.005;
 
-/** When an instrument goes to another kind of machine, the old one fades out under it over this many seconds. */
+/** When an instrument goes to another machine, the old one fades out under it over this many seconds. */
 const HANDOVER_TIME = 0.04;
 
 interface Slot {
-  kind: string;
+  /** Which of the machines it is, by id. */
+  machine: string;
   engine: InstrumentEngine;
   /** Pan set by the P effect, or null to use the instrument's own. */
   panMod: number | null;
@@ -84,13 +86,22 @@ export class Engine {
     const next: Slot[] = [];
     song.instruments.forEach((inst, i) => {
       const old = this.slots[i];
-      if (old && old.kind === inst.kind) {
+      const machine = machineOf(inst).id;
+      if (old?.machine === machine) {
         old.engine.setPatch(inst.patch);
         next.push(old);
-      } else {
-        const leaving = old && { engine: old.engine, level: 1 };
-        next.push({ kind: inst.kind, engine: this.makeEngine(inst, i), panMod: null, gate: isInstrumentAudible(song, i) ? 1 : 0, peak: 0, leaving });
+        return;
       }
+      const engine = this.makeEngine(inst, i);
+      const slot: Slot = { machine, engine, panMod: null, gate: isInstrumentAudible(song, i) ? 1 : 0, peak: 0 };
+      if (old) {
+        // Held notes and what the song has set by effects go on. The old machine fades from as loud as it was, so one that was muted stays silent.
+        slot.panMod = old.panMod;
+        Object.assign(engine.mods, old.engine.mods);
+        if (inst.kind === 'synth') for (const { ch, note, vel } of old.engine.held) engine.noteOn(ch, note, vel);
+        slot.leaving = { engine: old.engine, level: old.gate };
+      }
+      next.push(slot);
     });
     this.slots = next;
     this.seq.setSong(song);

@@ -1,5 +1,6 @@
 // Presets people save themselves, kept in this browser.
 
+import { machineOf } from '../song/machines';
 import { normalisePatch } from '../song/params';
 import type { Preset } from './preset';
 import { storageKey } from '../version';
@@ -16,8 +17,8 @@ export function userPresets(): Preset[] {
   }
 }
 
-/** Saves a preset, replacing one of the same kind and name. Throws if the browser will not store it. */
+/** Saves a preset, replacing one of the same name for the same machine. Throws if the browser will not store it. */
 export function saveUserPreset(preset: Omit<Preset, 'category'>) {
-  const others = userPresets().filter((p) => p.name !== preset.name || p.kind !== preset.kind);
+  const others = userPresets().filter((p) => p.name !== preset.name || machineOf(p) !== machineOf(preset));
   localStorage.setItem(STORAGE_KEY, JSON.stringify([...others, { ...preset, category: USER_CATEGORY }]));
 }

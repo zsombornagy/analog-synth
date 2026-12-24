@@ -70,7 +70,7 @@ The **Vintage** knob scales the first two together. On top of that, **Chorus** r
 
 All six synths are the same code with different settings. Which one an instrument is decides the filter it starts with and four hidden numbers in [`voice-params.ts`](../src/engine/instruments/synth/voice-params.ts): how much it drifts, how hard the oscillators push the filter, a little more or less brightness, and how wide its voices stand. [The originals](originals/README.md) compares each with the real instrument.
 
-When an instrument goes to another machine in the middle of a song, notes may still be sounding on the old one. The engine lets that one play on under the new one for 40 thousandths of a second while it fades, so there is no click.
+When an instrument goes to another machine in the middle of a song, notes may still be sounding on the old one. The new machine takes over the ones being held, and the old one plays on under it for 40 thousandths of a second while it fades. So a long chord does not stop, and there is no click. Between a synth and the drums nothing is handed on, since a drum cannot be held.
 
 ## Drums
 

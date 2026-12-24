@@ -181,6 +181,14 @@ export class PolySynth implements InstrumentEngine {
     }
   }
 
+  get held() {
+    if (this.P.mode !== POLY) return [...this.monoStack];
+    const notes = new Map<number, { ch: number; note: number; vel: number }>();
+    const gated = this.voices.filter((v) => v.gated).sort((a, b) => a.stamp - b.stamp);
+    for (const v of gated) notes.set(v.channel, { ch: v.channel, note: v.target, vel: v.velocity });
+    return [...notes.values()];
+  }
+
   get activeVoices() {
     return this.voices.reduce((a, v) => a + (v.active ? 1 : 0), 0);
   }

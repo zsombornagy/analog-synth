@@ -781,6 +781,23 @@ const middle = async (locator) => {
 };
 
 const phoneChecks = {
+  async 'moves a slider with a finger, on the machine in use'(page) {
+    await page.tap('.inst-row:has-text("Horizon Arp")');
+    await page.tap('.tab:has-text("Synth")');
+    const [strip, on] = await Promise.all(['.rack', '.rack-btn.on'].map((s) => page.locator(s).boundingBox()));
+    assert.ok(on.x >= strip.x - 1 && on.x + on.width <= strip.x + strip.width + 1, 'the machine in use is out of sight');
+    const slider = page.locator('.slider', { hasText: 'Cutoff' }).first();
+    const slot = slider.locator('.sl-slot');
+    await slot.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    const before = await slider.locator('.k-value').textContent();
+    const at = (await slot.boundingBox()).y;
+    const [x, y] = await middle(slot);
+    await touch(page, [[[x, y]], ...[8, 16, 24, 32, 40].map((d) => [[x, y - d]]), []]);
+    assert.notEqual(await slider.locator('.k-value').textContent(), before);
+    assert.equal(await slider.getAttribute('class'), 'knob slider');
+    assert.equal((await slot.boundingBox()).y, at, 'the page scrolled');
+  },
+
   async 'plays a song from the tape'(page) {
     await page.tap('.songs-btn');
     await page.tap('.song:has-text("Something Moves")');
