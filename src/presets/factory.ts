@@ -1,7 +1,7 @@
 // The sounds that come with Afterglow, by category.
 
 import { drumSounds } from '../song/drum-sounds';
-import { MODEL_START, normalisePatch, type Patch } from '../song/params';
+import { MODEL_START, defaultPatch, normalisePatch, type Patch } from '../song/params';
 import type { Machine } from '../song/machines';
 import type { Preset } from './preset';
 
@@ -23,7 +23,7 @@ function synth(
     name,
     category,
     kind: 'synth',
-    patch: normalisePatch('synth', { model, ...MODEL_START[model], ...values }),
+    patch: normalisePatch('synth', { ...defaultPatch('synth'), model, ...MODEL_START[model], ...values }),
     mix,
   };
 }
@@ -175,7 +175,7 @@ export const PRESETS: Preset[] = [
   }, { volume: 0.4, delaySend: 0.3, reverbSend: 0.35 }),
   synth('Sync Signal', 'Leads', HEIRLOOM, {
     // The envelope pushes A upwards, but B keeps calling it back, so the sweep is heard as colour.
-    osc1Wave: 0, osc1Oct: 1, osc1Level: 0.9, osc2Wave: 0, osc2Level: 0.25, osc2Detune: 0, osc2Sync: 1, envPitch: 0.62,
+    osc1Wave: 0, osc1Oct: 1, osc1Level: 0.9, osc2Wave: 0, osc2Level: 0.25, osc2Detune: 0, osc2Sync: 2, envPitch: 0.62,
     voiceMode: 2, glide: 0.06,
     cutoff: 2600, resonance: 0.15, filterEnv: 0.3, fA: 0.01, fD: 1.1, fS: 0.35,
     aA: 0.005, aS: 0.85, aR: 0.35, lfoPitch: 0.05, lfoDelay: 0.6, vintage: 0.5,

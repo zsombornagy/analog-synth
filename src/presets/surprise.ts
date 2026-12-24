@@ -1,5 +1,5 @@
 import { DRUM_SOUNDS } from '../song/drum-sounds';
-import { MODELS, MODEL_START, normalisePatch, type Patch } from '../song/params';
+import { MODELS, MODEL_START, defaultPatch, normalisePatch, type Patch } from '../song/params';
 
 /** A patch for one of the synths, rolled at random but within ranges that tend to sound good. */
 export function surprisePatch(model: number): Patch {
@@ -20,6 +20,7 @@ export function surprisePatch(model: number): Patch {
     a2R: pad ? 1.5 + r() * 3 : 0.2 + r() * 0.8,
   };
   return normalisePatch('synth', {
+    ...defaultPatch('synth'),
     model,
     osc1Wave: pick([0, 0, 1, 2]),
     osc2Wave: pick([0, 1, 1, 2, 3]),

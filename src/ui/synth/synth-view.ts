@@ -70,9 +70,9 @@ export class SynthView {
     return el;
   }
 
-  private section({ title, ids, labels, wide, sliders, envelope }: Section) {
+  private section({ title, ids, labels, options, wide, sliders, envelope }: Section) {
     const { patch } = store.instrument;
-    const make = (id: string) => control({ ...SPECS[id], label: labels?.[id] ?? SPECS[id].label }, patch[id], (value, gesture) => {
+    const make = (id: string) => control({ ...SPECS[id], label: labels?.[id] ?? SPECS[id].label, options: options?.[id] ?? SPECS[id].options }, patch[id], (value, gesture) => {
       store.setParam(id, value, gesture);
       this.graphs.forEach((draw) => draw(store.instrument.patch));
     }, sliders);

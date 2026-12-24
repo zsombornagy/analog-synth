@@ -52,7 +52,7 @@ export const SYNTH_PARAMS: ParamSpec[] = [
   param('osc3Semi', 'Semi', -12, 12, 0, 'int', { unit: 'st', help: 'Moves oscillator 3 up or down in semitones, for a chord on one key' }),
   param('osc3Detune', 'Detune', -50, 50, -6, 'lin', { unit: 'ct', help: 'Slightly out of tune with the others, which makes the sound thicker' }),
   param('osc3Level', 'Level', 0, 1, 0, 'lin', { help: 'How much of oscillator 3 is in the sound' }),
-  param('osc2Sync', 'Sync', 0, 1, 0, 'int', { options: ['Off', 'On'], help: 'One oscillator restarts with every wave of the other, for a tearing sound. On Heirloom A follows B, elsewhere 2 follows 1' }),
+  param('osc2Sync', 'Sync', 0, 2, 0, 'int', { options: ['Off', '1 → 2', '2 → 1'], help: 'One oscillator makes the other restart with every wave, for a tearing sound. The first one gives the pitch' }),
   param('xmod', 'Cross mod', 0, 1, 0, 'lin', { help: 'Oscillator 2 shakes the pitch of oscillator 1, for bells and clangs' }),
   param('xmodPW', 'Osc 2 → width', 0, 1, 0, 'lin', { help: 'Oscillator 2 shakes the width of oscillator 1, if that is a pulse: rough and reedy' }),
   param('xmodCut', 'Osc 2 → filter', 0, 1, 0, 'lin', { help: 'Oscillator 2 shakes the filter, faster than you can hear it move: growls and metal' }),
@@ -170,6 +170,8 @@ export function defaultPatch(kind: InstrumentKind): Patch {
 export function normalisePatch(kind: InstrumentKind, patch: Partial<Patch> | undefined): Patch {
   const out = defaultPatch(kind);
   if (!patch) return out;
+  // Before it had a knob of its own, the high-pass rang half as much as the low-pass.
+  if (kind === 'synth' && patch.hpfReso === undefined && patch.resonance !== undefined) patch = { ...patch, hpfReso: patch.resonance * 0.5 };
   for (const s of specsFor(kind)) {
     const v = patch[s.id];
     if (typeof v !== 'number' || !Number.isFinite(v)) continue;

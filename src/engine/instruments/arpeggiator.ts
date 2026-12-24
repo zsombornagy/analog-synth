@@ -47,8 +47,11 @@ export class Arpeggiator implements InstrumentEngine {
   /** A chord has just started between two steps, too close to the next one. */
   private skip = false;
 
-  /** Where it is in the chord, and the channel of the note that sounds. */
+  /** Where it is in the chord. */
   private at = 0;
+  /** The note picked last at random, or -1 at the start of a chord. */
+  private last = -1;
+  /** The channel of the note that sounds. */
   private soundingFrom = -1;
   /** Samples until the note that sounds is let go. */
   private left = 0;
@@ -202,6 +205,7 @@ export class Arpeggiator implements InstrumentEngine {
     if (due) this.lastStep = step;
     if (newChord) {
       this.at = 0;
+      this.last = -1;
       this.skip = this.place - step > 0.5;
       this.next();
     } else if (due) {
@@ -216,20 +220,7 @@ export class Arpeggiator implements InstrumentEngine {
     // The same note on two tracks counts once.
     const once = chord.filter((c, i) => i === 0 || c.note !== chord[i - 1].note);
     const all = Array.from({ length: this.octaves }, (_, o) => once.map((c) => ({ ...c, note: c.note + 12 * o }))).flat();
-    const count = all.length;
-    const round = this.mode === UP_DOWN ? Math.max(1, 2 * count - 2) : count;
-    let i = this.at % round;
-    if (this.mode === RANDOM) {
-      // Never the same one twice in a row, if there is a choice.
-      i = Math.floor(this.rng.next() * (count > 1 ? count - 1 : 1));
-      if (count > 1 && i >= this.at % count) i++;
-      this.at = i;
-    } else {
-      this.at = i + 1;
-      if (this.mode === DOWN) i = count - 1 - i;
-      else if (i >= count) i = round - i;
-    }
-    const { ch, note, vel, bend } = all[i];
+    const { ch, note, vel, bend } = all[this.mode === RANDOM ? this.pickAny(all.length) : this.pickNext(all.length)];
     // At full length the notes touch, so that mono and unison can slide between them.
     const touching = this.gate >= 1;
     if (!touching) this.letGo();
@@ -238,6 +229,24 @@ export class Arpeggiator implements InstrumentEngine {
     this.soundingFrom = ch;
     this.left = touching ? Infinity : Math.max(1, Math.round(this.gate * this.stepLength));
     for (const h of this.notes.values()) h.fresh = false;
+  }
+
+  /** Goes on through `count` notes, from low to high, in the order that is set. */
+  private pickNext(count: number): number {
+    const round = this.mode === UP_DOWN ? Math.max(1, 2 * count - 2) : count;
+    const i = this.at % round;
+    this.at = i + 1;
+    if (this.mode === DOWN) return count - 1 - i;
+    return i < count ? i : round - i;
+  }
+
+  /** Any of `count` notes, but never the same one twice in a row, if there is a choice. */
+  private pickAny(count: number): number {
+    const last = count > 1 && this.last !== -1 ? this.last % count : -1;
+    let i = Math.floor(this.rng.next() * (last === -1 ? count : count - 1));
+    if (last !== -1 && i >= last) i++;
+    this.last = i;
+    return i;
   }
 
   private letGo() {

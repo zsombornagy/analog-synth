@@ -258,8 +258,8 @@ export class Voice {
     const levelSine2 = P.sine2 * (wave2 === SAW ? -0.5 : 0.5);
 
     // Who bends whom. In sync, the sine follows the oscillator that leads: that is the pitch you hear, and it never jumps.
-    const sync1 = P.sync && model.firstFollows;
-    const sync2 = P.sync && !model.firstFollows;
+    const sync1 = P.sync === 2;
+    const sync2 = P.sync === 1;
     const lead1 = sync1 ? osc2 : osc1;
     const lead2 = sync2 ? osc1 : osc2;
     const toPitch = P.xmod * 0.9;

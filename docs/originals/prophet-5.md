@@ -39,7 +39,7 @@ It is all over the records of the time. Every drummer knows one of them: Phil Co
 
 ## Next to our Heirloom
 
-![Heirloom's front panel in Afterglow: Oscillator A, Oscillator B, Filter, A meets B, and brass-coloured knobs](../images/machines/heirloom.jpg)
+![Heirloom's front panel in Afterglow: Oscillator A, Oscillator B, Filter, Bending A, and brass-coloured knobs](../images/machines/heirloom.jpg)
 
 | | Prophet-5 | Heirloom |
 |---|---|---|
@@ -47,7 +47,7 @@ It is all over the records of the time. Every drummer knows one of them: Phil Co
 | Oscillators | A and B | A and B |
 | Filter | 24 dB low-pass, on chips by SSM and later Curtis | **Round 24**. As steep, with each of its four steps limited in how fast it can move, as in such chips. Tuned by reasoning, not against a real one |
 | Poly-Mod | B or the envelope can move A's pitch, its width, or the filter | The section **Bending A** has the same routes, each with a knob of its own |
-| Sync | A restarts with every wave of B | The same. On our other synths it is the other way round |
+| Sync | A restarts with every wave of B | The same with **Sync** at B → A. It can also go the other way round |
 | Drift | Depends on its age and the last repair | The most of our six, by design |
 | Velocity | No | Yes |
 | Chorus | No | Under **More knobs**, off unless a preset asks for it |

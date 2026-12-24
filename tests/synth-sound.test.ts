@@ -34,12 +34,12 @@ describe('synth', () => {
     const settled = (values: Record<string, number>) => play(values).subarray(SR / 2);
 
     it('from B, which it follows when they are in sync', () => {
-      const values = { osc2Sync: 1, osc2Detune: 0, envPitch: 0.5 };
+      const values = { osc2Sync: 2, osc2Detune: 0, envPitch: 0.5 };
       // Nine semitones up from the envelope, and back at the pitch of B with sync on.
       expect(pitchOf(settled({ ...values, osc2Sync: 0 }))).toBeCloseTo(220 * 2 ** (9 / 12), -1);
       expect(pitchOf(settled(values))).toBeCloseTo(220, -0.5);
-      // Elsewhere 2 follows 1, so 1 is free to go.
-      expect(pitchOf(settled({ ...values, model: 4 }))).toBeCloseTo(220 * 2 ** (9 / 12), -1);
+      // The other way round, A is free to go.
+      expect(pitchOf(settled({ ...values, osc2Sync: 1 }))).toBeCloseTo(220 * 2 ** (9 / 12), -1);
     });
 
     it('from the envelope, in both directions', () => {
@@ -155,9 +155,9 @@ describe('synth', () => {
     });
 
     it('and a sine that stays pure in sync', () => {
-      // Heirloom's A follows B, elsewhere 2 follows 1.
-      for (const [model, sine] of [[1, 'sine1'], [0, 'sine2']] as const) {
-        const x = play({ model, vintage: 0, osc1Level: 0, osc2Level: 0, osc2Sync: 1, osc2Semi: model ? 0 : 7, osc2Detune: 0, envPitch: model ? 0.5 : 0, fS: 1, [sine]: 1 }, 2).subarray(SR);
+      // The sine of the oscillator that follows.
+      for (const [sync, sine] of [[2, 'sine1'], [1, 'sine2']] as const) {
+        const x = play({ vintage: 0, osc1Level: 0, osc2Level: 0, osc2Sync: sync, osc2Semi: sync === 1 ? 7 : 0, osc2Detune: 0, envPitch: sync === 2 ? 0.5 : 0, fS: 1, [sine]: 1 }, 2).subarray(SR);
         const pure = strength(x, 220);
         expect(pure).toBeGreaterThan(0.05);
         for (const k of [2, 3, 5]) expect(strength(x, 220 * k)).toBeLessThan(pure * 0.01);

@@ -6,8 +6,6 @@ interface Character {
   sat: number;
   bright: number;
   spread: number;
-  /** With Sync on, oscillator 1 restarts with 2. On the others it is the other way round. */
-  firstFollows?: boolean;
   /** In unison, the voices share out the notes of a chord. On the others, unison plays one note at a time. */
   sharesUnison?: boolean;
 }
@@ -18,7 +16,7 @@ interface Character {
  */
 export const CHARACTER: Character[] = [
   { drift: 1.0, detune: 1, sat: 0.1, bright: 1.0, spread: 1.0 }, // Cinema
-  { drift: 1.5, detune: 1, sat: 0.18, bright: 0.92, spread: 1.0, firstFollows: true }, // Heirloom
+  { drift: 1.5, detune: 1, sat: 0.18, bright: 0.92, spread: 1.0 }, // Heirloom
   { drift: 1.15, detune: 1, sat: 0.12, bright: 1.05, spread: 1.4 }, // Colossus
   { drift: 0.45, detune: 0.15, sat: 0.05, bright: 0.95, spread: 0.8 }, // Reverie (a clock keeps its oscillator in tune)
   { drift: 0.8, detune: 1, sat: 0.08, bright: 1.1, spread: 1.2, sharesUnison: true }, // Horizon
@@ -52,7 +50,8 @@ export const readPatch = (p: Patch) => ({
   sine2: p.sine2,
 
   // What bends oscillator 1 and the filter.
-  sync: p.osc2Sync >= 0.5,
+  /** 1 makes oscillator 2 restart with 1, and 2 makes 1 restart with 2. */
+  sync: p.osc2Sync | 0,
   xmod: p.xmod,
   xmodWidth: p.xmodPW,
   xmodCutoff: p.xmodCut,

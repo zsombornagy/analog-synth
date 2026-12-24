@@ -3,6 +3,15 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.24.2 — 2026-12-24
+
+- Songs from before the synths got their own characters play in the right key
+  again if they use **Sync** on Heirloom, and Cinema rings as it did in them.
+- **Sync** now lets you choose which oscillator leads, on every synth. If you
+  switched it on yourself on Heirloom in the last few versions, set it to
+  **B → A**.
+- A random **Arpeggio** can start on any note of a chord, also the lowest.
+
 ## 0.24.1 — 2026-12-24
 
 - Switch an instrument to another machine, and a small ribbon marks the ones

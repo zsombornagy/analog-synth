@@ -90,3 +90,43 @@ export function strength(x: Float32Array, hz: number) {
   });
   return Math.hypot(a, b) / x.length;
 }
+
+/** How loud a sound is in each octave from 40 Hz up, in dB. */
+export function octaves(x: Float32Array): number[] {
+  const size = 8192;
+  const power = Array<number>(8).fill(0);
+  for (let from = 0; from + size <= x.length; from += size) {
+    const re = Float64Array.from({ length: size }, (_, i) => x[from + i] * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / size)));
+    const im = new Float64Array(size);
+    fft(re, im);
+    for (let k = 7; k < size / 2; k++) {
+      const octave = Math.floor(Math.log2((k * SR) / size / 40));
+      if (octave < power.length) power[octave] += (re[k] ** 2 + im[k] ** 2) / size ** 2;
+    }
+  }
+  return power.map((p) => 10 * Math.log10(p + 1e-12));
+}
+
+/** The usual fast Fourier transform, in place. */
+function fft(re: Float64Array, im: Float64Array) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) [re[i], re[j]] = [re[j], re[i]];
+  }
+  for (let size = 2; size <= n; size *= 2) {
+    for (let start = 0; start < n; start += size) {
+      for (let k = 0; k < size / 2; k++) {
+        const angle = (-2 * Math.PI * k) / size;
+        const [a, b] = [start + k, start + k + size / 2];
+        const x = re[b] * Math.cos(angle) - im[b] * Math.sin(angle);
+        const y = re[b] * Math.sin(angle) + im[b] * Math.cos(angle);
+        [re[b], im[b]] = [re[a] - x, im[a] - y];
+        re[a] += x;
+        im[a] += y;
+      }
+    }
+  }
+}

@@ -10,6 +10,8 @@ export interface Section {
   wide?: boolean;
   /** What a control is called here, if its usual name is not clear. */
   labels?: Record<string, string>;
+  /** What its steps are called here. */
+  options?: Record<string, string[]>;
   /** Sliders in place of knobs. */
   sliders?: boolean;
   /** Draws an ADSR curve under the controls. */
@@ -47,7 +49,8 @@ export const PANELS: Record<string, Section[]> = {
     {
       title: 'Bending A',
       ids: ['osc2Sync', 'xmod', 'xmodPW', 'xmodCut', 'envPitch', 'envPW'],
-      labels: { osc2Sync: 'Sync to B', xmod: 'B → pitch', xmodPW: 'B → width', xmodCut: 'B → filter' },
+      options: { osc2Sync: ['Off', 'A → B', 'B → A'] },
+      labels: { xmod: 'B → pitch', xmodPW: 'B → width', xmodCut: 'B → filter' },
       wide: true,
     },
     ...ENVELOPES,

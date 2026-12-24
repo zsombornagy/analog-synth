@@ -61,6 +61,22 @@ describe('arpeggio', () => {
     notes.slice(1).forEach((n, i) => expect(n).not.toBe(notes[i]));
   });
 
+  it('at random, starts a chord on any of its notes', () => {
+    const { inner, on } = recorder();
+    const arp = new Arpeggiator(inner, patch({ arpMode: 4 }));
+    const first = new Map<number, number>();
+    for (let i = 0; i < 150; i++) {
+      const before = on.length;
+      [60, 64, 67].forEach((note, ch) => arp.noteOn(ch, note, 1));
+      renderInstrument(arp, 0.02);
+      const { note } = on[before];
+      first.set(note, (first.get(note) ?? 0) + 1);
+      for (let ch = 0; ch < 3; ch++) arp.noteOff(ch);
+      renderInstrument(arp, 0.02);
+    }
+    for (const note of [60, 64, 67]) expect(first.get(note)).toBeGreaterThan(30);
+  });
+
   it('keeps time to the sample, and holds each note as long as asked', () => {
     const { times, off } = played({ arpGate: 0.25 });
     expect(times).toEqual([0, 6000, 12000, 18000, 24000, 30000, 36000, 42000]);
