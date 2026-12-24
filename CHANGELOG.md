@@ -3,6 +3,13 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.26.0 — 2026-12-24
+
+- **Non-stop**, in the Songs window: Afterglow writes a song, plays it to its
+  end, and goes on with the next, like a radio station of music nobody has
+  heard before. **Keep it** saves the one that is playing. It ends when you
+  switch it off in the strip, start to change a song, or open another.
+
 ## 0.25.4 — 2026-12-24
 
 - An **Arpeggio** goes on at once when you turn its speed down. It could stay

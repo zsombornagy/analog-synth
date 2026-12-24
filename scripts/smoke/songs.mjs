@@ -126,6 +126,46 @@ export const checks = {
     assert.equal(await page.locator('text=Trash (').count(), 0);
   },
 
+  async 'plays songs by chance without end, until you work on one'(page) {
+    const title = () => page.inputValue('.song-headline');
+    const nonStop = () => page.locator('.way-back .toggle').getAttribute('aria-pressed');
+    // To the last two rows. The last notes then ring for some seconds.
+    const toTheEnd = () => page.evaluate(async () => {
+      const { store } = await import('/src/state/store.ts');
+      const { order, patterns } = store.song;
+      store.audio.play('song', order.length - 1, 0, patterns[order.at(-1)].rows - 2);
+    });
+    const another = (than) => page.waitForFunction((than) => document.querySelector('.song-headline').value !== than && document.querySelector('.tbtn.play.on'), than);
+    await rename(page, 'Zebra Crossing');
+    await page.click('.tbtn.loop');
+    assert.equal(await page.locator('.tbtn.loop.on').count(), 1);
+    await page.click('.menu >> text=Songs');
+    await page.click('.songs-actions >> text=Non-stop');
+    await page.waitForFunction(() => document.querySelector('.tbtn.play.on'));
+    assert.equal(await nonStop(), 'true');
+    // A pattern that loops would never end.
+    assert.equal(await page.locator('.tbtn.loop.on').count(), 0);
+    const first = await title();
+    await toTheEnd();
+    await another(first);
+    // One that is kept as it is does not end it.
+    const second = await title();
+    await page.click('.way-back >> text=Keep it');
+    assert.equal(await nonStop(), 'true');
+    assert.equal(await page.locator('.way-back >> text=Keep it').isVisible(), false);
+    await toTheEnd();
+    await another(second);
+    await page.waitForSelector(`.back-to:has-text("${second}")`);
+    // One that is changed does.
+    const third = await title();
+    await rename(page, 'Mine Now');
+    assert.equal(await page.locator('.way-back .toggle').isVisible(), false);
+    await toTheEnd();
+    await page.waitForTimeout(5500);
+    assert.notEqual(third, 'Mine Now');
+    assert.equal(await title(), 'Mine Now');
+    assert.equal(await page.locator('.tbtn.play.on').count(), 1);
+  },
   async 'writes songs by chance, and keeps only the ones you want'(page) {
     const title = () => page.inputValue('.song-headline');
     const strip = (text) => page.click(`.way-back >> text=${text}`);

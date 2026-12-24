@@ -18,7 +18,8 @@ Open any song in the middle of writing yours. A yellow strip appears with a **Ba
 
 - Playing, muting and soloing are part of listening. They do not turn a demo into a song of yours.
 - Any other change to a demo gives you your own copy, and the demo stays as it was. From then on that copy is the song you are working on, so the strip goes. Your earlier song is in **Songs**, as you left it.
-- A song from **Surprise me** has two more buttons in the strip: **Another one**, and **Keep it** if you want this one. It goes on the cassette you were looking at. If you moved on too quickly, **Last one** goes back, until you close the page.
+- A song from **Surprise me** has more buttons in the strip: **Another one**, and **Keep it** if you want this one. It goes on the cassette you were looking at. If you moved on too quickly, **Last one** goes back, until you close the page.
+- **Non-stop** goes on with another song each time one ends, also after you kept one. It switches itself off when you change a song or open another one.
 - Undo works within a song. It never switches between songs.
 
 ## Cassettes

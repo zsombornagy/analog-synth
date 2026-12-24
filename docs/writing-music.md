@@ -163,6 +163,8 @@ To see how a finished song is put together, open one from the demo tape under **
 
 An empty grid can be the hardest part. **Songs → Surprise me** writes a complete song by chance. If one has something, press **Keep it** and make it yours.
 
+**Non-stop**, next to it, plays one such song after the other until you hear something you like. It switches itself off when you start to change a song.
+
 A die next to an instrument, in the list and in the mixer, rolls its part again:
 
 | Die on | Rolls |

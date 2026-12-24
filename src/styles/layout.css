@@ -30,6 +30,11 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* The strip itself is the colour of a button that is on. */
+.way-back .btn.toggle.on {
+  background: var(--paper);
+  color: var(--ink);
+}
 .way-back-note {
   flex: none;
 }

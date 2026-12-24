@@ -48,10 +48,7 @@ function marked(marks: (keyof typeof MARKS)[], title: string, run: () => void, c
 function transport() {
   // Both marks are there, and the stylesheet shows one. Safari forgets a click if what is under it is replaced meanwhile.
   const play = marked(['play', 'stop'], 'Play / stop (Space)', () => store.togglePlay(), 'tbtn play');
-  const loop = marked(['loop'], 'Loop the current pattern instead of playing the song', () => {
-    store.setLoopPattern(!store.loopPattern);
-    loop.classList.toggle('on', store.loopPattern);
-  }, 'tbtn loop');
+  const loop = marked(['loop'], 'Loop the current pattern instead of playing the song', () => store.setLoopPattern(!store.loopPattern), 'tbtn loop');
   const edit = marked(['edit'], 'Edit mode: keys write notes into the pattern (Esc)', () => store.setEditing(!store.editing), 'tbtn rec wide-only');
   const undo = button('Undo', 'Undo', () => store.undo(), 'tbtn undo narrow-only');
   const bpm = numberField(store.song.bpm, 32, 255, (n) => store.change((s) => (s.bpm = n), { merge: 'bpm' }), { class: 'bpm', title: 'Tempo in beats per minute' });
@@ -62,6 +59,7 @@ function transport() {
     const at = playing ? [order, pattern, row] : [store.orderPos, store.patternIndex, store.cursor.row];
     position.textContent = at.map(hex2).join(' · ');
     play.classList.toggle('on', playing);
+    loop.classList.toggle('on', store.loopPattern);
     edit.classList.toggle('on', store.editing);
   };
   const showTempo = (tempo: number) => {

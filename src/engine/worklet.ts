@@ -5,6 +5,9 @@
 import { Engine } from './engine';
 import type { FromWorklet, ToWorklet } from './protocol';
 
+/** What a song that plays once is given to ring out, in seconds. The next one may cover the rest. */
+const RING_OUT = 4;
+
 declare const sampleRate: number;
 declare function registerProcessor(name: string, ctor: unknown): void;
 declare class AudioWorkletProcessor {
@@ -25,6 +28,8 @@ class AfterglowProcessor extends AudioWorkletProcessor {
       if (!this.engine) {
         this.engine = new Engine(sampleRate, m.song);
         this.engine.onRow = (p) => this.port.postMessage({ type: 'pos', ...p, playing: true } satisfies FromWorklet);
+        this.engine.seq.onEnd = () => this.port.postMessage({ type: 'ended' } satisfies FromWorklet);
+        this.engine.seq.ringOut = RING_OUT;
       } else {
         this.engine.setSong(m.song);
       }
@@ -42,6 +47,9 @@ class AfterglowProcessor extends AudioWorkletProcessor {
       case 'stop':
         e.stop();
         this.port.postMessage({ type: 'pos', order: e.seq.order, pattern: e.seq.pattern, row: e.seq.row, playing: false } satisfies FromWorklet);
+        break;
+      case 'once':
+        e.seq.once = m.once;
         break;
       case 'noteOn':
         e.liveNoteOn(m.inst, m.note, m.vel);

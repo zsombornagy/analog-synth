@@ -198,6 +198,46 @@ describe('engine timing', () => {
     expect(peak(L.subarray(at(end) - 10))).toBeLessThan(0.02);
   });
 
+  it('says when a song has ended and rung out, and only if it is to play once', () => {
+    const song = () => songWith(blankSong(), (s) => {
+      s.bpm = 240;
+      s.fx.reverbDecay = 0.3;
+      Object.assign(s.patterns[0].cells[62][0], { note: 60, inst: 0, vol: 0x7f });
+    });
+    const play = (once: boolean, ringOut: number, seconds: number, midway?: (e: Engine) => void) => {
+      const e = new Engine(SR, song());
+      const ends: number[] = [];
+      let blocks = 0;
+      e.seq.onEnd = () => ends.push(blocks);
+      e.seq.once = once;
+      e.seq.ringOut = ringOut;
+      e.play('song', 0, 0);
+      const length = songSeconds(e.seq.song);
+      const n = Math.round(SR / 100);
+      for (; blocks < seconds * 100; blocks++) {
+        if (midway && blocks === Math.round((length + 0.5) * 100)) midway(e);
+        e.render(new Float32Array(n), new Float32Array(n), n);
+      }
+      return { e, length, ends: ends.map((b) => b / 100) };
+    };
+    const { e, length, ends } = play(true, 1, 8);
+    expect(ends.length).toBe(1);
+    expect(ends[0]).toBeGreaterThan(length + 0.95);
+    expect(ends[0]).toBeLessThan(length + 1.1);
+    expect(e.seq.playing).toBe(false);
+    // Without it the song goes round.
+    const round = play(false, 1, 8);
+    expect(round.ends).toEqual([]);
+    expect(round.e.seq.playing).toBe(true);
+    // Turned off while the last notes ring, it starts again too.
+    const changed = play(true, 1, 8, (e) => (e.seq.once = false));
+    expect(changed.ends).toEqual([]);
+    expect(changed.e.seq.playing).toBe(true);
+    // Someone who starts it again in that moment hears all of it.
+    const again = play(true, 1, 7, (e) => e.play('song', 0, 0));
+    expect(again.ends).toEqual([]);
+  });
+
   it('meters what is panned to either side', () => {
     const level = (pan: number) => {
       const e = new Engine(SR, songWith(blankSong(), (s) => (s.instruments[3].pan = pan)));

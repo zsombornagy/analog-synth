@@ -5,7 +5,7 @@ import { blankSong } from '../../songs/blank';
 import { MY_SONGS, type SavedSong, type Tape } from '../../state/song-library';
 import { store } from '../../state/store';
 import { button, h, textField } from '../dom';
-import { surprise } from '../by-chance';
+import { playNonStop, surprise } from '../by-chance';
 import { backUpSongs, openSongFile, saveSongFile } from '../song-files';
 import { openDialog } from './dialog';
 
@@ -174,6 +174,10 @@ export function openSongs() {
         button('Surprise me', 'Write a song by chance and play it', () => {
           close();
           surprise(target);
+        }),
+        button('Non-stop', 'Write songs by chance and play them, one after the other', () => {
+          close();
+          playNonStop(target);
         }),
         button('Open file', 'Open a song file or a backup', () => openSongFile(target, () => close())),
         songs.length + trashed.length > 0 && button('Back up all', 'Save all your songs in one file', backUpSongs),

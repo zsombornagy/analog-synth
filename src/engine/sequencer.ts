@@ -66,6 +66,11 @@ export class Sequencer {
   private jumped = false;
   /** Stop at the end of the song instead of starting it again. */
   once = false;
+  /** Seconds of silence at the end before it stops, for the last notes to ring out. */
+  ringOut = 0;
+  private resting = 0;
+  /** Called when it has stopped by itself. */
+  onEnd: (() => void) | null = null;
   private over = false;
   private chans: Chan[] = [];
   onRow: ((p: Position) => void) | null = null;
@@ -118,7 +123,6 @@ export class Sequencer {
   /** Starts playing, or jumps there if it was playing already: what was held is let go first. */
   start(mode: PlayMode, order: number, pattern: number, row = 0) {
     this.stop();
-    this.once = false;
     this.over = false;
     this.mode = mode;
     this.order = order;
@@ -149,7 +153,8 @@ export class Sequencer {
   /** Processes one tick: the row on tick 0, effects on the others. */
   doTick() {
     if (!this.playing) return;
-    if (this.over) return this.stop();
+    if (this.over && this.once) return this.finish();
+    this.over = false;
     if (this.jumped) this.part++;
     this.jumped = false;
     this.tickBeat = (this.row + this.tick / this.song.tpr) / this.song.lpb;
@@ -162,6 +167,15 @@ export class Sequencer {
     }
   }
 
+  /** After the last row: lets go of everything, and stops once it has rung out. */
+  private finish() {
+    if (this.resting === 0) this.chans.forEach((c, t) => this.release(t, c));
+    this.resting += this.samplesPerTick / this.sr;
+    if (this.resting <= this.ringOut) return;
+    this.stop();
+    this.onEnd?.();
+  }
+
   private nextRow() {
     const s = this.song;
     this.row++;
@@ -170,7 +184,8 @@ export class Sequencer {
       this.row = 0;
       this.jumped = true;
       if (this.mode === 'song' && s.order.length > 0) {
-        this.over = this.once && this.order === s.order.length - 1;
+        this.over = this.order === s.order.length - 1;
+        this.resting = 0;
         this.order = (this.order + 1) % s.order.length;
         this.pattern = s.order[this.order];
       }

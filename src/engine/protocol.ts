@@ -10,11 +10,15 @@ export type ToWorklet =
   | { type: 'patch'; inst: number; patch: Patch }
   | { type: 'play'; mode: PlayMode; order: number; pattern: number; row: number }
   | { type: 'stop' }
+  /** Whether a song stops at its end, and says so, or starts again. */
+  | { type: 'once'; once: boolean }
   | { type: 'noteOn'; inst: number; note: number; vel: number }
   | { type: 'noteOff'; inst: number; note: number };
 
 export type FromWorklet =
   | { type: 'pos'; order: number; pattern: number; row: number; playing: boolean }
+  /** The song has played to its end and rung out. */
+  | { type: 'ended' }
   | { type: 'meters'; peaks: number[]; keys: Keys[]; master: [number, number, number]; voices: number; playing: boolean; bpm: number };
 
 export type ExportRequest = { song: Song; sampleRate: number };

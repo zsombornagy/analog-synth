@@ -15,6 +15,7 @@ export class AudioHost {
   private node: AudioWorkletNode | null = null;
   private starting: Promise<void> | null = null;
   private pendingSong: Song | null = null;
+  private once = false;
   /** Stops that the audio thread has not answered yet. */
   private stopping = 0;
   onMessage: (m: FromWorklet) => void = () => {};
@@ -64,6 +65,7 @@ export class AudioHost {
     analyser.connect(ctx.destination);
     this.analyser = analyser;
     if (this.pendingSong) this.post({ type: 'song', song: this.pendingSong });
+    this.setOnce(this.once);
     await ctx.resume();
   }
 
@@ -83,6 +85,12 @@ export class AudioHost {
   setSong(song: Song) {
     this.pendingSong = song;
     if (this.node) this.post({ type: 'song', song });
+  }
+
+  /** Whether a song stops at its end instead of starting again. */
+  setOnce(once: boolean) {
+    this.once = once;
+    this.post({ type: 'once', once });
   }
 
   setPatch(inst: number, patch: Patch) {

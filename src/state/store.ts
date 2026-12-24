@@ -46,6 +46,8 @@ interface Events {
   instrument: void;
   view: void;
   transport: void;
+  /** The song has played to its end, which happens only after `playOnce`. */
+  ended: void;
   meters: Meters;
   status: string;
   /** Which live notes are held. */
@@ -498,8 +500,14 @@ class Store extends Emitter<Events> {
     else void this.play();
   }
 
+  /** Whether songs stop at their end, instead of starting again. */
+  playOnce(on: boolean) {
+    this.audio.setOnce(on);
+  }
+
   setLoopPattern(on: boolean) {
     this.loopPattern = on;
+    this.emit('transport');
     if (this.transport.playing) void this.play();
   }
 
@@ -528,6 +536,12 @@ class Store extends Emitter<Events> {
       const { playing, order, pattern, row } = m;
       this.transport = { playing, order, pattern, row };
       this.emit('transport');
+      return;
+    }
+    if (m.type === 'ended') {
+      this.transport = { ...this.transport, playing: false };
+      this.emit('transport');
+      this.emit('ended');
       return;
     }
     if (this.transport.playing !== m.playing) {

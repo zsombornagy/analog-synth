@@ -101,6 +101,7 @@ They are on the demo tape, under **Songs**. **First Light** is warm retro-futuri
 ![A song written by chance, playing in the tracker. The strip above it offers another one or to keep it, and there is a die next to most instruments](docs/images/chance.jpg)
 
 - Press **Another one** until something catches your ear, and **Keep it** when it does. The rest are forgotten.
+- Or press **Non-stop** and lean back: when a song ends, another one begins.
 - The **die** next to an instrument rolls only its part again, to fit what the others play.
 - **New band** plays the same notes with other instruments.
 

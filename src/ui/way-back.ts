@@ -1,5 +1,5 @@
 import { store } from '../state/store';
-import { earlier, hasEarlier, isPassing, surprise } from './by-chance';
+import { earlier, hasEarlier, isNonStop, isPassing, keep, setNonStop, surprise } from './by-chance';
 import { ARROW_LEFT, button, h } from './dom';
 
 /** A strip above every page, while another song is open than the one being worked on, or one that was written by chance. */
@@ -8,10 +8,13 @@ export function createWayBack(): HTMLElement {
   const go = h('button', { class: 'btn back-to', type: 'button', on: { click: () => store.songToReturnTo && store.openSaved(store.songToReturnTo.id) } }, `${ARROW_LEFT} Back to `, title);
   const note = h('span', { class: 'way-back-note' });
   const last = button(`${ARROW_LEFT} Last one`, 'Back to the song before this one', earlier);
+  const keepIt = button('Keep it', 'Keep this song on your cassette', keep);
+  const onAndOn = button('Non-stop', 'Go on with another song when this one ends', () => setNonStop(!isNonStop()), 'btn toggle');
   const chance = h('span', { class: 'by-chance' },
     last,
     button('Another one', 'Write another song by chance', () => surprise()),
-    button('Keep it', 'Keep this song on your cassette', () => store.keep()),
+    keepIt,
+    onAndOn,
   );
   const el = h('div', { class: 'way-back' }, note, chance, go);
   let pressed = false;
@@ -20,11 +23,15 @@ export function createWayBack(): HTMLElement {
     if (pressed) return;
     const song = store.songToReturnTo;
     const passing = isPassing(store.song);
-    el.hidden = !song && !passing;
+    const nonStop = isNonStop();
+    el.hidden = !song && !passing && !nonStop;
     go.hidden = !song;
-    chance.hidden = !passing;
+    chance.hidden = !passing && !nonStop;
+    keepIt.hidden = !passing;
+    onAndOn.classList.toggle('on', nonStop);
+    onAndOn.setAttribute('aria-pressed', String(nonStop));
     last.hidden = !hasEarlier();
-    note.textContent = passing ? 'Written by chance.' : 'Your song is safe.';
+    note.textContent = passing ? 'Written by chance.' : nonStop ? 'Kept.' : 'Your song is safe.';
     title.textContent = song?.title ?? '';
   };
   const press = (down: boolean) => () => {

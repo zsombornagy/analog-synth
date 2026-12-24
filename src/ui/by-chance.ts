@@ -29,22 +29,34 @@ const titles: string[] = [];
 /** A new song has no word in common with this many titles before it. */
 const APART = 20;
 let tape = MY_SONGS.id;
+/** Whether another song follows when one ends. */
+let nonStop = false;
+/** A song as text, without what is only a way of listening to it. */
+const textOf = (song: Song) => JSON.stringify(song, (key, value) => (key === 'mute' || key === 'solo' ? undefined : value));
+/** A song that was kept while it played, as it was then. */
+let kept: { id: string | null; as: string } | null = null;
+let keeping = false;
 
 function listenTo(seed: number): boolean {
   const song = generateSong(seed);
   titles.push(song.title);
-  if (!store.visit(song, `"${song.title}", written by chance. It is gone if you move on without keeping it.`, tape)) return false;
+  const message = nonStop
+    ? `Now playing "${song.title}". It is gone when the next one starts, unless you keep it.`
+    : `"${song.title}", written by chance. It is gone if you move on without keeping it.`;
+  if (!store.visit(song, message, tape)) return false;
   void store.playSlot(0);
   return true;
 }
 
 /** Writes a new song and plays it. If it is kept, it goes on the cassette `on`. */
-export function surprise(on = tape) {
+export function surprise(on = tape): boolean {
   tape = on;
   const seed = newSeed(titles.slice(-APART));
   // Before the song opens, as that is when the strip looks whether there is one to go back to.
   heard.push(seed);
-  if (!listenTo(seed)) heard.pop();
+  const opened = listenTo(seed);
+  if (!opened) heard.pop();
+  return opened;
 }
 
 /** Whether the open song was written by chance and has not been kept. */
@@ -57,6 +69,46 @@ export function earlier() {
   const skipped = heard.pop()!;
   if (!listenTo(heard[heard.length - 1])) heard.push(skipped);
 }
+
+export const isNonStop = () => nonStop;
+
+export function setNonStop(on: boolean) {
+  if (on === nonStop) return;
+  nonStop = on;
+  store.playOnce(on);
+  // A pattern that goes round and round has no end for another song to follow.
+  if (on && store.loopPattern) store.setLoopPattern(false);
+  store.status(on ? 'Non-stop: when this song ends, another one begins' : 'Non-stop is off: this song starts again when it ends');
+  // For the strip that shows it.
+  store.emit('library');
+}
+
+/** Writes and plays one song after the other. */
+export function playNonStop(on = tape) {
+  if (surprise(on)) setNonStop(true);
+}
+
+/** Keeps the open song. If they play non-stop, another one still follows. */
+export function keep() {
+  keeping = true;
+  store.keep();
+  keeping = false;
+  kept = { id: store.songId, as: textOf(store.song) };
+}
+
+/** Whether nobody has started to work on the open song. */
+const onlyHeard = () => isPassing(store.song) || (kept !== null && kept.id === store.songId && kept.as === textOf(store.song));
+
+// Someone who changes a song, or opens one of their own, would not want another to take its place.
+store.on('library', () => nonStop && !keeping && !onlyHeard() && setNonStop(false));
+store.on('ended', () => {
+  if (!nonStop) return;
+  // If there is no room to save what is open, no other song can take its place.
+  if (onlyHeard() && surprise()) return;
+  setNonStop(false);
+  // Someone may be working on it: it starts again, as songs do.
+  void store.playSlot(0);
+});
 
 const NEW: Record<string, string> = { drums: 'new drums', bass: 'a new bass line', arp: 'a new arpeggio', tune: 'a new tune', answers: 'new answers to the tune', bells: 'new bells' };
 

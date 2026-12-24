@@ -6,12 +6,6 @@ Many of the ideas about the synths come from two reviews that compared them with
 
 ## Next, probably
 
-### Songs without end
-
-A switch next to **Surprise me** that keeps going: it writes a song, plays it to its last chord, lets the hall ring out, and starts the next. A radio station of music nobody has heard before. **Keep it** still works for the one that is playing.
-
-What it takes: the audio thread can already stop at the end of a song, as it does for an export. It would have to tell the page, which writes the next one. A phone with its screen off may let the page sleep in between, and that has to be tried on a real one.
-
 ### Oscillators that move other knobs
 
 Let oscillator 2 on Heirloom, or 3 on Bedrock, run very slowly and ignore the keys. You then no longer hear it as a tone. It becomes a hand that turns other knobs: a slow wave in the pitch, or a filter that opens and closes by itself. On both originals this was a large part of how people used them.
