@@ -62,7 +62,7 @@ All are *zero-delay feedback* designs. A simple digital filter feeds back its pr
 
 Old instruments sounded alive because they were never quite right twice. Three things copy that:
 
-1. **Every voice was built a little off** in pitch, cutoff, envelope time and where it stands, and stays that way. Notes go round the 16 voices, so a repeated note is never quite the same twice in a row, much as no two drums of a kit are tuned alike. A quarter of the error is new on each note.
+1. **Every voice was built a little off** in pitch, cutoff, envelope time and where it stands, and stays that way. Notes go round the 16 voices, so a repeated note is never quite the same twice in a row, much as no two drums of a kit are tuned alike. A quarter of the error is new on each note. In mono and unison it all is, since the same voices play every note.
 2. **Every voice wanders.** Three slow random movements bend its two oscillators and its cutoff while it sounds.
 3. **Machines differ.** Heirloom wanders most. Reverie least, and hardly at all in pitch, as its original had a digital clock to keep it in tune.
 

@@ -42,7 +42,7 @@ export function surprisePatch(model: number): Patch {
     chorusMix: 0.3 + r() * 0.4,
     ...MODEL_START[model],
     // One oscillator, made rich by its second wave and the chorus.
-    ...(name === 'reverie' && { osc1Pulse: pick([0, 0.4, 0.8]), chorus: pick([1, 1, 2, 2, 3]) }),
+    ...(name === 'reverie' && { ...pick([{ osc1Wave: 0, osc1Pulse: 0.4 }, { osc1Wave: 0, osc1Pulse: 0.8 }, { osc1Wave: 2, osc1Pulse: 0.4 }, { osc1Pulse: 0 }]), xmod: 0, chorus: pick([1, 1, 2, 2, 3]) }),
   });
 }
 

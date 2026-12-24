@@ -1,6 +1,18 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { surprisePatch } from '../src/presets/surprise';
 import { saveUserPreset, userPresets } from '../src/presets/user';
 import { defaultPatch } from '../src/song/params';
+
+describe('Surprise', () => {
+  it('leaves Reverie its one oscillator, with no second pulse on a pulse', () => {
+    for (let i = 0; i < 200; i++) {
+      const patch = surprisePatch(3);
+      expect([patch.osc2Level, patch.xmod]).toEqual([0, 0]);
+      expect(patch.chorus).toBeGreaterThan(0);
+      if (patch.osc1Wave === 1) expect(patch.osc1Pulse).toBe(0);
+    }
+  });
+});
 
 describe('presets people save', () => {
   afterEach(() => vi.unstubAllGlobals());

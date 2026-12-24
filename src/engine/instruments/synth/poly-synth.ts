@@ -4,15 +4,11 @@ import { Rng, clamp } from '../../dsp/util';
 import { Chorus } from '../../fx/chorus';
 import type { InstrumentEngine, Mods } from '../instrument';
 import { Voice } from './voice';
-import { CHARACTER, VoiceParams } from './voice-params';
+import { CHARACTER, POLY, UNISON, VoiceParams } from './voice-params';
 
 /** Control values (pitch, cutoff, LFO) are updated every CTRL samples. */
 const CTRL = 16;
 const VOICES = 16;
-
-// The voiceMode parameter. Anything else is mono.
-const POLY = 0;
-const UNISON = 1;
 
 /** The polyphonic instrument: hands notes to voices, steals them when it runs out, and adds the chorus. */
 export class PolySynth implements InstrumentEngine {
@@ -32,8 +28,6 @@ export class PolySynth implements InstrumentEngine {
     seed = 1,
   ) {
     for (let i = 0; i < VOICES; i++) this.voices.push(new Voice(seed * 7919 + i * 104729 + 1, sr));
-    // The first voice is the one that plays alone, so that is the one tuned with care.
-    this.voices[0].quirk.pitch = 0;
     this.lfo = new Lfo(() => this.rng.next());
     this.chorus = new Chorus(sr);
     this.setPatch(patch);

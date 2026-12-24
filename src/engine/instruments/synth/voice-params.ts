@@ -13,6 +13,10 @@ export const CHARACTER = [
   { drift: 1.25, detune: 1, sat: 0.3, bright: 0.9, spread: 0.6 }, // Bedrock
 ];
 
+// The voiceMode parameter. Anything else is mono.
+export const POLY = 0;
+export const UNISON = 1;
+
 /** Patch values copied into fields, so the audio loop never looks up strings. */
 export class VoiceParams {
   model = 1;

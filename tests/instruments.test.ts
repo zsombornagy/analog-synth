@@ -59,6 +59,22 @@ describe('synth', () => {
     expect(within).toBeGreaterThan(0);
   });
 
+  it('varies repeated notes of a single voice as much as those of many', () => {
+    const spread = (voiceMode: number) => {
+      const s = new PolySynth(SR, normalisePatch('synth', { ...plain(1), voiceMode, vintage: 1, aS: 0, aD: 0.1, aR: 0.02 }));
+      const all = Array.from({ length: 48 }, () => {
+        s.noteOn(0, 57, 1);
+        const x = renderInstrument(s, 0.05);
+        s.noteOff(0);
+        renderInstrument(s, 0.15);
+        return Math.log(rms(x.map((v, k) => (k ? v - x[k - 1] : 0))) / rms(x));
+      });
+      const mean = all.reduce((a, b) => a + b) / all.length;
+      return Math.sqrt(all.reduce((a, b) => a + (b - mean) ** 2, 0) / all.length);
+    };
+    expect(spread(2)).toBeGreaterThan(spread(0) * 0.6);
+  });
+
   it('has a sub without false tones', () => {
     const s = new PolySynth(SR, { ...plain(3), osc1Level: 0, subLevel: 1, cutoff: 18000 });
     s.noteOn(0, 93, 1); // The sub is at 880 Hz.

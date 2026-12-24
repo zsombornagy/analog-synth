@@ -3,9 +3,9 @@ import { OnePole, SvfHP, TWIN, VoiceFilter } from '../../dsp/filter';
 import { Osc, SAW } from '../../dsp/osc';
 import { Rng, Wander, clamp, mtof } from '../../dsp/util';
 import type { Mods } from '../instrument';
-import { CHARACTER, type VoiceParams } from './voice-params';
+import { CHARACTER, POLY, type VoiceParams } from './voice-params';
 
-/** How much of a voice's error is new on each note. The rest is how it was built. */
+/** How much of a voice's error is new on each note, when notes go round the voices. The rest is how it was built. */
 const PER_NOTE = 0.25;
 
 /**
@@ -84,7 +84,9 @@ export class Voice {
     }
     const { drift, detune } = CHARACTER[P.model];
     const v = P.vintage * drift;
-    const off = (fixed: number) => (fixed * (1 - PER_NOTE) + this.rng.bi() * PER_NOTE) * v;
+    // In mono and unison the same voices play every note, so all of it is new. Otherwise every note would be off alike.
+    const fresh = P.mode === POLY ? PER_NOTE : 1;
+    const off = (fixed: number) => (fixed * (1 - fresh) + this.rng.bi() * fresh) * v;
     this.pitchErr = off(this.quirk.pitch) * detune * 0.06;
     this.cutErr = Math.pow(2, off(this.quirk.cutoff) * 0.25);
     this.envErr = 1 + off(this.quirk.time) * 0.15;
