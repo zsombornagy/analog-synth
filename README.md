@@ -4,7 +4,7 @@
 
 Afterglow is an instrument and a place to write music with it. It has six synth voices in the spirit of famous analog synths of the 70s and 80s, a drum machine, a mixer, and a **tracker**: a grid you write a song into, row by row. Everything you hear is calculated live. There are no recordings in it.
 
-It is also an experiment in [making things with AI](#built-with-ai).
+It is also an experiment in [making things with AI](https://zsombor42.dev/#ai-experiments).
 
 **[▶ Try it live](https://zsombornagy.github.io/analog-synth/)** · [Synths, from the beginning](docs/synth-basics.md) · [Write a song](docs/writing-music.md) · [Your songs](docs/your-songs.md) · [How the sound works](docs/sound.md) · [How the code works](docs/architecture.md) · [Add your own sounds and songs](docs/extending.md)
 
@@ -185,7 +185,7 @@ Each release bumps the version in `package.json` and adds an entry to [CHANGELOG
 
 - Writing patterns needs a computer keyboard and a wide window. On a phone or tablet you can listen, play the piano, shape the sounds and mix.
 - The machines borrow the character of [the originals](docs/originals/README.md). They are not exact copies, and are not connected with the companies that made them, whose names belong to them.
-- Ideas for later: a simpler grid just for drums, the pitch and modulation wheels of MIDI keyboards, and an instrument that plays recordings.
+- What may come next is in the [future plans](docs/future-plans.md).
 
 ## Built with AI
 
