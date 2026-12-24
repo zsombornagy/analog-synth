@@ -1,4 +1,4 @@
-import { DRUM_PARAMS, SYNTH_PARAMS, type ParamSpec, type Patch } from '../../song/params';
+import { DRUM_PARAMS, FILTERS, MODEL_START, SYNTH_PARAMS, type ParamSpec, type Patch } from '../../song/params';
 
 // The front panel of each machine: which controls it has, in order, and how they look. All six synths can do the same
 // things. A panel shows what its machine is known for, and the rest is under "More knobs".
@@ -157,5 +157,12 @@ const ADDS: Record<string, [string, number]> = {
 };
 
 /** What the controls under "More knobs" add to a sound, so nobody has to wonder where it comes from. */
-export const addedBy = (sections: Section[], patch: Patch): string[] =>
-  sections.flatMap((s) => s.ids).filter((id) => ADDS[id] && Math.abs(patch[id]) > ADDS[id][1]).map((id) => ADDS[id][0]);
+export const addedBy = (sections: Section[], patch: Patch): string[] => {
+  const ids = sections.flatMap((s) => s.ids);
+  // Another filter than the machine's own may not answer to everything on the panel.
+  const other = ids.includes('filterType') && patch.filterType !== MODEL_START[patch.model].filterType;
+  return [
+    ...(other ? [`the ${FILTERS[patch.filterType]} filter`] : []),
+    ...ids.filter((id) => ADDS[id] && Math.abs(patch[id]) > ADDS[id][1]).map((id) => ADDS[id][0]),
+  ];
+};

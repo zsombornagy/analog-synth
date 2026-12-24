@@ -3,12 +3,12 @@ import { Engine } from '../src/engine/engine';
 import { firstSound } from '../src/presets/factory';
 import { decodeSong, encodeSong } from '../src/song/link';
 import { MACHINES, machineOf, switchMachine } from '../src/song/machines';
-import { SYNTH_PARAMS } from '../src/song/params';
+import { MODEL_START, SYNTH_PARAMS, normalisePatch, type Patch } from '../src/song/params';
 import { cloneSong, validateSong } from '../src/song/song';
 import type { Song } from '../src/song/types';
 import { SONGS } from '../src/songs';
 import { SongLibrary } from '../src/state/song-library';
-import { PANELS, SPECS, moreSections } from '../src/ui/synth/layout';
+import { PANELS, SPECS, addedBy, moreSections } from '../src/ui/synth/layout';
 
 const machine = (id: string) => MACHINES.find((m) => m.id === id)!;
 const switchTo = (song: Song, index: number, id: string) => switchMachine(song.instruments[index], machine(id), firstSound(machine(id)));
@@ -145,5 +145,13 @@ describe('machines', () => {
       engine.setSong(cloneSong(song));
       expect(peak(second().L)).toBeLessThan(0.0001);
     });
+  });
+});
+
+describe('what a sound uses besides its panel', () => {
+  it('names a filter that is not the one of the machine, as the panel may not work with it', () => {
+    const notes = (patch: Partial<Patch>) => addedBy(moreSections('colossus'), normalisePatch('synth', { model: 2, ...MODEL_START[2], drive: 0, lfoPitch: 0, ...patch }));
+    expect(notes({}).filter((n) => /filter/.test(n))).toEqual([]);
+    expect(notes({ filterType: 3 })).toContain('the Twin 12 filter');
   });
 });

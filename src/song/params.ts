@@ -202,8 +202,8 @@ export function normalisePatch(kind: InstrumentKind, patch: Partial<Patch> | und
     if (s.curve === 'int') c = Math.round(c);
     out[s.id] = c;
   }
-  // From before there was a switch for the slope: the same filter, now under a name that the switch works with.
-  if (kind === 'synth' && patch.slope === undefined && out.filterType === FILTERS.indexOf('SVF 12')) {
+  // Exactly the same filter, under the name that the switch for the slope works with.
+  if (kind === 'synth' && out.filterType === FILTERS.indexOf('SVF 12')) {
     out.filterType = FILTERS.indexOf('SVF 24');
     out.slope = 1;
   }
