@@ -12,6 +12,24 @@ export const checks = {
     await page.waitForFunction(() => !document.querySelector('.play.on'));
   },
 
+  async 'leaves what is on a button alone while the song plays'(page) {
+    // Safari forgets a click if the text under it is replaced between pressing and letting go.
+    await page.click('.play');
+    await page.waitForSelector('.play.on');
+    const replaced = await page.evaluate(async () => {
+      const found = new Set();
+      const watch = new MutationObserver((changes) => changes.forEach(({ target }) => {
+        const el = target.nodeType === Node.ELEMENT_NODE ? target : target.parentElement;
+        if (el?.closest('button, select') && getComputedStyle(el).pointerEvents !== 'none') found.add(el.className);
+      }));
+      watch.observe(document.body, { childList: true, characterData: true, subtree: true });
+      await new Promise((done) => setTimeout(done, 2000));
+      watch.disconnect();
+      return [...found];
+    });
+    assert.deepEqual(replaced, []);
+  },
+
   async 'scrolls smoothly with the song, while the yellow line steps from row to row'(page) {
     await page.keyboard.press('Space');
     await page.waitForFunction(() => document.querySelector('.grid-scroll').scrollTop > 60);

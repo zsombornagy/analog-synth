@@ -5,7 +5,7 @@ import { exportWav } from './dialogs/export-wav';
 import { openHelp } from './dialogs/help';
 import { newSong, openSongs } from './dialogs/songs';
 import { versionButton } from './dialogs/whats-new';
-import { ARROW_RIGHT, button, h, numberField } from './dom';
+import { button, h, numberField, svg } from './dom';
 import { createScopeButton } from './scope';
 import { saveSongFile, shareLink } from './song-files';
 
@@ -31,13 +31,28 @@ export function createHeader(): HTMLElement {
   );
 }
 
+/** The marks on the buttons, drawn so that they are all the same size in every browser. */
+const MARKS = {
+  play: 'M3 1.5v13L14.5 8z',
+  stop: 'M2.5 2.5h11v11h-11z',
+  loop: 'M1 2v6h6L4.8 5.8A4.4 4.4 0 1 1 3.9 10H1.7A6.5 6.5 0 1 0 3.2 4.2z',
+  edit: 'M8 2a6 6 0 1 0 .01 0z',
+};
+
+function marked(marks: (keyof typeof MARKS)[], title: string, run: () => void, className: string) {
+  const el = button('', title, run, className);
+  el.append(...marks.map((mark) => svg('svg', { class: `tmark ${mark}-mark`, viewBox: '0 0 16 16', 'aria-hidden': 'true' }, svg('path', { d: MARKS[mark] }))));
+  return el;
+}
+
 function transport() {
-  const play = button(ARROW_RIGHT, 'Play / stop (Space)', () => store.togglePlay(), 'tbtn play');
-  const loop = button('⟲', 'Loop the current pattern instead of playing the song', () => {
+  // Both marks are there, and the stylesheet shows one. Safari forgets a click if what is under it is replaced meanwhile.
+  const play = marked(['play', 'stop'], 'Play / stop (Space)', () => store.togglePlay(), 'tbtn play');
+  const loop = marked(['loop'], 'Loop the current pattern instead of playing the song', () => {
     store.setLoopPattern(!store.loopPattern);
     loop.classList.toggle('on', store.loopPattern);
   }, 'tbtn loop');
-  const edit = button('●', 'Edit mode: keys write notes into the pattern (Esc)', () => store.setEditing(!store.editing), 'tbtn rec wide-only');
+  const edit = marked(['edit'], 'Edit mode: keys write notes into the pattern (Esc)', () => store.setEditing(!store.editing), 'tbtn rec wide-only');
   const undo = button('Undo', 'Undo', () => store.undo(), 'tbtn undo narrow-only');
   const bpm = numberField(store.song.bpm, 32, 255, (n) => store.change((s) => (s.bpm = n), { merge: 'bpm' }), { class: 'bpm', title: 'Tempo in beats per minute' });
   const position = h('span', { class: 'pos', title: 'Slot · pattern · row' });
@@ -46,7 +61,6 @@ function transport() {
     const { playing, order, pattern, row } = store.transport;
     const at = playing ? [order, pattern, row] : [store.orderPos, store.patternIndex, store.cursor.row];
     position.textContent = at.map(hex2).join(' · ');
-    play.textContent = playing ? '■' : ARROW_RIGHT;
     play.classList.toggle('on', playing);
     edit.classList.toggle('on', store.editing);
   };

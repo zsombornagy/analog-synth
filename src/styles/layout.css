@@ -22,7 +22,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 10px;
-  padding: 6px 14px;
+  padding: 13px 14px 8px; /* The torn edge of the header hangs over it. */
   background: var(--marker);
   border-bottom: 2px solid var(--ink);
 }

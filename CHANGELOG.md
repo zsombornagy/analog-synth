@@ -3,6 +3,15 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.25.2 — 2026-12-24
+
+- In Safari, the stop button and the small scope sometimes ignored a click
+  while a song played. They listen every time now.
+- The marks on play, stop, loop and edit are the same size, and all four
+  buttons light up under the mouse.
+- The photos on the synth page are there as soon as you open it.
+- The strip that leads back to your song has the same margin above and below.
+
 ## 0.25.1 — 2026-12-24
 
 - On the piano, fast strokes on the same drum or note can be told apart.

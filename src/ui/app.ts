@@ -10,6 +10,7 @@ import { InstrumentList } from './sidebar/instrument-list';
 import { SongOrder } from './sidebar/song-order';
 import { openSharedSong } from './song-files';
 import { createStatusBar } from './status-bar';
+import { preparePhotos } from './synth/rack';
 import { SynthView } from './synth/synth-view';
 import { writeNote } from './tracker/pattern-keys';
 import { TrackerView } from './tracker/tracker-view';
@@ -35,6 +36,7 @@ export function startApp(root: HTMLElement) {
     h('footer', { class: 'footer' }, createPiano(), createStatusBar()),
   );
   installShortcuts();
+  preparePhotos();
   showPowerOn(() => {
     void store.ensureAudio();
     void connectMidi({ noteOn: midiNoteOn, noteOff: (note) => store.noteOff(note) });

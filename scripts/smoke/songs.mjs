@@ -132,7 +132,7 @@ export const checks = {
     await rename(page, 'Zebra Crossing');
     await page.click('.menu >> text=Songs');
     await page.click('.songs-actions >> text=Surprise me');
-    await page.waitForFunction(() => document.querySelector('.tbtn.play').textContent === '■');
+    await page.waitForFunction(() => document.querySelector('.tbtn.play.on'));
     const first = await title();
     assert.equal(await page.locator('text=Last one').isVisible(), false);
     // Two songs in a row may get the same title, once in a few hundred.

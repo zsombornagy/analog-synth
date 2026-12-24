@@ -31,6 +31,23 @@ const PHOTOS: Record<string, [string, string]> = {
 
 export const photoOf = (machine: Machine) => PHOTOS[machine.id][0];
 
+/** The photos that are ready to show. The browser may drop them if nothing holds on to them. */
+const ready: HTMLImageElement[] = [];
+
+/** Loads the photos once the cover is there, so that the synth page does not open without them. */
+export function preparePhotos() {
+  const load = () => {
+    for (const src of Object.values(PHOTOS).flat()) {
+      const photo = h('img', { src, alt: '' });
+      ready.push(photo);
+      // One that fails is tried again when the page shows it.
+      photo.decode().catch(() => {});
+    }
+  };
+  if (document.readyState === 'complete') load();
+  else window.addEventListener('load', load, { once: true });
+}
+
 /** All the machines in a row. Clicking one plays the instrument's notes on it. A ribbon marks those where a sound of your own waits. */
 export function rack(inst: Instrument): HTMLElement {
   const current = machineOf(inst);

@@ -77,6 +77,20 @@ export const checks = {
     assert.equal(await page.locator('.play.on').count(), 1, 'the song plays on');
   },
 
+  async 'has the photos of the synths before their page opens'(page) {
+    await page.waitForLoadState('networkidle');
+    // A photo that is not there yet can not be complete in the same moment.
+    const photos = await page.evaluate(async () => {
+      const { store } = await import('/src/state/store.ts');
+      const shown = () => [...document.querySelectorAll('.synth-view img')].map((img) => img.complete && img.naturalWidth > 0);
+      store.setView('synth');
+      const all = shown();
+      document.querySelectorAll('.rack-btn')[3].click();
+      return [...all, ...shown()];
+    });
+    assert.ok(photos.length > 14 && photos.every(Boolean), `${photos}`);
+  },
+
   async 'plays live and never leaves a note hanging'(page) {
     await page.keyboard.down('KeyQ');
     assert.equal(await page.locator('.pk.held').count(), 1);

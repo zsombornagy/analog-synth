@@ -80,11 +80,19 @@
   cursor: pointer;
   clip-path: var(--snip-b);
 }
+.tmark {
+  display: block;
+  width: 16px;
+  margin: auto;
+  fill: currentColor;
+  pointer-events: none;
+}
+.play:not(.on) .stop-mark,
+.play.on .play-mark {
+  display: none;
+}
 .tbtn:nth-of-type(2) {
   clip-path: var(--snip-c);
-}
-.tbtn:hover {
-  background: var(--grey);
 }
 .tbtn.play {
   background: var(--red);
@@ -103,6 +111,21 @@
 .tbtn.rec.on {
   background: var(--red);
   color: #fff;
+}
+@media (hover: hover) {
+  .tbtn:hover {
+    background: var(--grey);
+  }
+  .tbtn.play:hover,
+  .tbtn.rec.on:hover {
+    background: #ff5a4d;
+  }
+  .tbtn.play.on:hover {
+    background: var(--yellow);
+  }
+  .tbtn.loop.on:hover {
+    background: #2fb0e6;
+  }
 }
 
 .bpm-wrap {
@@ -173,6 +196,7 @@
   clip-path: polygon(0 5%, 45% 0, 100% 7%, 98% 100%, 52% 94%, 1% 98%);
 }
 .voices {
+  pointer-events: none; /* It changes all the time. Safari forgets a click on something that is replaced. */
   position: absolute;
   right: 10px;
   bottom: 6px;
