@@ -37,6 +37,14 @@ export interface HeldNote {
   bend: number;
 }
 
+/** Starts notes that were held somewhere else, each where a slide had got to. */
+export function takeNotes(engine: InstrumentEngine, held: HeldNote[]) {
+  for (const { ch, note, vel, bend } of held) {
+    engine.noteOn(ch, note, vel);
+    if (bend !== 0) engine.setBend(ch, bend);
+  }
+}
+
 /**
  * What the sequencer and the live keyboard can ask of any instrument. To add a new kind
  * of instrument, implement this and create it in Engine.makeEngine().

@@ -1,6 +1,6 @@
 import type { Instrument } from '../song/types';
 import { StereoBus } from './bus';
-import { isLive, type InstrumentEngine } from './instruments/instrument';
+import { isLive, takeNotes, type InstrumentEngine } from './instruments/instrument';
 
 /** Mute and solo fade this fast, in seconds, so that they do not click. */
 const GATE_TIME = 0.005;
@@ -73,7 +73,7 @@ export class Strip {
   takeOver(old: Strip, holds: boolean) {
     this.panMod = old.panMod;
     Object.assign(this.engine.mods, old.engine.mods);
-    if (holds) for (const { ch, note, vel } of old.engine.held) this.engine.noteOn(ch, note, vel);
+    if (holds) takeNotes(this.engine, old.engine.held);
     this.leaving = { engine: old.engine, level: old.gate, bus: new StereoBus() };
   }
 

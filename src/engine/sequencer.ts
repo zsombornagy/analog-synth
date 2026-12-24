@@ -171,6 +171,8 @@ export class Sequencer {
   private finish() {
     if (this.resting === 0) this.chans.forEach((c, t) => this.release(t, c));
     this.resting += this.samplesPerTick / this.sr;
+    // The beat goes on, for an arpeggio that someone plays live.
+    this.tickBeat += 1 / (this.song.lpb * this.song.tpr);
     if (this.resting <= this.ringOut) return;
     this.stop();
     this.onEnd?.();

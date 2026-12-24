@@ -31,10 +31,8 @@ const APART = 20;
 let tape = MY_SONGS.id;
 /** Whether another song follows when one ends. */
 let nonStop = false;
-/** A song as text, without what is only a way of listening to it. */
-const textOf = (song: Song) => JSON.stringify(song, (key, value) => (key === 'mute' || key === 'solo' ? undefined : value));
-/** A song that was kept while it played, as it was then. */
-let kept: { id: string | null; as: string } | null = null;
+/** The song that was kept while it played, until another opens. */
+let kept: string | null = null;
 let keeping = false;
 
 function listenTo(seed: number): boolean {
@@ -74,11 +72,15 @@ export const isNonStop = () => nonStop;
 
 export function setNonStop(on: boolean) {
   if (on === nonStop) return;
+  // A pattern that goes round and round has no end for another song to follow.
+  if (on && store.playsPattern) store.setLoopPattern(false);
+  switchTo(on);
+  store.status(on ? 'Non-stop: when this song ends, another one begins' : 'Non-stop is off: this song starts again when it ends');
+}
+
+function switchTo(on: boolean) {
   nonStop = on;
   store.playOnce(on);
-  // A pattern that goes round and round has no end for another song to follow.
-  if (on && store.loopPattern) store.setLoopPattern(false);
-  store.status(on ? 'Non-stop: when this song ends, another one begins' : 'Non-stop is off: this song starts again when it ends');
   // For the strip that shows it.
   store.emit('library');
 }
@@ -93,22 +95,30 @@ export function keep() {
   keeping = true;
   store.keep();
   keeping = false;
-  kept = { id: store.songId, as: textOf(store.song) };
+  kept = store.songId;
 }
 
-/** Whether nobody has started to work on the open song. */
-const onlyHeard = () => isPassing(store.song) || (kept !== null && kept.id === store.songId && kept.as === textOf(store.song));
+/** Whether someone is writing in a field. What they write is about the open song, or is lost if a window is drawn again. */
+function isTyping(): boolean {
+  const el = document.activeElement;
+  return el instanceof HTMLInputElement && (el.type === 'text' || el.type === 'number');
+}
 
+const TYPING_MS = 500;
+
+/** After the end of a song. */
+function goOn() {
+  if (!nonStop || store.transport.playing) return;
+  if (isTyping()) setTimeout(goOn, TYPING_MS);
+  // Without room to save what is open, it stays. The store has said so, which is not to be written over.
+  else if (!surprise()) switchTo(false);
+}
+
+store.on('ended', goOn);
 // Someone who changes a song, or opens one of their own, would not want another to take its place.
-store.on('library', () => nonStop && !keeping && !onlyHeard() && setNonStop(false));
-store.on('ended', () => {
-  if (!nonStop) return;
-  // If there is no room to save what is open, no other song can take its place.
-  if (onlyHeard() && surprise()) return;
-  setNonStop(false);
-  // Someone may be working on it: it starts again, as songs do.
-  void store.playSlot(0);
-});
+store.on('work', () => !keeping && setNonStop(false));
+store.on('library', () => !keeping && !isPassing(store.song) && store.songId !== kept && setNonStop(false));
+store.on('transport', () => store.playsPattern && setNonStop(false));
 
 const NEW: Record<string, string> = { drums: 'new drums', bass: 'a new bass line', arp: 'a new arpeggio', tune: 'a new tune', answers: 'new answers to the tune', bells: 'new bells' };
 

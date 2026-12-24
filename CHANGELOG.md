@@ -3,6 +3,16 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.26.1 — 2026-12-24
+
+- **Non-stop** waits while you type, so a title you are writing stays with the
+  song it is for.
+- It switches itself off as soon as you change a song you kept, or loop a
+  pattern.
+- A note that has slid to another pitch stays there when you switch its
+  instrument to another synth, or its arpeggio on or off.
+- An arpeggio you play yourself goes on while a song rings out.
+
 ## 0.26.0 — 2026-12-24
 
 - **Non-stop**, in the Songs window: Afterglow writes a song, plays it to its

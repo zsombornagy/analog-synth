@@ -204,6 +204,19 @@ describe('engine timing', () => {
       s.fx.reverbDecay = 0.3;
       Object.assign(s.patterns[0].cells[62][0], { note: 60, inst: 0, vol: 0x7f });
     });
+    // An arpeggio that someone plays live goes on through the end.
+    const live = new Engine(SR, songWith(song(), (s) => (s.instruments[1].patch = { ...s.instruments[1].patch, arpMode: 1, arpRate: 3 })));
+    Object.assign(live.seq, { once: true, ringOut: 2 });
+    live.play('song', 0, 0);
+    live.liveNoteOn(1, 60, 1);
+    renderSeconds(live, songSeconds(live.seq.song) + 0.5);
+    live.takeKeys();
+    let strikes = 0;
+    const strip = (live as unknown as { strips: { engine: { onStrike: () => void } }[] }).strips[1];
+    strip.engine.onStrike = () => strikes++;
+    renderSeconds(live, 1);
+    expect(strikes).toBeGreaterThan(10);
+
     const play = (once: boolean, ringOut: number, seconds: number, midway?: (e: Engine) => void) => {
       const e = new Engine(SR, song());
       const ends: number[] = [];

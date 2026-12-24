@@ -4,6 +4,13 @@ import { readFile } from 'node:fs/promises';
 import { loadSong, powerOn } from '../browser.mjs';
 import { rename, fillStorage, songLink } from './helpers.mjs';
 
+/** Plays the last two rows of the open song. The last notes then ring for some seconds. */
+const playTheEnd = (page) => page.evaluate(async () => {
+  const { store } = await import('/src/state/store.ts');
+  const { order, patterns } = store.song;
+  store.audio.play('song', order.length - 1, 0, patterns[order.at(-1)].rows - 2);
+});
+
 export const checks = {
   async 'opens and closes every dialog'(page) {
     for (const name of ['.version', '.menu >> text=Songs', '.menu >> text=?', '.side-hint']) {
@@ -129,12 +136,7 @@ export const checks = {
   async 'plays songs by chance without end, until you work on one'(page) {
     const title = () => page.inputValue('.song-headline');
     const nonStop = () => page.locator('.way-back .toggle').getAttribute('aria-pressed');
-    // To the last two rows. The last notes then ring for some seconds.
-    const toTheEnd = () => page.evaluate(async () => {
-      const { store } = await import('/src/state/store.ts');
-      const { order, patterns } = store.song;
-      store.audio.play('song', order.length - 1, 0, patterns[order.at(-1)].rows - 2);
-    });
+    const toTheEnd = () => playTheEnd(page);
     const another = (than) => page.waitForFunction((than) => document.querySelector('.song-headline').value !== than && document.querySelector('.tbtn.play.on'), than);
     await rename(page, 'Zebra Crossing');
     await page.click('.tbtn.loop');
@@ -165,6 +167,43 @@ export const checks = {
     assert.notEqual(third, 'Mine Now');
     assert.equal(await title(), 'Mine Now');
     assert.equal(await page.locator('.tbtn.play.on').count(), 1);
+  },
+  async 'does not go on by chance while you write, and stops doing so once you work'(page) {
+    const title = () => page.inputValue('.song-headline');
+    const isOn = () => page.locator('.way-back .toggle.on').isVisible();
+    const start = async () => {
+      await page.click('.menu >> text=Songs');
+      await page.click('.songs-actions >> text=Non-stop');
+      await page.waitForFunction(() => document.querySelector('.tbtn.play.on'));
+      assert.equal(await isOn(), true);
+    };
+    // One pattern over and over has no end.
+    await start();
+    await page.click('.tbtn.loop');
+    assert.equal(await isOn(), false);
+    await start();
+    await page.keyboard.press('Shift+Space');
+    assert.equal(await isOn(), false);
+    // A knob or a note after it was kept.
+    await start();
+    await page.click('.way-back >> text=Keep it');
+    assert.equal(await isOn(), true);
+    await page.click('.tab >> text=Synth');
+    await page.locator('.knob').first().focus();
+    await page.keyboard.press('ArrowUp');
+    assert.equal(await isOn(), false);
+    await page.click('.tab >> text=Tracker');
+    // A title that is being written belongs to the song that has just ended.
+    await start();
+    const notes = await page.evaluate(async () => JSON.stringify((await import('/src/state/store.ts')).store.song.patterns));
+    await page.fill('.song-headline', 'My Tune');
+    await playTheEnd(page);
+    await page.waitForFunction(() => !document.querySelector('.tbtn.play.on'));
+    await page.waitForTimeout(800);
+    await page.press('.song-headline', 'Enter');
+    await page.waitForTimeout(800);
+    assert.equal(await title(), 'My Tune');
+    assert.equal(await page.evaluate(async () => JSON.stringify((await import('/src/state/store.ts')).store.song.patterns)), notes);
   },
   async 'writes songs by chance, and keeps only the ones you want'(page) {
     const title = () => page.inputValue('.song-headline');

@@ -1,6 +1,6 @@
 import type { Patch } from '../../song/params';
 import { Rng } from '../dsp/util';
-import { SAME_TIME, type Clock, type InstrumentEngine } from './instrument';
+import { SAME_TIME, takeNotes, type Clock, type InstrumentEngine } from './instrument';
 
 /** The channel the arpeggio plays on, clear of tracks and keys. */
 const CHANNEL = 5000;
@@ -111,13 +111,13 @@ export class Arpeggiator implements InstrumentEngine {
     // Switched on or off under held notes: they change hands.
     if (was === OFF && this.mode !== OFF) {
       for (const { ch } of held) this.inner.noteOff(ch);
-      for (const { ch, note, vel } of held) this.notes.set(ch, newlyHeld(note, vel));
+      for (const { ch, note, vel, bend } of held) this.notes.set(ch, { ...newlyHeld(note, vel), bend });
     }
     this.inner.setPatch(patch);
     if (was !== OFF && this.mode === OFF) {
       this.letGo();
       this.notes.clear();
-      for (const { ch, note, vel } of held) this.inner.noteOn(ch, note, vel);
+      takeNotes(this.inner, held);
     }
   }
 

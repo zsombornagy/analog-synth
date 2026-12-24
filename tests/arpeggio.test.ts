@@ -128,14 +128,17 @@ describe('arpeggio', () => {
     const synth = new PolySynth(SR, patch({ arpMode: 0, aS: 1, aR: 0.02 }));
     const arp = new Arpeggiator(synth, patch({ arpMode: 0, aS: 1, aR: 0.02 }));
     [60, 64, 67].forEach((note, i) => arp.noteOn(i, note, 1));
+    arp.setBend(1, 5);
     renderInstrument(arp, 0.2);
     expect(synth.held.length).toBe(3);
     arp.setPatch(patch({ aS: 1, aR: 0.02, arpGate: 1 }));
     renderInstrument(arp, 0.2);
     expect(synth.held.length).toBe(1);
     expect(arp.held.map((h) => h.note)).toEqual([60, 64, 67]);
+    expect(arp.held.map((h) => h.bend)).toEqual([0, 5, 0]);
     arp.setPatch(patch({ arpMode: 0, aS: 1, aR: 0.02 }));
     expect(synth.held.map((h) => h.note).sort()).toEqual([60, 64, 67]);
+    expect(synth.held.find((h) => h.note === 64)?.bend).toBe(5);
     for (let ch = 0; ch < 3; ch++) arp.noteOff(ch);
     renderInstrument(arp, 0.5);
     expect(arp.activeVoices).toBe(0);

@@ -46,6 +46,8 @@ interface Events {
   instrument: void;
   view: void;
   transport: void;
+  /** Someone changes the open song, more than by listening to it, or keeps it. */
+  work: void;
   /** The song has played to its end, which happens only after `playOnce`. */
   ended: void;
   meters: Meters;
@@ -102,6 +104,8 @@ class Store extends Emitter<Events> {
   /** Opening a part of a playing song switched following off, until the next start. */
   private strayed = false;
   loopPattern = false;
+  /** Whether what plays, or played last, is one pattern over and over. */
+  playsPattern = false;
 
   /** Live notes being held, and the instrument each one started on. */
   readonly held = new Map<number, number>();
@@ -296,6 +300,7 @@ class Store extends Emitter<Events> {
 
   /** The open song is being changed: it is the one being worked on now, and is kept from here on. */
   private workHere() {
+    this.emit('work');
     if (this.workingHere) return;
     this.workingHere = true;
     this.workingOn = null;
@@ -474,6 +479,7 @@ class Store extends Emitter<Events> {
 
   /** Plays from the selected slot of the song order, or loops the pattern if that is switched on. */
   async play() {
+    this.playsPattern = this.loopPattern;
     if (this.strayed && !this.transport.playing) this.setFollow(true);
     await this.ensureAudio();
     this.audio.play(this.loopPattern ? 'pattern' : 'song', this.orderPos, this.patternIndex);
@@ -487,6 +493,8 @@ class Store extends Emitter<Events> {
   }
 
   async playFromCursor() {
+    this.playsPattern = true;
+    this.emit('transport');
     await this.ensureAudio();
     this.audio.play('pattern', this.orderPos, this.patternIndex, this.cursor.row);
   }
@@ -506,7 +514,7 @@ class Store extends Emitter<Events> {
   }
 
   setLoopPattern(on: boolean) {
-    this.loopPattern = on;
+    this.loopPattern = this.playsPattern = on;
     this.emit('transport');
     if (this.transport.playing) void this.play();
   }
