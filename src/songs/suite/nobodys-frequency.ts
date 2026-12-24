@@ -141,7 +141,7 @@ export function nobodysFrequency(): Song {
       instrument('Felt Piano', 0.82, { pan: -0.08 }),
       instrument('Low Reed', 0.5, { pan: 0.12 }),
       instrument('Bowed Metal', 0.54, { pan: 0.25 }),
-      instrument('Clockwork', 0.78, { pan: -0.25 }),
+      instrument('Clockwork', 0.73, { pan: -0.25 }),
       // Knocks, sand and a brush: somebody was here once.
       instrument('Tunnel Kit', 0.6, {}, { ...drumSounds({ snareSound: 'Brush', rimSound: 'Knuckle', tomSound: 'Depth', shakerSound: 'Sand' }), snareLevel: 0.85 }),
       instrument('Scrap Metal', 0.75, { pan: 0.35 }),

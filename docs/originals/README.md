@@ -20,7 +20,7 @@ They borrow the layout and the character, not the circuits. A real copy would fo
 
 All six synths in Afterglow share one engine, so each of them can do more than its original in some ways: 16 voices, a chorus on everything, the same waves. What sets them apart is
 
-- the **filter** they start with, of four kinds,
+- the **filter** they start with, of five kinds,
 - how much their voices **drift**, how hard the oscillators push the filter, and how wide they stand,
 - what is on the **front panel**, and the **presets** made for them.
 

@@ -121,6 +121,11 @@ export const PRESETS: Preset[] = [
     cutoff: 620, resonance: 0.06, filterEnv: 0.42, keyTrack: 0.6, fA: 0.004, fD: 0.5, fS: 0.08, fR: 0.5,
     aA: 0.005, aD: 3.4, aS: 0, aR: 0.9, velCutoff: 0.75, velAmp: 0.7, lfoPitch: 0, vintage: 0.45, drive: 0.2,
   }, { volume: 0.65, delaySend: 0.06, reverbSend: 0.32 }),
+  synth('Tin Bells', 'Keys', HEIRLOOM, {
+    osc1Wave: 3, osc2Wave: 3, osc2Oct: 1, osc2Semi: 7, osc2Level: 0.12, osc2Detune: 4, xmod: 0.42, xmodCut: 0.2, envPitch: 0.06,
+    cutoff: 2400, resonance: 0.25, filterEnv: 0.3, keyTrack: 0.6, fA: 0.001, fD: 0.9, fS: 0, fR: 0.9, hpf: 140,
+    aA: 0.001, aD: 2.4, aS: 0, aR: 1.8, velCutoff: 0.6, vintage: 0.6, lfoPitch: 0,
+  }, { volume: 0.62, delaySend: 0.3, reverbSend: 0.5 }),
   synth('Rust Reed', 'Keys', HEIRLOOM, {
     osc1Wave: 1, osc1PW: 0.2, osc2Wave: 1, osc2PW: 0.34, osc2Detune: 11, osc2Level: 0.6, noiseLevel: 0.03,
     cutoff: 1250, resonance: 0.16, filterEnv: 0.08, keyTrack: 0.5, hpf: 130,
@@ -137,11 +142,12 @@ export const PRESETS: Preset[] = [
     lfoRate: 5.4, lfoShape: 1, lfoPitch: 0.08, lfoDelay: 0.5, brilliance: 0.15, vintage: 0.45,
   }, { volume: 0.55, delaySend: 0.35, reverbSend: 0.4 }),
   synth('Sync Signal', 'Leads', HEIRLOOM, {
-    osc1Wave: 0, osc2Wave: 0, osc2Oct: 1, osc2Semi: 5, osc2Sync: 1, osc1Level: 0.3, osc2Level: 0.9,
+    // The envelope pushes A upwards, but B keeps calling it back, so the sweep is heard as colour.
+    osc1Wave: 0, osc1Oct: 1, osc1Level: 0.9, osc2Wave: 0, osc2Level: 0.25, osc2Detune: 0, osc2Sync: 1, envPitch: 0.62,
     voiceMode: 2, glide: 0.06,
-    cutoff: 2600, resonance: 0.15, filterEnv: 0.3, fD: 0.6, fS: 0.5,
+    cutoff: 2600, resonance: 0.15, filterEnv: 0.3, fA: 0.01, fD: 1.1, fS: 0.35,
     aA: 0.005, aS: 0.85, aR: 0.35, lfoPitch: 0.05, lfoDelay: 0.6, vintage: 0.5,
-  }, { volume: 0.5, delaySend: 0.35, reverbSend: 0.3 }),
+  }, { volume: 0.68, delaySend: 0.35, reverbSend: 0.3 }),
   synth('Bedrock Lead', 'Leads', BEDROCK, {
     osc1Wave: 0, osc2Wave: 0, osc2Detune: -9, osc2Level: 0.7, subLevel: 0.25,
     voiceMode: 2, glide: 0.12,
@@ -221,6 +227,12 @@ export const PRESETS: Preset[] = [
     osc1Wave: 3, osc2Wave: 3, osc2Oct: 2, osc2Semi: 3, osc2Level: 0.3, xmod: 0.6,
     cutoff: 6000, filterEnv: 0, aA: 0.003, aD: 4, aS: 0, aR: 4, lfoRate: 7, lfoAmp: 0.3, lfoDelay: 0, lfoPitch: 0,
   }, { volume: 0.42, delaySend: 0.55, reverbSend: 0.6 }),
+  synth('Night Creatures', 'Atmosphere', HEIRLOOM, {
+    osc1Wave: 1, osc1PW: 0.3, osc1Level: 0.55, osc2Wave: 2, osc2Oct: 2, osc2Semi: 1, osc2Level: 0, xmodPW: 0.5, xmodCut: 0.55, envPitch: -0.12,
+    cutoff: 700, resonance: 0.62, filterEnv: 0.25, keyTrack: 0.6, fA: 0.4, fD: 1.6, fS: 0.3, fR: 2, hpf: 180,
+    aA: 0.25, aD: 2, aS: 0.7, aR: 2.8, lfoRate: 6.3, lfoShape: 4, lfoCutoff: 0.35, lfoDelay: 0.3, lfoPitch: 0.03,
+    vintage: 0.85,
+  }, { volume: 0.56, delaySend: 0.35, reverbSend: 0.6 }),
   synth('Low Orbit', 'Atmosphere', REVERIE, {
     osc1Wave: 1, osc1PW: 0.5, subLevel: 0.5,
     cutoff: 350, resonance: 0.7, filterEnv: 0.3, fA: 4, fD: 5, fS: 0.2,

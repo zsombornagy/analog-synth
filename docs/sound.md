@@ -43,12 +43,15 @@ Each note gets a [`Voice`](../src/engine/instruments/synth/voice.ts):
 
 **One oscillator, several waves.** Reverie has only one main oscillator, like its original. **Pulse** adds a second wave read from the same position in the cycle, and the sub flips each time that cycle starts over. So all three move as one, without the slow beating of two oscillators. The chorus is there to bring the movement back.
 
-**Filters.** There are four, because the filter is most of an analog synth's identity. They are named after the circuits they imitate. The number is how steeply they cut: 12 or 24 dB quieter for every octave above the cutoff.
+**Bending.** One part of a voice can move another, faster than you can hear it move. Then it no longer sounds like vibrato, but like a new colour. Oscillator 2 can shake the pitch, the width and the filter of oscillator 1, and the filter envelope can bend its pitch and width. This is what Heirloom's original was famous for. It is also there that *Sync* works the other way round: A restarts with every wave of B, so bending A with the envelope does not change the note, only its colour.
+
+**Filters.** There are five, because the filter is most of an analog synth's identity. They are named after the circuits they imitate. The number is how steeply they cut: 12 or 24 dB quieter for every octave above the cutoff.
 
 | Filter | First choice of | Behaviour |
 |---|---|---|
-| Ladder 24 | Heirloom, Bedrock | Four steps in a row, each overloading a little. Loses bass as resonance rises |
+| Ladder 24 | Bedrock | Four steps in a row, each overloading a little. Loses bass as resonance rises |
 | OTA 24 | Reverie, Horizon | Overloads only at its input, so it is cleaner, with a rounder resonance |
+| Round 24 | Heirloom | Four steps that can each only move so fast. Loud, bright sounds are rounded off instead of overloaded |
 | SVF 12 | Colossus | Cuts gently, and can sweep from keeping the lows, to only the middle, to only the highs |
 | Twin 12 | Cinema | Cuts from both sides at once, for a vocal, hollow sound |
 

@@ -3,6 +3,19 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.19.0 — 2026-12-24
+
+**Heirloom learns to bend.**
+
+- A new section, **Bending A**: oscillator B and the filter envelope can each
+  bend the pitch and width of oscillator A, and B can shake the filter. A
+  little adds grit, and a lot makes bells, growls and creatures.
+- **Sync** on Heirloom now holds A to the pitch of B. Turn up **Env → pitch**
+  with it for the classic tearing sweep. *Sync Signal* does just that.
+- A filter of its own, **Round 24**, that rounds off loud highs.
+- Two new presets: *Tin Bells* and *Night Creatures*.
+- The other synths can bend too, under **More knobs**.
+
 ## 0.18.0 — 2026-12-24
 
 **Reverie finds its own voice.** The first of the synths to become more of an

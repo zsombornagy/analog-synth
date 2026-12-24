@@ -35,21 +35,21 @@ export const SOUNDS: Record<Role, Sound[]> = {
   ],
   arp: [
     { preset: 'Horizon Arp', volume: 0.74, changes: { pan: -0.15 } },
-    { preset: 'Clockwork', volume: 0.78, changes: { pan: -0.25 } },
+    { preset: 'Clockwork', volume: 0.74, changes: { pan: -0.25 } },
     { preset: 'Dream Pluck', volume: 0.65, changes: { pan: -0.2 } },
     { preset: 'Copper Pluck', volume: 0.87, changes: { pan: -0.2 }, patch: { cutoff: 900, resonance: 0.4, aD: 0.8, fD: 0.26 } },
   ],
   lead: [
     // As in "First Light": inside the mix rather than on top of it.
     { preset: 'Rain City Brass', volume: 0.55, patch: { cutoff: 650, filterEnv: 0.45, chorus: 2, chorusMix: 0.5 } },
-    { preset: 'Heirloom Horns', volume: 0.62, patch: { cutoff: 750 }, octave: -1 },
+    { preset: 'Heirloom Horns', volume: 0.58, patch: { cutoff: 750 }, octave: -1 },
     { preset: 'Low Reed', volume: 0.48, changes: { pan: 0.1 }, octave: -1 },
     { preset: 'Sunset Lead', volume: 0.48, patch: { cutoff: 1100 } },
-    { preset: 'Rust Reed', volume: 0.67, changes: { pan: 0.1 }, octave: -1 },
+    { preset: 'Rust Reed', volume: 0.62, changes: { pan: 0.1 }, octave: -1 },
   ],
   keys: [
     { preset: 'Felt Piano', volume: 0.73, changes: { pan: -0.08 } },
-    { preset: 'Hearth Keys', volume: 0.71, changes: { pan: -0.1 } },
+    { preset: 'Hearth Keys', volume: 0.65, changes: { pan: -0.1 } },
     { preset: 'Solar Keys', volume: 0.75, changes: { pan: -0.1 } },
   ],
   bells: [

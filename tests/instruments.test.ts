@@ -41,6 +41,42 @@ describe('synth', () => {
     expect(swing({ osc2Level: 0.8, osc2Wave: 1 })).toBeGreaterThan(1.1);
   });
 
+  describe('Heirloom bends oscillator A', () => {
+    const play = (values: Record<string, number>, seconds = 1) => {
+      const s = new PolySynth(SR, normalisePatch('synth', { ...plain(1), aS: 1, fS: 1, fD: 0.05, ...values }));
+      s.noteOn(0, 57, 1);
+      return renderInstrument(s, seconds);
+    };
+    const settled = (values: Record<string, number>) => play(values).subarray(SR / 2);
+
+    it('from B, which it follows when they are in sync', () => {
+      const values = { osc2Sync: 1, osc2Detune: 0, envPitch: 0.5 };
+      // Nine semitones up from the envelope, and back at the pitch of B with sync on.
+      expect(pitchOf(settled({ ...values, osc2Sync: 0 }))).toBeCloseTo(220 * 2 ** (9 / 12), -1);
+      expect(pitchOf(settled(values))).toBeCloseTo(220, -0.5);
+      // Elsewhere 2 follows 1, so 1 is free to go.
+      expect(pitchOf(settled({ ...values, model: 4 }))).toBeCloseTo(220 * 2 ** (9 / 12), -1);
+    });
+
+    it('from the envelope, in both directions', () => {
+      expect(pitchOf(settled({ envPitch: -0.5 }))).toBeCloseTo(220 * 2 ** (-9 / 12), -1);
+      const thin = (envPW: number) => settled({ osc1Wave: 1, envPW }).reduce((n, v) => n + (v > 0 ? 1 : 0), 0) / (SR / 2);
+      expect(thin(0.8)).toBeGreaterThan(thin(0) + 0.1);
+      expect(thin(-0.8)).toBeLessThan(thin(0) - 0.1);
+    });
+
+    it('and its filter and width from B, even when B is not heard itself', () => {
+      const plainTone = settled({ osc1Wave: 1, cutoff: 1500, osc2Semi: 7 });
+      const differs = (values: Record<string, number>) => {
+        const x = settled({ osc1Wave: 1, cutoff: 1500, osc2Semi: 7, ...values });
+        return rms(x.map((v, i) => v - plainTone[i])) / rms(plainTone);
+      };
+      expect(differs({})).toBe(0);
+      expect(differs({ xmodCut: 0.5 })).toBeGreaterThan(0.1);
+      expect(differs({ xmodPW: 0.5 })).toBeGreaterThan(0.1);
+    });
+  });
+
   it('has voices that are each off in their own way, and stay that way', () => {
     const s = new PolySynth(SR, normalisePatch('synth', { ...plain(1), vintage: 1, aS: 0, aD: 0.1, aR: 0.02 }));
     const brightness = Array.from({ length: 32 }, (_, i) => {

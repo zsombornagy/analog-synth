@@ -131,17 +131,18 @@ export class Voice {
     const dC = this.driftC.tick(n);
     const vib = lfoV * (P.lfoPitch + mods.mod * 0.6) * 2;
     const base = this.pitch + this.bend + this.offset + this.pitchErr + vib;
-    const n1 = base + P.oct1 * 12 + dA;
     const n2 = base + P.oct2 * 12 + P.semi2 + P.det2 / 100 + dB;
-    const dt1 = mtof(n1) / sr;
     const dt2 = mtof(n2) / sr;
     const pwm = lfoV * P.lfoPW * 0.45;
-    const pw1 = clamp(P.pw1 + pwm, 0.03, 0.97);
     const pw2 = clamp(P.pw2 - pwm, 0.03, 0.97);
 
     // Filter envelope runs per sample, but the cutoff follows it per control block.
     let fe = 0;
     for (let i = 0; i < n; i++) fe = this.fenv.process();
+    const n1 = base + P.oct1 * 12 + dA + P.envPitch * fe;
+    const dt1 = Math.min(0.45, mtof(n1) / sr);
+    const width1 = P.pw1 + pwm + P.envPW * fe * 0.45;
+    const pw1 = clamp(width1, 0.03, 0.97);
     const vel = this.velocity;
     const octs =
       P.ktrack * ((this.pitch - 60) / 12) +
@@ -174,7 +175,10 @@ export class Voice {
     const ls = P.sub;
     const ln = P.noise * 0.7;
     const xm = P.xmod * 0.9;
-    const sync = P.sync;
+    const xmPW = P.xmodPW * 0.45;
+    const xmCut = P.xmodCut * 2.5;
+    const sync1 = P.sync && ch.firstFollows;
+    const sync2 = P.sync && !ch.firstFollows;
     const twin = P.ftype === TWIN;
     let gain = this.gain;
     let lastV2 = this.lastV2;
@@ -182,26 +186,32 @@ export class Voice {
     let subEdge = this.subEdge;
     for (let i = 0; i < n; i++) {
       const step = xm > 0 ? dt1 * (1 + xm * lastV2) : dt1;
-      const pulse = lp !== 0 ? osc1.pulse(step, pw1) * lp : 0;
-      const v1 = osc1.process(w1, step, pw1);
-      // The sub flips whenever oscillator 1 starts over, with both sides of the edge rounded off.
+      const width = xmPW > 0 ? clamp(width1 + xmPW * lastV2, 0.03, 0.97) : pw1;
+      let v2 = 0;
+      let jump = 0;
+      if (sync1) {
+        v2 = osc2.process(w2, dt2, pw2);
+        if (osc2.wrapped) jump = osc1.sync(w1, step, width, osc2.wrapFrac, l1, lp);
+      }
+      const pulse = lp !== 0 ? osc1.pulse(step, width) * lp : 0;
+      const v1 = osc1.process(w1, step, width);
+      // The sub flips whenever the leading oscillator starts over, with both sides of the edge rounded off.
+      const lead = sync1 ? osc2 : osc1;
       let sub = subFlip + subEdge;
       subEdge = 0;
-      if (osc1.wrapped) {
-        const past = Math.min(1, osc1.wrapFrac);
+      if (lead.wrapped) {
+        const past = Math.min(1, lead.wrapFrac);
         sub -= subFlip * past * past;
         subEdge = subFlip * (1 - past) * (1 - past);
         subFlip = -subFlip;
       }
-      let v2: number;
-      if (sync && osc1.wrapped) {
-        const corr = osc2.sync(w2, dt2, pw2, osc1.wrapFrac);
-        v2 = osc2.process(w2, dt2, pw2) + corr;
-      } else {
-        v2 = osc2.process(w2, dt2, pw2);
+      if (!sync1) {
+        const jump2 = sync2 && osc1.wrapped ? osc2.sync(w2, dt2, pw2, osc1.wrapFrac) : 0;
+        v2 = osc2.process(w2, dt2, pw2) + jump2;
       }
       lastV2 = v2;
-      let mix = v1 * l1 + pulse + v2 * l2;
+      if (xmCut > 0) filter.shake(Math.pow(2, xmCut * v2));
+      let mix = v1 * l1 + jump + pulse + v2 * l2;
       if (ls > 0) mix += sub * ls * 0.8;
       if (ln > 0) mix += this.rng.bi() * ln;
       let y = filter.process(mix * 0.5);

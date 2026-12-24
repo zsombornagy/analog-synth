@@ -32,7 +32,7 @@ export const MODELS = [
 ] as const;
 
 export const WAVES = ['Saw', 'Pulse', 'Tri', 'Sine'];
-export const FILTERS = ['Ladder 24', 'OTA 24', 'SVF 12', 'Twin 12'];
+export const FILTERS = ['Ladder 24', 'OTA 24', 'SVF 12', 'Twin 12', 'Round 24'];
 export const LFO_SHAPES = ['Tri', 'Sine', 'Square', 'Saw', 'S&H'];
 export const VOICE_MODES = ['Poly', 'Unison', 'Mono'];
 export const CHORUS_MODES = ['Off', 'I', 'II', 'I+II'];
@@ -40,7 +40,7 @@ export const CHORUS_MODES = ['Off', 'I', 'II', 'I+II'];
 /** What makes a plain sound on each synth, in the order of MODELS. Presets and Init start from it. */
 export const MODEL_START: Patch[] = [
   { filterType: 3 },
-  { filterType: 0 },
+  { filterType: 4 },
   { filterType: 2 },
   { filterType: 1, osc2Level: 0, chorus: 1 },
   { filterType: 1 },
@@ -73,13 +73,17 @@ export const SYNTH_PARAMS: ParamSpec[] = [
   param('osc2Detune', 'Detune', -50, 50, 7, 'lin', { unit: 'ct', help: 'Slightly out of tune with oscillator 1, which makes the sound wider and moving' }),
   param('osc2PW', 'Width', 0.05, 0.95, 0.5, 'lin', { unit: '%', help: 'Shape of the pulse wave, from hollow in the middle to thin at the ends' }),
   param('osc2Level', 'Level', 0, 1, 0.6, 'lin', { help: 'How much of oscillator 2 is in the sound' }),
-  param('osc2Sync', 'Sync', 0, 1, 0, 'int', { options: ['Off', 'On'], help: 'Oscillator 2 restarts with every wave of oscillator 1, for a tearing sound' }),
+  param('osc2Sync', 'Sync', 0, 1, 0, 'int', { options: ['Off', 'On'], help: 'One oscillator restarts with every wave of the other, for a tearing sound. On Heirloom A follows B, elsewhere 2 follows 1' }),
   param('xmod', 'Cross mod', 0, 1, 0, 'lin', { help: 'Oscillator 2 shakes the pitch of oscillator 1, for bells and clangs' }),
+  param('xmodPW', 'Osc 2 → width', 0, 1, 0, 'lin', { help: 'Oscillator 2 shakes the width of oscillator 1, if that is a pulse: rough and reedy' }),
+  param('xmodCut', 'Osc 2 → filter', 0, 1, 0, 'lin', { help: 'Oscillator 2 shakes the filter, faster than you can hear it move: growls and metal' }),
+  param('envPitch', 'Env → pitch', -1, 1, 0, 'lin', { unit: 'bi', help: 'The filter envelope bends the pitch of oscillator 1, up to three octaves. With Sync, it sweeps the colour instead' }),
+  param('envPW', 'Env → width', -1, 1, 0, 'lin', { unit: 'bi', help: 'The filter envelope changes the width of oscillator 1 over each note, if that is a pulse' }),
 
   param('subLevel', 'Sub', 0, 1, 0, 'lin', { help: 'Square wave one octave below oscillator 1' }),
   param('noiseLevel', 'Noise', 0, 1, 0, 'lin', { help: 'Hiss without a pitch, for breath, wind and wires' }),
 
-  param('filterType', 'Filter', 0, 3, 0, 'int', { options: FILTERS, help: 'How the filter cuts: 24 is steep, 12 is gentler' }),
+  param('filterType', 'Filter', 0, 4, 0, 'int', { options: FILTERS, help: 'How the filter cuts: 24 is steep, 12 is gentler' }),
   param('cutoff', 'Cutoff', 30, 18000, 2400, 'log', { unit: 'hz', help: 'Where the filter starts taking the highs away. Lower is duller' }),
   param('resonance', 'Reso', 0, 1, 0.2, 'lin', { help: 'Makes the sound ring at the cutoff, up to a whistle' }),
   param('filterEnv', 'Env amt', -1, 1, 0.35, 'lin', { unit: 'bi', help: 'How far the filter envelope opens the filter on each note. Below zero, it closes it' }),

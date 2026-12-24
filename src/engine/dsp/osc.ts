@@ -73,12 +73,13 @@ export class Osc {
   /**
    * Hard sync: restart this oscillator at the point where the master wrapped,
    * and smooth the jump with a one-sided BLEP. Returns a correction for this sample.
+   * `pulse` is how much of pulse() is heard with the wave, as that jumps too.
    */
-  sync(wave: number, dt: number, pw: number, masterFrac: number): number {
-    const before = this.shape(wave, dt, pw);
+  sync(wave: number, dt: number, pw: number, masterFrac: number, level = 1, pulse = 0): number {
+    const heard = () => level * this.shape(wave, dt, pw) + (pulse ? pulse * this.shape(PULSE, dt, pw) : 0);
+    const before = heard();
     this.phase = masterFrac * dt;
-    const after = this.shape(wave, dt, pw);
-    const h = after - before;
+    const h = heard() - before;
     const d = Math.min(1, masterFrac);
     return -(h / 2) * (1 - d) * (1 - d);
   }

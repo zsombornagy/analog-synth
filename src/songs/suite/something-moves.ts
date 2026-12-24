@@ -147,7 +147,7 @@ export function somethingMoves(): Song {
       instrument('Felt Piano', 0.82, { pan: -0.08 }),
       instrument('Low Reed', 0.43, { pan: 0.1 }, { cutoff: 640, drive: 0.55 }),
       instrument('Bowed Metal', 0.5, { pan: 0.25 }, { xmod: 0.42 }),
-      instrument('Clockwork', 0.72, { pan: -0.25 }),
+      instrument('Clockwork', 0.68, { pan: -0.25 }),
       // Stones, scrap and oil drums.
       instrument('Tunnel Kit', 0.66, {}, { ...drumSounds({ snareSound: 'Scrap', rimSound: 'Pebble', tomSound: 'Barrel', shakerSound: 'Seeds', cymbalSound: 'Gong' }) }),
       instrument('Scrap Metal', 0.78, { pan: 0.35 }),

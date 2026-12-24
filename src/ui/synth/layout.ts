@@ -31,12 +31,17 @@ export const PANELS: Record<string, Section[]> = {
     { title: 'Vibrato and tremolo', ids: ['lfoShape', 'lfoRate', 'lfoDelay', 'lfoPitch', 'lfoCutoff', 'lfoAmp'], sliders: true, wide: true },
     { title: 'Chorus', ids: ['chorus', 'chorusMix'], sliders: true },
   ],
-  // Two oscillators that can pull at each other, and a dial for its age.
+  // Two oscillators and an envelope that can all bend each other, and a dial for its age.
   heirloom: [
     { title: 'Oscillator A', ids: ['osc1Wave', 'osc1Oct', 'osc1PW', 'osc1Level'], wide: true },
-    { title: 'Oscillator B', ids: ['osc2Wave', 'osc2Oct', 'osc2Semi', 'osc2Detune', 'osc2PW', 'osc2Level'], wide: true },
+    { title: 'Oscillator B', ids: ['osc2Wave', 'osc2Oct', 'osc2Semi', 'osc2Detune', 'osc2PW', 'osc2Level', 'noiseLevel'], wide: true },
     { title: 'Filter', ids: ['cutoff', 'resonance', 'filterEnv', 'keyTrack', 'drive'], wide: true },
-    { title: 'A meets B', ids: ['osc2Sync', 'xmod', 'noiseLevel'] },
+    {
+      title: 'Bending A',
+      ids: ['osc2Sync', 'xmod', 'xmodPW', 'xmodCut', 'envPitch', 'envPW'],
+      labels: { osc2Sync: 'Sync to B', xmod: 'B → pitch', xmodPW: 'B → width', xmodCut: 'B → filter' },
+      wide: true,
+    },
     ...ENVELOPES,
     { title: 'Wobble', ids: ['lfoShape', 'lfoRate', 'lfoPitch', 'lfoCutoff', 'lfoPW'], wide: true },
     { title: 'Voices', ids: ['voiceMode', 'glide', 'vintage'] },
@@ -94,7 +99,8 @@ export const SPECS: Record<string, ParamSpec> = Object.fromEntries([...SYNTH_PAR
 /** Everything the synths can do, by section, to pick from for "More knobs". */
 const ALL: Section[] = [
   { title: 'Oscillator 1', ids: ['osc1Wave', 'osc1Oct', 'osc1PW', 'osc1Level', 'osc1Pulse'] },
-  { title: 'Oscillator 2', ids: ['osc2Wave', 'osc2Oct', 'osc2Semi', 'osc2Detune', 'osc2PW', 'osc2Level', 'osc2Sync', 'xmod'], wide: true },
+  { title: 'Oscillator 2', ids: ['osc2Wave', 'osc2Oct', 'osc2Semi', 'osc2Detune', 'osc2PW', 'osc2Level'], wide: true },
+  { title: 'Bending', ids: ['osc2Sync', 'xmod', 'xmodPW', 'xmodCut', 'envPitch', 'envPW'], wide: true },
   { title: 'Source', ids: ['subLevel', 'noiseLevel'] },
   { title: 'Filter', ids: ['filterType', 'cutoff', 'resonance', 'filterEnv', 'keyTrack', 'filterMode', 'hpf', 'drive'], wide: true },
   { title: 'LFO', ids: ['lfoShape', 'lfoRate', 'lfoDelay', 'lfoPitch', 'lfoCutoff', 'lfoPW', 'lfoAmp'], wide: true },
@@ -114,6 +120,10 @@ const ADDS: Record<string, [string, number]> = {
   osc2Level: ['oscillator 2', 0],
   osc2Sync: ['sync', 0],
   xmod: ['cross mod', 0],
+  xmodPW: ['osc 2 → width', 0],
+  xmodCut: ['osc 2 → filter', 0],
+  envPitch: ['env → pitch', 0],
+  envPW: ['env → width', 0],
   subLevel: ['sub', 0],
   noiseLevel: ['noise', 0],
   hpf: ['HPF', 25],
@@ -129,4 +139,4 @@ const ADDS: Record<string, [string, number]> = {
 
 /** What the controls under "More knobs" add to a sound, so nobody has to wonder where it comes from. */
 export const addedBy = (sections: Section[], patch: Patch): string[] =>
-  sections.flatMap((s) => s.ids).filter((id) => ADDS[id] && patch[id] > ADDS[id][1]).map((id) => ADDS[id][0]);
+  sections.flatMap((s) => s.ids).filter((id) => ADDS[id] && Math.abs(patch[id]) > ADDS[id][1]).map((id) => ADDS[id][0]);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Envelope } from '../src/engine/dsp/envelope';
-import { LADDER, OTA, SVF, TWIN, VoiceFilter } from '../src/engine/dsp/filter';
+import { LADDER, OTA, ROUND, SVF, TWIN, VoiceFilter } from '../src/engine/dsp/filter';
 import { Osc, PULSE, SAW, SINE, TRI } from '../src/engine/dsp/osc';
 import { tanh, warm } from '../src/engine/dsp/util';
 import { SR, allFinite, pitchOf, rms } from './helpers';
@@ -34,7 +34,7 @@ describe('filters', () => {
     };
   };
 
-  it.each([LADDER, OTA, SVF, TWIN])('type %i stays stable at full resonance across the whole range', (type) => {
+  it.each([LADDER, OTA, SVF, TWIN, ROUND])('type %i stays stable at full resonance across the whole range', (type) => {
     const f = new VoiceFilter();
     f.type = type;
     const rnd = noise();
@@ -47,7 +47,7 @@ describe('filters', () => {
     expect(Math.max(...out.map(Math.abs))).toBeLessThan(4);
   });
 
-  it.each([LADDER, OTA, SVF])('type %i low-passes: a closed filter removes high frequencies', (type) => {
+  it.each([LADDER, OTA, SVF, ROUND])('type %i low-passes: a closed filter removes high frequencies', (type) => {
     const f = new VoiceFilter();
     f.type = type;
     f.set(200, 0, 0, 0, SR);
@@ -56,9 +56,34 @@ describe('filters', () => {
     expect(rms(x, 2000)).toBeLessThan(0.02);
   });
 
-  it('self-oscillates near full resonance (ladder)', () => {
+  it.each([LADDER, OTA, SVF, TWIN, ROUND])('type %i stays stable while its cutoff is shaken on every sample', (type) => {
     const f = new VoiceFilter();
-    f.type = LADDER;
+    f.type = type;
+    f.set(6000, 1, 1, 0, SR);
+    const rnd = noise();
+    const out = new Float32Array(SR).map(() => {
+      f.shake(Math.pow(2, 2.5 * rnd()));
+      return f.process(rnd());
+    });
+    expect(allFinite(out)).toBe(true);
+    expect(Math.max(...out.map(Math.abs))).toBeLessThan(4);
+  });
+
+  it('shaking by nothing changes nothing', () => {
+    const [a, b] = [new VoiceFilter(), new VoiceFilter()];
+    a.set(900, 0.5, 0.2, 0, SR);
+    b.set(900, 0.5, 0.2, 0, SR);
+    const rnd = noise();
+    for (let i = 0; i < 2000; i++) {
+      const x = rnd();
+      b.shake(1);
+      expect(b.process(x)).toBeCloseTo(a.process(x), 10);
+    }
+  });
+
+  it.each([LADDER, ROUND])('type %i self-oscillates near full resonance', (type) => {
+    const f = new VoiceFilter();
+    f.type = type;
     f.set(440, 1, 0, 0, SR);
     const x = new Float32Array(SR);
     x[0] = f.process(0.5);

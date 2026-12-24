@@ -1,17 +1,22 @@
 import { tanh } from './util';
 
-// Four filter characters, all zero-delay-feedback (topology-preserving) designs, so they
+// Five filter characters, all zero-delay-feedback (topology-preserving) designs, so they
 // stay stable and in tune right up to the top of the range and under fast modulation.
 //
 //  0  Ladder 24: transistor ladder, saturating at every stage; resonance eats the bass.
 //  1  OTA 24:    cleaner four-pole cascade, saturating only at its input; rounder resonance.
 //  2  SVF 12:    two-pole state-variable, sweeps low-pass → band-pass → high-pass.
 //  3  Twin 12:   two-pole low-pass, paired with a resonant two-pole high-pass after it.
+//  4  Round 24:  four poles that can each only move so fast, so loud highs are rounded off rather than overloaded.
 
 export const LADDER = 0;
 export const OTA = 1;
 export const SVF = 2;
 export const TWIN = 3;
+export const ROUND = 4;
+
+/** tan(π · 0.45), the highest cutoff there is. */
+const TOP = Math.tan(Math.PI * 0.45);
 
 export class VoiceFilter {
   type = LADDER;
@@ -24,6 +29,7 @@ export class VoiceFilter {
   private ic1 = 0;
   private ic2 = 0;
   // Coefficients
+  private g = 0;
   private G = 0;
   private k = 0;
   private a1 = 0;
@@ -47,23 +53,39 @@ export class VoiceFilter {
     // Partial makeup: driving harder gets denser and a bit louder, as on the real thing.
     this.makeup = 1 / Math.pow(this.drive, 0.65);
     this.mode = mode;
-    if (this.type === LADDER || this.type === OTA) {
+    this.g = g;
+    if (this.isCascade) {
       this.G = g / (1 + g);
       // A little past 4 so it sings when fully up; the saturation keeps it bounded.
-      this.k = resonance * (this.type === LADDER ? 4.15 : 4.0);
+      this.k = resonance * (this.type === LADDER ? 4.15 : this.type === ROUND ? 4.2 : 4.0);
       // Gain makeup for the passband loss resonance causes (only partly: the loss is part of the sound).
-      this.comp = this.type === LADDER ? 0.45 : 0.75;
+      this.comp = this.type === OTA ? 0.75 : 0.45;
     } else {
       const res = Math.min(resonance, 1);
       this.k = 2 - 1.96 * res;
-      this.a1 = 1 / (1 + g * (g + this.k));
-      this.a2 = g * this.a1;
-      this.a3 = g * this.a2;
+      this.solve(g);
     }
   }
 
+  private get isCascade() {
+    return this.type === LADDER || this.type === OTA || this.type === ROUND;
+  }
+
+  private solve(g: number) {
+    this.a1 = 1 / (1 + g * (g + this.k));
+    this.a2 = g * this.a1;
+    this.a3 = g * this.a2;
+  }
+
+  /** Moves the cutoff for the next sample only, as a multiple of what set() was given. */
+  shake(times: number) {
+    const g = Math.min(this.g * times, TOP);
+    if (this.isCascade) this.G = g / (1 + g);
+    else this.solve(g);
+  }
+
   process(x: number): number {
-    if (this.type === LADDER || this.type === OTA) return this.cascade(x);
+    if (this.isCascade) return this.cascade(x);
     return this.svf(x);
   }
 
@@ -92,6 +114,19 @@ export class VoiceFilter {
       y = v + this.s3;
       this.s3 = y + v;
       v = G * (y - this.s4);
+      y = v + this.s4;
+      this.s4 = y + v;
+    } else if (this.type === ROUND) {
+      v = G * tanh(u - this.s1);
+      y = v + this.s1;
+      this.s1 = y + v;
+      v = G * tanh(y - this.s2);
+      y = v + this.s2;
+      this.s2 = y + v;
+      v = G * tanh(y - this.s3);
+      y = v + this.s3;
+      this.s3 = y + v;
+      v = G * tanh(y - this.s4);
       y = v + this.s4;
       this.s4 = y + v;
     } else {
