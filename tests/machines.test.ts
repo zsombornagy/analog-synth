@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Engine } from '../src/engine/engine';
 import { firstSound } from '../src/presets/factory';
 import { decodeSong, encodeSong } from '../src/song/link';
-import { MACHINES, machineOf, switchMachine } from '../src/song/machines';
+import { MACHINES, keptSound, machineOf, switchMachine } from '../src/song/machines';
 import { MODEL_START, SYNTH_PARAMS, normalisePatch, type Patch } from '../src/song/params';
 import { cloneSong, validateSong } from '../src/song/song';
 import type { Song } from '../src/song/types';
@@ -145,6 +145,24 @@ describe('machines', () => {
       engine.setSong(cloneSong(song));
       expect(peak(second().L)).toBeLessThan(0.0001);
     });
+  });
+});
+
+describe('the ribbon', () => {
+  it('marks a machine with a sound of your own, not one that was only looked at', () => {
+    const song = firstLight();
+    const marked = () => MACHINES.filter((m) => keptSound(song.instruments[BASS], m, firstSound(m))).map((m) => m.id);
+    song.instruments[BASS].patch.cutoff = 432;
+    for (const { id } of MACHINES) switchTo(song, BASS, id);
+    expect(machineOf(song.instruments[BASS]).id).toBe('heartbeat');
+    expect(marked()).toEqual(['bedrock']);
+    switchTo(song, BASS, 'cinema');
+    song.instruments[BASS].patch.cutoff = 432;
+    switchTo(song, BASS, 'reverie');
+    expect(marked()).toEqual(['cinema', 'bedrock']);
+    // Also after it was saved and opened again.
+    song.instruments = validateSong(JSON.parse(JSON.stringify(song)))!.instruments;
+    expect(marked()).toEqual(['cinema', 'bedrock']);
   });
 });
 

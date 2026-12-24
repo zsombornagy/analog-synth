@@ -33,6 +33,14 @@ export function switchMachine(inst: Instrument, to: Machine, first: Sound) {
   Object.assign(inst, { kind: to.kind, name, patch: { ...patch }, shelf });
 }
 
+/** The sound that waits on another machine, unless it is only the `first` one, which was there without anyone choosing it. */
+export function keptSound(inst: Instrument, on: Machine, first: Sound): Sound | null {
+  const kept = inst.shelf?.[on.id];
+  if (!kept) return null;
+  const untouched = kept.name === first.name && Object.entries(kept.patch).every(([id, value]) => value === first.patch[id]);
+  return untouched ? null : kept;
+}
+
 /** Checks the sounds kept for other machines, from storage or a file. Returns null if there are none. */
 export function cleanShelf(data: unknown, current: Machine): Instrument['shelf'] | null {
   if (!data || typeof data !== 'object') return null;

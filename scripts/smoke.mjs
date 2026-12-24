@@ -157,6 +157,8 @@ const checks = {
     await page.mouse.up();
     const dragged = await at();
     assert.notEqual(dragged, first);
+    // The drums were only looked at.
+    assert.equal(await page.locator('.rack-btn.kept').count(), 1);
     // What is not on the panel is under More knobs, which stays open.
     await page.click('.more summary');
     assert.equal(await page.locator('.more .knob:has-text("Detune")').first().isVisible(), true);

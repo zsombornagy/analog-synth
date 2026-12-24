@@ -13,7 +13,7 @@ import horizonSmall from '../../assets/print/horizon-small.webp';
 import reverie from '../../assets/print/reverie.webp';
 import reverieSmall from '../../assets/print/reverie-small.webp';
 import { firstSound } from '../../presets/factory';
-import { MACHINES, machineOf, switchMachine, type Machine } from '../../song/machines';
+import { MACHINES, keptSound, machineOf, switchMachine, type Machine } from '../../song/machines';
 import type { Instrument } from '../../song/types';
 import { store } from '../../state/store';
 import { h } from '../dom';
@@ -31,7 +31,7 @@ const PHOTOS: Record<string, [string, string]> = {
 
 export const photoOf = (machine: Machine) => PHOTOS[machine.id][0];
 
-/** All the machines in a row. Clicking one plays the instrument's notes on it. A ribbon marks those that still have a sound from before. */
+/** All the machines in a row. Clicking one plays the instrument's notes on it. A ribbon marks those where a sound of your own waits. */
 export function rack(inst: Instrument): HTMLElement {
   const current = machineOf(inst);
   const choose = (to: Machine) => {
@@ -39,13 +39,14 @@ export function rack(inst: Instrument): HTMLElement {
     store.change((s) => switchMachine(s.instruments[store.instrumentIndex], to, firstSound(to)));
     store.status(`Now played on ${to.name}. ${current.name} keeps its sound, for when you switch back.`);
   };
+  const keptOn = (m: Machine) => keptSound(inst, m, firstSound(m));
   const hint = (m: Machine) => {
-    const kept = inst.shelf?.[m.id];
+    const kept = keptOn(m);
     return `${m.name}: ${m.mood}. Good for ${m.goodFor.toLowerCase()}.${kept ? ` Your sound from before is still here: ${kept.name}.` : ''}`;
   };
   return h('div', { class: 'rack', attrs: { role: 'group', 'aria-label': 'Machine' } },
     ...MACHINES.map((m) => h('button', {
-      class: `rack-btn${m.id === current.id ? ' on' : ''}${inst.shelf?.[m.id] ? ' kept' : ''}`,
+      class: `rack-btn${m.id === current.id ? ' on' : ''}${keptOn(m) ? ' kept' : ''}`,
       type: 'button',
       title: hint(m),
       attrs: { 'aria-pressed': String(m.id === current.id) },

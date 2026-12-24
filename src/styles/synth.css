@@ -111,7 +111,7 @@ input.inst-name {
   background: var(--ink);
   color: var(--paper);
 }
-/* A bookmark, on a machine that still has a sound from before. */
+/* A bookmark, on a machine where a sound of your own waits. */
 .rack-btn.kept::after {
   content: '';
   position: absolute;
