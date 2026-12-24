@@ -20,7 +20,7 @@ export class PolySynth implements InstrumentEngine {
   private readonly ring: Ring;
   private readonly rng = new Rng(0x51f15e);
   private stamp = 0;
-  /** Held notes in mono and unison modes, most recent last. */
+  /** Held notes when only one plays at a time, most recent last. */
   private monoStack: { ch: number; note: number; vel: number }[] = [];
   mods: Mods = { cutoff: 0, reso: 0, mod: 0 };
 
@@ -38,14 +38,48 @@ export class PolySynth implements InstrumentEngine {
 
   setPatch(patch: Patch) {
     const P = this.P;
-    const oldMode = P.mode;
+    const { mode, oneNote } = this;
     P.load(patch);
-    if (P.mode !== oldMode) this.allOff(true);
+    if (this.mode !== mode || this.oneNote !== oneNote) this.allOff(true);
     // A smaller stack lets go of the voices it no longer uses.
-    else if (P.mode !== POLY) for (const v of this.voices.slice(this.stackSize())) if (v.gated) v.release();
+    else if (this.sharing) this.share(this.channels().length);
+    else if (oneNote) for (const v of this.voices.slice(this.stackSize())) if (v.gated) v.release();
     for (const v of this.voices) if (v.active) v.configureEnvelopes(P);
     this.chorus.setMode(P.chorus);
     this.ring.set(P.ringSpeed, P.ringEnv, P.ringA, P.ringD);
+  }
+
+  private get mode() {
+    return this.P.mode;
+  }
+
+  /** A crowd of voices that is divided over all the notes held. */
+  private get sharing() {
+    return this.P.mode === UNISON && !!CHARACTER[this.P.model].sharesUnison;
+  }
+
+  /** Mono, or a unison that plays one note at a time. */
+  private get oneNote() {
+    return this.P.mode !== POLY && !this.sharing;
+  }
+
+  /** The channels that hold a note. */
+  private channels() {
+    return [...new Set(this.voices.filter((v) => v.gated).map((v) => v.channel))];
+  }
+
+  /** Leaves every held note its part of the crowd, if that is divided over so many notes, and returns how much that is. */
+  private share(notes: number): number {
+    const each = Math.max(1, Math.floor(this.stackSize() / Math.max(1, notes)));
+    for (const ch of this.channels()) {
+      const crowd = this.voices.filter((v) => v.gated && v.channel === ch).sort((a, b) => a.offset - b.offset);
+      if (crowd.length <= each) continue;
+      // The ones that stay are spread as evenly as the crowd was.
+      const step = each > 1 ? (crowd.length - 1) / (each - 1) : 0;
+      const stay = new Set(Array.from({ length: each }, (_, i) => crowd[each > 1 ? Math.round(i * step) : crowd.length >> 1]));
+      for (const v of crowd) if (!stay.has(v)) v.release();
+    }
+    return each;
   }
 
   /** How many voices one note uses, and their spread. */
@@ -96,9 +130,16 @@ export class PolySynth implements InstrumentEngine {
     // One ring modulator for the whole instrument. It sweeps when a note comes while no other is held.
     // In poly, a new note on the same track ends the one before it, so that one does not count.
     if (!this.voices.some((v) => v.gated && !(P.mode === POLY && v.channel === ch))) this.ring.start();
-    if (P.mode === POLY) {
+    if (!this.oneNote) {
+      const own = this.sharing ? this.voices.filter((v) => v.gated && v.channel === ch) : [];
+      if (own.length > 0) {
+        // A melody on one track slides on with the voices it has.
+        const stamp = ++this.stamp;
+        for (const v of own) v.start(ch, note, vel, P, glide >= 0 ? glide : P.glide, stamp, false);
+        return;
+      }
       this.releaseChannel(ch);
-      const count = this.stackSize();
+      const count = this.sharing ? this.share(this.channels().length + 1) : this.stackSize();
       const vs = this.allocate(count);
       const stamp = ++this.stamp;
       vs.forEach((v, i) => {
@@ -127,7 +168,7 @@ export class PolySynth implements InstrumentEngine {
 
   noteOff(ch: number) {
     const P = this.P;
-    if (P.mode === POLY) {
+    if (!this.oneNote) {
       this.releaseChannel(ch);
       return;
     }
@@ -181,7 +222,7 @@ export class PolySynth implements InstrumentEngine {
   }
 
   get held() {
-    if (this.P.mode !== POLY) return [...this.monoStack];
+    if (this.oneNote) return [...this.monoStack];
     const notes = new Map<number, { ch: number; note: number; vel: number }>();
     const gated = this.voices.filter((v) => v.gated).sort((a, b) => a.stamp - b.stamp);
     for (const v of gated) notes.set(v.channel, { ch: v.channel, note: v.target, vel: v.velocity });

@@ -20,6 +20,8 @@ const TOP = Math.tan(Math.PI * 0.45);
 
 export class VoiceFilter {
   type = LADDER;
+  /** Takes the sound after two of the four steps, for 12 dB per octave. The resonance still goes round all four. */
+  gentle = false;
   // Ladder / OTA stage states
   private s1 = 0;
   private s2 = 0;
@@ -101,6 +103,7 @@ export class VoiceFilter {
     u = tanh(u);
     let v: number;
     let y: number;
+    let half: number;
     if (this.type === LADDER) {
       v = G * (u - this.s1);
       y = v + this.s1;
@@ -109,6 +112,7 @@ export class VoiceFilter {
       v = G * (y1 - this.s2);
       y = v + this.s2;
       this.s2 = y + v;
+      half = y;
       const y2 = tanh(y);
       v = G * (y2 - this.s3);
       y = v + this.s3;
@@ -123,6 +127,7 @@ export class VoiceFilter {
       v = G * tanh(y - this.s2);
       y = v + this.s2;
       this.s2 = y + v;
+      half = y;
       v = G * tanh(y - this.s3);
       y = v + this.s3;
       this.s3 = y + v;
@@ -136,6 +141,7 @@ export class VoiceFilter {
       v = G * (y - this.s2);
       y = v + this.s2;
       this.s2 = y + v;
+      half = y;
       v = G * (y - this.s3);
       y = v + this.s3;
       this.s3 = y + v;
@@ -143,7 +149,7 @@ export class VoiceFilter {
       y = v + this.s4;
       this.s4 = y + v;
     }
-    return y * this.makeup;
+    return (this.gentle ? half : y) * this.makeup;
   }
 
   private svf(x: number): number {

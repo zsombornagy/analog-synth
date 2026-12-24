@@ -351,6 +351,60 @@ describe('synth', () => {
     expect(s.activeVoices).toBe(1);
   });
 
+  describe('Horizon in unison', () => {
+    const synth = (more: Record<string, number> = {}) => new PolySynth(SR, normalisePatch('synth', { ...plain(4), voiceMode: 1, unison: 4, aS: 1, aR: 0.05, ...more }));
+    const voicesOn = (s: PolySynth) => {
+      const all = (s as unknown as { voices: { gated: boolean; target: number }[] }).voices.filter((v) => v.gated);
+      return Object.fromEntries([...new Set(all.map((v) => v.target))].map((n) => [n, all.filter((v) => v.target === n).length]));
+    };
+
+    it('shares its voices out as keys are added', () => {
+      const s = synth();
+      s.noteOn(0, 48, 1);
+      expect(voicesOn(s)).toEqual({ 48: 8 });
+      s.noteOn(1, 55, 1);
+      expect(voicesOn(s)).toEqual({ 48: 4, 55: 4 });
+      s.noteOn(2, 60, 1);
+      s.noteOn(3, 64, 1);
+      expect(voicesOn(s)).toEqual({ 48: 2, 55: 2, 60: 2, 64: 2 });
+      expect(s.held.map((h) => h.note).sort()).toEqual([48, 55, 60, 64]);
+      for (let i = 4; i < 14; i++) s.noteOn(i, 70 + i, 1);
+      expect(Object.values(voicesOn(s)).every((n) => n === 1)).toBe(true);
+    });
+
+    it('leaves nothing hanging, in any order', () => {
+      const s = synth();
+      for (let i = 0; i < 400; i++) {
+        const ch = (i * 7) % 5;
+        if (i % 3) s.noteOn(ch, 40 + ((i * 11) % 30), 1);
+        else s.noteOff(ch);
+        renderInstrument(s, 0.004);
+        expect(s.activeVoices).toBeLessThanOrEqual(16);
+      }
+      for (let ch = 0; ch < 5; ch++) s.noteOff(ch);
+      renderInstrument(s, 0.5);
+      expect(s.activeVoices).toBe(0);
+    });
+
+    it('slides a melody on one track, with all its voices', () => {
+      const s = synth({ glide: 0.05 });
+      s.noteOn(0, 48, 1);
+      renderInstrument(s, 0.2);
+      s.noteOn(0, 60, 1);
+      expect(voicesOn(s)).toEqual({ 60: 8 });
+    });
+
+    it('lets go of voices when the stack gets smaller, or when the mode changes', () => {
+      const s = synth();
+      s.noteOn(0, 48, 1);
+      s.noteOn(1, 55, 1);
+      s.setPatch(normalisePatch('synth', { ...plain(4), voiceMode: 1, unison: 2, aS: 1, aR: 0.05 }));
+      expect(voicesOn(s)).toEqual({ 48: 2, 55: 2 });
+      s.setPatch(normalisePatch('synth', { ...plain(4), voiceMode: 2, aS: 1 }));
+      expect(s.activeVoices).toBe(0);
+    });
+  });
+
   it('stacks voices in unison mode and glides in mono mode', () => {
     const uni = new PolySynth(SR, normalisePatch('synth', { voiceMode: 1, unison: 3 }));
     uni.noteOn(0, 48, 1);

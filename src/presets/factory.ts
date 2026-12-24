@@ -62,6 +62,13 @@ export const PRESETS: Preset[] = [
     lfoRate: 0.25, lfoPW: 0.5, lfoCutoff: 0.12, lfoShape: 1, lfoDelay: 0,
     unison: 2, spread: 0.45, chorus: 1, chorusMix: 0.4, vintage: 0.35,
   }, { volume: 0.55, delaySend: 0.15, reverbSend: 0.55 }),
+  synth('Silver Strings', 'Pads', HORIZON, {
+    // The gentle slope leaves the bows their edge.
+    osc1Wave: 0, osc2Wave: 0, osc2Detune: 10, osc2Level: 0.7, slope: 1,
+    cutoff: 1500, resonance: 0.12, filterEnv: 0.15, keyTrack: 0.6, hpf: 190, fA: 0.9, fD: 2.5, fS: 0.7, fR: 2,
+    aA: 0.45, aD: 2, aS: 0.9, aR: 1.8, lfoRate: 5.2, lfoShape: 1, lfoPitch: 0.03, lfoDelay: 1.2, velCutoff: 0.4,
+    unison: 2, spread: 0.5, chorus: 1, chorusMix: 0.35, vintage: 0.4,
+  }, { volume: 0.5, delaySend: 0.1, reverbSend: 0.5 }),
   synth('Cinema Strings', 'Pads', CINEMA, {
     // The bows first, then a thinner, brighter section that comes in over them.
     osc1Wave: 0, osc2Wave: 1, osc2PW: 0.35, osc2Level: 0.65, osc2Detune: 9,
@@ -146,6 +153,12 @@ export const PRESETS: Preset[] = [
     cutoff2: 1300, resonance2: 0.2, filterEnv2: 0.45, hpf2: 220, hpfReso2: 0.35, f2A: 0.3, f2D: 1.6, f2S: 0.55, a2A: 0.12, a2S: 0.9, a2R: 0.7,
     lfoRate: 5.4, lfoShape: 1, lfoPitch: 0.08, lfoDelay: 0.5, brilliance: 0.15, vintage: 0.45,
   }, { volume: 0.55, delaySend: 0.35, reverbSend: 0.4 }),
+  synth('All Hands', 'Leads', HORIZON, {
+    // Eight voices on one note. Add keys, and they share them.
+    osc1Wave: 0, osc2Wave: 1, osc2PW: 0.42, osc2Detune: 8, osc2Level: 0.7, voiceMode: 1, unison: 4, spread: 0.55, glide: 0.06,
+    cutoff: 1700, resonance: 0.18, filterEnv: 0.35, fA: 0.02, fD: 0.9, fS: 0.5, fR: 0.5,
+    aA: 0.008, aD: 1, aS: 0.85, aR: 0.5, lfoPitch: 0.03, lfoDelay: 0.8, velCutoff: 0.4, vintage: 0.4,
+  }, { volume: 0.4, delaySend: 0.3, reverbSend: 0.35 }),
   synth('Sync Signal', 'Leads', HEIRLOOM, {
     // The envelope pushes A upwards, but B keeps calling it back, so the sweep is heard as colour.
     osc1Wave: 0, osc1Oct: 1, osc1Level: 0.9, osc2Wave: 0, osc2Level: 0.25, osc2Detune: 0, osc2Sync: 1, envPitch: 0.62,

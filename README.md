@@ -59,7 +59,7 @@ Knobs and sliders drag up and down. Hold Shift for fine control, scroll, use the
 
 The **Vintage** knob is the heart of it. It puts every note very slightly out of tune, each in its own way, and lets it wander while it sounds, as an old instrument does while warming up. Turn it down and the sound is steady and modern. Turn it up and chords start to swim.
 
-There are 49 presets, which are ready-made sounds: soft pads, brass, keys, leads for melodies, basses, plucks, atmospheres and ten drum kits. **Surprise** rolls a random sound within ranges that tend to be good, and **Save** keeps your own in the browser.
+There are 51 presets, which are ready-made sounds: soft pads, brass, keys, leads for melodies, basses, plucks, atmospheres and ten drum kits. **Surprise** rolls a random sound within ranges that tend to be good, and **Save** keeps your own in the browser.
 
 ### A drum machine you can take apart
 

@@ -91,6 +91,7 @@ export const SYNTH_PARAMS: ParamSpec[] = [
   param('feedback', 'Feedback', 0, 1, 0, 'lin', { help: 'Sends the sound back into the filter, as if you plugged its output into its input. A little makes it thicker, a lot makes it rough' }),
 
   param('filterType', 'Filter', 0, 4, 0, 'int', { options: FILTERS, help: 'How the filter cuts: 24 is steep, 12 is gentler' }),
+  param('slope', 'Slope', 0, 1, 0, 'int', { options: ['Steep', 'Gentle'], help: 'For the filters called 24. Gentle takes the sound out after two of their four steps, so more of the highs stay' }),
   param('cutoff', 'Cutoff', 30, 18000, 2400, 'log', { unit: 'hz', help: 'Where the filter starts taking the highs away. Lower is duller' }),
   param('resonance', 'Reso', 0, 1, 0.2, 'lin', { help: 'Makes the sound ring at the cutoff, up to a whistle' }),
   param('filterEnv', 'Env amt', -1, 1, 0.35, 'lin', { unit: 'bi', help: 'How far the filter envelope opens the filter on each note. Below zero, it closes it' }),
@@ -143,7 +144,7 @@ export const SYNTH_PARAMS: ParamSpec[] = [
   param('lfoPW', 'PWM', 0, 1, 0, 'lin', { help: 'LFO to the width of both pulse waves, for a silky shimmer' }),
   param('lfoAmp', 'Tremolo', 0, 1, 0, 'lin', { help: 'LFO to loudness' }),
 
-  param('voiceMode', 'Voices', 0, 2, 0, 'int', { options: VOICE_MODES, help: 'Poly plays chords. Mono plays one note at a time. Unison puts a crowd of voices on that one note' }),
+  param('voiceMode', 'Voices', 0, 2, 0, 'int', { options: VOICE_MODES, help: 'Poly plays chords. Mono plays one note at a time. Unison puts a crowd of voices on that one note, and on Horizon they share out a chord' }),
   param('unison', 'Stack', 1, 4, 1, 'int', { help: 'Voices stacked on every note' }),
   param('spread', 'Spread', 0, 1, 0.3, 'lin', { help: 'Detune and stereo width of stacked voices' }),
   param('glide', 'Glide', 0, 2, 0, 'sq', { unit: 's', help: 'Slides from note to note over this time' }),

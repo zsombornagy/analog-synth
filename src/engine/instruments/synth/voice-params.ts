@@ -8,6 +8,8 @@ interface Character {
   spread: number;
   /** With Sync on, oscillator 1 restarts with 2. On the others it is the other way round. */
   firstFollows?: boolean;
+  /** In unison, the voices share out the notes of a chord. On the others, unison plays one note at a time. */
+  sharesUnison?: boolean;
 }
 
 /**
@@ -19,7 +21,7 @@ export const CHARACTER: Character[] = [
   { drift: 1.5, detune: 1, sat: 0.18, bright: 0.92, spread: 1.0, firstFollows: true }, // Heirloom
   { drift: 1.15, detune: 1, sat: 0.12, bright: 1.05, spread: 1.4 }, // Colossus
   { drift: 0.45, detune: 0.15, sat: 0.05, bright: 0.95, spread: 0.8 }, // Reverie (a clock keeps its oscillator in tune)
-  { drift: 0.8, detune: 1, sat: 0.08, bright: 1.1, spread: 1.2 }, // Horizon
+  { drift: 0.8, detune: 1, sat: 0.08, bright: 1.1, spread: 1.2, sharesUnison: true }, // Horizon
   { drift: 1.25, detune: 1, sat: 0.3, bright: 0.9, spread: 0.6 }, // Bedrock
 ];
 
@@ -56,6 +58,7 @@ export class VoiceParams {
   noise = 0;
   feedback = 0;
   ftype = 0;
+  gentle = false;
   cutoff = 2400;
   reso = 0.2;
   fenv = 0.35;
@@ -141,6 +144,7 @@ export class VoiceParams {
     this.noise = p.noiseLevel;
     this.feedback = p.feedback;
     this.ftype = p.filterType | 0;
+    this.gentle = p.slope >= 0.5;
     this.cutoff = p.cutoff;
     this.reso = p.resonance;
     this.fenv = p.filterEnv;

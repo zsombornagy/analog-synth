@@ -72,7 +72,7 @@ export const PANELS: Record<string, Section[]> = {
   horizon: [
     { title: 'Oscillator 1', ids: ['osc1Wave', 'osc1Oct', 'osc1PW', 'osc1Level', 'xmod'], wide: true },
     { title: 'Oscillator 2', ids: ['osc2Wave', 'osc2Oct', 'osc2Semi', 'osc2Detune', 'osc2PW', 'osc2Level', 'osc2Sync'], wide: true },
-    { title: 'Filter', ids: ['filterType', 'hpf', 'cutoff', 'resonance', 'filterEnv', 'keyTrack'], sliders: true, wide: true },
+    { title: 'Filter', ids: ['slope', 'hpf', 'cutoff', 'resonance', 'filterEnv', 'keyTrack'], sliders: true, wide: true },
     ...SLIDING_ENVELOPES,
     { title: 'LFO', ids: ['lfoShape', 'lfoRate', 'lfoDelay', 'lfoPitch', 'lfoCutoff', 'lfoPW'], sliders: true, wide: true },
     { title: 'Voices', ids: ['voiceMode', 'unison', 'spread', 'glide'], wide: true },
@@ -108,7 +108,7 @@ const ALL: Section[] = [
   { title: 'Oscillator 3', ids: ['osc3Wave', 'osc3Oct', 'osc3Semi', 'osc3Detune', 'osc3Level'] },
   { title: 'Bending', ids: ['osc2Sync', 'xmod', 'xmodPW', 'xmodCut', 'envPitch', 'envPW'], wide: true },
   { title: 'Source', ids: ['subLevel', 'noiseLevel', 'feedback'] },
-  { title: 'Filter', ids: ['filterType', 'cutoff', 'resonance', 'filterEnv', 'keyTrack', 'filterMode', 'hpf', 'hpfReso', 'drive', 'sine1', 'sine2'], wide: true },
+  { title: 'Filter', ids: ['filterType', 'slope', 'cutoff', 'resonance', 'filterEnv', 'keyTrack', 'filterMode', 'hpf', 'hpfReso', 'drive', 'sine1', 'sine2'], wide: true },
   { title: 'Second layer', ids: ['layers', 'cutoff2', 'resonance2', 'filterEnv2', 'hpf2', 'hpfReso2'], wide: true },
   { title: 'Second filter envelope', ids: ['f2A', 'f2D', 'f2S', 'f2R'] },
   { title: 'Second amp envelope', ids: ['a2A', 'a2D', 'a2S', 'a2R'] },

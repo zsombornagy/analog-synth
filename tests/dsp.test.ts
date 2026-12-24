@@ -107,6 +107,23 @@ describe('filters', () => {
     expect(Math.max(...out.map(Math.abs))).toBeLessThan(4);
   });
 
+  it.each([LADDER, OTA, ROUND])('type %i cuts half as steeply on the gentle slope', (type) => {
+    // How much is lost, in dB, over one octave well above the cutoff.
+    const cut = (gentle: boolean) => {
+      const level = (hz: number) => {
+        const f = new VoiceFilter();
+        f.type = type;
+        f.gentle = gentle;
+        f.set(250, 0, 0, 0, SR);
+        const x = new Float32Array(SR / 2).map((_, i) => f.process(0.05 * Math.sin((2 * Math.PI * hz * i) / SR)));
+        return 20 * Math.log10(rms(x, SR / 4));
+      };
+      return level(2000) - level(4000);
+    };
+    expect(cut(false)).toBeCloseTo(24, -0.6);
+    expect(cut(true)).toBeCloseTo(12, -0.6);
+  });
+
   it('shaking by nothing changes nothing', () => {
     const [a, b] = [new VoiceFilter(), new VoiceFilter()];
     a.set(900, 0.5, 0.2, 0, SR);

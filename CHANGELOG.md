@@ -3,6 +3,17 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.22.0 — 2026-12-24
+
+**Horizon shares out its voices.**
+
+- **Unison** on Horizon plays chords: one key gets every voice, and each key
+  you add takes its share. *All Hands* is a new preset for it.
+- **Slope** switches its filter between steep and gentle. Gentle leaves more
+  air at the top, as in the new preset *Silver Strings*.
+- Slope also works on the other synths, under **More knobs**, with the
+  filters that are called 24.
+
 ## 0.21.0 — 2026-12-24
 
 **Cinema plays two sounds on every key.**

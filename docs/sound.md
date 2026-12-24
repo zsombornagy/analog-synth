@@ -63,9 +63,13 @@ Each note gets a [`Voice`](../src/engine/instruments/synth/voice.ts):
 | SVF 12 | Colossus | Cuts gently, and can sweep from keeping the lows, to only the middle, to only the highs |
 | Twin 12 | Cinema | Cuts from both sides at once, each with a resonance of its own, for a vocal, hollow sound |
 
+Three of them have four steps in a row, and for those **Slope** chooses where to take the sound out: after the fourth, which cuts steeply, or after the second, which is gentler and leaves more air. It is on Horizon's panel, as on its original.
+
 All are *zero-delay feedback* designs. A simple digital filter feeds back its previous sample, and that tiny delay puts it out of tune and lets it blow up when moved quickly. These solve the loop exactly for each sample, so they stay in tune and stable however fast the cutoff moves.
 
 **Envelopes.** The attack aims at a level above full and stops when it gets there, as a charging capacitor does. That gives the curved, slightly eager shape of old envelopes. A note struck again starts from wherever the envelope is, so there is no click.
+
+**Voices.** Poly gives every note a voice, or a small stack of them. Mono gives everything to the last note. Unison puts a crowd on that one note. On Horizon the crowd is shared: one key gets all of it, a second key takes half, and four keys get a quarter each. A melody on one track of the tracker keeps the whole crowd and slides.
 
 **Speed.** Pitch, cutoff and LFO are worked out every 16 samples, which is far faster than anyone can hear them move. Oscillators, filters and the amp envelope run on every one.
 

@@ -42,16 +42,16 @@ It is on "Hungry Like the Wolf" and "Save a Prayer" by Duran Duran, on Michael J
 |---|---|---|
 | Notes at once | 8 | 16 |
 | Oscillators | Two, with sync and cross-modulation | The same |
-| Filter | 12 or 24 dB, and a high-pass | Starts on **OTA 24**, with **SVF 12** for the gentle one, and a high-pass |
+| Filter | 12 or 24 dB, and a high-pass | The same: **Slope** is *Steep* or *Gentle* |
 | Unison | All 16 oscillators on one note | **Unison** with **Stack** at 4 does exactly that: 8 voices with 2 oscillators each |
-| Dividing up as you add keys | Yes | No. Our unison plays one note at a time |
+| Dividing up as you add keys | Yes | Yes, with eight voices at the highest **Stack** |
 | Split keyboard | Yes | No, but every instrument in a song can be a different machine |
 | Character | Bright and steady | The brightest of our six, and one of the steadier ones |
 | Chorus | No | Yes, on the panel |
 
 Horizon is the all-rounder. Its panel is the largest, as the original's was: sliders for what you shape, knobs for what you set once.
 
-**Try it:** *Horizon Arp* for the sparkle, *Horizon Glow* for a bright pad, *Solar Keys* for chords.
+**Try it:** *Horizon Arp* for the sparkle, *Horizon Glow* for a bright pad, *Silver Strings* for the gentle slope, and *All Hands* to hear the voices divide: play one note, then add others.
 
 ## Sources, and where they disagree
 

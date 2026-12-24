@@ -204,6 +204,7 @@ export class Voice {
     const tune = (f: VoiceFilter, cutoff: number, reso: number, env: number) => {
       const hz = clamp(cutoff * this.cutErr * ch.bright * Math.pow(2, octs + env * envOcts), 15, sr * 0.45);
       f.type = P.ftype;
+      f.gentle = P.gentle;
       f.set(hz, clamp(reso + mods.reso, 0, 1), P.drive + ch.sat, P.fmode, sr);
     };
     tune(this.filter, P.cutoff, P.reso, P.fenv * fe);

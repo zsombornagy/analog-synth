@@ -110,7 +110,7 @@ A **voice** is everything needed to play one note.
 
 - **Poly** gives each key its own voice, so you can play chords: *polyphonic*, hence **polysynth**.
 - **Mono** plays one note at a time, like a trumpet. Best for basses and solos.
-- **Unison** is mono with a crowd of voices on that one note.
+- **Unison** is mono with a crowd of voices on that one note. On Horizon the crowd divides itself up when you add keys, like a choir that splits into parts.
 - **Glide** slides from note to note, like a trombone.
 - **Vintage** makes every voice drift a little in pitch and brightness. Old analog parts changed with temperature and age, and no two were the same. That unevenness is a large part of why those instruments are loved.
 
