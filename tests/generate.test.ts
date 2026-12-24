@@ -5,9 +5,10 @@ import { Engine } from '../src/engine/engine';
 import { songSeconds } from '../src/song/song';
 import { validateSong } from '../src/song/validate';
 import type { Song } from '../src/song/types';
-import { generateSong } from '../src/songs/generate';
+import { generateSong, newSeed } from '../src/songs/generate';
 import { chooseGroove } from '../src/songs/generate/drums';
 import { Dice } from '../src/songs/generate/dice';
+import { alike } from '../src/songs/generate/names';
 import { GENERATOR } from '../src/songs/generate/plan';
 import { SR, allFinite, peak } from './helpers';
 
@@ -49,6 +50,17 @@ describe('generated songs', () => {
     // the new fingerprint here.
     const notes = songs.map(({ song }) => [song.bpm, song.instruments.map((i) => i.name), song.patterns.map((p) => p.cells)]);
     expect([GENERATOR, createHash('sha256').update(JSON.stringify(notes)).digest('hex').slice(0, 16)]).toEqual([1, 'ff75428fa703ce9a']);
+  });
+
+  it('do not get titles like the ones just before', () => {
+    expect(alike('Quiet Harbour', 'The Harbour After Rain')).toBe(true);
+    expect(alike('The Pier After Rain', 'The Library After Dark')).toBe(false);
+    const titles: string[] = [];
+    for (let i = 0; i < 100; i++) {
+      const { title } = generateSong(newSeed(titles.slice(-20)));
+      expect(titles.slice(-20).filter((other) => alike(other, title)), title).toEqual([]);
+      titles.push(title);
+    }
   });
 
   it('are valid as they are', () => {

@@ -3,6 +3,11 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.25.3 — 2026-12-24
+
+- Songs written by chance have many more titles, which suit how fast they are.
+  A new one shares no word with the twenty before it.
+
 ## 0.25.2 — 2026-12-24
 
 - In Safari, the stop button and the small scope sometimes ignored a click

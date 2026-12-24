@@ -1,7 +1,7 @@
 // Songs written by chance: a whole one, one part of it again, or the same song with another band.
 
 import type { Song } from '../song/types';
-import { generateSong } from '../songs/generate';
+import { generateSong, newSeed } from '../songs/generate';
 import { canRollBand, partOf, rollBand, rollPart } from '../songs/generate/reroll';
 import { MY_SONGS } from '../state/song-library';
 import { store } from '../state/store';
@@ -24,10 +24,15 @@ function dieButton(title: string, run: () => void, className: string): HTMLButto
 
 /** The numbers of the songs heard since the page was opened, to go back to one that was skipped too soon. */
 const heard: number[] = [];
+/** The titles of all of them, also when someone went back since. */
+const titles: string[] = [];
+/** A new song has no word in common with this many titles before it. */
+const APART = 20;
 let tape = MY_SONGS.id;
 
 function listenTo(seed: number): boolean {
   const song = generateSong(seed);
+  titles.push(song.title);
   if (!store.visit(song, `"${song.title}", written by chance. It is gone if you move on without keeping it.`, tape)) return false;
   void store.playSlot(0);
   return true;
@@ -36,7 +41,7 @@ function listenTo(seed: number): boolean {
 /** Writes a new song and plays it. If it is kept, it goes on the cassette `on`. */
 export function surprise(on = tape) {
   tape = on;
-  const seed = Math.floor(Math.random() * 2 ** 31);
+  const seed = newSeed(titles.slice(-APART));
   // Before the song opens, as that is when the strip looks whether there is one to go back to.
   heard.push(seed);
   if (!listenTo(seed)) heard.pop();

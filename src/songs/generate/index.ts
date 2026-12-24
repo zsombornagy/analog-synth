@@ -6,6 +6,7 @@ import { off, put } from '../compose';
 import { Dice } from './dice';
 import { chooseGroove, drums, kickRows } from './drums';
 import { farewell, fit, hint, makeTheme, type Note } from './melody';
+import { alike } from './names';
 import { BASS_STYLES, answers, arp, bass, bells, chooseArp, drone, leftHand, pad, sweep, tune } from './parts';
 import { BAR, ROWS, makePlan, newRecipe, type Level, type Part, type Plan, type Section } from './plan';
 import { ROLES, instruments } from './sounds';
@@ -20,6 +21,17 @@ const CENTRE = 70;
 const OPENING: Record<Level, [number, number]> = { 0: [0x80, 0x80], 1: [0x64, 0x78], 2: [0x7c, 0x86], 3: [0x86, 0x94] };
 
 export const generateSong = (seed: number): Song => writeSong(makePlan(newRecipe(seed)));
+
+/** The number of a new song, with a title that is not like those the listener has just seen. */
+export function newSeed(seen: string[]): number {
+  const roll = () => Math.floor(Math.random() * 2 ** 31);
+  for (let tries = 0; tries < 50; tries++) {
+    const seed = roll();
+    const { title } = makePlan(newRecipe(seed));
+    if (!seen.some((other) => alike(title, other))) return seed;
+  }
+  return roll();
+}
 
 export function writeSong(plan: Plan): Song {
   const { harmony, mood, tonic, band, recipe: { seed } } = plan;
