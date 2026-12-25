@@ -45,6 +45,8 @@ export class AudioHost {
   private pendingSong: Song | null = null;
   private once = false;
   private playing: Playing | null = null;
+  /** Another place was chosen in a pause, where the engine has not been told to go yet. */
+  private isMoved = false;
   private readonly track = new SilentTrack();
   private resting = 0;
   /** The context has started since the silent track did, and so would get the buttons in Safari. */
@@ -296,6 +298,8 @@ export class AudioHost {
     if (paused === this.paused) return;
     this.paused = paused;
     this.post({ type: 'pause', paused });
+    if (!paused && this.isMoved && this.playing) this.post({ type: 'play', ...this.playing });
+    this.isMoved = false;
     if (!paused && !this.running) void this.switchOn();
     this.followSong();
   }
@@ -305,6 +309,13 @@ export class AudioHost {
     return this.playing;
   }
 
+  /** Chooses another place during a pause, for the song to go on from. */
+  moveTo(order: number, pattern: number, row: number) {
+    if (!this.playing || !this.paused) return;
+    this.playing = { mode: this.playing.mode, order, pattern, row };
+    this.isMoved = true;
+  }
+
   /** Whether the song or only the pattern goes on, without starting afresh. */
   setMode(mode: PlayMode) {
     if (this.playing) this.playing.mode = mode;
@@ -312,6 +323,7 @@ export class AudioHost {
   }
 
   play(mode: PlayMode, order: number, pattern: number, row = 0) {
+    this.isMoved = false;
     this.setPaused(false);
     this.post({ type: 'play', mode, order, pattern, row });
     // Without any sound the request is over. It should not come true at some later click.
@@ -320,6 +332,7 @@ export class AudioHost {
   }
 
   stop() {
+    this.isMoved = false;
     this.setPaused(false);
     this.playing = null;
     if (this.node) this.stopping++;

@@ -74,9 +74,10 @@ export function playTape(tape: string, index = 0, by: 1 | -1 = 1): boolean {
 /** The cassette that the open song is on. One that is new and not saved yet comes before the first of them. */
 function openPlace(): Place {
   const { library, song, songId } = store;
-  const saved = songId ? library.find(songId) : null;
   const key = songId ?? song.title;
-  const tape = saved ? library.tapeOf(saved) : (builtInTape(song.title) ?? (library.songsOn(MY_SONGS.id).length ? MY_SONGS : TAPES[0])).id;
+  const ours = songId ? null : builtInTape(song.title);
+  if (ours) return { tape: ours.id, key };
+  const tape = [store.tapeOfSong, MY_SONGS.id].find((id) => library.songsOn(id).length) ?? TAPES[0].id;
   return { tape, key };
 }
 

@@ -130,8 +130,6 @@ class Store extends Emitter<Events> {
   loopPattern = false;
   /** Whether what plays, or played last, is one pattern over and over. */
   playsPattern = false;
-  /** Someone went to another place during the pause, where the song goes on. */
-  private soughtInPause = false;
   /** Edit mode was on when the song was paused, for a recording. */
   private pausedRecording = false;
 
@@ -190,7 +188,7 @@ class Store extends Emitter<Events> {
   /** Changes the song, with undo, and redraws. */
   change(fn: (s: Song) => void, { merge = '', lasting = false, scope = 'all', listening = false }: ChangeOptions = {}) {
     if (!listening) this.workHere();
-    this.history.record(this.song, merge, undefined, { lasting });
+    this.history.record(this.song, merge, undefined, { lasting, listening });
     fn(this.song);
     this.songChanged(scope);
   }
@@ -230,8 +228,8 @@ class Store extends Emitter<Events> {
     this.restore(step, 'Redone', compareSongs(this.song, step.state));
   }
 
-  private restore({ state: song, lasting }: Step<Song>, done: string, change: Change) {
-    this.emit('work');
+  private restore({ state: song, lasting, listening }: Step<Song>, done: string, change: Change) {
+    if (!listening) this.emit('work');
     const before = this.song.order;
     this.followSlots((slot) => followSlot(before, song.order, slot));
     this.song = song;
@@ -333,6 +331,12 @@ class Store extends Emitter<Events> {
     if (saved && again) this.status(`"${this.song.title}" is saved now`);
     this.emit('library');
     return saved;
+  }
+
+  /** The cassette that the open song is on, or goes on once it is saved. */
+  get tapeOfSong(): string {
+    const saved = this.songId ? this.library.find(this.songId) : null;
+    return saved ? this.library.tapeOf(saved) : this.tape;
   }
 
   /** The cassette that the open song goes on, if it is kept. */
@@ -657,7 +661,6 @@ class Store extends Emitter<Events> {
 
   private async start() {
     const wish = ++this.wish;
-    this.soughtInPause = false;
     if (this.strayed && !this.transport.playing) this.setFollow(true);
     const sounds = await this.ensureAudio();
     if (wish !== this.wish) return false;
@@ -676,7 +679,6 @@ class Store extends Emitter<Events> {
   async playFromCursor() {
     this.pauseEditing();
     const wish = ++this.wish;
-    this.soughtInPause = false;
     await this.ensureAudio();
     if (wish !== this.wish) return;
     this.playsPattern = true;
@@ -691,14 +693,13 @@ class Store extends Emitter<Events> {
     const { order, row } = placeAt(this.song, seconds);
     const pattern = this.song.order[order];
     if (playing) return this.audio.play('song', order, pattern, row);
-    this.soughtInPause = true;
+    this.audio.moveTo(order, pattern, row);
     this.transport = { ...this.transport, order, pattern, row };
     this.emit('transport');
   }
 
   stop() {
     this.wish++;
-    this.soughtInPause = false;
     this.audio.stop();
     // It had not begun yet, so nothing will say that it stopped.
     if (!this.transport.playing) this.resumeEditing();
@@ -750,10 +751,8 @@ class Store extends Emitter<Events> {
       this.status('The sound cannot start at the moment. The song is still paused.');
       return false;
     }
-    const { order, pattern, row } = this.transport;
-    if (this.soughtInPause) this.audio.play('song', order, pattern, row);
-    else this.audio.setPaused(false);
-    this.soughtInPause = false;
+    const { order, pattern } = this.transport;
+    this.audio.setPaused(false);
     // The song may have been changed in the meantime.
     this.transport = { ...this.transport, playing: true, pattern: this.playsPattern ? pattern : (this.song.order[order] ?? pattern), time: this.audio.now };
     this.emit('transport');

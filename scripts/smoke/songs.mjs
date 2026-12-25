@@ -203,6 +203,13 @@ export const checks = {
     await page.click('.song:has-text("One")');
     await page.click('.pattern-bar >> text=New');
     await playTape();
+    // Muting is part of listening, and so is taking it back.
+    await page.evaluate(async () => {
+      const { store } = await import('/src/state/store.ts');
+      store.change((s) => (s.tracks[0].mute = true), { listening: true });
+      store.undo();
+    });
+    assert.equal(await strip.isVisible(), true);
     await page.keyboard.press('ControlOrMeta+z');
     assert.equal(await strip.isVisible(), false);
     await playTape();

@@ -218,6 +218,31 @@ export const checks = {
     await until(page, (s) => s.transport.playing);
     await page.waitForTimeout(600);
     await isNear(20);
+    // Also when another start is called off.
+    await pause();
+    await press('seekto', { seekTime: 40 });
+    await inStore(page, async (store) => {
+      const start = store.playSlot(0);
+      store.pause();
+      await start;
+    });
+    await inStore(page, (store) => store.resume());
+    await until(page, (s) => s.transport.playing);
+    await page.waitForTimeout(600);
+    await isNear(40);
+    // A loop that is switched on after moving stays one.
+    await pause();
+    await press('seekto', { seekTime: 20 });
+    const slot = await inStore(page, (store) => {
+      store.selectOrder(store.transport.order);
+      store.setLoopPattern(true);
+      return store.audio.playing?.mode;
+    });
+    assert.equal(slot, 'pattern');
+    await inStore(page, (store) => store.resume());
+    await until(page, (s) => s.transport.playing);
+    assert.equal(await inStore(page, (store) => store.playsPattern && store.audio.playing.mode), 'pattern');
+    await inStore(page, (store) => store.setLoopPattern(false));
     // Next and previous go through the cassette that the song is on.
     await press('nexttrack');
     assert.equal(await title(), 'In the Hall of the Mountain King');
