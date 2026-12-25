@@ -2,6 +2,7 @@ import { clearCells, copyCells, insertCell, pasteCells, transposeCells, type Reg
 import { EFFECT_KEYS, EMPTY, NOTE_OFF, emptyCell, type Cell, type Pattern } from '../../song/types';
 import { store } from '../../state/store';
 import { liveKeys } from '../live-keys';
+import { recordNote, recordNoteOff } from './recording';
 import { COLUMN, COLUMNS, hexFieldAt } from './columns';
 
 const PAGE_ROWS = 16;
@@ -110,8 +111,12 @@ function movePage(direction: 1 | -1, extend: boolean) {
 
 function typeNote(e: KeyboardEvent): boolean {
   if (store.editing && (e.code === 'Digit1' || e.code === 'Backquote')) {
-    editCell((c) => Object.assign(c, { note: NOTE_OFF, inst: EMPTY }));
-    store.advance();
+    if (store.recording) {
+      if (!e.repeat) recordNoteOff();
+    } else {
+      editCell((c) => Object.assign(c, { note: NOTE_OFF, inst: EMPTY }));
+      store.advance();
+    }
     return true;
   }
   const note = liveKeys.press(e);
@@ -120,8 +125,17 @@ function typeNote(e: KeyboardEvent): boolean {
   return true;
 }
 
-/** Writes a note at the cursor and moves on. Without a velocity, the cell keeps its volume. */
-export function writeNote(note: number, velocity?: number, instrument = store.instrumentIndex) {
+interface Played {
+  /** The key that plays it, as in `store.held`. */
+  key?: number;
+  /** Without one, the cell keeps its volume. */
+  velocity?: number;
+  instrument?: number;
+}
+
+/** Writes a note at the cursor and moves on, or records it where the song is. */
+export function writeNote(note: number, { key = note, velocity, instrument = store.instrumentIndex }: Played = {}) {
+  if (store.recording) return recordNote(key, note, instrument, velocity);
   editCell((c) => {
     c.note = note;
     c.inst = instrument;

@@ -49,7 +49,7 @@ function transport() {
   // Both marks are there, and the stylesheet shows one. Safari forgets a click if what is under it is replaced meanwhile.
   const play = marked(['play', 'stop'], 'Play / stop (Space)', () => store.togglePlay(), 'tbtn play');
   const loop = marked(['loop'], 'Loop the current pattern instead of playing the song', () => store.setLoopPattern(!store.loopPattern), 'tbtn loop');
-  const edit = marked(['edit'], 'Edit mode: keys write notes into the pattern (Esc)', () => store.setEditing(!store.editing), 'tbtn rec wide-only');
+  const edit = marked(['edit'], 'Edit mode: keys write notes into the pattern, or record them while it plays (Esc)', () => store.setEditing(!store.editing), 'tbtn rec wide-only');
   const undo = button('Undo', 'Undo', () => store.undo(), 'tbtn undo narrow-only');
   const bpm = numberField(store.song.bpm, 32, 255, (n) => store.change((s) => (s.bpm = n), { merge: 'bpm' }), { class: 'bpm', title: 'Tempo in beats per minute' });
   const position = h('span', { class: 'pos', title: 'Slot · pattern · row' });

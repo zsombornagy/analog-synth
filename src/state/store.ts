@@ -9,7 +9,7 @@ import { cloneSong, isInstrumentAudible } from '../song/song';
 import { MAX_SLOTS, type Instrument, type Pattern, type Song } from '../song/types';
 import { SONGS } from '../songs';
 import { Emitter } from './emitter';
-import { History } from './history';
+import { History, type Step } from './history';
 import { PLAIN_MIDI, renumber, sideOf, type MidiHalf, type MidiSetup, type MidiSide } from './midi-setup';
 import { MY_SONGS, SongLibrary, newId, type Backup } from './song-library';
 
@@ -24,6 +24,8 @@ export interface Cursor {
 
 export interface Transport {
   playing: boolean;
+  /** When the row began, in seconds on the clock of the sound. */
+  time: number;
   order: number;
   pattern: number;
   row: number;
@@ -65,6 +67,8 @@ interface Events {
 interface ChangeOptions {
   /** Changes sharing a key in quick succession undo as one step. */
   merge?: string;
+  /** They do so also with pauses in between. */
+  lasting?: boolean;
   /** Pass 'cells' when only notes in the current pattern change, for a cheaper redraw. */
   scope?: Events['song'];
   /** Part of listening, such as muting a track: it does not turn a built-in song into one of your own. */
@@ -113,7 +117,7 @@ class Store extends Emitter<Events> {
   step = 1;
 
   // Playback.
-  transport: Transport = { playing: false, order: 0, pattern: 0, row: 0 };
+  transport: Transport = { playing: false, time: 0, order: 0, pattern: 0, row: 0 };
   follow = true;
   /** Opening a part of a playing song switched following off, until the next start. */
   private strayed = false;
@@ -185,9 +189,9 @@ class Store extends Emitter<Events> {
   // ── Changing the song ──────────────────────────────────────────────────
 
   /** Changes the song, with undo, and redraws. */
-  change(fn: (s: Song) => void, { merge = '', scope = 'all', listening = false }: ChangeOptions = {}) {
+  change(fn: (s: Song) => void, { merge = '', lasting = false, scope = 'all', listening = false }: ChangeOptions = {}) {
     if (!listening) this.workHere();
-    this.history.record(this.song, merge);
+    this.history.record(this.song, merge, undefined, { lasting });
     fn(this.song);
     this.songChanged(scope);
   }
@@ -216,28 +220,29 @@ class Store extends Emitter<Events> {
     // A deleted instrument is back in its place, and the ones after it move down again.
     if (step) this.renumberMidi((i) => (step.deleted !== null && i >= step.deleted ? i + 1 : i));
     if (!step) return this.status('Nothing to undo');
-    this.restore(step.state, 'Undone', compareSongs(step.state, this.song));
+    this.restore(step, 'Undone', compareSongs(step.state, this.song));
   }
 
   redo() {
     const step = this.history.redo(this.song);
     if (step?.deleted != null) this.renumberMidi(without(step.deleted));
     if (!step) return this.status('Nothing to redo');
-    this.restore(step.state, 'Redone', compareSongs(this.song, step.state));
+    this.restore(step, 'Redone', compareSongs(this.song, step.state));
   }
 
-  private restore(song: Song, done: string, change: Change) {
+  private restore({ state: song, lasting }: Step<Song>, done: string, change: Change) {
     const before = this.song.order;
     this.followSlots((slot) => followSlot(before, song.order, slot));
     this.song = song;
     this.clampPosition();
-    this.goTo(change);
+    // After a recording, the cursor stays in the track that was chosen for it, for another try.
+    this.goTo(change, lasting ? this.cursor.track : undefined);
     this.songChanged('all');
     this.status(`${done}: ${change.text}`);
   }
 
   /** Shows the place of a change. While following a playing song, its page stays: the song would turn it back at once. */
-  private goTo({ pages, pattern, region, instrument }: Change) {
+  private goTo({ pages, pattern, region, instrument }: Change, track = region?.t0) {
     if (instrument !== undefined && instrument !== this.instrumentIndex) this.selectInstrument(instrument);
     if (pattern !== undefined && this.transport.playing && this.follow && pattern !== this.transport.pattern) return;
     if (pattern !== undefined && pattern !== this.patternIndex && this.song.patterns[pattern]) {
@@ -248,7 +253,7 @@ class Store extends Emitter<Events> {
     if (pages.length && !pages.includes(this.view)) this.setView(pages[0]);
     if (!region) return;
     const { r0, r1, t0, t1 } = region;
-    this.moveCursor({ row: r0, track: t0 }, r0 === r1 && t0 === t1 ? null : region);
+    this.moveCursor({ row: r0, track }, r0 === r1 && t0 === t1 ? null : region);
   }
 
   /** Moves a slot of the song order. What is selected and what is playing stay the same parts of the song. */
@@ -279,7 +284,7 @@ class Store extends Emitter<Events> {
   deleteInstrument(index: number) {
     const selected = this.instrumentIndex - (index < this.instrumentIndex ? 1 : 0);
     this.workHere();
-    this.history.record(this.song, '', undefined, index);
+    this.history.record(this.song, '', undefined, { deleted: index });
     deleteInstrument(this.song, index);
     this.renumberMidi(without(index));
     this.songChanged('all');
@@ -498,9 +503,14 @@ class Store extends Emitter<Events> {
     this.emit('view');
   }
 
+  /** Notes that are played are written where the song is, and not at the cursor. */
+  get recording() {
+    return this.editing && this.transport.playing && this.follow && this.view === 'tracker';
+  }
+
   setEditing(on: boolean) {
     this.editing = on;
-    this.status(on ? 'Edit mode: keys write into the pattern' : 'Edit mode off: keys only play');
+    this.status(!on ? 'Edit mode off: keys only play' : this.recording ? 'Recording: keys write into the row that plays' : 'Edit mode: keys write into the pattern');
     this.emit('cursor');
   }
 
@@ -639,15 +649,15 @@ class Store extends Emitter<Events> {
   // ── The MIDI keyboard ──────────────────────────────────────────────────
 
   /** Plays a key of the MIDI keyboard. Returns what it played, or null if that is not a note. */
-  midiNoteOn(key: number, velocity: number): { note: number; instrument: number } | null {
+  midiNoteOn(key: number, velocity: number): { key: number; note: number; instrument: number } | null {
     if (this.midiSplitting) {
       this.splitMidiAt(key);
       return null;
     }
     const { instrument, octaves } = this.midi[sideOf(this.midi, key)];
-    const played = { note: key + octaves * 12, instrument: instrument ?? this.instrumentIndex };
+    const played = { key: MIDI_KEYS + key, note: key + octaves * 12, instrument: instrument ?? this.instrumentIndex };
     if (played.note < MIN_NOTE || played.note > MAX_NOTE) return null;
-    void this.noteOn(played.note, velocity, { key: MIDI_KEYS + key, instrument: played.instrument });
+    void this.noteOn(played.note, velocity, { key: played.key, instrument: played.instrument });
     return played;
   }
 
@@ -697,8 +707,8 @@ class Store extends Emitter<Events> {
 
   private fromAudio(m: FromWorklet) {
     if (m.type === 'pos') {
-      const { playing, order, pattern, row } = m;
-      this.transport = { playing, order, pattern, row };
+      const { playing, order, pattern, row, time } = m;
+      this.transport = { playing, order, pattern, row, time };
       this.emit('transport');
       return;
     }

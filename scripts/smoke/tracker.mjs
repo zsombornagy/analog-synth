@@ -162,6 +162,56 @@ export const checks = {
     await page.keyboard.press('Escape');
   },
 
+  async 'records what is played into the row that plays'(page) {
+    await page.click('.menu >> text=New');
+    await page.locator('.row[data-r="30"] [data-t="1"] [data-c="0"]').click();
+    await page.click('.tbtn.loop');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Space');
+    await page.waitForSelector('.row.play .cell.rec[data-t="1"]');
+    const written = () => page.evaluate(() => import('/src/state/store.ts').then(({ store }) => store.pattern.cells.flatMap((cells, r) => cells.flatMap((c, t) => (c.note === -1 ? [] : [[r, t, c.note]])))));
+    const row = () => page.evaluate(() => import('/src/state/store.ts').then(({ store }) => store.transport.row));
+    const starts = [];
+    for (const key of ['KeyZ', 'KeyC']) {
+      starts.push(await row());
+      await page.keyboard.down(key);
+      await page.waitForTimeout(500);
+      await page.keyboard.up(key);
+      await page.waitForTimeout(2000);
+    }
+    const notes = await written();
+    assert.deepEqual(notes.map(([, t, note]) => [t, note]), [[1, 60], [1, -2], [1, 64], [1, -2]]);
+    // The browser that runs this is not a steady player, so a row more or less is fine.
+    [notes[0], notes[2]].forEach(([r], i) => assert.ok(Math.abs(r - starts[i]) <= 2, `in row ${r}, played in ${starts[i]}`));
+    assert.ok(notes[1][0] > notes[0][0] && notes[3][0] > notes[2][0]);
+    assert.equal(await page.locator('.row.cur-row').getAttribute('data-r'), '30');
+    await page.keyboard.press('Space');
+    // One recording is one step.
+    await page.keyboard.press('ControlOrMeta+z');
+    assert.deepEqual(await written(), []);
+    assert.match(await page.locator('.status-text').textContent(), /^Undone: 4 cells of /);
+
+    // In the other columns, keys change the cell at the cursor as before.
+    await page.locator('.row[data-r="30"] [data-t="1"] [data-c="4"]').click();
+    await page.keyboard.press('Space');
+    await page.waitForSelector('.play.on');
+    await page.keyboard.press('Digit1');
+    assert.deepEqual(await written(), []);
+    assert.equal(await page.evaluate(() => import('/src/state/store.ts').then(({ store }) => store.pattern.cells[30][1].vol >= 0)), true);
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ControlOrMeta+z');
+
+    // With Follow off, notes go to the cursor.
+    await page.locator('.row[data-r="30"] [data-t="1"] [data-c="0"]').click();
+    await page.click('text=Follow');
+    await page.keyboard.press('Space');
+    await page.waitForSelector('.play.on');
+    await page.keyboard.press('KeyZ');
+    assert.deepEqual(await written(), [[30, 1, 60]]);
+    assert.equal(await page.locator('.cell.rec').count(), 0);
+    await page.keyboard.press('Space');
+  },
+
   async 'says what undo changed, and goes there'(page) {
     const message = () => page.locator('.status-text').textContent();
     const undo = () => page.keyboard.press('ControlOrMeta+z');

@@ -12,7 +12,7 @@ export function startMidi() {
     noteOff: (key) => store.midiNoteOff(key),
     noteOn: (key, velocity) => {
       const played = store.midiNoteOn(key, velocity);
-      if (played && store.editing && store.view === 'tracker') writeNote(played.note, velocity, played.instrument);
+      if (played && store.editing && store.view === 'tracker') writeNote(played.note, { velocity, ...played });
     },
   });
 }

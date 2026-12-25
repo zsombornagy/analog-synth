@@ -36,12 +36,21 @@ describe('history', () => {
 
   it('knows which steps deleted an instrument, in both directions', () => {
     const history = new History<number>();
-    history.record(0, '', 0, 3);
+    history.record(0, '', 0, { deleted: 3 });
     history.record(1);
     expect([history.undo(2), history.undo(1)].map((s) => s?.deleted)).toEqual([null, 3]);
     expect([history.redo(0), history.redo(1)].map((s) => s?.deleted)).toEqual([3, null]);
     history.undo(2);
     expect(history.undo(1)?.deleted).toBe(3);
+  });
+
+  it('merges a recording into one step, with pauses, until something else changes', () => {
+    const history = new History<number>();
+    history.record(0, 'take', 0, { lasting: true });
+    history.record(1, 'take', 60000, { lasting: true });
+    history.record(2, 'knob', 60001);
+    history.record(3, 'take', 60002, { lasting: true });
+    expect([history.undo(4), history.undo(3), history.undo(2), history.undo(0)].map((s) => s?.state)).toEqual([3, 2, 0, undefined]);
   });
 
   it('forgets what was undone once something new happens', () => {

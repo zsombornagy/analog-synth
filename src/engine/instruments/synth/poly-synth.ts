@@ -5,7 +5,7 @@ import { Chorus } from '../../fx/chorus';
 import { Ring } from '../../fx/ring';
 import type { InstrumentEngine, Mods } from '../instrument';
 import type { Voice } from './voice';
-import { CHARACTER, POLY, UNISON, readPatch, type VoiceParams } from './voice-params';
+import { CHARACTER, POLY, UNISON, playsOneNote, readPatch, sharesVoices, type VoiceParams } from './voice-params';
 import { VoicePool } from './voice-pool';
 
 /** Control values (pitch, cutoff, LFO) are updated every CTRL samples. */
@@ -61,12 +61,12 @@ export class PolySynth implements InstrumentEngine {
 
   /** A crowd of voices that is divided over all the notes held. */
   private get sharing() {
-    return this.P.mode === UNISON && !!CHARACTER[this.P.model].sharesUnison;
+    return sharesVoices(this.P);
   }
 
   /** Mono, or a unison that plays one note at a time. */
   private get oneNote() {
-    return this.P.mode !== POLY && !this.sharing;
+    return playsOneNote(this.P);
   }
 
   /** How many voices one note uses, or a shared crowd has. */

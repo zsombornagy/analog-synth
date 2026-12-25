@@ -19,8 +19,8 @@ export type ToWorklet =
   | { type: 'noteOff'; inst: number; key: number };
 
 export type FromWorklet =
-  /** `settings` are those just before the row, while playing. */
-  | { type: 'pos'; order: number; pattern: number; row: number; playing: boolean; settings?: Settings }
+  /** `settings` are those just before the row, while playing, and `time` is when it begins, on the clock of the sound. */
+  | { type: 'pos'; order: number; pattern: number; row: number; playing: boolean; time: number; settings?: Settings }
   /** The song has played to its end and rung out. */
   | { type: 'ended' }
   | { type: 'meters'; peaks: number[]; keys: Keys[]; master: [number, number, number]; voices: number; playing: boolean; bpm: number };

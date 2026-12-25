@@ -9,6 +9,7 @@ import type { FromWorklet, ToWorklet } from './protocol';
 const RING_OUT = 4;
 
 declare const sampleRate: number;
+declare const currentTime: number;
 declare function registerProcessor(name: string, ctor: unknown): void;
 declare class AudioWorkletProcessor {
   readonly port: MessagePort;
@@ -27,7 +28,7 @@ class AfterglowProcessor extends AudioWorkletProcessor {
     if (m.type === 'song') {
       if (!this.engine) {
         const engine = (this.engine = new Engine(sampleRate, m.song));
-        engine.onRow = (p) => this.port.postMessage({ type: 'pos', ...p, playing: true, settings: engine.settings } satisfies FromWorklet);
+        engine.onRow = (p) => this.port.postMessage({ type: 'pos', ...p, playing: true, time: currentTime, settings: engine.settings } satisfies FromWorklet);
         engine.seq.onEnd = () => this.port.postMessage({ type: 'ended' } satisfies FromWorklet);
         engine.seq.ringOut = RING_OUT;
       } else {
@@ -46,7 +47,7 @@ class AfterglowProcessor extends AudioWorkletProcessor {
         break;
       case 'stop':
         e.stop();
-        this.port.postMessage({ type: 'pos', order: e.seq.order, pattern: e.seq.pattern, row: e.seq.row, playing: false } satisfies FromWorklet);
+        this.port.postMessage({ type: 'pos', order: e.seq.order, pattern: e.seq.pattern, row: e.seq.row, playing: false, time: currentTime } satisfies FromWorklet);
         break;
       case 'once':
         e.seq.once = m.once;

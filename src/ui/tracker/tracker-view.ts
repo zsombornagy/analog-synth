@@ -3,6 +3,7 @@ import { store } from '../../state/store';
 import { h, textField } from '../dom';
 import { Grid } from './grid';
 import { PatternBar } from './pattern-bar';
+import { followPlaying } from './recording';
 
 /** The tracker page: the song's title, the pattern bar, the grid, and a pull-out list of effect commands. */
 export class TrackerView {
@@ -31,6 +32,7 @@ export class TrackerView {
       this.grid.revealCursor();
     });
     store.on('transport', () => this.onTransport());
+    followPlaying();
     this.build();
   }
 

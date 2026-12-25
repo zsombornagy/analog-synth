@@ -27,6 +27,12 @@ export const CHARACTER: Character[] = [
 export const POLY = 0;
 export const UNISON = 1;
 
+/** In unison, some machines divide a crowd of voices over all the notes held. */
+export const sharesVoices = ({ mode, model }: { mode: number; model: number }) => mode === UNISON && !!CHARACTER[model].sharesUnison;
+
+/** Mono, or a unison that plays one note at a time. */
+export const playsOneNote = (voices: { mode: number; model: number }) => voices.mode !== POLY && !sharesVoices(voices);
+
 /** How long the parts of an envelope take, in seconds, and the level it holds in between. */
 const adsr = (p: Patch, prefix: 'f' | 'a' | 'f2' | 'a2') => ({
   attack: p[`${prefix}A`],

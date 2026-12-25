@@ -78,11 +78,11 @@ While a keyboard is connected, a strip above the piano shows what it plays:
 - **Split** divides the MIDI keyboard in two halves with an instrument each, for example a bass on the left and a melody on the right. The button next to it changes where the right half begins: after a click on it, the next key that is pressed becomes the lowest one of the right half.
 - **−** and **+** move the notes down or up by octaves. This helps on short keyboards, where the left half may be too high for a bass.
 
-In edit mode, the notes are written into the tracker with the instrument that played them. The settings are not part of the song. Opening another song or reloading the page resets them.
+In edit mode, the notes are written into the tracker with the instrument that played them. While the song plays, each instrument is [recorded](docs/writing-music.md#recording) on a track of its own. The settings are not part of the song. Opening another song or reloading the page resets them.
 
 ### A tracker
 
-In a tracker, music is written in a grid. Time runs downwards, each column is a track, and each cell holds a note, its instrument, its volume and an optional effect. **Esc** switches edit mode on. In edit mode, the notes that are played are written at the cursor.
+In a tracker, music is written in a grid. Time runs downwards, each column is a track, and each cell holds a note, its instrument, its volume and an optional effect. **Esc** switches edit mode on. In edit mode, the notes that are played are written at the cursor. While the song plays, they are [recorded into the row that plays](docs/writing-music.md#recording).
 
 ![Typing a bass line: notes appear down the Bass track, then the pattern plays from the top](docs/images/writing.gif)
 

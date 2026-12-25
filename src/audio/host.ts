@@ -20,6 +20,9 @@ interface Playing {
 /** A tap checks where the sound goes, but not more often than this. */
 const CHECK_MS = 3000;
 
+/** More than any speakers are behind, in seconds. */
+const MAX_BEHIND = 1;
+
 /**
  * The main thread's side of the audio: owns the AudioContext and the worklet node,
  * and passes messages both ways. Browsers only allow sound after a click or key
@@ -82,6 +85,17 @@ export class AudioHost {
 
   get running() {
     return this.ctx?.state === 'running' && !!this.node;
+  }
+
+  /** The moment that is coming out of the speakers now, on the clock of the sound. They are behind the engine, wireless ones by a lot. */
+  get heardTime(): number {
+    const { ctx } = this;
+    if (!ctx) return 0;
+    const behind = ctx.outputLatency || ctx.baseLatency || 0;
+    const { contextTime = 0, performanceTime = 0 } = ctx.getOutputTimestamp?.() ?? {};
+    const heard = contextTime + (performance.now() - performanceTime) / 1000;
+    // Not every browser gets this right, and at the start none does.
+    return contextTime > 0 && heard <= ctx.currentTime + 0.05 && heard > ctx.currentTime - MAX_BEHIND ? heard : ctx.currentTime - behind;
   }
 
   start(): Promise<void> {

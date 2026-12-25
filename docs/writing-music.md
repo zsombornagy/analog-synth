@@ -146,6 +146,28 @@ A synth can also play the arpeggio itself. The preset *Night Train* does this, a
 
 The synth plays the notes of the chord one after another, starting with the lowest, until the next chord or `===`. The steps follow the beat, whatever the tempo.
 
+## Recording
+
+Notes can also be recorded while the song plays, on the computer keyboard or a MIDI keyboard:
+
+1. Put the cursor in the track for the notes.
+2. Switch edit mode on with **Esc** or the red button. **Follow** has to be on too, which it normally is.
+3. Start the song with **Space**. With ⟲ in the top bar, the current pattern plays over and over.
+4. Play. A red frame in the row that plays shows where the notes go.
+
+Some details:
+
+- A note goes to the nearest row, so the timing of a recording is exact to a row. It ends with `===` in the row where the key was let go. Drums end by themselves.
+- What is already on the track stays until a new note takes its place. In a loop, a part can be built up in several rounds. If a drum falls on the same row as another one, it goes to another track. A chord takes the place of the one that was recorded there in an earlier round.
+- The notes of a chord need a track each. The first goes to the track with the cursor, and the others to tracks with the same instrument, or to empty ones.
+- A MIDI keyboard that plays [another instrument](../README.md#a-midi-keyboard) is recorded on a track that has this instrument already, or on an empty one.
+- A track counts as free when nothing sounds there. If there is none, the note sounds but is not written, and the line at the bottom says so.
+- **⌘/Ctrl + Z** takes back the whole recording, up to when the song was stopped.
+
+Volumes, instrument numbers and effects are not recorded. With the cursor in one of those columns, typing changes the cell at the cursor, also while the song plays.
+
+With **Follow** off, notes are written at the cursor, one step after the other, also while the song plays.
+
 ## Building a song
 
 - **Clone** copies the current pattern and adds the copy after it in the song order. With small changes it can become a second verse.

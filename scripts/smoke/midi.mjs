@@ -96,6 +96,29 @@ export const checks = {
     assert.deepEqual(written, [[64, last], [60, 0]]);
   },
 
+  async 'records two people at once'(page) {
+    await plugIn(page);
+    await page.click('.menu >> text=New');
+    await page.click('.side-head .btn');
+    await page.click('.picker-item >> nth=0');
+    const last = await page.locator('.inst-row').count() - 1;
+    await page.selectOption(`${right} select`, String(last));
+    await page.click('.inst-row >> nth=0');
+    await page.click('.row[data-r="0"] [data-t="0"] [data-c="0"]');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Space');
+    await page.waitForSelector('.cell.rec');
+    await page.keyboard.down('KeyZ');
+    await down(page, 72);
+    await page.waitForTimeout(600);
+    await page.keyboard.up('KeyZ');
+    await up(page, 72);
+    await page.waitForTimeout(500);
+    await page.keyboard.press('Space');
+    const written = await page.evaluate(() => import('/src/state/store.ts').then(({ store }) => store.song.patterns[0].cells.flatMap((cells) => cells.flatMap((c, t) => (c.note >= 0 ? [[t, c.note, c.inst]] : [])))));
+    assert.deepEqual(written.sort((a, b) => a[0] - b[0]), [[0, 60, 0], [1, 72, last]]);
+  },
+
   async 'keeps the MIDI keyboard on its instrument when another is deleted and brought back'(page) {
     await plugIn(page);
     await page.click('.menu >> text=New');

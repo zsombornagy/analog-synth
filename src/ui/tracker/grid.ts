@@ -70,9 +70,16 @@ export class Grid {
     const cell = this.cellAt(row, track);
     cell?.classList.add('cur-cell');
     cell?.querySelector(`[data-c="${col}"]`)?.classList.add('cur');
+    this.drawRecording();
     if (!store.selection) return;
     const { r0, r1, t0, t1 } = orderRegion(store.selection);
     for (let r = r0; r <= r1; r++) for (let t = t0; t <= t1; t++) this.cellAt(r, t)?.classList.add('sel');
+  }
+
+  /** Marks where the next note will go while recording. */
+  private drawRecording() {
+    this.body.querySelector('.rec')?.classList.remove('rec');
+    if (this.playRow >= 0 && store.recording) this.cellAt(this.playRow, store.cursor.track)?.classList.add('rec');
   }
 
   drawPlayhead() {
@@ -80,6 +87,7 @@ export class Grid {
     this.rows[this.playRow]?.classList.remove('play');
     this.playRow = playing && pattern === store.patternIndex ? row : -1;
     this.rows[this.playRow]?.classList.add('play');
+    this.drawRecording();
     if (this.playRow < 0) return;
     this.playhead.rowStarted(this.playRow, performance.now());
     if (!this.frame) this.glide();

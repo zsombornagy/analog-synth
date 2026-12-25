@@ -3,6 +3,18 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.32.0 — 2026-12-25
+
+- When edit mode is on and the song plays with Follow, notes are recorded into
+  the row that plays, and no longer at the cursor. The track is still that of the
+  cursor, and a red frame shows where the next note goes.
+- Notes go to the nearest row, and end where the key is let go. The notes of a
+  chord go to separate tracks.
+- A MIDI keyboard with an instrument of its own records on another track, so two
+  people can record at the same time.
+- Undo takes back a whole recording in one step.
+- With Follow off, notes go to the cursor as before.
+
 ## 0.31.0 — 2026-12-25
 
 - The parts in the song order can be dragged to another place with the mouse. Esc

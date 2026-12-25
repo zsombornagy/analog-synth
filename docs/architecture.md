@@ -38,7 +38,7 @@ Browsers calculate sound on a thread of its own, in a small program called an Au
 | Web Worker | [`export-worker.ts`](../src/engine/export-worker.ts) | WAV export, without freezing the page |
 | Node | [`offline.ts`](../src/engine/offline.ts) | Tests and the scripts |
 
-The page talks to the worklet only through the messages in [`protocol.ts`](../src/engine/protocol.ts). It sends a copy of the song after each edit, which is simple and always right, since songs are small. A turning knob sends only its instrument's patch, as that happens many times a second. The worklet reports its position on each row, and 30 times a second the meter levels and the keys the song is playing. A note that came and went in between is in the report too, so the piano misses nothing.
+The page talks to the worklet only through the messages in [`protocol.ts`](../src/engine/protocol.ts). It sends a copy of the song after each edit, which is simple and always right, since songs are small. A turning knob sends only its instrument's patch, as that happens many times a second. The worklet reports its position on each row, and when the row began, and 30 times a second the meter levels and the keys the song is playing. A note that came and went in between is in the report too, so the piano misses nothing.
 
 ## The store
 
@@ -127,6 +127,8 @@ sequenceDiagram
   P->>S: advance() to the next row
   S->>G: cursor
 ```
+
+While the song plays, the note goes through [`recorder.ts`](../src/state/recorder.ts) instead. It compares the moment of the key press with what is coming out of the speakers at that time, which is a little behind the engine, and picks the nearest row. It writes only into rows that have begun already. The engine would otherwise play the note a second time, while its key is still down.
 
 ## The interface
 
