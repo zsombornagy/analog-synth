@@ -201,9 +201,18 @@
     top: -6px;
     bottom: auto;
   }
-  .brand,
-  .model-blurb {
+  .brand {
     padding-right: 146px;
+  }
+  .model-blurb {
+    padding-right: 0;
+  }
+  /* The text goes around the photo, and on below it. */
+  .panel-photo ~ .model-blurb::before {
+    content: '';
+    float: right;
+    width: 152px;
+    height: 72px;
   }
   .brand-model {
     font-size: 25px;
@@ -371,6 +380,10 @@
   .panel-photo,
   .panel.drums .panel-photo {
     width: 92px;
+  }
+  .panel-photo ~ .model-blurb::before {
+    width: 94px;
+    height: 34px;
   }
   .piano {
     height: 76px;

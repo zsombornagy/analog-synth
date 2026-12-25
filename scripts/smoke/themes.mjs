@@ -55,6 +55,33 @@ export const checks = {
     assert.deepEqual([...new Set(await loaded())], ['amber']);
   },
 
+  async 'has room for every picture of a synth'(page) {
+    await page.click('.tab >> text=Synth');
+    for (const id of ['amber', 'nineties']) {
+      await choose(page, id);
+      for (const [width, height] of [[1440, 900], [905, 760], [390, 664], [320, 568]]) {
+        await page.setViewportSize({ width, height });
+        for (let i = 0; i < 7; i++) {
+          await page.evaluate((i) => document.querySelectorAll('.rack-btn')[i].click(), i);
+          await page.waitForFunction(() => [...document.querySelectorAll('.synth-view img')].every((img) => img.complete));
+          const lost = await page.evaluate(() => {
+            const box = (el) => el.getBoundingClientRect();
+            const photo = box(document.querySelector('.panel-photo'));
+            const cramped = [...document.querySelectorAll('.rack-btn img')].filter((img) => getComputedStyle(img).objectFit === 'none' && (img.naturalWidth > box(img).width || img.naturalHeight > box(img).height));
+            return { top: photo.top < box(document.querySelector('.synth-view')).top - 1, buttons: innerWidth <= 900 && photo.bottom > box(document.querySelector('.preset-nav')).top + 1, small: cramped.length };
+          });
+          assert.deepEqual(lost, { top: false, buttons: false, small: 0 }, `${id}, machine ${i}, ${width} wide`);
+        }
+      }
+      await page.setViewportSize({ width: 1440, height: 900 });
+    }
+    // The computer goes dark by itself in the evening, perhaps while a name is being typed.
+    await page.fill('.inst-name', 'Half a na');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.waitForTimeout(100);
+    assert.equal(await page.inputValue('.inst-name'), 'Half a na');
+  },
+
   async 'takes the first theme if the one that was kept is gone'(page) {
     await page.evaluate(() => localStorage.setItem('afterglow.theme', 'nonsense'));
     await page.reload();

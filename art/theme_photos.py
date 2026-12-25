@@ -13,12 +13,12 @@ from PIL import Image
 
 MACHINES = ["cinema", "heirloom", "colossus", "reverie", "horizon", "bedrock", "drum_machine"]
 
-# Eighteen colours. DOS had sixteen, but no wood, and not the blue and violet of two of the machines.
+# Eighteen colours. DOS had sixteen, but no wood, and not the peach, violet and pale green of some of the machines.
 PALETTE = np.array([
     (16, 16, 24), (52, 52, 64), (96, 96, 108), (150, 150, 158), (204, 204, 204), (255, 255, 245),
     (72, 36, 20), (140, 76, 36), (196, 136, 76), (238, 214, 160), (176, 32, 32), (240, 84, 60),
-    (248, 200, 56), (52, 128, 60), (40, 88, 184), (104, 176, 232),
-    (38, 104, 138), (150, 44, 136),
+    (248, 200, 56), (136, 196, 104), (40, 88, 184), (104, 176, 232),
+    (244, 158, 100), (150, 44, 136),
 ]) / 255
 
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16 - 15 / 32
@@ -67,7 +67,7 @@ def nineties(path, width):
 
 
 # How wide the pictures are, large and small. On the page, a pixel of a large one of Nineties is two wide, and of a small one it is one.
-LOOKS = {"amber": (amber, 720, 280), "nineties": (nineties, 159, 74)}
+LOOKS = {"amber": (amber, 720, 280), "nineties": (nineties, 159, 66)}
 
 if __name__ == "__main__":
     look, photos, out = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])

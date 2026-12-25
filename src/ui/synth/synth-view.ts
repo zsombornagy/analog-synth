@@ -10,7 +10,7 @@ import { store } from '../../state/store';
 import { control, knob } from '../controls';
 import { button, h, keepInView } from '../dom';
 import { instrumentLook } from '../instrument-look';
-import { onColours } from '../themes';
+import { currentTheme, onColours } from '../themes';
 import { envelopeGraph } from './envelope-graph';
 import { panelHeader } from './panel-header';
 import { rack } from './rack';
@@ -26,13 +26,15 @@ export class SynthView {
   private graphs: ((patch: Patch) => void)[] = [];
   /** Whether "More knobs" is open. It stays so from one instrument to the next. */
   private showMore = false;
+  /** The one it was drawn for. */
+  private theme = '';
 
   constructor() {
     store.on('instrument', () => this.render());
     store.on('song', () => this.render());
     store.on('view', () => this.render());
-    // Each theme has pictures of its own.
-    onColours(() => this.render());
+    // Each theme has pictures of its own. Going from light to dark changes nothing here, and may come while a knob is turned.
+    onColours(() => this.theme !== currentTheme().id && this.render());
     this.render();
   }
 
@@ -41,6 +43,7 @@ export class SynthView {
     const inst = store.instrument;
     const machine = machineOf(inst);
     const machines = rack(inst);
+    this.theme = currentTheme().id;
     this.graphs = [];
     this.el.replaceChildren(
       h('div', { class: `panel ${inst.kind} machine-${machine.id}`, vars: { '--model': instrumentLook(inst).color } },

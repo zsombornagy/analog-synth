@@ -8,6 +8,8 @@ the app. Each change bumps it, and each heading carries the day it came out.
 - The themes Amber and Nineties show pictures of the synths too, each in its own
   style: photographs in warm light, and drawings in large pixels with few
   colours. Plain has none, and no longer loads those of Magazine.
+- On a phone, the text about a synth continues below its picture, instead of
+  staying in a narrow column.
 
 ## 0.39.1 — 2026-12-25
 

@@ -128,6 +128,10 @@ html[data-theme='nineties'] .k-value {
   html[data-theme='nineties'] :is(.inst-row, .order-slot) {
     line-height: 1;
   }
+  html[data-theme='nineties'] .panel .model-blurb {
+    font-size: 17px;
+    line-height: 1.1;
+  }
   html[data-theme='nineties'] .tab {
     padding-block: 8px;
   }
@@ -228,6 +232,13 @@ html[data-theme='nineties'] .rack-btn img {
 }
 html[data-theme='nineties'] .panel .panel-photo {
   width: 318px;
+  max-height: none;
+}
+@media (min-width: 901px) and (min-height: 501px) {
+  /* The pictures can not be made to fit, so the page does. */
+  html[data-theme='nineties'] .panel .panel-head {
+    min-height: 204px;
+  }
 }
 @media (max-width: 900px) {
   html[data-theme='nineties'] .panel .panel-photo {

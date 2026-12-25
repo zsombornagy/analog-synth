@@ -177,6 +177,13 @@ html[data-theme] .panel .panel-photo {
     left: 0;
     bottom: -12px;
     width: 310px;
+    max-height: 196px;
+    object-fit: contain;
+    object-position: left bottom;
+  }
+  /* There is no photo on the right that it has to leave room for. */
+  html[data-theme] .model-blurb {
+    padding-right: 0;
   }
 }
 /* Without any, the head of the panel needs no room for one. */
