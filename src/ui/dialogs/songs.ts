@@ -49,6 +49,8 @@ export function openSongs() {
   store.saveNow();
   const open = store.songId ? library.find(store.songId) : null;
   let chosen = open ? library.tapeOf(open) : DEMO_TAPE;
+  /** Whether someone chose it. */
+  let picked = false;
   /** The song whose buttons are showing. */
   let unfolded = '';
 
@@ -57,6 +59,7 @@ export function openSongs() {
 
   const choose = (tape: string) => {
     chosen = tape;
+    picked = true;
     unfolded = '';
     note.textContent = '';
     render();
@@ -178,7 +181,7 @@ export function openSongs() {
         }),
         button('Non-stop', 'Generate random songs and play them one after another', () => {
           close();
-          openListening(target);
+          openListening(target, picked);
         }),
         styleSelect(),
         button('Open file', 'Open a song file or a backup', () => openSongFile(target, () => close())),

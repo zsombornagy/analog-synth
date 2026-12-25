@@ -14,6 +14,8 @@ export type ToWorklet =
   | { type: 'stop' }
   /** Everything stands still, also what rings, and later goes on from there. */
   | { type: 'pause'; paused: boolean }
+  /** Goes on as a song or as a loop, from where it is. */
+  | { type: 'mode'; mode: PlayMode }
   /** Whether a song stops at its end, and says so, or starts again. */
   | { type: 'once'; once: boolean }
   /** `key` tells the live notes apart: two people can play the same note. Below LIVE_KEYS. */

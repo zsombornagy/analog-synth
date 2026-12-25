@@ -7,9 +7,12 @@ import { marked } from './marks';
 
 let isOpen = false;
 
-/** Shows the screen over the rest of the app, and plays generated songs without end if that is not happening already. */
-export function openListening(tape?: string) {
-  if (isOpen || !(goOnNonStop(tape) || playNonStop(tape))) return;
+/**
+ * Shows the screen over the rest of the app, and plays generated songs without end. If that is happening already, it goes
+ * on, and the songs are kept on another cassette only if someone has `picked` one.
+ */
+export function openListening(tape?: string, picked = false) {
+  if (isOpen || !(goOnNonStop(picked ? tape : undefined) || playNonStop(tape))) return;
   isOpen = true;
 
   const title = h('h2', { class: 'listen-title' });
@@ -59,14 +62,18 @@ export function openListening(tape?: string) {
   ];
   // The space bar plays and pauses, as elsewhere in the app, and does not press the button that was clicked last.
   const onSpace = (run: () => void) => (e: KeyboardEvent) => {
-    if (e.code !== 'Space' || e.target instanceof HTMLSelectElement) return;
+    if (e.code !== 'Space') return;
     e.preventDefault();
+    if (e.target instanceof HTMLSelectElement) e.target.blur();
     if (!e.repeat) run();
   };
-  dialog.addEventListener('keydown', onSpace(playOrPause));
-  dialog.addEventListener('keyup', onSpace(() => {}));
+  // Not on the dialog: the page has the focus after a click in Safari, and after one on a button that then goes away.
+  const listening = new AbortController();
+  window.addEventListener('keydown', onSpace(playOrPause), { signal: listening.signal });
+  window.addEventListener('keyup', onSpace(() => {}), { signal: listening.signal });
   dialog.addEventListener('close', () => {
     isOpen = false;
+    listening.abort();
     stopFollowing.forEach((stop) => stop());
     dialog.remove();
   });

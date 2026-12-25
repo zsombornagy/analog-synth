@@ -266,7 +266,19 @@ export const checks = {
     await page.click('.songs-actions >> text=Non-stop');
     assert.equal(await title(), quiet);
     await plays();
+    // Coming back once more, without choosing a cassette, leaves it at that.
+    await page.click('.listening >> text=Tracker');
+    await page.click('.menu >> text=Songs');
+    await page.click('.songs-actions >> text=Non-stop');
     await page.click('.listen-btn.keep');
+    // The button that was clicked is off now, and the space bar still works. So it does after a choice from the list.
+    for (const mark of [':not(.on)', '.on']) {
+      await page.keyboard.press('Space');
+      await page.waitForSelector(`.listen-btn.play${mark}`);
+    }
+    await page.focus('.listening select');
+    await page.keyboard.press('Space');
+    await page.waitForSelector('.listen-btn.play:not(.on)');
     await page.click('.listening >> text=Tracker');
     await page.click('.menu >> text=Songs');
     await page.click('.cassette:has-text("Car")');
@@ -289,6 +301,7 @@ export const checks = {
     });
     await page.click('.listen-btn.keep');
     assert.equal(await page.locator('.listen-btn.keep').textContent(), 'Kept');
+    assert.match(await page.locator('.listen-note').textContent(), /is saved now$/);
   },
 
   async 'treats a paused song like one that stopped, until it goes on'(page) {
@@ -340,6 +353,28 @@ export const checks = {
     await store('(s) => s.audio.ctx.suspend()');
     await store('(s) => s.resume()');
     await page.waitForFunction(() => import('/src/state/store.ts').then(({ store }) => store.audio.running));
+    // A part that is opened in a pause is where it goes on, and what a loop repeats.
+    await page.keyboard.press('Escape');
+    await pause();
+    await page.click('.order-slot[data-pos="5"]');
+    assert.equal(await store('(s) => s.paused'), false);
+    await page.click('.tbtn.play');
+    await page.waitForFunction(() => import('/src/state/store.ts').then(({ store: { transport: t, song } }) => t.playing && t.pattern === song.order[5]));
+  },
+
+  async 'keeps the tempo of a paused song when a loop is switched on or off'(page) {
+    const store = (fn) => page.evaluate(`import('/src/state/store.ts').then(({ store }) => (${fn})(store))`);
+    await store("(s) => s.change((song) => Object.assign(song.patterns[song.order[0]].cells[0][0], { fx: 'F', param: 200 }))");
+    await page.click('.order-slot[data-pos="0"] .order-play');
+    const fast = () => page.waitForFunction(() => document.querySelector('.bpm').value === '200');
+    await fast();
+    await store('(s) => s.pause()');
+    await page.click('.tbtn.loop');
+    await page.click('.tbtn.play');
+    await page.waitForSelector('.tbtn.play.on');
+    await page.waitForTimeout(400);
+    await fast();
+    assert.equal(await store('(s) => s.audio.playing.mode'), 'pattern');
   },
 
   async 'listens to the buttons of a car or headphones'(page) {

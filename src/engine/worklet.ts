@@ -52,6 +52,9 @@ class AfterglowProcessor extends AudioWorkletProcessor {
       case 'pause':
         e.paused = m.paused;
         break;
+      case 'mode':
+        e.seq.mode = m.mode;
+        break;
       case 'once':
         e.seq.once = m.once;
         break;

@@ -206,6 +206,12 @@ export class AudioHost {
     this.post({ type: 'pause', paused });
   }
 
+  /** Whether the song or only the pattern goes on, without starting afresh. */
+  setMode(mode: PlayMode) {
+    if (this.playing) this.playing.mode = mode;
+    this.post({ type: 'mode', mode });
+  }
+
   play(mode: PlayMode, order: number, pattern: number, row = 0) {
     this.setPaused(false);
     this.post({ type: 'play', mode, order, pattern, row });

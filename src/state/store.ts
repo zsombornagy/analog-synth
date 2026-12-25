@@ -131,8 +131,8 @@ class Store extends Emitter<Events> {
   loopPattern = false;
   /** Whether what plays, or played last, is one pattern over and over. */
   playsPattern = false;
-  /** How it was when the song was paused. */
-  private pausedIn = { pattern: false, editing: false };
+  /** Edit mode was on when the song was paused, for a recording. */
+  private pausedRecording = false;
 
   /**
    * Live notes being held, by the key that plays them, and the instrument each one started on. Notes played on this
@@ -340,16 +340,18 @@ class Store extends Emitter<Events> {
 
   /** Makes the open song one of your own without changing it. Returns false if there is no room for it. */
   keep(): boolean {
+    const again = this.songId !== null;
     this.workHere();
     this.queueSave();
     const saved = this.saveNow();
+    if (saved && again) this.status(`"${this.song.title}" is saved now`);
     this.emit('library');
     return saved;
   }
 
   /** The cassette that the open song goes on, if it is kept. */
   keepOn(tape: string) {
-    if (!this.songId) this.tape = tape;
+    if (!this.songId || !this.library.find(this.songId)) this.tape = tape;
   }
 
   /** Whether the open song has changes that are not saved, or not yet. */
@@ -602,6 +604,8 @@ class Store extends Emitter<Events> {
 
   /** Opens a slot of the song order to look at. A playing song goes on by itself, and no longer turns the page. */
   openSlot(pos: number) {
+    // After a pause the song goes on from the part that was opened.
+    if (this.paused && pos !== this.transport.order) this.stop();
     if (this.transport.playing && this.follow) {
       this.setFollow(false);
       this.strayed = true;
@@ -638,7 +642,7 @@ class Store extends Emitter<Events> {
     this.setEditing(true);
     const { song } = this;
     if (this.paused) {
-      this.pausedIn.editing = true;
+      this.pausedRecording = true;
       await this.resume();
     }
     if (!this.transport.playing && !(await this.start())) return;
@@ -698,7 +702,7 @@ class Store extends Emitter<Events> {
 
   pause() {
     if (!this.transport.playing) return;
-    this.pausedIn = { pattern: this.playsPattern, editing: this.editing };
+    this.pausedRecording = this.editing;
     this.audio.setPaused(true);
     this.transport = { ...this.transport, playing: false };
     this.resumeEditing();
@@ -714,12 +718,12 @@ class Store extends Emitter<Events> {
       return;
     }
     // Who was recording goes on doing so. Otherwise it is as when a song starts.
-    if (!this.pausedIn.editing) this.pauseEditing();
+    if (!this.pausedRecording) this.pauseEditing();
     if (!(await this.ensureAudio()) || !this.paused) return;
-    const { order, pattern, row } = this.transport;
-    if (this.playsPattern === this.pausedIn.pattern) this.audio.setPaused(false);
-    else this.audio.play(this.playsPattern ? 'pattern' : 'song', order, pattern, row);
-    this.transport = { ...this.transport, playing: true, time: this.audio.now };
+    this.audio.setPaused(false);
+    // The song may have been changed in the meantime.
+    const { order, pattern } = this.transport;
+    this.transport = { ...this.transport, playing: true, pattern: this.playsPattern ? pattern : (this.song.order[order] ?? pattern), time: this.audio.now };
     this.emit('transport');
   }
 
@@ -736,6 +740,9 @@ class Store extends Emitter<Events> {
 
   setLoopPattern(on: boolean) {
     this.loopPattern = this.playsPattern = on;
+    // In a pause it is a setting for later. A loop is of the pattern on the page, so if that is another one, it starts there.
+    if (this.paused && on && this.patternIndex !== this.transport.pattern) this.stop();
+    else if (this.paused) this.audio.setMode(on ? 'pattern' : 'song');
     this.emit('transport');
     if (this.transport.playing) void this.play();
   }
