@@ -186,7 +186,7 @@ export class Engine {
   stop() {
     this.seq.stop();
     for (const s of this.strips) s.letGo();
-    if (!this.paused) return;
+    if (!this.still) return;
     for (const s of this.strips) s.cut();
     this.going = [];
     this.endings = [];

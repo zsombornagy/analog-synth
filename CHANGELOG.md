@@ -11,6 +11,8 @@ the app. Each change bumps it, and each heading carries the day it came out.
 - The cassette **Club Classics** is no longer shown. The drum sounds and effects
   do not suit that kind of music well enough yet. Copies on your own cassettes
   stay.
+- On an iPhone, the buttons for the next and the previous song on the lock
+  screen did not work during the first song after the page was opened.
 
 ## 0.46.2 — 2026-12-25
 

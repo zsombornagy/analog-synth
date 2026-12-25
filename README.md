@@ -213,6 +213,7 @@ npm run dev          # http://localhost:5173
 | `npm run render-presets -- out/ pad` | Renders presets playing a phrase, here those with "pad" in the name |
 | `npm run measure-mix -- "First Light"` | Prints each instrument's level, section by section |
 | `npm run safari` | Plays and pauses in the engine of Safari |
+| `npm run mac-buttons` | Presses the button for the next song in Safari on a Mac |
 | `npm run screens` and `npm run gifs` | Retake the pictures on this page |
 
 The browser commands need Chromium once: `npx playwright install chromium`.

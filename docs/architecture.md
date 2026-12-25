@@ -216,4 +216,5 @@ Some things are promises to people's saved work, and must not change: the share-
 | [`playhead`](../tests/playhead.test.ts) | The pattern scrolls evenly and stays with the song |
 | [`architecture`](../tests/architecture.test.ts), [`changelog`](../tests/changelog.test.ts), [`docs`](../tests/docs.test.ts), [`names`](../tests/names.test.ts) | Layers, versions, that these pages match the code, and that the app names no other makers |
 | [`npm run safari`](../scripts/safari.mjs) | Playing, pausing and the lock screen, in the engine of Safari |
+| [`npm run mac-buttons`](../scripts/mac-buttons.mjs) | The button for the next song, in the real Safari of a Mac. It uses the mouse |
 | [`npm run smoke`](../scripts/smoke.mjs) | The whole app, in a real browser. The checks are in [`smoke/`](../scripts/smoke) |

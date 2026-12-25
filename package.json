@@ -20,6 +20,7 @@
     "check-colours": "vite-node scripts/check-colours.ts",
     "smoke": "node scripts/smoke.mjs",
     "safari": "node scripts/safari.mjs",
+    "mac-buttons": "node scripts/mac-buttons.mjs",
     "screens": "node scripts/screens.mjs",
     "gifs": "node scripts/gifs.mjs"
   },

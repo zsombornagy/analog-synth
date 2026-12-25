@@ -147,7 +147,7 @@ A theme is a stylesheet in [`src/styles/themes/`](../src/styles/themes) and a li
 
 1. Set the version in `package.json` and run `npm install` to update the lock file.
 2. Add an entry at the top of [CHANGELOG.md](../CHANGELOG.md), written for people who use the app. It is what they see under **What's new**.
-3. Run `npm test`, `npm run smoke` and `npm run build`. After a change to playing, pausing or the lock screen, also run `npm run safari`.
+3. Run `npm test`, `npm run smoke` and `npm run build`. After a change to playing, pausing or the lock screen, also run `npm run safari` and, on a Mac that nobody is using, `npm run mac-buttons`.
 4. If the look changed, run `npm run screens` and `npm run gifs`.
 5. Have the change reviewed, and fix what comes up.
 6. Push to `main` once all of these have passed, and look at the site.

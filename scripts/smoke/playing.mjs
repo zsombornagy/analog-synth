@@ -31,6 +31,8 @@ async function withButtons(page) {
     const { play } = HTMLMediaElement.prototype;
     HTMLMediaElement.prototype.play = function () {
       window.first = 'track';
+      // As Safari does by itself.
+      navigator.mediaSession.playbackState = 'playing';
       return play.call(this);
     };
   });
