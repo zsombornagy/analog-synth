@@ -1,7 +1,9 @@
-import type { Instrument } from '../song/types';
-import { turnKnobs, type Turned, type TurnedStrip } from '../song/knobs';
+import type { Instrument, KnobCommand } from '../song/types';
+import { GLIDING, turnKnobs, type Turned, type TurnedStrip } from '../song/knobs';
+import { fromNorm, toNorm } from '../song/param-spec';
+import type { Patch } from '../song/params';
 import { StereoBus } from './bus';
-import { isLive, takeNotes, type InstrumentEngine } from './instruments/instrument';
+import { isLive, takeNotes, type InstrumentEngine, type Mods } from './instruments/instrument';
 
 /** Mute and solo fade this fast, in seconds, and so do volume and sends, so that they do not click. */
 const GATE_TIME = 0.005;
@@ -9,8 +11,23 @@ const GATE_TIME = 0.005;
 /** When an instrument goes to another machine, the old one fades out under it over this many seconds. */
 const HANDOVER_TIME = 0.04;
 
+/** A knob that a command turns goes from one end to the other in this many seconds, in steps of so many samples. */
+const TURN_TIME = 0.01;
+const TURN_STEP = 16;
+
+/** What is quieter than this has died away. */
+const SILENCE = 1e-4;
+
+/** A volume knob below this leaves next to nothing to hear. */
+const CLOSED = 0.05;
+
 /** One step from `from` towards `to`. */
 const near = (from: number, to: number, step: number) => (from < to ? Math.min(to, from + step) : Math.max(to, from - step));
+
+const isSilent = ({ L, R }: StereoBus, n: number) => {
+  for (let j = 0; j < n; j++) if (Math.abs(L[j]) > SILENCE || Math.abs(R[j]) > SILENCE) return false;
+  return true;
+};
 
 /** Where a strip sends its sound: the mix, and a part of it to the echo and the hall. */
 export interface Outputs {
@@ -29,13 +46,23 @@ export interface Keys {
   bent: number[];
 }
 
+/** What the effects of a song have changed on an instrument, and which lasts until the next one. */
+export type Settings = Mods & { pan: number | null; turned: Turned };
+
+const NOTHING_SET: Settings = { cutoff: 0, reso: 0, mod: 0, pan: null, turned: {} };
+
 /** One instrument in the mixer: the machine that plays it, and its way to the outputs. */
 export class Strip {
   /** Pan set by the P effect, or null to use the instrument's own. */
   panMod: number | null = null;
   /** How far the song has turned the knobs that were chosen for its commands. */
   turned: Turned = {};
-  /** What that makes of the volume and the sends. */
+  /** The song has stopped or jumped, and what it has set goes when the notes that still ring are gone. */
+  private lettingGo = false;
+  /** What the machine is set to in the end, and the knobs that are on the way there, from 0 to 1. */
+  private goal: Patch | null = null;
+  private readonly moving = new Map<string, number>();
+  /** What the commands make of the volume and the sends. */
   private over: Partial<TurnedStrip> = {};
   /** The volume and the sends as they are now: they move to a new setting without a click. */
   private now: TurnedStrip | null = null;
@@ -56,15 +83,49 @@ export class Strip {
     engine.onStrike = (ch, note) => !isLive(ch) && this.struck.add(note);
   }
 
-  /** Sets its machine and its volume as the instrument says, and then as the song has turned them. */
-  set(inst: Instrument) {
-    if (Object.keys(this.turned).length === 0) {
-      this.over = {};
-      return this.engine.setPatch(inst.patch);
-    }
-    const { patch, strip } = turnKnobs(inst, this.turned);
+  /**
+   * Sets its machine and its volume as the instrument says, and then as the song has turned them.
+   * With `gently`, the knobs move there, so that notes that sound do not click.
+   */
+  set(inst: Instrument, gently = false) {
+    const any = Object.keys(this.turned).length > 0;
+    const { patch, strip } = any ? turnKnobs(inst, this.turned) : { patch: inst.patch, strip: {} };
     this.over = strip;
+    const before = this.goal;
+    this.goal = patch;
+    if (gently && before && this.engine.activeVoices > 0) {
+      for (const [id, spec] of GLIDING) {
+        if (patch[id] !== before[id] && !this.moving.has(id)) this.moving.set(id, toNorm(spec, before[id]));
+      }
+    }
+    this.moveKnobs(0);
+  }
+
+  /** Moves the knobs that are on their way on by n samples. */
+  private moveKnobs(n: number) {
+    const goal = this.goal!;
+    if (this.moving.size === 0) return this.engine.setPatch(goal);
+    const patch = { ...goal };
+    for (const [id, from] of this.moving) {
+      const spec = GLIDING.get(id)!;
+      const to = toNorm(spec, goal[id]);
+      const at = near(from, to, n / (TURN_TIME * this.sr));
+      if (at === to) this.moving.delete(id);
+      else {
+        this.moving.set(id, at);
+        patch[id] = fromNorm(spec, at);
+      }
+    }
     this.engine.setPatch(patch);
+  }
+
+  /** Turns the knob that the instrument has for a command, from 0 to 1. */
+  turn(inst: Instrument, command: KnobCommand, at: number) {
+    // To the end, since two commands may have the same knob.
+    const { [command]: before, ...others } = this.turned;
+    if (before === at && Object.keys(this.turned).at(-1) === command) return;
+    this.turned = { ...others, [command]: at };
+    this.set(inst, true);
   }
 
   /** Which keys are played, without those of someone playing live. */
@@ -94,27 +155,51 @@ export class Strip {
   takeOver(old: Strip, holds: boolean) {
     this.panMod = old.panMod;
     this.turned = old.turned;
+    this.lettingGo = old.lettingGo;
     this.now = old.now;
     Object.assign(this.engine.mods, old.engine.mods);
     if (holds) takeNotes(this.engine, old.engine.held);
     this.leaving = { engine: old.engine, level: old.gate, bus: new StereoBus() };
   }
 
-  /** Forgets what the effects of a song have set. */
-  resetMods(inst: Instrument) {
-    if (Object.keys(this.turned).length > 0) {
-      this.turned = {};
-      this.set(inst);
-    }
-    Object.assign(this.engine.mods, { cutoff: 0, reso: 0, mod: 0 });
-    this.panMod = null;
+  /** What the effects of a song have set, for another engine to go on with. */
+  get settings(): Settings {
+    if (this.lettingGo) return NOTHING_SET;
+    return { ...this.engine.mods, pan: this.panMod, turned: this.turned };
+  }
+
+  goOnWith(inst: Instrument, { pan, turned, ...mods }: Settings, gently = false) {
+    this.lettingGo = false;
+    Object.assign(this.engine.mods, mods);
+    this.panMod = pan;
+    this.turned = turned;
+    this.set(inst, gently);
+  }
+
+  /** What the effects of a song have set is over, but not yet for the notes that ring: a chord that was faded out would be back. */
+  letGo() {
+    this.lettingGo = true;
+  }
+
+  /** Forgets what the effects have set, if the song has let go of it. To be called before anything new is played or set. */
+  startAfresh(inst: Instrument) {
+    if (!this.lettingGo) return;
+    // Nobody hears these notes, and nobody should when the volume is back.
+    if ((this.now?.volume ?? 1) < CLOSED && inst.volume >= CLOSED) this.engine.allOff(true);
+    this.goOnWith(inst, NOTHING_SET, true);
   }
 
   /** Adds n samples to the outputs, from `off`. `open` is whether the mixer lets it through, and `dry` a bus to work in. */
   render(inst: Instrument, open: boolean, dry: StereoBus, { L, R, delay, reverb }: Outputs, off: number, n: number) {
     dry.clear(n);
-    this.engine.render(dry.L, dry.R, 0, n);
+    for (let pos = 0; pos < n; ) {
+      const k = this.moving.size > 0 ? Math.min(TURN_STEP, n - pos) : n - pos;
+      if (this.moving.size > 0) this.moveKnobs(k);
+      this.engine.render(dry.L, dry.R, pos, k);
+      pos += k;
+    }
     if (this.leaving) this.addLeaving(dry, n);
+    if (this.lettingGo && this.engine.activeVoices === 0 && isSilent(dry, n)) this.startAfresh(inst);
     const { L: dryL, R: dryR } = dry;
     const { L: delayL, R: delayR } = delay;
     const { L: reverbL, R: reverbR } = reverb;

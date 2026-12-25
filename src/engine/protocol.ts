@@ -1,5 +1,6 @@
 // The messages between the page, the audio worklet and the export worker.
 
+import type { Moved } from '../song/moved';
 import type { Patch } from '../song/params';
 import type { Song } from '../song/types';
 import type { Settings } from './engine';
@@ -7,8 +8,7 @@ import type { PlayMode } from './sequencer';
 import type { Keys } from './strip';
 
 export type ToWorklet =
-  /** `slots` says where each slot of the song order is now, if they have moved. */
-  | { type: 'song'; song: Song; slots?: number[] }
+  | { type: 'song'; song: Song; moved?: Moved }
   | { type: 'patch'; inst: number; patch: Patch }
   | { type: 'play'; mode: PlayMode; order: number; pattern: number; row: number; settings?: Settings }
   | { type: 'stop' }

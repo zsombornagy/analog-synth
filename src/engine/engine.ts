@@ -1,5 +1,5 @@
-import type { Turned } from '../song/knobs';
 import { machineOf } from '../song/machines';
+import { inNewPlaces, type Moved } from '../song/moved';
 import type { Patch } from '../song/params';
 import { isInstrumentAudible } from '../song/song';
 import type { Instrument, Song } from '../song/types';
@@ -9,16 +9,16 @@ import { Master } from './fx/master';
 import { Reverb } from './fx/reverb';
 import { Arpeggiator } from './instruments/arpeggiator';
 import { DrumMachine } from './instruments/drums/drum-machine';
-import { LIVE_CHANNEL, SAME_TIME, type InstrumentEngine, type Mods } from './instruments/instrument';
+import { LIVE_CHANNEL, SAME_TIME, type InstrumentEngine } from './instruments/instrument';
 import { PolySynth } from './instruments/synth/poly-synth';
-import { Strip, type Keys, type Outputs } from './strip';
+import { Strip, type Keys, type Outputs, type Settings as StripSettings } from './strip';
 import { Sequencer, type PlayMode, type Position, type SeqSink } from './sequencer';
 
 /** What the effect commands of a song have changed so far, and which lasts until the next one. */
 export interface Settings {
   bpm: number;
   /** For each instrument. */
-  mods: (Mods & { pan: number | null; turned: Turned })[];
+  mods: StripSettings[];
 }
 
 /**
@@ -45,27 +45,19 @@ export class Engine {
     public song: Song,
   ) {
     const sink: SeqSink = {
-      noteOn: (i, ch, note, vel) => this.strips[i]?.engine.noteOn(ch, note, vel),
+      noteOn: (i, ch, note, vel) => this.fresh(i)?.engine.noteOn(ch, note, vel),
       noteOff: (i, ch) => this.strips[i]?.engine.noteOff(ch),
       noteComing: (i, ch) => this.strips[i]?.engine.noteComing?.(ch),
-      glideTo: (i, ch, note, sec, vel) => this.strips[i]?.engine.glideTo(ch, note, sec, vel),
+      glideTo: (i, ch, note, sec, vel) => this.fresh(i)?.engine.glideTo(ch, note, sec, vel),
       setBend: (i, ch, semis) => this.strips[i]?.setBend(ch, semis),
       setVelocity: (i, ch, vel) => this.strips[i]?.engine.setVelocity(ch, vel),
       setMod: (i, kind, value) => {
-        const s = this.strips[i];
+        const s = this.fresh(i);
         if (!s) return;
         if (kind === 'pan') s.panMod = value;
         else s.engine.mods[kind] = value;
       },
-      turnKnob: (i, command, at) => {
-        const s = this.strips[i];
-        if (!s) return;
-        // To the end, since two commands may have the same knob.
-        const { [command]: before, ...others } = s.turned;
-        if (before === at && Object.keys(s.turned).at(-1) === command) return;
-        s.turned = { ...others, [command]: at };
-        s.set(this.song.instruments[i]);
-      },
+      turnKnob: (i, command, at) => this.fresh(i)?.turn(this.song.instruments[i], command, at),
     };
     this.seq = new Sequencer(sr, song, sink);
     this.delay = new TapeDelay(sr);
@@ -78,9 +70,19 @@ export class Engine {
     return inst.kind === 'drums' ? new DrumMachine(this.sr, inst.patch) : new Arpeggiator(new PolySynth(this.sr, inst.patch, index + 1), inst.patch);
   }
 
-  /** Takes a new song, keeping instrument engines (and their sounding notes) that still fit. */
-  setSong(song: Song, slots?: number[]) {
+  /** An instrument that something new is played on or set. */
+  private fresh(index: number): Strip | undefined {
+    this.strips[index]?.startAfresh(this.song.instruments[index]);
+    return this.strips[index];
+  }
+
+  /**
+   * Takes a new song, keeping instrument engines (and their sounding notes) that still fit.
+   * `moved` says where the slots of the song order and the instruments are now, if they have other numbers.
+   */
+  setSong(song: Song, moved: Moved = {}) {
     this.song = song;
+    if (moved.instruments) this.strips = inNewPlaces(this.strips, moved.instruments);
     this.strips = song.instruments.map((inst, i) => {
       const old: Strip | undefined = this.strips[i];
       const machine = machineOf(inst).id;
@@ -96,7 +98,7 @@ export class Engine {
       }
       return strip;
     });
-    this.seq.setSong(song, slots);
+    this.seq.setSong(song, moved);
   }
 
   setPatch(index: number, patch: Patch) {
@@ -108,35 +110,24 @@ export class Engine {
 
   /** Plays from a row. With `settings`, it goes on from there as another engine would have. */
   play(mode: PlayMode, order: number, pattern: number, row = 0, settings?: Settings) {
-    this.resetMods();
+    for (const s of this.strips) s.letGo();
     this.seq.start(mode, order, pattern, row);
     if (!settings) return;
     this.seq.bpm = settings.bpm;
-    settings.mods.forEach(({ pan, turned, ...mods }, i) => {
-      const s = this.strips[i];
-      if (!s) return;
-      Object.assign(s.engine.mods, mods);
-      s.panMod = pan;
-      s.turned = turned;
-      s.set(this.song.instruments[i]);
-    });
+    settings.mods.forEach((mods, i) => this.strips[i]?.goOnWith(this.song.instruments[i], mods));
   }
 
   get settings(): Settings {
-    return { bpm: this.seq.bpm, mods: this.strips.map((s) => ({ ...s.engine.mods, pan: s.panMod, turned: s.turned })) };
+    return { bpm: this.seq.bpm, mods: this.strips.map((s) => s.settings) };
   }
 
   stop() {
     this.seq.stop();
-    this.resetMods();
-  }
-
-  private resetMods() {
-    this.strips.forEach((s, i) => s.resetMods(this.song.instruments[i]));
+    for (const s of this.strips) s.letGo();
   }
 
   liveNoteOn(inst: number, key: number, note: number, vel: number) {
-    this.strips[inst]?.engine.noteOn(LIVE_CHANNEL + key, note, vel);
+    this.fresh(inst)?.engine.noteOn(LIVE_CHANNEL + key, note, vel);
   }
 
   liveNoteOff(inst: number, key: number) {

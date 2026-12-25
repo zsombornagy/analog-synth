@@ -59,7 +59,7 @@ describe('sequencer', () => {
       seq.start(mode, 0, 1, 2);
       seq.doTick();
       // The first slot now comes after the third, which plays the same pattern.
-      seq.setSong({ ...s, order: [2, 1, 1, 0] }, [2, 0, 1, 3]);
+      seq.setSong({ ...s, order: [2, 1, 1, 0] }, { slots: [2, 0, 1, 3] });
       expect([seq.order, seq.pattern, seq.row], mode).toEqual([2, 1, 2]);
       // Another pattern in a slot is not a move.
       seq.setSong({ ...s, order: [2, 1, 0, 0] });

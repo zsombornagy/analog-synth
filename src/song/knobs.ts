@@ -21,6 +21,18 @@ const canTurn = (s: ParamSpec) => !s.options && s.curve !== 'int';
 
 const ALL_KNOBS = new Set<string>([...[...SYNTH_PARAMS, ...DRUM_PARAMS].filter(canTurn).map(({ id }) => id), ...STRIP_IDS]);
 
+/** Read only when a note starts, or a time: a jump of these does not click, and a note on the same row needs them at once. */
+const AT_ONCE = ['spread', 'vintage'];
+
+/** The knobs of the machines that have to move without a jump, since it would click in the notes that sound. */
+export const GLIDING = new Map<string, ParamSpec>(
+  [
+    ...SYNTH_PARAMS.filter((s) => canTurn(s) && s.unit !== 's' && !AT_ONCE.includes(s.id)),
+    // The rest of a drum is settled when it is struck.
+    ...DRUM_PARAMS.filter(({ id }) => ['drumTone', 'drumDrive', 'drumRoom'].includes(id)),
+  ].map((s) => [s.id, s]),
+);
+
 const groups = new Map<string, KnobGroup[]>();
 
 /** The knobs that a command can turn on this instrument, in the order of its panel. */

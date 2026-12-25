@@ -1,3 +1,4 @@
+import type { Moved } from '../song/moved';
 import { isAudible, setsTempo } from '../song/song';
 import { EMPTY, NOTE_OFF, isKnobCommand, type Cell, type KnobCommand, type Song } from '../song/types';
 
@@ -98,10 +99,18 @@ export class Sequencer {
     return this.tickBeat + (1 - this.counter / this.samplesPerTick) / (lpb * tpr);
   }
 
-  /** With `slots`, the slots of the song order have moved: it says where each one is now, and playing goes on in the same one. */
-  setSong(song: Song, slots?: number[]) {
+  /** `moved` says where the slots and the instruments are now, if they have moved. Playing goes on in the same ones. */
+  setSong(song: Song, { slots, instruments }: Moved = {}) {
     const tempoChanged = song.bpm !== this.song.bpm;
     this.order = slots?.[this.order] ?? this.order;
+    if (instruments) {
+      const now = (inst: number) => (inst < 0 ? inst : (instruments[inst] ?? -1));
+      for (const c of this.chans) {
+        c.inst = now(c.inst);
+        if (c.inst < 0) c.active = false;
+        if (c.pending) c.pending.inst = now(c.pending.inst);
+      }
+    }
     this.song = song;
     if (tempoChanged) this.bpm = song.bpm;
     this.clampPosition();

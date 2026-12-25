@@ -3,10 +3,11 @@ import type { FromWorklet } from '../engine/protocol';
 import type { Keys } from '../engine/strip';
 import { compareSongs, type Change } from '../song/compare';
 import { deleteInstrument, type Region } from '../song/edit';
+import type { Moved } from '../song/moved';
 import { MAX_NOTE, MIN_NOTE } from '../song/notes';
 import { followSlot, moveSlot, slotAfterMove } from '../song/order';
 import { cloneSong, isInstrumentAudible } from '../song/song';
-import { MAX_SLOTS, type Instrument, type Pattern, type Song } from '../song/types';
+import { MAX_INSTRUMENTS, MAX_SLOTS, type Instrument, type Pattern, type Song } from '../song/types';
 import { SONGS } from '../songs';
 import { Emitter } from './emitter';
 import { History, type Step } from './history';
@@ -145,8 +146,8 @@ class Store extends Emitter<Events> {
 
   private history = new History<Song>();
   private syncQueued = false;
-  /** Where the slots that the engine knows are now, if they have moved since it got the song. */
-  private slots?: number[];
+  /** Where the slots and instruments that the engine knows are now, if they have moved since it got the song. */
+  private moved: Moved = {};
   private saveTimer = 0;
   private unsaved = false;
   /** The changes that the browser has no room for are in a file. */
@@ -225,15 +226,16 @@ class Store extends Emitter<Events> {
   undo() {
     const step = this.history.undo(this.song);
     // A deleted instrument is back in its place, and the ones after it move down again.
-    if (step) this.renumberMidi((i) => (step.deleted !== null && i >= step.deleted ? i + 1 : i));
     if (!step) return this.status('Nothing to undo');
+    const { deleted } = step;
+    if (deleted !== null) this.followInstruments((i) => (i >= deleted ? i + 1 : i));
     this.restore(step, 'Undone', compareSongs(step.state, this.song));
   }
 
   redo() {
     const step = this.history.redo(this.song);
-    if (step?.deleted != null) this.renumberMidi(without(step.deleted));
     if (!step) return this.status('Nothing to redo');
+    if (step.deleted !== null) this.followInstruments(without(step.deleted));
     this.restore(step, 'Redone', compareSongs(this.song, step.state));
   }
 
@@ -282,9 +284,15 @@ class Store extends Emitter<Events> {
 
   /** Keeps the selected slot, and the light on the one that plays, on the same parts of the song. */
   private followSlots(newPlace: (slot: number) => number) {
-    this.slots = (this.slots ?? Array.from({ length: MAX_SLOTS }, (_, slot) => slot)).map(newPlace);
+    this.moved.slots = (this.moved.slots ?? Array.from({ length: MAX_SLOTS }, (_, slot) => slot)).map(newPlace);
     this.orderPos = newPlace(this.orderPos);
     this.transport = { ...this.transport, order: newPlace(this.transport.order) };
+  }
+
+  /** Keeps the sound and the MIDI keyboard on the same instruments when those get other numbers. */
+  private followInstruments(newNumber: (instrument: number) => number | null) {
+    this.moved.instruments = (this.moved.instruments ?? Array.from({ length: MAX_INSTRUMENTS }, (_, i) => i)).map((i) => (i === null ? null : newNumber(i)));
+    this.renumberMidi(newNumber);
   }
 
   /** Deletes an instrument that no note uses. The ones after it move up. */
@@ -293,7 +301,7 @@ class Store extends Emitter<Events> {
     this.workHere();
     this.history.record(this.song, '', undefined, { deleted: index });
     deleteInstrument(this.song, index);
-    this.renumberMidi(without(index));
+    this.followInstruments(without(index));
     this.songChanged('all');
     this.selectInstrument(selected);
   }
@@ -382,7 +390,7 @@ class Store extends Emitter<Events> {
     // Another song may start to play at once, and nobody has asked to write into it.
     this.editing = this.editingLater = false;
     this.stop();
-    this.slots = undefined;
+    this.moved = {};
     const back = id !== null && id === this.workingOn?.id ? this.workingOn : null;
     if (back) this.workingOn = null;
     this.workingHere = back !== null;
@@ -463,8 +471,8 @@ class Store extends Emitter<Events> {
     this.syncQueued = true;
     queueMicrotask(() => {
       this.syncQueued = false;
-      this.audio.setSong(cloneSong(this.song), this.slots);
-      this.slots = undefined;
+      this.audio.setSong(cloneSong(this.song), this.moved);
+      this.moved = {};
     });
   }
 

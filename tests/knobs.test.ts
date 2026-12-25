@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Engine } from '../src/engine/engine';
 import { compareSongs } from '../src/song/compare';
+import { deleteInstrument } from '../src/song/edit';
 import { knobFor, knobsOf } from '../src/song/knobs';
 import { decodeSong, encodeSong } from '../src/song/link';
 import { MACHINES } from '../src/song/machines';
@@ -116,14 +117,93 @@ describe('effect commands for knobs of your choice', () => {
     expect(second.settings).toEqual(first.settings);
   });
 
-  it('change the volume without a click', () => {
-    const jumps = (x: Float32Array) => x.reduce((most, v, i) => (i ? Math.max(most, Math.abs(v - x[i - 1])) : 0), 0);
-    const song = (fx: boolean) => held((s) => {
+  const loudest = (x: Float32Array) => x.reduce((most, v) => Math.max(most, Math.abs(v)), 0);
+
+  it('do not bring a chord back that was faded out, when the song stops or starts again', () => {
+    const song = held((s) => {
       s.instruments[1].knobs = { E: 'volume' };
-      s.instruments[1].patch = { ...defaultPatch('synth'), osc1Wave: 3, osc2Level: 0, cutoff: 18000, vintage: 0, lfoPitch: 0 };
-      if (fx) for (let row = 2; row < 16; row++) put(s, row, 1, { inst: 1, fx: 'E', param: row % 2 ? 0 : 0xb3 });
+      s.instruments[1].patch.aR = 2;
+      put(s, 2, 1, { inst: 1, fx: 'E', param: 0 });
     });
-    expect(jumps(sound(song(true), 2))).toBeLessThan(jumps(sound(song(false), 2)) * 3);
+    const faded = () => {
+      const engine = new Engine(SR, structuredClone(song));
+      engine.bypassMaster = true;
+      engine.song.fx.reverbDecay = 0.3;
+      engine.play('pattern', 0, 0);
+      expect(loudest(play(engine, 0.2))).toBeGreaterThan(0.05);
+      play(engine, 2);
+      return engine;
+    };
+    const stopped = faded();
+    stopped.stop();
+    expect(loudest(play(stopped, 1))).toBeLessThan(0.01);
+    // A key that is pressed now is heard, and the old chord with it is not.
+    stopped.liveNoteOn(1, 0, 40, 0.8);
+    expect(loudest(play(stopped, 0.3))).toBeGreaterThan(0.05);
+    const again = faded();
+    again.play('pattern', 0, 0, 8);
+    expect(loudest(play(again, 0.3))).toBeLessThan(0.01);
+  });
+
+  it('stay with their instrument when another one is deleted, and when that is undone', () => {
+    const song = held((s) => {
+      s.instruments[2] = structuredClone(s.instruments[1]);
+      s.instruments[1].knobs = s.instruments[2].knobs = { E: 'volume' };
+      put(s, 0, 2, { note: 52, inst: 2, vol: 100 });
+      put(s, 0, 1, { inst: 1, fx: 'E', param: 0 });
+      put(s, 0, 3, { inst: 2, fx: 'E', param: 200 });
+    });
+    const engine = new Engine(SR, song);
+    engine.play('pattern', 0, 0);
+    play(engine, 0.3);
+    const fewer = structuredClone(song);
+    deleteInstrument(fewer, 0);
+    engine.setSong(fewer, { instruments: [null, 0, 1, 2] });
+    expect(engine.settings.mods.map(({ turned }) => turned)).toEqual([{ E: 0 }, { E: 200 / 255 }, {}]);
+    // The notes that sound can still be ended by the song.
+    expect(engine.voiceCount).toBeGreaterThan(1);
+    engine.setSong(structuredClone(song), { instruments: [1, 2, 3] });
+    expect(engine.settings.mods.map(({ turned }) => turned)).toEqual([{}, { E: 0 }, { E: 200 / 255 }, {}]);
+    engine.stop();
+    play(engine, 6);
+    expect(engine.voiceCount).toBe(0);
+  });
+
+  /** How much there is above 4 kHz, which a low sine has nothing of. */
+  const clicks = (x: Float32Array) => {
+    const a = Math.exp((-2 * Math.PI * 4000) / SR);
+    let most = 0;
+    const low = [0, 0, 0, 0];
+    x.forEach((v, n) => {
+      for (let i = 0; i < 4; i++) {
+        low[i] = v + (low[i] - v) * a;
+        v -= low[i];
+      }
+      // The filter needs a moment if the sound is cut out of a longer one.
+      if (n > 500) most = Math.max(most, Math.abs(v));
+    });
+    return most;
+  };
+
+  it.each(['volume', 'osc1Level', 'sine1', 'subLevel', 'chorusMix'])('turn %s without a click', (id) => {
+    const song = held((s) => {
+      s.instruments[1].knobs = { E: id };
+      s.instruments[1].patch = { ...defaultPatch('synth'), osc1Wave: 3, osc2Level: 0, cutoff: 2000, vintage: 0, lfoPitch: 0, aA: 0.05, chorus: 1, spread: 0 };
+      for (let row = 2; row < 16; row++) put(s, row, 1, { inst: 1, fx: 'E', param: row % 2 ? 0 : 0xb3 });
+    });
+    const heard = sound(song, 2);
+    expect(clicks(heard)).toBeLessThan(loudest(heard) * 0.005);
+  });
+
+  it('turn the drive of the drums without a click', () => {
+    const song = (turned: boolean) => songWith(blankSong(), (s) => {
+      put(s, 0, 0, { note: 60, inst: 3, vol: 120 });
+      s.instruments[3].knobs = { E: 'drumDrive' };
+      s.instruments[3].patch.kickDecay = 1.5;
+      if (turned) for (let row = 2; row < 8; row++) put(s, row, 1, { inst: 3, fx: 'E', param: row % 2 ? 0 : 255 });
+    });
+    const tail = (x: Float32Array) => x.slice(SR * 0.2);
+    expect(clicks(tail(sound(song(true))))).toBeLessThan(clicks(tail(sound(song(false)))) * 3);
   });
 
   it('can turn every knob of every machine to both ends', () => {

@@ -1,6 +1,7 @@
 import workletUrl from '../engine/worklet.ts?worker&url';
 import type { Settings } from '../engine/engine';
 import type { FromWorklet, ToWorklet } from '../engine/protocol';
+import { inNewPlaces, type Moved } from '../song/moved';
 import type { Patch } from '../song/params';
 import type { Song } from '../song/types';
 import type { PlayMode } from '../engine/sequencer';
@@ -159,11 +160,15 @@ export class AudioHost {
     this.node?.port.postMessage(m);
   }
 
-  /** `slots` says where each slot of the song order is now, if they have moved. */
-  setSong(song: Song, slots?: number[]) {
+  /** `moved` says where the slots of the song order and the instruments are now, if they have moved. */
+  setSong(song: Song, moved: Moved = {}) {
     this.pendingSong = song;
-    if (this.playing) this.playing.order = slots?.[this.playing.order] ?? this.playing.order;
-    if (this.node) this.post({ type: 'song', song, slots });
+    const { playing } = this;
+    if (playing) playing.order = moved.slots?.[playing.order] ?? playing.order;
+    if (playing?.settings && moved.instruments) {
+      playing.settings = { ...playing.settings, mods: inNewPlaces(playing.settings.mods, moved.instruments) };
+    }
+    if (this.node) this.post({ type: 'song', song, moved });
   }
 
   /** Whether a song stops at its end instead of starting again. */
