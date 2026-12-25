@@ -151,7 +151,7 @@ export class Store extends Emitter<Events> {
   private workingHere = false;
   /** The song being worked on, while another is open. */
   private workingOn: Place | null = null;
-  /** Where someone worked in the open song, before it was played from its start. */
+  /** Where someone worked in the open song, before it was played from its start. Until they go somewhere else in it. */
   private workedAt: Where | null = null;
 
   constructor() {
@@ -235,7 +235,10 @@ export class Store extends Emitter<Events> {
   }
 
   private restore({ state: song, lasting, listening }: Step<Song>, done: string, change: Change) {
-    if (!listening) this.emit('work', 'changed');
+    if (!listening) {
+      this.workedAt = null;
+      this.emit('work', 'changed');
+    }
     const before = this.song.order;
     this.followSlots((slot) => followSlot(before, song.order, slot));
     this.song = song;
@@ -572,6 +575,7 @@ export class Store extends Emitter<Events> {
   }
 
   moveCursor(to: Partial<Cursor>, selection: Region | null = null) {
+    this.workedAt = null;
     this.cursor = { ...this.cursor, ...to };
     this.selection = selection;
     this.emit('cursor');
@@ -584,6 +588,7 @@ export class Store extends Emitter<Events> {
   }
 
   selectInstrument(index: number) {
+    this.workedAt = null;
     this.instrumentIndex = clampIndex(index, this.song.instruments.length);
     this.emit('instrument');
   }
@@ -609,6 +614,7 @@ export class Store extends Emitter<Events> {
 
   /** Opens a slot of the song order to look at. A playing song goes on by itself, and no longer turns the page. */
   openSlot(pos: number) {
+    this.workedAt = null;
     // After a pause the song goes on from the part that was opened.
     if (this.paused && pos !== this.transport.order) this.stop();
     if (this.transport.playing && this.follow) {

@@ -192,6 +192,38 @@ describe('a cassette', () => {
     expect(store.orderPos).toBe(2);
   });
 
+  it('forgets the place of work once someone goes elsewhere in the song, or undoes something', () => {
+    const [first, second] = mine();
+    for (const goElsewhere of [() => store.openSlot(3), () => store.moveCursor({ row: 5 }), () => store.undo()]) {
+      store.openSaved(second);
+      store.change((s) => (s.order = [0, 0, 0, 0]));
+      store.change((s) => (s.bpm += 1));
+      store.selectOrder(2);
+      player.playTape('mine', 1);
+      goElsewhere();
+      const { orderPos, cursor } = store;
+      store.openSaved(first);
+      store.openSaved(second);
+      expect([store.orderPos, store.cursor], String(goElsewhere)).toEqual([orderPos, cursor]);
+    }
+  });
+
+  it('and generated songs go on from a button on headphones, also if someone was writing', () => {
+    const write = () => store.change((s) => (s.title = 'Written'));
+    player.playTape('classics', 1);
+    player.skip(1, write);
+    expect(player.cassette).toMatchObject({ id: 'classics', number: 3 });
+    player.skip(1, () => {});
+    expect(player.cassette).toMatchObject({ id: 'classics', number: 4 });
+    player.playNonStop();
+    player.skip(1, write);
+    expect(player.nonStop).toBe(true);
+    expect(repeats).toBe(false);
+    expect(store.songId).toBeNull();
+    player.skip(-1, () => {});
+    expect(store.song.title).toMatch(/^Written/);
+  });
+
   it('does not go on once the song was started again while someone was writing', () => {
     player.playTape('mine');
     const { songId } = store;
@@ -255,6 +287,7 @@ it.each([1, 2, 3, 4, 5, 6])('always agrees with the open song, whatever is done 
     playMine: () => player.playTape('mine', chance(5)),
     playClub: () => player.playTape('club', chance(4)),
     end,
+    skip: () => player.skip(chance(2) ? 1 : -1, () => chance(2) && change()),
     keep: () => store.keep(),
     change,
     mute,

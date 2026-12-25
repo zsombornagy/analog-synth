@@ -29,14 +29,8 @@ function listenToButtons() {
   // The slider for the time, which an iPhone shows anyway.
   set('seekto', ({ seekTime }) => seekTime !== undefined && store.seek(seekTime));
   // Always both, as an iPhone otherwise puts buttons for ten seconds back and forward in their place.
-  set('nexttrack', () => {
-    finishTyping();
-    player.next();
-  });
-  set('previoustrack', () => {
-    finishTyping();
-    player.previous();
-  });
+  set('nexttrack', () => player.skip(1, finishTyping));
+  set('previoustrack', () => player.skip(-1, finishTyping));
   store.on('transport', () => {
     const state = store.transport.playing ? 'playing' : 'paused';
     if (mediaSession.playbackState !== state) mediaSession.playbackState = state;

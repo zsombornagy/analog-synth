@@ -141,6 +141,22 @@ export class Player {
     else void this.store.playSlot(0);
   }
 
+  /**
+   * Next (1) or previous (-1) from a button outside the page. `finish` first ends what someone is writing, which can make
+   * the open song one of their own. They asked for another song, so it goes on from the place where it was.
+   */
+  skip(by: 1 | -1, finish: () => void) {
+    const { following, isFromHeard, cassette } = this;
+    finish();
+    if (following !== null && this.following === null) {
+      if (cassette) return void this.playTape(cassette.id, cassette.number - 1 + by, by);
+      Object.assign(this, { following, isFromHeard });
+      this.store.playOnce(true);
+    }
+    if (by > 0) this.next();
+    else this.previous();
+  }
+
   /** Plays a song from the list. */
   pick(index: number) {
     const { cassette } = this;
