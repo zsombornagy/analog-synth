@@ -48,6 +48,9 @@ export function fromNorm(s: ParamSpec, n: number): number {
   return s.curve === 'int' ? Math.round(v) : v;
 }
 
+/** The knobs of the envelopes have only a letter. Their help starts with the whole word. */
+export const labelOf = ({ label, help }: ParamSpec) => (label.length === 1 && help?.includes(':') ? help.slice(0, help.indexOf(':')) : label);
+
 export function formatValue(s: ParamSpec, v: number): string {
   if (s.options) return s.options[Math.round(v) - s.min] ?? String(v);
   switch (s.unit) {

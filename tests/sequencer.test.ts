@@ -23,6 +23,7 @@ function record(song: Song, ticks: number): Ev[] {
     setBend: (i, ch, semis) => events.push(['bend', tick, i, ch, semis]),
     setVelocity: (i, ch, v) => events.push(['vel', tick, i, ch, Math.round(v * 127)]),
     setMod: (i, kind, v) => events.push([`mod:${kind}`, tick, i, v]),
+    turnKnob: (i, command, at) => events.push([`knob:${command}`, tick, i, at]),
   };
   const seq = new Sequencer(SR, song, sink);
   seq.start('pattern', 0, 0);
@@ -52,7 +53,7 @@ describe('sequencer', () => {
       s.order = [1, 2, 1, 0];
     });
     const nothing = () => {};
-    const sink: SeqSink = { noteOn: nothing, noteOff: nothing, noteComing: nothing, glideTo: nothing, setBend: nothing, setVelocity: nothing, setMod: nothing };
+    const sink: SeqSink = { noteOn: nothing, noteOff: nothing, noteComing: nothing, glideTo: nothing, setBend: nothing, setVelocity: nothing, setMod: nothing, turnKnob: nothing };
     for (const mode of ['song', 'pattern'] as const) {
       const seq = new Sequencer(SR, s, sink);
       seq.start(mode, 0, 1, 2);
@@ -71,7 +72,7 @@ describe('sequencer', () => {
     const released: number[][] = [];
     const nothing = () => {};
     const seq = new Sequencer(SR, s, {
-      noteOn: nothing, noteComing: nothing, glideTo: nothing, setBend: nothing, setVelocity: nothing, setMod: nothing,
+      noteOn: nothing, noteComing: nothing, glideTo: nothing, setBend: nothing, setVelocity: nothing, setMod: nothing, turnKnob: nothing,
       noteOff: (inst, ch) => released.push([inst, ch]),
     });
     seq.start('song', 0, 0);
@@ -127,7 +128,7 @@ describe('sequencer', () => {
       s.order = [0, 1];
     });
     const positions: number[] = [];
-    const seq = new Sequencer(SR, s, { noteOn() {}, noteOff() {}, glideTo() {}, noteComing() {}, setBend() {}, setVelocity() {}, setMod() {} });
+    const seq = new Sequencer(SR, s, { noteOn() {}, noteOff() {}, glideTo() {}, noteComing() {}, setBend() {}, setVelocity() {}, setMod() {}, turnKnob() {} });
     seq.onRow = (p) => positions.push(p.pattern * 10 + p.row);
     seq.start('song', 0, 0);
     for (let i = 0; i < 6 * 6; i++) seq.doTick();
@@ -215,7 +216,7 @@ describe('engine timing', () => {
     expect(second.settings).toEqual(first.settings);
     // A new start has none of it.
     second.play('song', 0, 0, first.seq.row);
-    expect(second.settings.mods[0]).toEqual({ cutoff: 0, reso: 0, mod: 0, pan: null });
+    expect(second.settings.mods[0]).toEqual({ cutoff: 0, reso: 0, mod: 0, pan: null, turned: {} });
   });
 
   it.each(['song', 'pattern'] as const)('starts a %s over at its own tempo after a slow ending', (mode) => {
@@ -224,7 +225,7 @@ describe('engine timing', () => {
       s.order = [0];
       Object.assign(s.patterns[0].cells[s.patterns[0].rows - 1][0], { fx: 'F', param: 80 });
     });
-    const sink = Object.fromEntries(['noteComing', 'noteOn', 'noteOff', 'glideTo', 'setBend', 'setVelocity', 'setMod'].map((k) => [k, () => {}])) as unknown as SeqSink;
+    const sink = Object.fromEntries(['noteComing', 'noteOn', 'noteOff', 'glideTo', 'setBend', 'setVelocity', 'setMod', 'turnKnob'].map((k) => [k, () => {}])) as unknown as SeqSink;
     const seq = new Sequencer(SR, s, sink);
     seq.start(mode, 0, 0);
     const ticks = s.patterns[0].rows * s.tpr;

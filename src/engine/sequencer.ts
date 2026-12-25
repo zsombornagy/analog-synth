@@ -1,5 +1,5 @@
 import { isAudible, setsTempo } from '../song/song';
-import { EMPTY, NOTE_OFF, type Cell, type Song } from '../song/types';
+import { EMPTY, NOTE_OFF, isKnobCommand, type Cell, type KnobCommand, type Song } from '../song/types';
 
 /** What the sequencer asks of the engine. */
 export interface SeqSink {
@@ -11,6 +11,8 @@ export interface SeqSink {
   setBend(inst: number, ch: number, semis: number): void;
   setVelocity(inst: number, ch: number, vel: number): void;
   setMod(inst: number, kind: 'cutoff' | 'reso' | 'mod' | 'pan', value: number): void;
+  /** Turns the knob that the instrument has for this command, from 0 to 1. */
+  turnKnob(inst: number, command: KnobCommand, at: number): void;
 }
 
 const DEFAULT_VELOCITY = 100;
@@ -258,6 +260,7 @@ export class Sequencer {
         else if (fx === 'Q') this.sink.setMod(inst, 'reso', pv / 255);
         else if (fx === 'M') this.sink.setMod(inst, 'mod', pv / 255);
         else if (fx === 'P') this.sink.setMod(inst, 'pan', pv / 127.5 - 1);
+        else if (isKnobCommand(fx)) this.sink.turnKnob(inst, fx, pv / 255);
       }
       if (setsTempo(cell)) this.bpm = pv;
 

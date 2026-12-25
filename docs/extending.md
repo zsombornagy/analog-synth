@@ -137,7 +137,7 @@ A theme is a stylesheet in [`src/styles/themes/`](../src/styles/themes) and a li
 
 `npm test` checks that no variable is missing and that the text has enough contrast. The smoke test checks that the themes in [`scripts/smoke/themes.mjs`](../scripts/smoke/themes.mjs) fit in windows of several widths, and on a phone.
 
-The bones and tubes of Biomech are drawn by [`art/biomech.py`](../art/biomech.py).
+The picture behind Biomech is modelled and rendered by [`art/biomech.py`](../art/biomech.py), in Blender.
 
 ## A release
 

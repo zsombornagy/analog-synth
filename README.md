@@ -86,7 +86,7 @@ In a tracker, music is written in a grid. Time runs downwards, each column is a 
 
 ![Typing a bass line: notes appear down the Bass track, then the pattern plays from the top](docs/images/writing.gif)
 
-A song can have 16 tracks and 32 instruments. There are twelve effects, for example for slides, drum rolls and fast arpeggios. The [music guide](docs/writing-music.md) starts with the basics and contains a small example.
+A song can have 16 tracks and 32 instruments. There are sixteen effects, for example for slides, drum rolls and fast arpeggios. Four of them turn [a knob of your choice](docs/writing-music.md#knobs-of-your-choice), so nearly every setting of an instrument can change during a song. The [music guide](docs/writing-music.md) starts with the basics and contains a small example.
 
 ### A mixer
 
@@ -135,14 +135,14 @@ A song can also be saved as a file, exported as a **WAV**, or shared with **Shar
 
 **Theme**, in the top bar, changes how the app looks. It has no effect on the sound, and the browser remembers the choice.
 
-![Four of the themes: Amber with wooden sides, Nineties with grey buttons and pixel letters, Biomech with a frame of tubes and bones, and Plain in white and blue](docs/images/themes.jpg)
+![Four of the themes: Amber with wooden sides, Nineties with grey buttons and pixel letters, Biomech in front of a dark picture of ribs and pipes, and Plain in white and blue](docs/images/themes.jpg)
 
 | Theme | |
 |---|---|
 | **Magazine** | The normal one, described below |
 | **Amber** | Dark, with warm lights and wooden sides. The app looked like this at first |
 | **Nineties** | Inspired by FastTracker 2, a tracker for DOS from 1994 |
-| **Biomech** | Inspired by the paintings of H. R. Giger |
+| **Biomech** | Inspired by the paintings of H. R. Giger. The picture is a 3D model, made by [`art/biomech.py`](art/biomech.py) |
 | **Plain** | Without decoration. It is light or dark, as the computer is set |
 
 ### The magazine

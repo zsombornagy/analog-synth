@@ -1,5 +1,7 @@
 import { clearCells, copyCells, insertCell, pasteCells, transposeCells, type Region } from '../../song/edit';
-import { EFFECT_KEYS, EMPTY, NOTE_OFF, emptyCell, type Cell, type Pattern } from '../../song/types';
+import { knobFor } from '../../song/knobs';
+import { labelOf } from '../../song/param-spec';
+import { EFFECT_KEYS, EMPTY, NOTE_OFF, emptyCell, isKnobCommand, type Cell, type KnobCommand, type Pattern } from '../../song/types';
 import { store } from '../../state/store';
 import { liveKeys } from '../live-keys';
 import { recordNote, recordNoteOff } from './recording';
@@ -144,10 +146,21 @@ export function writeNote(note: number, { key = note, velocity, instrument = sto
   store.advance();
 }
 
+/** Says which knob an effect turns, on the instrument of this cell or the last one above it. */
+function sayKnob(command: KnobCommand) {
+  const { row, track } = store.cursor;
+  const above = store.pattern.cells.slice(0, row + 1).map((cells) => cells[track].inst).filter((i) => i >= 0);
+  const inst = store.song.instruments[above.at(-1) ?? -1];
+  if (!inst) return store.status(`${command} turns a knob of the instrument that plays on this track`);
+  const knob = knobFor(inst, command);
+  store.status(knob ? `${command} turns ${labelOf(knob.spec)} of ${inst.name}` : `${command} does nothing on ${inst.name} yet. Its knob is chosen on the Synth page, under "Knobs for the song"`);
+}
+
 function typeEffect(key: string): boolean {
   if (!EFFECT_KEYS.has(key)) return false;
   if (store.editing) {
     editCell((c) => (c.fx = key));
+    if (isKnobCommand(key)) sayKnob(key);
     moveColumn(1);
   }
   return true;

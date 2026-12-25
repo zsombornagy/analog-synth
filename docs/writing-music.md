@@ -115,14 +115,15 @@ Many of them count in **ticks**. A row is divided into six, so a tick is a very 
 | `Qxx` | Resonance | Makes the filter ring more than its knob says: `00` leaves it alone, `FF` is the most |
 | `Mxx` | Mod wheel | Adds vibrato, as the wheel beside the keys of a synth does |
 | `Pxx` | Pan | `00` left, `80` centre, `FF` right |
+| `Exx` `Xxx` `Yxx` `Zxx` | Own knob | Turns a knob of your choice, `00` lowest to `FF` highest. See [below](#knobs-of-your-choice) |
 | `Dxx` | Delay | Starts the note xx ticks late (1 to 5) |
 | `Kxx` | Cut | Lets the note go after xx ticks |
 | `Rxx` | Retrigger | Strikes the note again every xx ticks |
 | `Fxx` | Tempo | Sets the tempo to xx BPM, in hex: `50` is 80, `78` is 120 |
 
-**C, Q, M and P act on the whole instrument** and stay until they are changed or the song stops. The others belong to one note or row.
+**C, Q, M, P and the four for your own knobs act on the whole instrument** and stay until they are changed or the song stops. The others belong to one note or row.
 
-These four are the only knobs that a song can move by itself, and the drums only follow P. The others, such as the envelopes and the sends to echo and reverb, stay where they are for the whole song. C, Q and M are added to what the knob is set to, so the knob still works while the song plays. P takes the place of the pan knob until the song stops.
+C, Q and M are added to what the knob is set to, so the knob still works while the song plays. P and the four own knobs take the place of the knob until the song stops. The drums do not follow C, Q and M, which are for the synths, but have knobs for E, X, Y and Z.
 
 A cell has room for one effect. A second one for the same instrument can go in an empty track, in a cell with the number of the instrument and no note.
 
@@ -137,6 +138,25 @@ A slow filter sweep        A bass that slides       A drum roll          A lazy 
 ```
 
 `037` is a minor chord squeezed into one track, and `047` a major one. Old game consoles could only play a few notes at once and often used this technique, so it is typical of their music.
+
+### Knobs of your choice
+
+E, X, Y and Z have no fixed meaning. For each instrument, **Knobs for the song** on the Synth page sets which knob each of them turns. This can be any knob of the machine that turns smoothly, and also the volume, the echo and the reverb. The letter then shows beside the knob. The four are separate for every instrument, so E can be the drive of a bass and the snare's decay on the drums.
+
+`E00` is the lowest setting of the knob, `E80` about the middle, and `EFF` the highest. The knob stays there until the next `E`, or until the song stops. After that it is back where it was set by hand.
+
+Two examples:
+
+```
+More echo at the end of a line       A snare that gets longer
+E is Echo, on the lead               X is the snare's Decay, on the drums
+00  D-4 03 64 E20                    04  D-4 04 60 X40
+08  F-4 03 ·· ···                    0C  D-4 04 60 X60
+0C  A-4 03 ·· EC0                    14  D-4 04 60 X90
+10  ··· 03 ·· E20                    1C  D-4 04 60 XC0
+```
+
+Some knobs only matter when a note starts, such as the attack or the sounds of the drums, so the command goes in the same row as the note. When the instrument is switched to another machine that does not have the knob, the command does nothing until it is switched back or another knob is chosen.
 
 ### The arpeggiator
 

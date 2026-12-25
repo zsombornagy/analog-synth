@@ -1,11 +1,12 @@
 import type { Region } from './edit';
+import { knobFor } from './knobs';
 import { machineOf } from './machines';
 import { DELAY_BEATS, FX_PARAMS, FX_SECTIONS, STRIP_PARAMS, type StripParam } from './mix-params';
 import { hex2, noteName } from './notes';
 import { movedSlot } from './order';
 import { SPECS, sectionWith, specIn } from './panels';
-import { formatValue, type ParamSpec } from './param-spec';
-import { EMPTY, type Cell, type GlobalFx, type Instrument, type Pattern, type Song } from './types';
+import { formatValue, labelOf, type ParamSpec } from './param-spec';
+import { EMPTY, KNOB_COMMANDS, type Cell, type GlobalFx, type Instrument, type Pattern, type Song } from './types';
 
 export type Page = 'tracker' | 'synth' | 'mixer';
 
@@ -121,6 +122,14 @@ function instrumentChange(a: Instrument, b: Instrument, instrument: number): Cha
   if (a.name !== b.name) return { text: `instrument ${a.name} → ${b.name}`, pages: ['synth'], instrument };
   if (sound.length) return { text: `the sound of ${a.name}`, pages: ['synth'], instrument };
   if (strip.length === 1) return { text: `${a.name}: ${valueChange(STRIP_PARAMS[strip[0]], a[strip[0]], b[strip[0]])}`, pages: ['mixer', 'synth'], instrument };
+  const commands = KNOB_COMMANDS.filter((command) => a.knobs?.[command] !== b.knobs?.[command]);
+  if (commands.length) {
+    const turns = (inst: Instrument) => {
+      const knob = knobFor(inst, commands[0]);
+      return knob ? labelOf(knob.spec) : 'nothing';
+    };
+    return { text: `${a.name}: ${commands[0]} turns ${turns(a)} → ${turns(b)}`, pages: ['synth'], instrument };
+  }
   return { text: `mute or solo of ${a.name}`, pages: ['mixer'], instrument };
 }
 
@@ -129,9 +138,6 @@ function soundChange(machine: string, id: string, from: number, to: number) {
   const section = sectionWith(machine, id);
   return section ? `, ${section.title}: ${valueChange(specIn(section, id), from, to)}` : `: ${valueChange(SPECS[id], from, to)}`;
 }
-
-/** The knobs of the envelopes have only a letter. Their help starts with the whole word. */
-const labelOf = ({ label, help }: ParamSpec) => (label.length === 1 && help?.includes(':') ? help.slice(0, help.indexOf(':')) : label);
 
 const valueChange = (spec: ParamSpec, from: number, to: number) => `${labelOf(spec)} ${formatValue(spec, from)} → ${formatValue(spec, to)}`;
 

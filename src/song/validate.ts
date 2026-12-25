@@ -1,5 +1,6 @@
 // Checks and repairs a song from storage, a file or a link, so the app never trips over bad data.
 
+import { cleanKnobs } from './knobs';
 import { cleanShelf, machineOf } from './machines';
 import { normalisePatch } from './params';
 import {
@@ -66,6 +67,7 @@ function cleanInstrument(i: Partial<Instrument> | undefined, index: number): Ins
   const kind = i?.kind === 'drums' ? 'drums' : 'synth';
   const patch = normalisePatch(kind, i?.patch);
   const shelf = cleanShelf(i?.shelf, machineOf({ kind, patch }));
+  const knobs = cleanKnobs(i?.knobs);
   return {
     name: text(i?.name, 40, `Instrument ${index + 1}`),
     kind,
@@ -77,6 +79,7 @@ function cleanInstrument(i: Partial<Instrument> | undefined, index: number): Ins
     ...(i?.mute && { mute: true }),
     ...(i?.solo && { solo: true }),
     ...(typeof i?.role === 'string' && i.role && { role: i.role.slice(0, MAX_LABEL) }),
+    ...(knobs && { knobs }),
     ...(shelf && { shelf }),
   };
 }

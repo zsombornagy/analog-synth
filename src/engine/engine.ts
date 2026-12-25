@@ -1,3 +1,4 @@
+import type { Turned } from '../song/knobs';
 import { machineOf } from '../song/machines';
 import type { Patch } from '../song/params';
 import { isInstrumentAudible } from '../song/song';
@@ -17,7 +18,7 @@ import { Sequencer, type PlayMode, type Position, type SeqSink } from './sequenc
 export interface Settings {
   bpm: number;
   /** For each instrument. */
-  mods: (Mods & { pan: number | null })[];
+  mods: (Mods & { pan: number | null; turned: Turned })[];
 }
 
 /**
@@ -56,6 +57,15 @@ export class Engine {
         if (kind === 'pan') s.panMod = value;
         else s.engine.mods[kind] = value;
       },
+      turnKnob: (i, command, at) => {
+        const s = this.strips[i];
+        if (!s) return;
+        // To the end, since two commands may have the same knob.
+        const { [command]: before, ...others } = s.turned;
+        if (before === at && Object.keys(s.turned).at(-1) === command) return;
+        s.turned = { ...others, [command]: at };
+        s.set(this.song.instruments[i]);
+      },
     };
     this.seq = new Sequencer(sr, song, sink);
     this.delay = new TapeDelay(sr);
@@ -75,12 +85,15 @@ export class Engine {
       const old: Strip | undefined = this.strips[i];
       const machine = machineOf(inst).id;
       if (old?.machine === machine) {
-        old.engine.setPatch(inst.patch);
+        old.set(inst);
         return old;
       }
       const strip = new Strip(this.sr, machine, this.makeEngine(inst, i), isInstrumentAudible(song, i) ? 1 : 0);
       // Held notes go on, but a drum machine would strike them all at once.
-      if (old) strip.takeOver(old, inst.kind === 'synth');
+      if (old) {
+        strip.takeOver(old, inst.kind === 'synth');
+        strip.set(inst);
+      }
       return strip;
     });
     this.seq.setSong(song, slots);
@@ -90,30 +103,36 @@ export class Engine {
     const inst = this.song.instruments[index];
     if (!inst) return;
     inst.patch = patch;
-    this.strips[index]?.engine.setPatch(patch);
+    this.strips[index]?.set(inst);
   }
 
   /** Plays from a row. With `settings`, it goes on from there as another engine would have. */
   play(mode: PlayMode, order: number, pattern: number, row = 0, settings?: Settings) {
-    for (const s of this.strips) s.resetMods();
+    this.resetMods();
     this.seq.start(mode, order, pattern, row);
     if (!settings) return;
     this.seq.bpm = settings.bpm;
-    settings.mods.forEach(({ pan, ...mods }, i) => {
+    settings.mods.forEach(({ pan, turned, ...mods }, i) => {
       const s = this.strips[i];
       if (!s) return;
       Object.assign(s.engine.mods, mods);
       s.panMod = pan;
+      s.turned = turned;
+      s.set(this.song.instruments[i]);
     });
   }
 
   get settings(): Settings {
-    return { bpm: this.seq.bpm, mods: this.strips.map((s) => ({ ...s.engine.mods, pan: s.panMod })) };
+    return { bpm: this.seq.bpm, mods: this.strips.map((s) => ({ ...s.engine.mods, pan: s.panMod, turned: s.turned })) };
   }
 
   stop() {
     this.seq.stop();
-    for (const s of this.strips) s.resetMods();
+    this.resetMods();
+  }
+
+  private resetMods() {
+    this.strips.forEach((s, i) => s.resetMods(this.song.instruments[i]));
   }
 
   liveNoteOn(inst: number, key: number, note: number, vel: number) {

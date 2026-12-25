@@ -5,7 +5,7 @@ import { noteName, parseNote } from '../../song/notes';
 import { machineOf } from '../../song/machines';
 import { PANELS, SPECS, addedBy, moreSections, specIn, type Section } from '../../song/panels';
 import type { Patch } from '../../song/params';
-import type { Instrument } from '../../song/types';
+import { KNOB_COMMANDS, type Instrument } from '../../song/types';
 import { store } from '../../state/store';
 import { control, knob } from '../controls';
 import { button, h, keepInView } from '../dom';
@@ -13,6 +13,7 @@ import { instrumentLook } from '../instrument-look';
 import { envelopeGraph } from './envelope-graph';
 import { panelHeader } from './panel-header';
 import { rack } from './rack';
+import { songKnobs } from './song-knobs';
 
 const PAD_NOTE_MS = 50;
 const PAD_FLASH_MS = 120;
@@ -46,6 +47,7 @@ export class SynthView {
           ...(inst.kind === 'drums' ? [drumPads(), drumSounds(inst)] : []),
           ...PANELS[machine.id].map((section) => this.section(section)),
           outputSection(inst),
+          songKnobs(inst),
           inst.kind === 'synth' && this.more(machine.id),
         ),
       ),
@@ -78,7 +80,11 @@ export class SynthView {
       this.graphs.forEach((draw) => draw(store.instrument.patch));
     }, sliders);
     // Switches and knobs each stay together, next to each other if there is room.
-    const all = ids.map(make);
+    const all = ids.map((id) => {
+      const el = make(id);
+      markCommands(el, store.instrument, id);
+      return el;
+    });
     const groups = [all.filter((c) => c.matches('.switch')), all.filter((c) => !c.matches('.switch'))].filter((g) => g.length > 0);
     const el = h('section', { class: `psec${wide ? ' wide' : ''}` }, h('h3', null, title), h('div', { class: 'pgrid' }, ...groups.map((g) => h('div', { class: 'pgroup' }, ...g))));
     if (envelope) {
@@ -91,11 +97,19 @@ export class SynthView {
   }
 }
 
+/** Puts the letters of the effects that turn a knob beside it. */
+function markCommands(el: HTMLElement, { knobs }: Instrument, id: string) {
+  const letters = KNOB_COMMANDS.filter((command) => knobs?.[command] === id).join('');
+  if (letters) el.dataset.commands = letters;
+}
+
 function outputSection(inst: Instrument) {
   const index = store.instrumentIndex;
-  const knobs = (Object.keys(STRIP_PARAMS) as StripParam[]).map((id) =>
-    knob(STRIP_PARAMS[id], inst[id], (value, gesture) => store.tweak((s) => (s.instruments[index][id] = value), gesture)),
-  );
+  const knobs = (Object.keys(STRIP_PARAMS) as StripParam[]).map((id) => {
+    const el = knob(STRIP_PARAMS[id], inst[id], (value, gesture) => store.tweak((s) => (s.instruments[index][id] = value), gesture));
+    markCommands(el, inst, id);
+    return el;
+  });
   return h('section', { class: 'psec mix' }, h('h3', null, 'Output'), h('div', { class: 'pgrid' }, ...knobs));
 }
 

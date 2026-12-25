@@ -4,6 +4,30 @@ import { loadSong, powerOn } from '../browser.mjs';
 import { rename } from './helpers.mjs';
 
 export const checks = {
+  async 'turns a knob of your choice from the tracker'(page) {
+    const status = () => page.locator('.status-text').textContent();
+    await page.click('.inst-row:has-text("Bedrock Bass")');
+    // An empty cell of the bass.
+    await page.locator('.row[data-r="1"] [data-t="3"] [data-c="1"]').click();
+    await page.keyboard.press('Escape');
+    for (const key of ['0', '1']) await page.keyboard.press(key);
+    await page.locator('.row[data-r="1"] [data-t="3"] [data-c="5"]').click();
+    await page.keyboard.press('e');
+    assert.match(await status(), /^E does nothing on Bedrock Bass yet/);
+    await page.keyboard.press('F2');
+    await page.locator('.song-knob').first().selectOption('drive');
+    assert.equal(await status(), 'In the tracker, E00 to EFF turn Drive of Bedrock Bass');
+    assert.equal(await page.locator('.knob[data-commands="E"]').getAttribute('aria-label'), 'Drive');
+    await page.keyboard.press('F1');
+    await page.locator('.row[data-r="1"] [data-t="3"] [data-c="5"]').click();
+    for (const key of ['e', 'c', '0']) await page.keyboard.press(key);
+    assert.equal(await page.locator('.row[data-r="1"] [data-t="3"]').textContent(), '···01··EC0');
+    assert.equal(await page.evaluate(() => import('/src/state/store.ts').then(({ store }) => store.song.instruments[1].knobs.E)), 'drive');
+    // The way back: two digits, the effect again, the knob.
+    for (let i = 0; i < 6; i++) await page.keyboard.press('ControlOrMeta+z');
+    assert.equal(await page.evaluate(() => import('/src/state/store.ts').then(({ store }) => store.song.instruments[1].knobs)), undefined);
+  },
+
   async 'turns knobs, undoes a drag in one step, and loads presets'(page) {
     await page.keyboard.press('F2');
     const cutoff = page.locator('.knob', { hasText: 'Cutoff' }).first();

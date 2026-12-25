@@ -107,7 +107,7 @@ describe('songs', () => {
 
   it('repairs a damaged song file instead of failing', () => {
     const s = JSON.parse(JSON.stringify(SONGS[0].make()));
-    s.patterns[0].cells[0][0] = { note: 'loud', inst: 99, vol: 900, fx: 'Z', param: -4 };
+    s.patterns[0].cells[0][0] = { note: 'loud', inst: 99, vol: 900, fx: 'W', param: -4 };
     s.patterns[1].rows = 9999;
     s.order = [0, 42, -1];
     s.bpm = 'fast';

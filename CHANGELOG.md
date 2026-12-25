@@ -3,6 +3,15 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.36.0 — 2026-12-25
+
+- There are four new effects, E, X, Y and Z, that turn a knob of your choice.
+  Knobs for the song, on the Synth page, sets which one for each instrument. It
+  can be nearly any knob, also on the drums, and the volume, echo and reverb.
+- The Biomech theme has one large picture of spines, ribs and pipes behind the
+  app, in place of the small drawings that were repeated. The colours of its
+  instruments are easier to tell apart.
+
 ## 0.35.0 — 2026-12-25
 
 - The record button is an empty ring when it is off, and red with a white dot

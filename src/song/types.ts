@@ -32,6 +32,10 @@ export interface Track {
   solo: boolean;
 }
 
+/** Effect commands that turn a knob chosen for each instrument. */
+export const KNOB_COMMANDS = ['E', 'X', 'Y', 'Z'] as const;
+export type KnobCommand = (typeof KNOB_COMMANDS)[number];
+
 /** A named setting of all the knobs of a machine. */
 export interface Sound {
   name: string;
@@ -49,6 +53,8 @@ export interface Instrument {
   /** Set by the mixer's buttons, and left out when off. */
   mute?: boolean;
   solo?: boolean;
+  /** Which knob each of the free effect commands turns, by its parameter. */
+  knobs?: Partial<Record<KnobCommand, string>>;
   /** In a generated song, what it is there for: 'bass', 'lead' and so on. */
   role?: string;
   /** The sounds it had on other machines, by machine, for switching back. */
@@ -138,10 +144,13 @@ export const EFFECTS: { key: string; usage: string; name: string; text: string }
   { key: 'Q', usage: 'Qxx', name: 'Resonance', text: 'Adds resonance: 00 none, FF maximum' },
   { key: 'M', usage: 'Mxx', name: 'Mod wheel', text: 'Extra vibrato depth, 00 none' },
   { key: 'P', usage: 'Pxx', name: 'Pan', text: 'Instrument pan: 00 left, 80 centre, FF right' },
+  { key: 'E', usage: 'Exx', name: 'Own knob', text: 'Turns a knob that is chosen on the Synth page: 00 lowest, FF highest. X, Y and Z do the same for three others' },
   { key: 'D', usage: 'Dxx', name: 'Delay', text: 'Starts the note xx ticks late' },
   { key: 'K', usage: 'Kxx', name: 'Cut', text: 'Releases the note after xx ticks' },
   { key: 'R', usage: 'Rxx', name: 'Retrigger', text: 'Retriggers the note every xx ticks' },
   { key: 'F', usage: 'Fxx', name: 'Tempo', text: 'Sets the tempo to xx BPM (hex, 20 to FF)' },
 ];
 
-export const EFFECT_KEYS = new Set(EFFECTS.map((e) => e.key));
+export const EFFECT_KEYS = new Set([...EFFECTS.map((e) => e.key), ...KNOB_COMMANDS]);
+
+export const isKnobCommand = (fx: string): fx is KnobCommand => (KNOB_COMMANDS as readonly string[]).includes(fx);
