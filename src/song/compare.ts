@@ -2,6 +2,7 @@ import type { Region } from './edit';
 import { machineOf } from './machines';
 import { DELAY_BEATS, FX_PARAMS, FX_SECTIONS, STRIP_PARAMS, type StripParam } from './mix-params';
 import { hex2, noteName } from './notes';
+import { movedSlot } from './order';
 import { SPECS, sectionWith, specIn } from './panels';
 import { formatValue, type ParamSpec } from './param-spec';
 import { EMPTY, type Cell, type GlobalFx, type Instrument, type Pattern, type Song } from './types';
@@ -67,7 +68,7 @@ function contents(before: Song, after: Song): Change {
 
   const track = after.tracks.findIndex((t, i) => !same(t, before.tracks[i]));
   if (track >= 0) changes.push({ text: trackChange(before, after, track), pages: ['tracker'] });
-  if (!same(before.order, after.order)) changes.push({ text: 'the song order', pages: [] });
+  if (!same(before.order, after.order)) changes.push({ text: orderChange(before, after), pages: [] });
   if (before.title !== after.title) changes.push({ text: `the title, ${before.title} → ${after.title}`, pages: [] });
   if (before.bpm !== after.bpm) changes.push({ text: `the tempo, ${before.bpm} → ${after.bpm}`, pages: [] });
   if (before.lpb !== after.lpb) changes.push({ text: `rows per beat, ${before.lpb} → ${after.lpb}`, pages: ['mixer'] });
@@ -76,6 +77,11 @@ function contents(before: Song, after: Song): Change {
 
   if (changes.length === 1) return changes[0];
   return { text: changes.map(({ text }) => text).join(', and ') || 'a change without any effect', pages: [] };
+}
+
+function orderChange(before: Song, after: Song) {
+  const move = movedSlot(before.order, after.order);
+  return move ? `${patternName(after, after.order[move.to])} moved from slot ${hex2(move.from)} to ${hex2(move.to)}` : 'the song order';
 }
 
 function patternChange(before: Song, after: Song, pattern: number): Change {

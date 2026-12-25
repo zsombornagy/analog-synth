@@ -150,6 +150,7 @@ The synth plays the notes of the chord one after another, starting with the lowe
 
 - **Clone** copies the current pattern and adds the copy after it in the song order. With small changes it can become a second verse.
 - **+ Add slot** repeats a pattern. The − and + buttons on a slot change which pattern it plays.
+- Dragging a part in the song order with the mouse moves it to another place.
 - ▶ on a part in the song order plays the song from there, also while it is playing. A click on the part itself opens it and switches **Follow** off, so that it stays open while the song goes on.
 - ⟲ in the top bar loops the current pattern. **Shift + Space** plays from the cursor.
 - **M** on a track mutes it. **S** plays it alone. The mixer has the same buttons for each instrument, whichever tracks it is on. A note is heard if both its track and its instrument are on.

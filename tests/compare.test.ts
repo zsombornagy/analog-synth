@@ -35,6 +35,8 @@ describe('what a change did', () => {
     expect(after((s) => (s.instruments[1].volume = 0.25))).toMatchObject({ text: expect.stringMatching(/^Bedrock Bass: Volume \d+ → 25$/), pages: ['mixer', 'synth'], instrument: 1 });
     expect(after((s) => (s.fx.delayTime = 2)).text).toMatch(/^Tape echo: Time 1\/\S+ → 1\/2$/);
     expect(after((s) => (s.fx.age = 1)).text).toMatch(/^Master: Age \d+ → 100$/);
+    expect(after((s) => s.order.splice(3, 0, ...s.order.splice(1, 1))).text).toBe('Waking moved from slot 01 to 03');
+    expect(after((s) => (s.order[1] = 4)).text).toBe('the song order');
     expect(after((s) => (s.bpm = 90)).text).toBe(`the tempo, ${song.bpm} → 90`);
   });
 

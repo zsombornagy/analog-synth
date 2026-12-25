@@ -31,7 +31,7 @@ class AfterglowProcessor extends AudioWorkletProcessor {
         engine.seq.onEnd = () => this.port.postMessage({ type: 'ended' } satisfies FromWorklet);
         engine.seq.ringOut = RING_OUT;
       } else {
-        this.engine.setSong(m.song);
+        this.engine.setSong(m.song, m.slots);
       }
       return;
     }

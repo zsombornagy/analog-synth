@@ -69,7 +69,7 @@ export class Engine {
   }
 
   /** Takes a new song, keeping instrument engines (and their sounding notes) that still fit. */
-  setSong(song: Song) {
+  setSong(song: Song, slots?: number[]) {
     this.song = song;
     this.strips = song.instruments.map((inst, i) => {
       const old: Strip | undefined = this.strips[i];
@@ -83,7 +83,7 @@ export class Engine {
       if (old) strip.takeOver(old, inst.kind === 'synth');
       return strip;
     });
-    this.seq.setSong(song);
+    this.seq.setSong(song, slots);
   }
 
   setPatch(index: number, patch: Patch) {

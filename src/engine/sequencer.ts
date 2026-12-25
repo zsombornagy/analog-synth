@@ -96,8 +96,10 @@ export class Sequencer {
     return this.tickBeat + (1 - this.counter / this.samplesPerTick) / (lpb * tpr);
   }
 
-  setSong(song: Song) {
+  /** With `slots`, the slots of the song order have moved: it says where each one is now, and playing goes on in the same one. */
+  setSong(song: Song, slots?: number[]) {
     const tempoChanged = song.bpm !== this.song.bpm;
+    this.order = slots?.[this.order] ?? this.order;
     this.song = song;
     if (tempoChanged) this.bpm = song.bpm;
     this.clampPosition();

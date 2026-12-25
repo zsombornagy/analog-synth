@@ -321,6 +321,101 @@ export const checks = {
     assert.equal(await page.locator('.grid-scroll .rows').textContent(), cells);
   },
 
+  async 'moves a part of the song by dragging it'(page) {
+    const order = async () => (await page.locator('.order-name').allTextContents()).join(' ');
+    const selected = () => page.locator('.order-slot.on').getAttribute('data-pos');
+    const drag = async (from, to, below) => {
+      await page.locator(`.order-slot[data-pos="${from}"] .order-name`).hover();
+      await page.mouse.down();
+      const { x, y, height } = await page.locator(`.order-slot[data-pos="${to}"]`).boundingBox();
+      await page.mouse.move(x + 90, y + height * (below ? 0.8 : 0.2), { steps: 6 });
+    };
+    const before = await order();
+    assert.equal(before, 'Dawn Waking Signal Raid Raid II Raid Raid II Afterglow');
+    // The song plays Signal, which gets another place.
+    await page.click('.order-slot[data-pos="2"] .order-play');
+    await page.waitForSelector('.order-slot[data-pos="2"].playing');
+    await drag(0, 3, true);
+    assert.equal(await page.locator('.order-slot.drop-before').getAttribute('data-pos'), '4');
+    await page.mouse.up();
+    assert.equal(await order(), 'Waking Signal Raid Dawn Raid II Raid Raid II Afterglow');
+    await page.waitForFunction(() => /^01 · 02 · /.test(document.querySelector('.pos').textContent));
+    assert.equal(await page.locator('.order-slot.playing').getAttribute('data-pos'), '1');
+    await page.waitForTimeout(400);
+    assert.match(await page.locator('.pos').textContent(), /^01 · 02 · /);
+    await page.keyboard.press('Space');
+    // The selected one itself, to the end.
+    await drag(1, 7, true);
+    assert.equal(await page.locator('.order-slot.drop-after').count(), 1);
+    await page.mouse.up();
+    assert.equal(await order(), 'Waking Raid Dawn Raid II Raid Raid II Afterglow Signal');
+    assert.equal(await selected(), '7');
+    // Esc puts it back, and letting go afterwards opens nothing.
+    await drag(2, 0, false);
+    await page.keyboard.press('Escape');
+    await page.locator('.order-slot[data-pos="2"] .order-name').hover();
+    await page.mouse.up();
+    assert.equal(await selected(), '7');
+    assert.equal(await page.locator('.picked, .drop-before, .drop-after').count(), 0);
+    assert.equal(await order(), 'Waking Raid Dawn Raid II Raid Raid II Afterglow Signal');
+    assert.equal(await page.locator('.tracker-view.editing').count(), 0);
+    await page.keyboard.press('ControlOrMeta+z');
+    assert.equal(await page.locator('.status-text').textContent(), 'Undone: Signal moved from slot 01 to 07');
+    assert.equal(await selected(), '1');
+    await page.keyboard.press('ControlOrMeta+z');
+    assert.equal(await order(), before);
+    // A click still opens a slot.
+    await page.click('.order-slot[data-pos="4"] .order-name');
+    assert.equal(await selected(), '4');
+  },
+
+  async 'moves parts in a narrow window, and lets go when something comes in between'(page) {
+    const order = async () => (await page.locator('.order-pat').allTextContents()).join(' ');
+    const center = async (pos, x = 0.5) => {
+      const box = await page.locator(`.order-slot[data-pos="${pos}"]`).boundingBox();
+      return [box.x + box.width * x, box.y + box.height * 0.7];
+    };
+    const pick = async (from, to, x) => {
+      await page.mouse.move(...await center(from));
+      await page.mouse.down();
+      await page.mouse.move(...await center(to, x), { steps: 5 });
+    };
+    await page.setViewportSize({ width: 850, height: 800 });
+    await pick(0, 2, 0.8);
+    await page.mouse.up();
+    assert.equal(await order(), '01 02 00 03 04 03 04 05');
+
+    // The list changes under the pointer.
+    await pick(3, 1, 0.2);
+    assert.equal(await page.locator('.picked').count(), 1);
+    await page.keyboard.press('ControlOrMeta+z');
+    await page.mouse.move(...await center(0));
+    assert.equal(await page.locator('.picked').count(), 0);
+    await page.mouse.up();
+    assert.equal(await order(), '00 01 02 03 04 03 04 05');
+
+    // Let go in another window: the next click is a real one.
+    await pick(0, 2, 0.8);
+    await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+    await page.evaluate(() => (window.lost = (e) => e.stopImmediatePropagation(), window.addEventListener('pointerup', window.lost, { capture: true })));
+    await page.mouse.up();
+    await page.evaluate(() => window.removeEventListener('pointerup', window.lost, { capture: true }));
+    await page.click('.play');
+    await page.waitForSelector('.play.on');
+    await page.click('.play');
+
+    // In a loop, the slot that plays stays the selected one.
+    await page.click('.order-slot[data-pos="1"] .order-name');
+    await page.click('.tbtn.loop');
+    await page.click('.play');
+    await page.waitForFunction(() => /^01 · 01/.test(document.querySelector('.pos').textContent) && document.querySelector('.play.on'));
+    await pick(1, 2, 0.8);
+    await page.mouse.up();
+    await page.waitForTimeout(500);
+    assert.equal(await page.locator('.order-slot.on').getAttribute('data-pos'), '2');
+    await page.click('.play');
+  },
+
   async 'keeps its place in the song order, and never changes it by scrolling'(page) {
     const slots = page.locator('.order-slot');
     const order = () => page.locator('.order-pat').allTextContents();

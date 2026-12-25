@@ -3,9 +3,10 @@ import type { FromWorklet } from '../engine/protocol';
 import type { Keys } from '../engine/strip';
 import { compareSongs, type Change } from '../song/compare';
 import { deleteInstrument, type Region } from '../song/edit';
-import { cloneSong, isInstrumentAudible } from '../song/song';
 import { MAX_NOTE, MIN_NOTE } from '../song/notes';
-import type { Instrument, Pattern, Song } from '../song/types';
+import { followSlot, moveSlot, slotAfterMove } from '../song/order';
+import { cloneSong, isInstrumentAudible } from '../song/song';
+import { MAX_SLOTS, type Instrument, type Pattern, type Song } from '../song/types';
 import { SONGS } from '../songs';
 import { Emitter } from './emitter';
 import { History } from './history';
@@ -134,6 +135,8 @@ class Store extends Emitter<Events> {
 
   private history = new History<Song>();
   private syncQueued = false;
+  /** Where the slots that the engine knows are now, if they have moved since it got the song. */
+  private slots?: number[];
   private saveTimer = 0;
   private unsaved = false;
   /** The changes that the browser has no room for are in a file. */
@@ -224,6 +227,8 @@ class Store extends Emitter<Events> {
   }
 
   private restore(song: Song, done: string, change: Change) {
+    const before = this.song.order;
+    this.followSlots((slot) => followSlot(before, song.order, slot));
     this.song = song;
     this.clampPosition();
     this.goTo(change);
@@ -244,6 +249,30 @@ class Store extends Emitter<Events> {
     if (!region) return;
     const { r0, r1, t0, t1 } = region;
     this.moveCursor({ row: r0, track: t0 }, r0 === r1 && t0 === t1 ? null : region);
+  }
+
+  /** Moves a slot of the song order. What is selected and what is playing stay the same parts of the song. */
+  moveSlot(from: number, to: number) {
+    this.change((s) => {
+      moveSlot(s.order, from, to);
+      this.followSlots((slot) => slotAfterMove(slot, from, to));
+    });
+  }
+
+  /** Takes out a slot of the song order. The selected one stays selected, or the one after it. */
+  removeSlot(pos: number) {
+    this.change((s) => {
+      s.order.splice(pos, 1);
+      this.followSlots((slot) => (slot > pos ? slot - 1 : slot));
+    });
+    this.selectOrder(this.orderPos);
+  }
+
+  /** Keeps the selected slot, and the light on the one that plays, on the same parts of the song. */
+  private followSlots(newPlace: (slot: number) => number) {
+    this.slots = (this.slots ?? Array.from({ length: MAX_SLOTS }, (_, slot) => slot)).map(newPlace);
+    this.orderPos = newPlace(this.orderPos);
+    this.transport = { ...this.transport, order: newPlace(this.transport.order) };
   }
 
   /** Deletes an instrument that no note uses. The ones after it move up. */
@@ -339,6 +368,7 @@ class Store extends Emitter<Events> {
 
   private show(song: Song, id: string | null, message: string) {
     this.stop();
+    this.slots = undefined;
     const back = id !== null && id === this.workingOn?.id ? this.workingOn : null;
     if (back) this.workingOn = null;
     this.workingHere = back !== null;
@@ -419,7 +449,8 @@ class Store extends Emitter<Events> {
     this.syncQueued = true;
     queueMicrotask(() => {
       this.syncQueued = false;
-      this.audio.setSong(cloneSong(this.song));
+      this.audio.setSong(cloneSong(this.song), this.slots);
+      this.slots = undefined;
     });
   }
 

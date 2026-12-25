@@ -3,6 +3,13 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.31.0 — 2026-12-25
+
+- The parts in the song order can be dragged to another place with the mouse. Esc
+  cancels it.
+- When the song order changes while the song plays, the song goes on in the part
+  it is in. Before, it could jump to another one.
+
 ## 0.30.0 — 2026-12-25
 
 - Undo and redo say what they changed, for example "Undone: Rain City Brass,

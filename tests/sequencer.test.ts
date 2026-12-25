@@ -46,6 +46,26 @@ describe('sequencer', () => {
     expect(ev).toContainEqual(['off', 24, 0, 0]);
   });
 
+  it('goes on in the same slot when the slots are moved', () => {
+    const s = songWith(base(), (s) => {
+      s.patterns = [0, 1, 2].map(() => ({ ...structuredClone(s.patterns[0]), rows: 4 }));
+      s.order = [1, 2, 1, 0];
+    });
+    const nothing = () => {};
+    const sink: SeqSink = { noteOn: nothing, noteOff: nothing, noteComing: nothing, glideTo: nothing, setBend: nothing, setVelocity: nothing, setMod: nothing };
+    for (const mode of ['song', 'pattern'] as const) {
+      const seq = new Sequencer(SR, s, sink);
+      seq.start(mode, 0, 1, 2);
+      seq.doTick();
+      // The first slot now comes after the third, which plays the same pattern.
+      seq.setSong({ ...s, order: [2, 1, 1, 0] }, [2, 0, 1, 3]);
+      expect([seq.order, seq.pattern, seq.row], mode).toEqual([2, 1, 2]);
+      // Another pattern in a slot is not a move.
+      seq.setSong({ ...s, order: [2, 1, 0, 0] });
+      expect([seq.order, seq.pattern], mode).toEqual([2, mode === 'song' ? 0 : 1]);
+    }
+  });
+
   it('lets go of held notes when it jumps to another part', () => {
     const s = songWith(base(), (s) => Object.assign(s.patterns[0].cells[0][2], { note: 60, inst: 1 }));
     const released: number[][] = [];

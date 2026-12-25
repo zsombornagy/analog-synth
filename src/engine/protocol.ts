@@ -7,7 +7,8 @@ import type { PlayMode } from './sequencer';
 import type { Keys } from './strip';
 
 export type ToWorklet =
-  | { type: 'song'; song: Song }
+  /** `slots` says where each slot of the song order is now, if they have moved. */
+  | { type: 'song'; song: Song; slots?: number[] }
   | { type: 'patch'; inst: number; patch: Patch }
   | { type: 'play'; mode: PlayMode; order: number; pattern: number; row: number; settings?: Settings }
   | { type: 'stop' }

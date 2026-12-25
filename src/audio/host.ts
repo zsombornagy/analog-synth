@@ -145,9 +145,11 @@ export class AudioHost {
     this.node?.port.postMessage(m);
   }
 
-  setSong(song: Song) {
+  /** `slots` says where each slot of the song order is now, if they have moved. */
+  setSong(song: Song, slots?: number[]) {
     this.pendingSong = song;
-    if (this.node) this.post({ type: 'song', song });
+    if (this.playing) this.playing.order = slots?.[this.playing.order] ?? this.playing.order;
+    if (this.node) this.post({ type: 'song', song, slots });
   }
 
   /** Whether a song stops at its end instead of starting again. */

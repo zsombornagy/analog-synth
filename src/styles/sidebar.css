@@ -115,6 +115,39 @@
   background: var(--ink);
   color: var(--paper);
 }
+.order-slot {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.order-slot.picked {
+  opacity: 0.4;
+}
+.order-list.dragging,
+.order-list.dragging .order-slot {
+  cursor: grabbing;
+}
+/* Where the slot that is being dragged would go. */
+.order-slot.drop-before::before,
+.order-slot.drop-after::before {
+  content: '';
+  position: absolute;
+  inset: -2px 0 auto;
+  height: 4px;
+  z-index: 1;
+  background: var(--red);
+}
+.order-slot.drop-after::before {
+  inset: auto 0 -2px;
+}
+.is-row .order-slot.drop-before::before,
+.is-row .order-slot.drop-after::before {
+  inset: 0 auto 0 -5px;
+  width: 4px;
+  height: auto;
+}
+.is-row .order-slot.drop-after::before {
+  inset: 0 -5px 0 auto;
+}
 .order-play {
   align-self: stretch;
   margin: -3px -6px -3px 0;
