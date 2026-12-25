@@ -3,6 +3,16 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.28.0 — 2026-12-25
+
+- Eleven new presets, set up after synth sounds on known records from 1978 to
+  2000: Arena Brass, Neon Brass, Slow Motion, Dark Hours, Muted Keys, Summer
+  Sync, Fjord Lead, Rubber Bass, Stadium Pluck, Island Sequence and Jungle
+  Pluck.
+- The pages about the original instruments say which record each of them
+  follows, how the sound is made, where the settings come from and how certain
+  they are.
+
 ## 0.27.0 — 2026-12-24
 
 - Generated songs differ more from each other. There are three new moods, three

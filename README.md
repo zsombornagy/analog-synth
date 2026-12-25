@@ -58,7 +58,7 @@ Knobs and sliders are dragged up and down. They also react to the scroll wheel a
 
 The **Vintage** knob controls how much the pitch and brightness of each note vary, as in old instruments whose parts changed with age and temperature. At zero the sound is stable. At high settings, chords are noticeably out of tune.
 
-There are 54 presets, which are ready-made sounds: pads, brass, keys, leads, basses, plucks, atmospheres and ten drum kits. **Surprise** creates a random sound within useful ranges, and **Save** stores a sound in the browser.
+There are 65 presets, which are ready-made sounds: pads, brass, keys, leads, basses, plucks, atmospheres and ten drum kits. **Surprise** creates a random sound within useful ranges, and **Save** stores a sound in the browser. Eleven of the presets are set up after synth sounds on known records, such as "Jump" and "Let's Go". [A table](docs/originals/README.md#sounds-from-known-records) lists them and says how certain the settings are.
 
 ### A drum machine
 

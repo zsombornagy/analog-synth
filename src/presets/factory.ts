@@ -93,6 +93,14 @@ export const PRESETS: Preset[] = [
     unison: 2, spread: 0.5, vintage: 0.6, velCutoff: 0.25, drive: 0.25,
     chorus: 2, chorusMix: 0.5,
   }, { volume: 0.55, reverbSend: 0.55 }),
+  // The presets with "After a record" were set up after descriptions of sounds on known records.
+  // docs/originals tells which record, where the settings come from, and what is a guess.
+  synth('Dark Hours', 'Pads', HEIRLOOM, {
+    // After a record. Two thin pulses in a half-closed filter that closes a little over six seconds.
+    osc1Wave: 1, osc1PW: 0.25, osc2Wave: 1, osc2PW: 0.4, osc2Detune: 6, osc2Level: 0.7, envPW: 0.12,
+    cutoff: 560, resonance: 0.4, filterEnv: 0.16, keyTrack: 0.4, fA: 0.09, fD: 5.9, fS: 0.35, fR: 0.6,
+    aA: 0.04, aD: 8, aS: 0.75, aR: 0.6, lfoPitch: 0, chorus: 1, chorusMix: 0.5, vintage: 0.5,
+  }, { volume: 0.6, delaySend: 0.2, reverbSend: 0.35 }),
 
   // ── Brass ──────────────────────────────────────────────────────────────
   synth('Rain City Brass', 'Brass', CINEMA, {
@@ -123,6 +131,29 @@ export const PRESETS: Preset[] = [
     cutoff: 950, resonance: 0.22, filterEnv: 0.5, fA: 0.08, fD: 0.8, fS: 0.5,
     aA: 0.04, aS: 0.9, aR: 0.5, vintage: 0.6, lfoPitch: 0.03, lfoDelay: 0.5,
   }, { volume: 0.6, reverbSend: 0.35 }),
+  synth('Arena Brass', 'Brass', COLOSSUS, {
+    // After a record. Saws slightly apart and an octave above them, in an open filter.
+    osc1Wave: 0, osc2Wave: 0, osc2Detune: 10, osc2Level: 0.75, osc3Wave: 0, osc3Oct: 1, osc3Detune: 4, osc3Level: 0.3,
+    cutoff: 3300, resonance: 0.22, filterEnv: 0.22, keyTrack: 0.4, fA: 0.03, fD: 0.7, fS: 0.7, fR: 0.2,
+    aA: 0.004, aD: 1, aS: 0.85, aR: 0.12, lfoPitch: 0, velCutoff: 0.1, velAmp: 0.25,
+    unison: 2, spread: 0.3, vintage: 0.45,
+  }, { volume: 0.5, reverbSend: 0.35 }),
+  synth('Neon Brass', 'Brass', CINEMA, {
+    // After a record. Pulses an octave apart, whose width keeps moving, and a filter that opens over half a second.
+    osc1Wave: 1, osc1PW: 0.35, osc1Level: 0.8, osc2Wave: 1, osc2PW: 0.35, osc2Oct: 1, osc2Detune: -6, osc2Level: 0.5,
+    cutoff: 1500, resonance: 0.15, filterEnv: 0.24, keyTrack: 0.5, hpf: 70, fA: 0.65, fD: 6, fS: 0.3, fR: 3,
+    aA: 0.25, aD: 1.9, aS: 0.6, aR: 0.9,
+    cutoff2: 1800, resonance2: 0.15, filterEnv2: 0.24, hpf2: 160, f2A: 0.8, f2D: 6, f2S: 0.3, f2R: 3, a2A: 0.3, a2D: 1.9, a2S: 0.6, a2R: 1,
+    lfoRate: 3.2, lfoPW: 0.45, lfoPitch: 0.02, lfoDelay: 0.3, velCutoff: 0.6, velAmp: 0.4, vintage: 0.55,
+  }, { volume: 0.6, delaySend: 0.12, reverbSend: 0.65 }),
+  synth('Slow Motion', 'Brass', CINEMA, {
+    // After a record. Saws in three octaves behind a filter that is opened almost only by its envelope.
+    osc1Wave: 0, osc3Wave: 0, osc3Oct: 1, osc3Detune: 4, osc3Level: 0.35, osc2Wave: 0, osc2Oct: -1, osc2Detune: -5, osc2Level: 0.55,
+    cutoff: 420, resonance: 0.12, filterEnv: 0.5, keyTrack: 0.5, hpf: 60, fA: 0.09, fD: 0.6, fS: 0.65, fR: 0.8,
+    aA: 0.06, aD: 1.5, aS: 0.8, aR: 0.9,
+    cutoff2: 420, resonance2: 0.12, filterEnv2: 0.45, hpf2: 50, f2A: 0.14, f2D: 0.8, f2S: 0.6, f2R: 0.8, a2A: 0.08, a2D: 1.5, a2S: 0.8, a2R: 0.9,
+    lfoRate: 4.9, lfoShape: 1, lfoPitch: 0.05, lfoDelay: 0.4, velCutoff: 0.5, chorus: 1, chorusMix: 0.35, vintage: 0.5,
+  }, { volume: 0.6, delaySend: 0.1, reverbSend: 0.6 }),
 
   // ── Keys ───────────────────────────────────────────────────────────────
   synth('Hearth Keys', 'Keys', HEIRLOOM, {
@@ -157,6 +188,12 @@ export const PRESETS: Preset[] = [
     aA: 0.22, aD: 1, aS: 0.92, aR: 0.8, fA: 0.3, fS: 0.8,
     lfoRate: 4.1, lfoShape: 1, lfoAmp: 0.14, lfoPitch: 0.015, lfoDelay: 0.3, vintage: 0.75,
   }, { volume: 0.5, reverbSend: 0.4 }),
+  synth('Muted Keys', 'Keys', HEIRLOOM, {
+    // After a record. One saw, a nearly closed filter that follows the keyboard, and a short push at the start.
+    osc1Wave: 0, osc2Level: 0,
+    cutoff: 270, resonance: 0.14, filterEnv: 0.33, keyTrack: 1, fA: 0.002, fD: 0.55, fS: 0.2, fR: 0.4,
+    aA: 0.002, aD: 1.6, aS: 0.55, aR: 0.35, lfoPitch: 0, velCutoff: 0.2, vintage: 0.2,
+  }, { volume: 0.7, reverbSend: 0.18 }),
 
   // ── Leads ──────────────────────────────────────────────────────────────
   synth('Sunset Lead', 'Leads', CINEMA, {
@@ -199,6 +236,19 @@ export const PRESETS: Preset[] = [
     aA: 0.14, aD: 1.5, aS: 0.85, aR: 0.9, lfoRate: 4.7, lfoShape: 1, lfoPitch: 0.05, lfoDelay: 0.9,
     velCutoff: 0.6, velAmp: 0.5, vintage: 0.65, drive: 0.3,
   }, { volume: 0.55, delaySend: 0.12, reverbSend: 0.45 }),
+  synth('Summer Sync', 'Leads', HEIRLOOM, {
+    // After a record. The same circuit as Sync Signal with a square wave, an envelope that takes seconds, and no B in the mix.
+    osc1Wave: 1, osc1PW: 0.5, osc1Level: 0.9, osc2Level: 0, osc2Detune: 0, osc2Sync: 2, envPitch: 0.88,
+    voiceMode: 2, glide: 0,
+    cutoff: 900, resonance: 0, filterEnv: 0.5, keyTrack: 1, fA: 0.01, fD: 3.9, fS: 0.32, fR: 0.3,
+    aA: 0.002, aD: 8, aS: 0.9, aR: 0.02, lfoRate: 5.5, lfoPitch: 0, velCutoff: 0, velAmp: 0.3, vintage: 0.3,
+  }, { volume: 0.55, delaySend: 0.1, reverbSend: 0.2 }),
+  synth('Fjord Lead', 'Leads', REVERIE, {
+    // After a record. A pulse with the square of the sub an octave below it, which is the note that is played.
+    osc1Wave: 1, osc1Oct: 1, osc1PW: 0.25, osc1Level: 0.8, subLevel: 0.55,
+    cutoff: 3600, resonance: 0.15, filterEnv: 0.14, keyTrack: 0.8, hpf: 90, fA: 0.001, fD: 0.8, fS: 0.2, fR: 0.4,
+    aA: 0.001, aD: 1.4, aS: 0.45, aR: 0.25, lfoPitch: 0, velCutoff: 0.2, chorus: 1, chorusMix: 0.4, vintage: 0.25,
+  }, { volume: 0.72, reverbSend: 0.25 }),
 
   // ── Bass ───────────────────────────────────────────────────────────────
   synth('Bedrock Bass', 'Bass', BEDROCK, {
@@ -226,6 +276,14 @@ export const PRESETS: Preset[] = [
     cutoff: 300, resonance: 0.4, filterEnv: 0.6, fA: 0.001, fD: 0.16, fS: 0.05, fR: 0.1,
     aA: 0.001, aD: 0.3, aS: 0.4, aR: 0.1, drive: 0.35, velCutoff: 0.6, lfoPitch: 0,
   }, { volume: 0.66, delaySend: 0.1 }),
+  synth('Rubber Bass', 'Bass', BEDROCK, {
+    // After a record. A saw and a square, a little noise, and a ringing filter with a short push. Both waves come from
+    // one oscillator: from two, a saw and a square cancel each other's lowest tone on some notes and not on others.
+    osc1Wave: 0, osc1Level: 0.8, osc1Pulse: 0.55, osc1PW: 0.5, osc2Level: 0, osc3Level: 0, noiseLevel: 0.04,
+    voiceMode: 2, glide: 0.03,
+    cutoff: 450, resonance: 0.42, filterEnv: 0.24, keyTrack: 0.35, fA: 0.001, fD: 0.4, fS: 0, fR: 0.2,
+    aA: 0.001, aD: 1, aS: 1, aR: 0.03, drive: 0.45, lfoPitch: 0, velCutoff: 0.3, vintage: 0.4,
+  }, { volume: 0.7 }),
 
   // ── Plucks & arps ──────────────────────────────────────────────────────
   synth('Horizon Arp', 'Plucks', HORIZON, {
@@ -254,6 +312,24 @@ export const PRESETS: Preset[] = [
     aA: 0.002, aD: 0.42, aS: 0.16, aR: 0.22, velCutoff: 0.6, lfoRate: 0.05, lfoShape: 1, lfoDelay: 0, lfoCutoff: 0.18, lfoPitch: 0,
     vintage: 0.5,
   }, { volume: 0.55, delaySend: 0.4, reverbSend: 0.25 }),
+  synth('Stadium Pluck', 'Plucks', HORIZON, {
+    // After a record. Two saws, and both envelopes fall to nothing.
+    osc1Wave: 0, osc1Level: 0.8, osc2Wave: 0, osc2Detune: 8, osc2Level: 0.8,
+    cutoff: 2600, resonance: 0.18, filterEnv: 0.24, keyTrack: 0.4, fA: 0.001, fD: 0.7, fS: 0, fR: 0.7,
+    aA: 0.001, aD: 1.5, aS: 0, aR: 1, lfoPitch: 0, velCutoff: 0.25, vintage: 0.4,
+  }, { volume: 0.5, delaySend: 0.12, reverbSend: 0.3 }),
+  synth('Island Sequence', 'Plucks', HORIZON, {
+    // After a record. Two squares two octaves apart, with the filter open.
+    osc1Wave: 1, osc1PW: 0.5, osc1Level: 0.7, osc2Wave: 1, osc2PW: 0.5, osc2Oct: 2, osc2Detune: 3, osc2Level: 0.4,
+    cutoff: 9000, resonance: 0.05, filterEnv: 0, keyTrack: 0.3, aA: 0.002, aD: 0.6, aS: 0.4, aR: 0.2,
+    lfoPitch: 0, velCutoff: 0.1, chorus: 1, chorusMix: 0.4, vintage: 0.3,
+  }, { volume: 0.45, delaySend: 0.35, reverbSend: 0.25 }),
+  synth('Jungle Pluck', 'Plucks', HORIZON, {
+    // After a record. A square through a band-pass, which leaves only a narrow part of it.
+    osc1Wave: 1, osc1PW: 0.5, osc2Level: 0, filterType: 2, filterMode: 0.5,
+    cutoff: 240, resonance: 0.3, filterEnv: 0.5, keyTrack: 0.5, fA: 0.001, fD: 0.1, fS: 0, fR: 0.1,
+    aA: 0.001, aD: 0.23, aS: 0, aR: 0.05, lfoPitch: 0, velCutoff: 0.2, velAmp: 0.8, vintage: 0.3,
+  }, { volume: 0.7, delaySend: 0.25, reverbSend: 0.25 }),
 
   // ── Atmosphere ─────────────────────────────────────────────────────────
   synth('Arc Drone', 'Atmosphere', COLOSSUS, {

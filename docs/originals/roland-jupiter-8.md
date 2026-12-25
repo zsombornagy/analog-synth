@@ -54,12 +54,27 @@ Horizon is the most general of our synths and has the largest panel, as the Jupi
 
 *Horizon Arp* and *Horizon Glow* are typical bright sounds. *Silver Strings* uses the gentle filter slope, *Night Train* uses the arpeggiator while a chord is held, and *All Hands* uses unison, so its voices divide when more keys are pressed.
 
+## Sounds from known records
+
+| Preset | After | How the sound is made |
+|---|---|---|
+| *Stadium Pluck* | **"Separate Ways"** by Journey (1983) | Two saws, 8 cents apart. **S** is at zero in both envelopes, so each note gets darker and fades even while the key is held |
+| *Jungle Pluck* | The fast, short notes in **"Hungry Like the Wolf"** by Duran Duran (1982) | One square wave. The filter is a band-pass, which takes away both the lows and the highs, and its envelope falls within a tenth of a second |
+| *Island Sequence* | The repeating pattern in **"Save a Prayer"** by Duran Duran (1982) | Two square waves, two octaves apart, with the filter open. Chorus and echo are part of the sound |
+
+*Stadium Pluck* follows an article by Roland, which gives values from the Jupiter-8's own scale. The article calls the sound authentic without effects, so the preset has only a little echo and reverb.
+
+*Island Sequence* is the least certain of the three. Its description comes from a forum. According to another post there, the pattern was played on a Roland SH-2 through a tape echo, and the Jupiter-8 played the flute-like melody. For that melody we found only that the filter was mostly closed and that the short trills were made with the pitch bender.
+
+The tunes themselves are not in Afterglow, because they are under copyright. How sure we are of the settings is explained [on the overview page](README.md#sounds-from-known-records).
+
 ## Sources, and where they disagree
 
 - [Wikipedia](https://en.wikipedia.org/wiki/Roland_Jupiter-8): history, numbers, prices, tuning, records.
 - [Vintage Synth Explorer](https://www.vintagesynth.com/roland/jupiter-8) and [GreatSynthesizers](https://greatsynthesizers.com/en/review/roland-jupiter-8-the-great-master-of-synth-pop/): specification.
 - [Roland, on the Jupiter-8](https://www.rolandcorp.com.au/blog/roland-icon-series-the-jupiter-8-synthesizer): waves.
 - [Sound On Sound, February 1998](https://web.archive.org/web/20150606103110/http://www.soundonsound.com/sos/feb98/articles/rolandjupiter.html): sound and features.
+- "Separate Ways": [Roland's article on Jupiter-8 sounds](https://articles.roland.com/sound-design-jupiter-8-model-expansion-poly-presets/), under *Power Pluck*. "Hungry Like the Wolf": a recreation by [Syntorial](https://www.syntorial.com/preset-recipe/duran-duran-hungry-like-the-wolf-pluck/), which says the synth was "likely" a Jupiter-8. "Save a Prayer": the [Vintage Synth Explorer forum](https://forum.vintagesynth.com/viewtopic.php?t=62200).
 - **The end of production:** 1984 or 1985.
 - **Waves:** many lists, Roland's among them, leave out the sine of the second oscillator. The panel in the full-size version of the photo above shows a sine at the first position of the second oscillator's switch and noise at the last.
 - **LFO shapes:** Roland gives sine, saw, square and random. Vintage Synth Explorer has a triangle in place of the square, and Wikipedia one in place of the sine. The panel in the photo agrees with Roland.

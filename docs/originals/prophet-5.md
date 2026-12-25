@@ -56,10 +56,29 @@ Heirloom is modelled on an old, slightly worn Prophet: a little darker than our 
 
 The preset *Hearth Keys* is a typical chord sound. *Sync Signal* uses oscillator sync, *Tin Bells* and *Night Creatures* use the Bending A section, and *Heirloom Horns* is a soft brass sound.
 
+## Sounds from known records
+
+| Preset | After | How the sound is made |
+|---|---|---|
+| *Summer Sync* | The lead in **"Let's Go"** by The Cars (1979) | A square wave with **Sync** set to B → A. The envelope moves the pitch of A, but B keeps restarting it, so the note stays the same and its tone changes over about four seconds |
+| *Dark Hours* | The chords in **"In the Air Tonight"** by Phil Collins (1981) | Two pulses of different width. The filter is half closed, with some resonance, and closes further over about six seconds |
+| *Muted Keys* | **"Everything in Its Right Place"** by Radiohead (2000) | A single saw. **Cutoff** is very low, at 270 Hz, and **Key track** is at its highest, so that high notes are not duller than low ones. A short envelope opens the filter at the start of each note |
+
+*Summer Sync* is the one we know most about. According to several sources, the sound on the record was one that came with the synth, called *Sync II*, or a small variation of it. The original sheets of the factory sounds have been published, with every knob drawn in its position, and the preset follows the sheet of *Sync II*. The times of the envelope come from a recreation, because the sheet shows knob positions and not seconds.
+
+For *Dark Hours* the sources differ. They agree on pulse waves, a slow chorus and an echo, which were added after the synth, but one lets the filter move and the other does not.
+
+The recording of "Everything in Its Right Place" is slightly lower than normal tuning, by about 20 cents. The part seems to have been recorded twice, once for the left side and once for the right. Two tracks with *Muted Keys*, one of them with a few `D01` effects, are similar to that.
+
+The tunes themselves are not in Afterglow, because they are under copyright. How sure we are of the settings is explained [on the overview page](README.md#sounds-from-known-records).
+
 ## Sources, and where they disagree
 
 - [Wikipedia](https://en.wikipedia.org/wiki/Prophet-5): history, versions, numbers, prices, records.
 - [Vintage Synth Explorer](https://www.vintagesynth.com/sequential-circuits/prophet-5): specification.
 - [Kenton](https://kentonuk.com/product-category/retrofit-kits-and-socket-upgrades/sequential-circuits/), which makes upgrade kits: the differences between revisions.
+- "Let's Go": the [original factory sheets](https://midi.org/wp-content/uploads/2024/12/Original-Prophet-5-Patch-Sheets-1.1.pdf) (sound 3-2), [Wikipedia](https://en.wikipedia.org/wiki/Let%27s_Go_(The_Cars_song)) on the name of the sound, and a recreation by [Syntorial](https://www.syntorial.com/preset-recipe/the-cars-lets-go-lead/).
+- "In the Air Tonight": recreations by [Syntorial](https://www.syntorial.com/preset-recipe/phil-collins-in-the-air-tonight-pad/) and [Production Expert](https://www.production-expert.com/production-expert-1/get-famous-synth-sounds-from-top-hits-of-the-past).
+- "Everything in Its Right Place": recreations by [GForce](https://www.gforcesoftware.com/recreating-radioheads-everything-in-its-right-place/), [Syntorial](https://www.syntorial.com/preset-recipe/radiohead-everything-in-its-right-place-keys/) and [Soundfly](https://flypaper.soundfly.com/discovery/how-to-recreate-that-unmistakable-keyboard-sound-in-radioheads-everything-in-its-right-place/).
 - **The year:** it was designed in 1977, shown in January 1978 and sold from later that year. Both years are given as its date.
 - **Memory:** Wikipedia gives 120 sounds for the whole third version. According to Kenton, revisions 3.0 to 3.2 had 40 and only revision 3.3 had 120. Some older ones were upgraded later.

@@ -62,12 +62,29 @@ The three oscillators matter most for the sound. When all three play a saw wave 
 
 The presets *Bedrock Bass*, *Earth Sub* (very low), *Mudslide* (with feedback) and *Bedrock Lead* (with glide) show these features.
 
+## Sounds from known records
+
+*Rubber Bass* is set up after the bass of **"Flash Light"** by Parliament (1978), played by Bernie Worrell.
+
+| Setting | Value | Reason |
+|---|---|---|
+| Oscillator 1 | A saw, and a square with **Pulse** under **More knobs** | The square makes the tone hollow. The recreation takes it from a second oscillator, 5 cents apart, and starts both together on every note. Ours run freely, and then some notes would lose their lowest tone, so both waves come from one oscillator |
+| **Noise** | 0.04 | Barely audible. It makes the tone slightly rough |
+| Filter | **Cutoff** 450 Hz, **Reso** 0.42 | The resonance gives the rubber-like tone. The envelope opens the filter for 0.4 s at the start of each note |
+| **Drive** | 0.45 | Some distortion |
+| **Glide** | 0.03 s | A very short slide between connected notes |
+
+On the record, the line was played on three or four Minimoogs connected to each other, so the original is thicker than one synth. Much of its character comes from the playing, with bends and slides between notes. In the tracker these are written as effects.
+
+The tunes themselves are not in Afterglow, because they are under copyright. How sure we are of the settings is explained [on the overview page](README.md#sounds-from-known-records).
+
 ## Sources, and where they disagree
 
 - [Wikipedia](https://en.wikipedia.org/wiki/Minimoog): history, numbers, players.
 - [Sound On Sound, on the 2016 version](https://www.soundonsound.com/reviews/moog-minimoog-model-d): waves, envelopes, and how the old one differs.
 - [Vintage Synth Explorer](https://www.vintagesynth.com/moog/minimoog): specification.
 - [Science Museum, London](https://blog.sciencemuseum.org.uk/wonderful-things-vcs3-synthesiser/) and [Wikipedia](https://en.wikipedia.org/wiki/EMS_VCS_3), on the VCS 3.
+- "Flash Light": a recreation by [Syntorial](https://www.syntorial.com/preset-recipe/parliament-funkadelic-flashlight-bass/), and [Wikipedia](https://en.wikipedia.org/wiki/Flash_Light_(song)) on the number of Minimoogs.
 - **Price:** the [Deutsches Museum](https://artsandculture.google.com/story/sound-worlds-legendary-instruments-of-electronic-music-deutsches-museum/OwVhuH7z5AlDJQ?hl=en) gives US$1,195 for 1970. Other sources say US$1,595, some of them for 1970 and some for 1974.
 - **Number made:** Wikipedia says over 12,000, the Deutsches Museum nearly 13,000.
 - **Envelopes:** Wikipedia lists full ADSR. The other two describe three stages and a switch, which matches the knobs in the photo above.

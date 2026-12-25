@@ -54,10 +54,29 @@ The large sound comes from several copies of a note that are not exactly the sam
 
 *Haven Pad* is the pad in "First Light". *Big Sky Brass* is a typical Oberheim brass sound, *Double Wide* and *Slow Avalanche* play two sounds on each key, and *Colossus Unison* puts all voices on one note.
 
+## Sounds from known records
+
+*Arena Brass* is set up after the riff of **"Jump"** by Van Halen (1984).
+
+| Setting | Value | Reason |
+|---|---|---|
+| Oscillators 1 and 2 | Saw, 10 cents apart | All the recreations use saws that are slightly out of tune with each other |
+| Oscillator 3 | Saw, an octave higher, quiet | In one of the recreations. It adds brightness |
+| Filter | **Cutoff** 3.3 kHz, **Reso** 0.22 | Mostly open. The envelope opens it a little further at the start of each note |
+| Amp envelope | Starts at once and stops soon after the key is released | Leaves short gaps between the chords |
+| **Stack** | 2 | More copies, for the width of the sound |
+
+**Cutoff** changes the sound the most: lower is softer, higher is closer to a buzz.
+
+Most sources name the OB-Xa as the synth on the record. Some players remember an OB-8, which was used on the tour. Some say the sound was the first factory sound, A1, and others that Eddie Van Halen made it himself. We found no proof for either.
+
+The tunes themselves are not in Afterglow, because they are under copyright. How sure we are of the settings is explained [on the overview page](README.md#sounds-from-known-records).
+
 ## Sources, and where they disagree
 
 - [Wikipedia](https://en.wikipedia.org/wiki/Oberheim_OB-Xa): history, voices, prices, players, and the later copies.
 - [Vintage Synth Explorer](https://www.vintagesynth.com/oberheim/ob-xa) and [MusicRadar](https://www.musicradar.com/news/tech/blast-from-the-past-oberheim-ob-xa-601472): waves and specification.
 - [Sound On Sound, on the OB-X8](https://www.soundonsound.com/reviews/oberheim-ob-x8): how the split divided the voices, the filter chip, and the vibrato LFO.
+- "Jump": recreations by [Syntorial](https://www.syntorial.com/preset-recipe/van-halen-jump-brass/), [MusicRadar](https://www.musicradar.com/news/van-halens-Jump-at-40-how-the-most-famous-keyboard-riff-of-all-time-was-created-and-how-you-can-too) and [Production Expert](https://www.production-expert.com/production-expert-1/get-famous-synth-sounds-from-top-hits-of-the-past), and a [discussion from 2000](https://groups.google.com/g/rec.music.makers.synth/c/dicpQdaUY4k) about which synth it was.
 - **The year:** Wikipedia gives December 1980, Sound On Sound 1981.
 - **LFOs:** Wikipedia counts one, Vintage Synth Explorer and MusicRadar three. Sound On Sound describes a main LFO and a second one that the OB-Xa added for vibrato, which is what the table follows.

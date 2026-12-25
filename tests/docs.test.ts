@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PRESETS } from '../src/presets/factory';
+import { MODELS } from '../src/song/params';
 import { EFFECTS } from '../src/song/types';
 import { SONGS } from '../src/songs';
 
@@ -28,6 +29,17 @@ describe('documentation', () => {
     const readme = read('README.md');
     expect(readme).toContain(`${PRESETS.length} presets`);
     for (const { title } of SONGS) expect(readme).toContain(title);
+  });
+
+  it('explains every sound that follows a record, on the page of its original', () => {
+    const page = read('docs/originals/README.md').split('## Sounds from known records')[1].split('\n## ')[0];
+    const rows = [...page.matchAll(/^\| .+? \| \*(.+?)\* \| \[(.+?)\]\((.+?)#/gm)];
+    expect(rows.length).toBe(11);
+    for (const [, name, machine, original] of rows) {
+      const preset = PRESETS.find((p) => p.name === name);
+      expect(preset && MODELS[preset.patch.model].name, name).toBe(machine);
+      expect(read(`docs/originals/${original}`)).toContain(`*${name}*`);
+    }
   });
 
   it('credits every photo of an original, where it is shown and in the list', () => {

@@ -53,12 +53,24 @@ Only the **Machine** sounds follow the 808. The others imitate real objects bein
 
 The length of the kick is set with its **Decay** knob. Most of a long kick is too low for a phone's speaker, so it is only heard properly on headphones or larger speakers.
 
+## Sounds from known records
+
+There is no separate kit for these, because the 808 has few settings and we found none published for a record. *Deep Machine* is the starting point for both. The values below are our own guesses from descriptions.
+
+| Record | What is known | In *Deep Machine* |
+|---|---|---|
+| **"Planet Rock"** by Afrika Bambaataa and the Soulsonic Force (1982) | The producer, Arthur Baker, wanted kick and handclaps without a snare. The handclaps he mentions came from a Fairlight sampler | A long kick, with **Decay** around 1 s |
+| **"Sexual Healing"** by Marvin Gaye (1982) | One article describes "tinny" handclaps, a "ticky" snare and "tishy" hi-hats | A short kick, with **Decay** around 0.4 s, and a short snare, with **Decay** around 0.12 s |
+
+In general, an 808 kick is a tone between about 40 and 50 Hz, and its snare is tuned to about 160 Hz. *Deep Machine* is set to 42 and 160 Hz.
+
 ## Sources, and where they disagree
 
 - [Wikipedia](https://en.wikipedia.org/wiki/Roland_TR-808): history, people, transistors, records, Phil Collins, prices. Also its page on the [CR-78](https://en.wikipedia.org/wiki/Roland_CR-78).
 - [Sound On Sound, 1997](https://www.soundonsound.com/reviews/roland-tr808): sounds, outputs, price.
 - [Vintage Synth Explorer](https://www.vintagesynth.com/roland/tr-808): specification.
 - Which sounds share a channel can be read from the switches in the photo.
+- "Planet Rock": [Sound On Sound's interview with Arthur Baker](https://www.soundonsound.com/techniques/classic-tracks-afrika-bambaataa-soulsonic-force-planet-rock). "Sexual Healing": [Electronic Sound](https://www.electronicsound.co.uk/features/time-machine/marvin-gaye-sexual-healing/). The pitches: [MusicRadar](https://www.musicradar.com/how-to/how-to-recreate-classic-analogue-drum-sounds-in-your-daw-and-with-hardware).
 - **The year:** Wikipedia gives 1980, and mentions a concert in that year where a rented 808 was used before the release. Sound On Sound gives 1981. Its author bought one from the first British delivery.
 - **Patterns:** Wikipedia says 32, the other two 64. A pattern can have a first and a second half, which may explain the difference.
 - **Number made:** "about 12,000 built" and "fewer than 12,000 sold" are both from Wikipedia and do not contradict each other.

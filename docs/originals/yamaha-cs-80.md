@@ -54,12 +54,31 @@ What Cinema shares with the CS-80 is the two layers on one key, where one can st
 
 *Rain City Brass* is a slow brass sound, *Sunset Lead* is for solos and *Cinema Strings* for chords. In *Second Sunrise* the two layers start one after the other, and *Broken Beacon* uses the ring modulator.
 
+## Sounds from known records
+
+*Neon Brass* is set up after the brass in the music for ***Blade Runner*** (1982), and *Slow Motion* after the theme of ***Chariots of Fire*** (1981), both by Vangelis.
+
+| | Neon Brass | Slow Motion |
+|---|---|---|
+| Waves | Two pulses, an octave apart. The LFO keeps changing their width, which sounds like a slow chorus | Saws in three octaves |
+| Filter | Opens over more than half a second and then closes for several seconds | Nearly closed at first. The envelope opens it quickly on each note |
+| Amp envelope | A slow start, 0.25 s | A faster start, 0.06 s |
+| Vibrato | Very little | About five times a second, fading in |
+| Reverb | A lot | A lot |
+
+The older preset *Rain City Brass* is the same kind of sound made with saws, and it is brighter.
+
+On the records, much of the expression comes from the pressure on single keys and from the ribbon, which Cinema does not have. In the tracker, the volume column and the slide effects do part of that. Harder notes are also brighter in both presets.
+
+The tunes themselves are not in Afterglow, because they are under copyright. How sure we are of the settings is explained [on the overview page](README.md#sounds-from-known-records).
+
 ## Sources, and where they disagree
 
 - [Wikipedia](https://en.wikipedia.org/wiki/Yamaha_CS-80): dates, prices, layers, Vangelis's records.
 - [Vintage Synth Explorer](https://www.vintagesynth.com/yamaha/cs-80): waves, modulation, players. It dates the CS-80 1977 to 1979.
 - [*80 Days*, Music Technology, September 1990](https://www.muzines.co.uk/articles/80-days/433): panel, ribbon, handbook weight, players. It says the release was in January 1978.
 - [Sound On Sound](https://www.soundonsound.com/reviews/yamaha-cs80): tuning, and a launch in 1976.
+- *Blade Runner*: a recreation by [Syntorial](https://www.syntorial.com/preset-recipe/vangelis-blade-runner-brass/), of the end titles. *Chariots of Fire*: a recreation by [MusicRadar](https://www.musicradar.com/how-to/the-40-greatest-synth-sounds-of-all-time-no-11-vangelis-titles-aka-chariots-of-fire), which gives knob positions as on a clock. Neither was made on a CS-80.
 - **Weight:** 100 kg by the handbook, 82 kg on [Yamaha's own page](https://ph.yamaha.com/en/musical-instruments/keyboards/explore/synth-chronology/modal/modal-cs-80.html). Sound On Sound's 100 kg includes the case.
 - **The player's own sounds:** four or six, depending on whether the two sets of main sliders are counted.
 - We found no reliable figure for how many were made.

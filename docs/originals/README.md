@@ -28,6 +28,28 @@ All six synths in Afterglow share one engine, so each of them can do more than i
 
 [How the sound works](../sound.md) has the details. The names of the originals belong to their makers, who have nothing to do with this project.
 
+## Sounds from known records
+
+Eleven presets are set up after synth sounds on known records. Each page has a section about them.
+
+| Record | Preset | Synth | How sure |
+|---|---|---|---|
+| The Cars, "Let's Go" | *Summer Sync* | [Heirloom](prophet-5.md#sounds-from-known-records) | High. The factory sheet of the sound still exists |
+| Radiohead, "Everything in Its Right Place" | *Muted Keys* | [Heirloom](prophet-5.md#sounds-from-known-records) | Good. Three recreations are close to each other |
+| Phil Collins, "In the Air Tonight" | *Dark Hours* | [Heirloom](prophet-5.md#sounds-from-known-records) | Medium. The recreations differ |
+| Van Halen, "Jump" | *Arena Brass* | [Colossus](oberheim-ob-xa.md#sounds-from-known-records) | Good for the oscillators, medium for the rest |
+| Vangelis, *Blade Runner* | *Neon Brass* | [Cinema](yamaha-cs-80.md#sounds-from-known-records) | Medium. One recreation |
+| Vangelis, *Chariots of Fire* | *Slow Motion* | [Cinema](yamaha-cs-80.md#sounds-from-known-records) | Medium. One recreation |
+| a-ha, "Take On Me" | *Fjord Lead* | [Reverie](roland-juno-60.md#sounds-from-known-records) | Medium. The second synth on the record is missing |
+| Journey, "Separate Ways" | *Stadium Pluck* | [Horizon](roland-jupiter-8.md#sounds-from-known-records) | Good. Roland describes it |
+| Duran Duran, "Hungry Like the Wolf" | *Jungle Pluck* | [Horizon](roland-jupiter-8.md#sounds-from-known-records) | Medium. One recreation |
+| Duran Duran, "Save a Prayer" | *Island Sequence* | [Horizon](roland-jupiter-8.md#sounds-from-known-records) | Low. A description in a forum |
+| Parliament, "Flash Light" | *Rubber Bass* | [Bedrock](minimoog.md#sounds-from-known-records) | Medium. One recreation |
+
+The settings the musicians used were almost never published. What can be found are recreations: people who listened to the record and set another synth until it sounded alike. Their numbers belong to that synth, so we converted them to the knobs here, and where sources disagree we chose a value in between. The presets were checked for pitch and loudness, but not compared with the records by ear. A record also has effects, a mix and a player, which a preset does not include.
+
+In the app, the presets have names of their own and do not mention the records. The musicians and their labels have nothing to do with this project.
+
 ## About the facts
 
 Each page lists its sources and says where they disagree. Many facts come from Wikipedia, checked against magazine reviews, manufacturers' pages or photos where possible. Prices are from when the instrument was new.

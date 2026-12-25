@@ -56,6 +56,22 @@ Of our seven, this is probably the one closest to its original. The panel has th
 
 The effect of the chorus is easiest to hear in the preset *Melancholy Strings*, with **Chorus** switched off and on. *Felt Piano* and *Dream Pluck* are two shorter sounds.
 
+## Sounds from known records
+
+*Fjord Lead* is set up after the riff of **"Take On Me"** by a-ha (1985).
+
+| Setting | Value | Reason |
+|---|---|---|
+| **Wave** | Pulse, an octave up | One recreation uses two pulses an octave apart |
+| **Sub** | 0.55 | A square wave an octave below the main one. It is the lower of the two pulses, so the synth's single oscillator is enough |
+| Filter | **Cutoff** 3.6 kHz, little **Reso** | Mostly open |
+| Amp envelope | Starts at once and falls to about half | The recreations disagree here: one holds the note at full level, two let it fade out |
+| **Chorus** | I | Two of the three use a chorus |
+
+According to several sources, a second synth doubled the riff on the record, possibly a Yamaha DX7. That synth makes its sound in another way, which Afterglow does not have, so the hard, bell-like start of the notes is missing here.
+
+The tunes themselves are not in Afterglow, because they are under copyright. How sure we are of the settings is explained [on the overview page](README.md#sounds-from-known-records).
+
 ## Sources, and where they disagree
 
 - [Wikipedia](https://en.wikipedia.org/wiki/Roland_Juno-60): history, dates, prices, records.
@@ -63,5 +79,6 @@ The effect of the chorus is easiest to hear in the preset *Melancholy Strings*, 
 - [MusicRadar](https://www.musicradar.com/artists/it-was-a-huge-disappointment-when-it-didnt-make-it-to-number-one-40-years-on-the-story-of-wham-s-last-christmas): the Juno-60 on "Last Christmas".
 - [Measurements of a Juno-60's chorus](https://github.com/pendragon-andyh/Juno60/blob/master/Chorus/README.md), by Andy Harman.
 - Roland's support pages: size and weight.
+- "Take On Me": recreations by [Syntorial](https://www.syntorial.com/preset-recipe/a-ha-take-on-me-lead/), [MusicRadar](https://www.musicradar.com/how-to/the-40-greatest-synth-sounds-of-all-time-no-8-a-ha-take-on-me) and a [PolyBrute player](https://www.presetpatch.com/synth/arturia-polybrute/resources/470-aha---take-on-me). [Reverb Machine](https://reverbmachine.com/blog/exploring-the-yamaha-dx7-pt2/) on the DX7. [Roland](https://articles.roland.com/take-on-me-a-ha) quotes the producer, Alan Tarney, on the Juno-60 in his studio.
 - **Speed of the chorus:** the measurements give 0.513 and 0.863 times a second, and 9.75 with both buttons. They also quote Roland's service notes, with 0.5 and 0.83 for the Juno-60 and 0.4 and 0.67 for the Juno-6. Wikipedia gives 0.4 and 0.6 for the Juno-60, which is closer to the older model.
 - **Memory:** mostly given as 56 sounds. Wikipedia says 54 in one place and 56 in another.
