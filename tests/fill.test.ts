@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { fillBetween } from '../src/song/fill';
+import { FilledSteps, fillBetween, type Filled } from '../src/song/fill';
 import { EMPTY, NOTE_OFF, emptyPattern, type Cell, type Pattern, type Song } from '../src/song/types';
 import { firstLight } from '../src/songs/first-light';
 
@@ -7,7 +7,9 @@ let song: Song;
 let p: Pattern;
 let bass: number;
 let drums: number;
+let steps: FilledSteps;
 beforeEach(() => {
+  steps = new FilledSteps();
   song = firstLight();
   p = emptyPattern(4, 16);
   bass = song.instruments.findIndex((i) => i.kind === 'synth');
@@ -18,9 +20,9 @@ const set = (row: number, track: number, cell: Partial<Cell>) => Object.assign(p
 const TRACK = { r0: 0, t0: 0, r1: 15, t1: 0 };
 
 /** Fills, writes the result into the pattern, and says how it went. */
-function fill(what: 'effects' | 'volumes' = 'effects', region = TRACK) {
-  const result = fillBetween(song, p, region, what);
-  for (const { row, track, cell } of result.cells) Object.assign(p.cells[row][track], cell);
+function fill(what: Filled = 'effects', region = TRACK) {
+  const result = fillBetween(song, p, region, what, (row, track) => steps.has(0, what, row, track, p.cells[row][track]));
+  for (const { row, track, cell } of result.cells) steps.add(0, what, row, track, Object.assign(p.cells[row][track], cell));
   return result;
 }
 const params = (track = 0) => p.cells.map((row) => (row[track].fx ? row[track].param : null));
@@ -52,7 +54,7 @@ describe('filling between effects', () => {
     set(4, 0, { fx: 'Q', param: 40 });
     set(0, 1, { fx: 'R', param: 1 });
     set(4, 1, { fx: 'R', param: 6 });
-    expect(fill('effects', { ...TRACK, t1: 1 })).toEqual({ cells: [], again: false, hasEnds: false });
+    expect(fill('effects', { ...TRACK, t1: 1 })).toEqual({ cells: [], hasEnds: false });
   });
 
   it('fills each track by itself', () => {
@@ -76,35 +78,55 @@ describe('filling between effects', () => {
     fill();
     expect(p.cells.slice(0, 5).map((row) => [row[0].inst, row[0].fx])).toEqual([[bass, 'E'], [EMPTY, 'E'], [drums, ''], [bass, 'E'], [bass, 'E']]);
   });
-
-  it('writes even steps again after an end was changed, and only then', () => {
-    set(0, 0, { note: 48, inst: bass, fx: 'C', param: 0 });
-    set(4, 0, { fx: 'C', param: 40 });
-    fill();
-    expect(fill()).toEqual({ cells: [], again: false, hasEnds: true });
-    p.cells[4][0].param = 80;
-    expect(fill().again).toBe(true);
-    expect(params().slice(0, 5)).toEqual([0, 20, 40, 60, 80]);
-  });
 });
 
 describe('filling again', () => {
-  it('leaves a shape alone that goes up and down', () => {
-    set(0, 0, { note: 48, inst: bass, fx: 'C', param: 0 });
-    set(4, 0, { fx: 'C', param: 200 });
-    set(8, 0, { fx: 'C', param: 0 });
+  /** Types the values of an effect, one in each row, with null for an empty one. */
+  const type = (...values: (number | null)[]) => values.forEach((param, row) => param !== null && set(row, 0, { fx: 'C', param }));
+  const filledTo = (...values: number[]) => expect(params().slice(0, values.length)).toEqual(values);
+
+  it('writes other steps after an end was changed, however few', () => {
+    type(0, null, null, 30);
     fill();
-    const shape = params();
-    expect(shape.slice(0, 9)).toEqual([0, 50, 100, 150, 200, 150, 100, 50, 0]);
-    expect(fill()).toEqual({ cells: [], again: false, hasEnds: true });
-    expect(params()).toEqual(shape);
+    filledTo(0, 10, 20, 30);
+    type(0, 10, 20, 60);
+    fill();
+    filledTo(0, 20, 40, 60);
+    type(0, 20, 0);
+    p.cells[3][0] = { note: EMPTY, inst: EMPTY, vol: EMPTY, fx: '', param: 0 };
+    fill();
+    filledTo(0, 0, 0);
   });
 
-  it('leaves accents alone, and a few values that were typed one by one', () => {
-    [100, 60, 80, 60, 100].forEach((vol, row) => set(row, 0, { note: 60, inst: drums, vol }));
-    [0, 255, 0].forEach((param, row) => set(row, 1, { fx: 'C', param }));
-    expect(fill('volumes').cells).toEqual([]);
-    expect(fill('effects', { ...TRACK, t0: 1, t1: 1 }).cells).toEqual([]);
+  it.each([
+    ['goes up and down', [0, null, null, null, 200, null, null, null, 0], [0, 50, 100, 150, 200, 150, 100, 50, 0]],
+    ['drops at the end', [0, null, null, null, 200, 0], [0, 50, 100, 150, 200, 0]],
+  ])('keeps a shape that %s', (_, typed, shape) => {
+    type(...typed);
+    fill();
+    filledTo(...shape);
+    fill();
+    filledTo(...shape);
+  });
+
+  it('keeps a value that was typed over a step', () => {
+    type(0, null, null, null, 80);
+    fill();
+    type(0, 20, 0, 60, 80);
+    fill();
+    filledTo(0, 0, 0, 40, 80);
+  });
+
+  it('keeps the steps at both ends of a selection inside an earlier fill', () => {
+    type(0, null, null, null, null, null, 60);
+    fill();
+    fill('effects', { ...TRACK, r0: 1, r1: 4 });
+    filledTo(0, 10, 20, 30, 40, 50, 60);
+  });
+
+  it.each([[[100, 60, 60, 60, 100]], [[100, 60, 80, 60, 60]], [[0, 10, 20, 30, 80]]])('never changes values that were typed: %s', (typed) => {
+    typed.forEach((vol, row) => set(row, 0, { note: 60, inst: drums, vol, fx: 'P', param: vol }));
+    for (const what of ['volumes', 'effects'] as const) expect(fill(what)).toEqual({ cells: [], hasEnds: true });
   });
 });
 

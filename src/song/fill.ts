@@ -8,13 +8,33 @@ const LASTING = new Set<string>(['C', 'Q', 'M', 'P', 'F', ...KNOB_COMMANDS]);
 
 const TEMPO = 'F';
 
+export type Filled = 'effects' | 'volumes';
+
 export interface Fill {
-  /** What to write, and where. */
+  /** What the rows between the values should hold, and where. Some may hold it already. */
   cells: { row: number; track: number; cell: Partial<Cell> }[];
-  /** No row was free, so the steps of an earlier fill are written again. */
-  again: boolean;
-  /** There are two values to fill between, also if nothing is left to write. */
+  /** There are two values to fill between. */
   hasEnds: boolean;
+}
+
+/**
+ * Remembers what fills have written, so that filling again replaces only that. From the values alone, the steps of a
+ * fill cannot be told from a shape that someone typed.
+ */
+export class FilledSteps {
+  private readonly values = new Map<string, string>();
+
+  add(pattern: number, what: Filled, row: number, track: number, cell: Cell) {
+    this.values.set(this.key(pattern, what, row, track), this.valueOf(what, cell));
+  }
+
+  /** Whether a fill wrote this, and nobody has changed it since. */
+  has(pattern: number, what: Filled, row: number, track: number, cell: Cell): boolean {
+    return this.values.get(this.key(pattern, what, row, track)) === this.valueOf(what, cell);
+  }
+
+  private key = (...place: (string | number)[]) => place.join(' ');
+  private valueOf = (what: Filled, { fx, param, vol }: Cell) => (what === 'effects' ? `${fx}${param}` : String(vol));
 }
 
 /** What a track is doing when a row begins. */
@@ -29,8 +49,10 @@ interface Line {
   points: { row: number; value: number }[];
   /** What to write into a row for a value, or null if it cannot go there. */
   write(row: number, value: number): Partial<Cell> | null;
-  isFree(cell: Cell): boolean;
 }
+
+/** Whether a row holds a step of an earlier fill, which counts as free. */
+type IsStep = (row: number) => boolean;
 
 function walk(cells: Cell[]): Before[] {
   let inst = -1;
@@ -46,22 +68,22 @@ function walk(cells: Cell[]): Before[] {
   });
 }
 
-function effectLines(cells: Cell[], from: number, to: number): Line[] {
+function effectLines(cells: Cell[], from: number, to: number, isStep: IsStep): Line[] {
   const before = walk(cells);
   const first = cells.find((c) => c.note >= 0 && c.inst !== EMPTY)?.inst ?? -1;
   const lines = new Map<string, Line>();
   for (let row = from; row <= to; row++) {
     const { fx, param, inst, note } = cells[row];
-    if (!LASTING.has(fx)) continue;
+    if (!LASTING.has(fx) || isStep(row)) continue;
     const target = fx === TEMPO ? -1 : inst !== EMPTY ? inst : before[row].inst >= 0 ? before[row].inst : first;
     const key = `${fx} ${target}`;
     const isNumbered = inst !== EMPTY && note === EMPTY;
     if (!lines.has(key)) {
       lines.set(key, {
         points: [],
-        isFree: (cell) => !cell.fx,
         write(at, value) {
           const cell = cells[at];
+          if (cell.fx && !isStep(at)) return null;
           const goesTo = cell.inst !== EMPTY ? cell.inst : before[at].inst;
           const effect = { fx, param: value };
           if (target < 0 || goesTo === target || (goesTo < 0 && !isNumbered)) return effect;
@@ -75,15 +97,15 @@ function effectLines(cells: Cell[], from: number, to: number): Line[] {
   return [...lines.values()];
 }
 
-function volumeLine(cells: Cell[], from: number, to: number, isDrums: (inst: number) => boolean): Line {
+function volumeLine(cells: Cell[], from: number, to: number, isStep: IsStep, isDrums: (inst: number) => boolean): Line {
   const before = walk(cells);
   const points = [];
-  for (let row = from; row <= to; row++) if (cells[row].vol !== EMPTY) points.push({ row, value: cells[row].vol });
+  for (let row = from; row <= to; row++) if (cells[row].vol !== EMPTY && !isStep(row)) points.push({ row, value: cells[row].vol });
   return {
     points,
-    isFree: (cell) => cell.vol === EMPTY,
     write(at, value) {
-      const { note } = cells[at];
+      const { note, vol } = cells[at];
+      if (vol !== EMPTY && !isStep(at)) return null;
       // Between notes, a volume changes the one that is held. A drum is only struck, and rings by itself.
       const isHeard = note >= 0 || (note === EMPTY && before[at].isHeld && !isDrums(before[at].inst));
       return isHeard ? { vol: value } : null;
@@ -95,44 +117,32 @@ type Point = Line['points'][number];
 
 const between = (a: Point, b: Point, row: number) => Math.round(a.value + ((b.value - a.value) * (row - a.row)) / (b.row - a.row));
 
-/** Whether values look like the steps of one fill. A curve or accents do not, and too few of them may have been typed. */
-const isEven = (points: Point[]) =>
-  points.length > 2 && points.every((p) => Math.abs(p.value - between(points[0], points[points.length - 1], p.row)) <= 1);
-
 /**
- * Even steps between the values of a selection, for its effects or its volumes. Notes and other effects stay.
- * If no row is free, the steps of an earlier fill are replaced, for when one of its ends has changed.
+ * Even steps between the values of a selection, for its effects or its volumes. Notes, other effects and every value that
+ * was typed stay. Those that an earlier fill has written, as `isStep` says, are replaced.
  */
-export function fillBetween(song: Song, pattern: Pattern, region: Region, what: 'effects' | 'volumes'): Fill {
+export function fillBetween(song: Song, pattern: Pattern, region: Region, what: Filled, isStep: (row: number, track: number) => boolean = () => false): Fill {
   const { r0, r1, t0, t1 } = orderRegion(region);
   const isDrums = (inst: number) => song.instruments[inst]?.kind === 'drums';
-  const free: Fill['cells'] = [];
-  const again: Fill['cells'] = [];
-  let hasEnds = false;
+  const filled: Fill = { cells: [], hasEnds: false };
   for (let track = t0; track <= t1; track++) {
     const cells = pattern.cells.map((row) => row[track]);
+    // The selection may begin or end in the middle of an earlier fill. What is there is then an end of this one.
+    const isInner = (row: number) => row > r0 && row < r1 && isStep(row, track);
+    const lines = what === 'effects' ? effectLines(cells, r0, r1, isInner) : [volumeLine(cells, r0, r1, isInner, isDrums)];
     const taken = new Set<number>();
-    for (const { points, isFree, write } of what === 'effects' ? effectLines(cells, r0, r1) : [volumeLine(cells, r0, r1, isDrums)]) {
-      if (points.length < 2) continue;
-      hasEnds = true;
-      const last = points[points.length - 1];
+    for (const { points, write } of lines) {
       points.slice(1).forEach((b, i) => {
         const a = points[i];
+        filled.hasEnds = true;
         for (let row = a.row + 1; row < b.row; row++) {
-          if (taken.has(row) || !isFree(cells[row])) continue;
-          const cell = write(row, between(a, b, row));
+          const cell = taken.has(row) ? null : write(row, between(a, b, row));
           if (!cell) continue;
           taken.add(row);
-          free.push({ row, track, cell });
+          filled.cells.push({ row, track, cell });
         }
       });
-      const steps = points.slice(1, -1);
-      if (!isEven(steps)) continue;
-      for (const { row, value } of steps) {
-        const even = between(points[0], last, row);
-        if (even !== value) again.push({ row, track, cell: what === 'effects' ? { param: even } : { vol: even } });
-      }
     }
   }
-  return free.length ? { cells: free, again: false, hasEnds } : { cells: again, again: again.length > 0, hasEnds };
+  return filled;
 }
