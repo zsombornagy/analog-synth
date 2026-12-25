@@ -92,18 +92,30 @@ describe('opening another song', () => {
     expect(peak(play(engine, 0.1))).toBeLessThan(0.001);
   });
 
-  it.each(['before', 'after'])('lets nothing of the one before be heard, if a pause ends %s it', (when) => {
+  it('lets nothing of the one before be heard after a pause, however long opening takes', () => {
+    for (const wait of [0, 0.01, 0.05]) {
+      const engine = rung(slow);
+      engine.paused = true;
+      play(engine, 0.1);
+      // As the app does it.
+      engine.stop();
+      engine.paused = false;
+      const meanwhile = play(engine, wait);
+      engine.setSong(fast, { another: true });
+      expect(peak(meanwhile)).toBeLessThan(0.0001);
+      expect(peak(play(engine, 0.5))).toBeLessThan(0.0001);
+    }
+  });
+
+  it('keeps a key that is held down through a pause', () => {
     const engine = rung(slow);
+    engine.liveNoteOn(1, 0, 69, 0.8);
     engine.paused = true;
     play(engine, 0.1);
-    // The app ends the pause and stops the song first.
-    if (when === 'before') {
-      engine.paused = false;
-      engine.stop();
-    }
-    engine.setSong(fast, { another: true });
+    engine.stop();
     engine.paused = false;
-    expect(peak(play(engine, 0.5))).toBeLessThan(0.0001);
+    engine.setSong(fast, { another: true });
+    expect(peak(play(engine, 0.5))).toBeGreaterThan(0.05);
   });
 
   it('ends soon also when many are opened quickly', () => {

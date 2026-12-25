@@ -200,11 +200,14 @@ export class Strip {
   startAfresh(inst: Instrument) {
     if (!this.lettingGo) return;
     // Nobody hears these notes, and nobody should when the volume is back.
-    if ((this.now?.volume ?? 1) < CLOSED && inst.volume >= CLOSED) {
-      this.engine.cut();
-      this.leaving = null;
-    }
+    if ((this.now?.volume ?? 1) < CLOSED && inst.volume >= CLOSED) this.cut();
     this.goOnWith(inst, NOTHING_SET, true);
+  }
+
+  /** Silences what rings, but not the keys that someone holds down. */
+  cut() {
+    this.engine.cut();
+    this.leaving = null;
   }
 
   /** Nothing gets through any more. */

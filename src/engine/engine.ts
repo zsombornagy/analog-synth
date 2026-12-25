@@ -115,10 +115,10 @@ export class Engine {
   /** Begins another song with instruments and effects of its own, while the one before fades out. */
   private open(song: Song) {
     const { strips } = this;
-    const last = { song: this.song, bpm: this.seq.bpm, effects: this.effects, level: this.loudness, seconds: ENDING_TIME };
+    const last = { song: this.song, bpm: this.seq.bpm, effects: this.effects, level: 1, seconds: ENDING_TIME };
     for (const ending of this.endings) ending.seconds = HURRY_TIME;
-    // Nothing sounds in a pause that could fade out. By now the pause itself may be over.
-    if (last.level > 0) this.endings.push({
+    // Nothing sounds in a pause that could fade out.
+    if (!this.still) this.endings.push({
       ...last,
       strips: [
         ...strips.map((strip, i) => ({ strip, inst: last.song.instruments[i], open: isInstrumentAudible(last.song, i) })),
@@ -182,9 +182,15 @@ export class Engine {
     return { bpm: this.seq.bpm, mods: this.strips.map((s) => s.settings) };
   }
 
+  /** Notes and echoes ring out, but not after a pause: they would come back when it is over. */
   stop() {
     this.seq.stop();
     for (const s of this.strips) s.letGo();
+    if (!this.paused) return;
+    for (const s of this.strips) s.cut();
+    this.going = [];
+    this.endings = [];
+    this.effects = new Effects(this.sr);
   }
 
   liveNoteOn(inst: number, key: number, note: number, vel: number) {

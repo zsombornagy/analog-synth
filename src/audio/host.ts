@@ -357,10 +357,11 @@ export class AudioHost {
 
   stop() {
     this.isMoved = false;
-    this.setPaused(false);
-    this.playing = null;
+    // Before the pause is over, so that what it silenced is not heard again.
     if (this.node) this.stopping++;
     this.post({ type: 'stop' });
+    this.setPaused(false);
+    this.playing = null;
     this.followSong();
   }
 
