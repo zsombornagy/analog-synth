@@ -33,8 +33,8 @@ export class AudioHost {
   private pendingSong: Song | null = null;
   private once = false;
   private playing: Playing | null = null;
-  /** Live notes that are held, by note. */
-  private held = new Map<number, { inst: number; vel: number }>();
+  /** Live notes that are held, by key. */
+  private held = new Map<number, { inst: number; note: number; vel: number }>();
   private lastCheck = -Infinity;
   /** Stops that the audio thread has not answered yet. */
   private stopping = 0;
@@ -121,9 +121,9 @@ export class AudioHost {
     if (this.pendingSong) this.post({ type: 'song', song: this.pendingSong });
     this.setOnce(this.once);
     if (this.playing) this.post({ type: 'play', ...this.playing });
-    for (const [note, { inst, vel }] of this.held) {
+    for (const [key, { inst, note, vel }] of this.held) {
       // A drum has sounded already.
-      if (this.pendingSong?.instruments[inst]?.kind === 'synth') this.post({ type: 'noteOn', inst, note, vel });
+      if (this.pendingSong?.instruments[inst]?.kind === 'synth') this.post({ type: 'noteOn', inst, key, note, vel });
     }
     await ctx.resume();
   }
@@ -175,14 +175,14 @@ export class AudioHost {
     this.post({ type: 'stop' });
   }
 
-  noteOn(inst: number, note: number, vel: number) {
-    this.held.set(note, { inst, vel });
-    this.post({ type: 'noteOn', inst, note, vel });
+  noteOn(inst: number, key: number, note: number, vel: number) {
+    this.held.set(key, { inst, note, vel });
+    this.post({ type: 'noteOn', inst, key, note, vel });
   }
 
-  noteOff(inst: number, note: number) {
-    this.held.delete(note);
-    this.post({ type: 'noteOff', inst, note });
+  noteOff(inst: number, key: number) {
+    this.held.delete(key);
+    this.post({ type: 'noteOff', inst, key });
   }
 }
 

@@ -252,7 +252,7 @@ describe('engine timing', () => {
     const live = new Engine(SR, songWith(song(), (s) => (s.instruments[1].patch = { ...s.instruments[1].patch, arpMode: 1, arpRate: 3 })));
     Object.assign(live.seq, { once: true, ringOut: 2 });
     live.play('song', 0, 0);
-    live.liveNoteOn(1, 60, 1);
+    live.liveNoteOn(1, 60, 60, 1);
     renderSeconds(live, songSeconds(live.seq.song) + 0.5);
     live.takeKeys();
     let strikes = 0;
@@ -298,7 +298,7 @@ describe('engine timing', () => {
   it('meters what is panned to either side', () => {
     const level = (pan: number) => {
       const e = new Engine(SR, songWith(blankSong(), (s) => (s.instruments[3].pan = pan)));
-      e.liveNoteOn(3, 60, 1);
+      e.liveNoteOn(3, 60, 60, 1);
       renderSeconds(e, 0.05);
       return e.peaks[3];
     };

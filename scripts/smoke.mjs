@@ -2,6 +2,7 @@
 // Usage: npm run smoke [-- words in the names of the checks to run]
 import { powerOn, withApp } from './browser.mjs';
 import { checks as instruments } from './smoke/instruments.mjs';
+import { checks as midi } from './smoke/midi.mjs';
 import { PHONE, checks as phone } from './smoke/phone.mjs';
 import { checks as songs } from './smoke/songs.mjs';
 import { checks as tracker } from './smoke/tracker.mjs';
@@ -12,7 +13,7 @@ const only = process.argv.slice(2).join(' ');
 
 await withApp(async (open, url) => {
   const queue = [
-    ...Object.entries({ ...tracker, ...instruments, ...songs, ...windows }).map(([name, check]) => [name, check, {}]),
+    ...Object.entries({ ...tracker, ...instruments, ...songs, ...midi, ...windows }).map(([name, check]) => [name, check, {}]),
     ...Object.entries(phone).map(([name, check]) => [`${name} (phone)`, check, PHONE]),
   ].filter(([name]) => name.includes(only));
   let failed = 0;

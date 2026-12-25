@@ -1,12 +1,14 @@
 import { AudioHost } from '../audio/host';
 import type { FromWorklet } from '../engine/protocol';
 import type { Keys } from '../engine/strip';
-import type { Region } from '../song/edit';
+import { deleteInstrument, type Region } from '../song/edit';
 import { cloneSong, isInstrumentAudible } from '../song/song';
+import { MAX_NOTE, MIN_NOTE } from '../song/notes';
 import type { Instrument, Pattern, Song } from '../song/types';
 import { SONGS } from '../songs';
 import { Emitter } from './emitter';
 import { History } from './history';
+import { PLAIN_MIDI, renumber, sideOf, type MidiHalf, type MidiSetup, type MidiSide } from './midi-setup';
 import { MY_SONGS, SongLibrary, newId, type Backup } from './song-library';
 
 export type View = 'tracker' | 'synth' | 'mixer';
@@ -54,6 +56,8 @@ interface Events {
   status: string;
   /** Which live notes are held. */
   notes: void;
+  /** A MIDI keyboard was plugged in or out, or set up differently. */
+  midi: void;
 }
 
 interface ChangeOptions {
@@ -66,7 +70,7 @@ interface ChangeOptions {
 }
 
 /** Where someone was in a song they left. */
-interface Place extends Pick<Store, 'instrumentIndex' | 'patternIndex' | 'orderPos' | 'cursor'> {
+interface Place extends Pick<Store, 'instrumentIndex' | 'patternIndex' | 'orderPos' | 'cursor' | 'midi'> {
   id: string;
   history: History<Song>;
 }
@@ -74,7 +78,13 @@ interface Place extends Pick<Store, 'instrumentIndex' | 'patternIndex' | 'orderP
 const NO_ROOM = 'There is no room left in the browser to save this song. Press Save to keep it as a file, or empty the trash under Songs.';
 const AUTOSAVE_MS = 800;
 
+/** What is added to the keys of the MIDI keyboard, to tell them from the notes played on this computer. */
+const MIDI_KEYS = 128;
+
 const clampIndex = (i: number, length: number) => Math.max(0, Math.min(i, length - 1));
+
+/** The numbers of the instruments after one of them is deleted. */
+const without = (deleted: number) => (i: number) => (i === deleted ? null : i > deleted ? i - 1 : i);
 
 const NO_SOUND = 'The sound could not start. Check the connection and try again.';
 
@@ -109,8 +119,17 @@ class Store extends Emitter<Events> {
   /** Whether what plays, or played last, is one pattern over and over. */
   playsPattern = false;
 
-  /** Live notes being held, and the instrument each one started on. */
-  readonly held = new Map<number, number>();
+  /**
+   * Live notes being held, by the key that plays them, and the instrument each one started on. Notes played on this
+   * computer have their own number as the key. The keys of a MIDI keyboard come after those.
+   */
+  readonly held = new Map<number, { instrument: number; note: number }>();
+
+  /** The MIDI keyboard. */
+  midi = PLAIN_MIDI;
+  midiConnected = false;
+  /** The next key that is pressed there, or on the piano on the screen, becomes the split point. */
+  midiSplitting = false;
 
   private history = new History<Song>();
   private syncQueued = false;
@@ -188,18 +207,34 @@ class Store extends Emitter<Events> {
   }
 
   undo() {
-    this.restore(this.history.undo(this.song), 'Undone', 'Nothing to undo');
+    const step = this.history.undo(this.song);
+    // A deleted instrument is back in its place, and the ones after it move down again.
+    if (step) this.renumberMidi((i) => (step.deleted !== null && i >= step.deleted ? i + 1 : i));
+    this.restore(step?.state, 'Undone', 'Nothing to undo');
   }
 
   redo() {
-    this.restore(this.history.redo(this.song), 'Redone', 'Nothing to redo');
+    const step = this.history.redo(this.song);
+    if (step?.deleted != null) this.renumberMidi(without(step.deleted));
+    this.restore(step?.state, 'Redone', 'Nothing to redo');
   }
 
-  private restore(song: Song | null, done: string, nothing: string) {
+  private restore(song: Song | undefined, done: string, nothing: string) {
     if (!song) return this.status(nothing);
     this.song = song;
     this.songChanged('all');
     this.status(done);
+  }
+
+  /** Deletes an instrument that no note uses. The ones after it move up. */
+  deleteInstrument(index: number) {
+    const selected = this.instrumentIndex - (index < this.instrumentIndex ? 1 : 0);
+    this.workHere();
+    this.history.record(this.song, '', undefined, index);
+    deleteInstrument(this.song, index);
+    this.renumberMidi(without(index));
+    this.songChanged('all');
+    this.selectInstrument(selected);
   }
 
   // ── Opening songs ──────────────────────────────────────────────────────
@@ -277,8 +312,8 @@ class Store extends Emitter<Events> {
       this.workingOn = null;
       return true;
     }
-    const { songId: id, history, instrumentIndex, patternIndex, orderPos, cursor } = this;
-    if (id && this.workingHere) this.workingOn = { id, history, instrumentIndex, patternIndex, orderPos, cursor };
+    const { songId: id, history, instrumentIndex, patternIndex, orderPos, cursor, midi } = this;
+    if (id && this.workingHere) this.workingOn = { id, history, instrumentIndex, patternIndex, orderPos, cursor, midi };
     return true;
   }
 
@@ -295,6 +330,8 @@ class Store extends Emitter<Events> {
     this.patternIndex = back?.patternIndex ?? song.order[0];
     this.cursor = back?.cursor ?? { row: 0, track: 0, col: 0 };
     this.selection = null;
+    // Another song has other instruments. The place of the split stays.
+    this.setMidi(back?.midi ?? { ...PLAIN_MIDI, splitAt: this.midi.splitAt });
     if (id) this.library.rememberOpen(id);
     this.clampPosition();
     this.queueSync();
@@ -352,6 +389,7 @@ class Store extends Emitter<Events> {
     this.patternIndex = clampIndex(this.patternIndex, song.patterns.length);
     this.orderPos = clampIndex(this.orderPos, song.order.length);
     this.cursor = { ...cursor, row: clampIndex(cursor.row, this.pattern.rows), track: clampIndex(cursor.track, song.tracks.length) };
+    this.renumberMidi((i) => (i < song.instruments.length ? i : null));
   }
 
   /** Several changes in one go send the song to the engine once. */
@@ -526,24 +564,83 @@ class Store extends Emitter<Events> {
     if (this.transport.playing) void this.play();
   }
 
-  /** Plays a note live on the current instrument, until noteOff. */
-  async noteOn(note: number, velocity = 0.8) {
-    this.noteOff(note);
-    const instrument = this.instrumentIndex;
-    this.held.set(note, instrument);
-    if (!isInstrumentAudible(this.song, instrument)) this.status(`${this.instrument.name} is silent: see its M and S buttons in the mixer`);
+  /** Plays a note live until noteOff, on the selected instrument unless told otherwise. */
+  async noteOn(note: number, velocity = 0.8, { key = note, instrument = this.instrumentIndex } = {}) {
+    this.noteOff(key);
+    const playing = { instrument, note };
+    this.held.set(key, playing);
+    if (!isInstrumentAudible(this.song, instrument)) this.status(`${this.song.instruments[instrument].name} is silent: see its M and S buttons in the mixer`);
     this.emit('notes');
     await this.ensureAudio();
     // The key may have come up while the audio was starting.
-    if (this.held.has(note)) this.audio.noteOn(instrument, note, velocity);
+    if (this.held.get(key) === playing) this.audio.noteOn(instrument, key, note, velocity);
   }
 
-  noteOff(note: number) {
-    const instrument = this.held.get(note);
-    if (instrument === undefined) return;
-    this.held.delete(note);
-    this.audio.noteOff(instrument, note);
+  noteOff(key: number) {
+    const playing = this.held.get(key);
+    if (!playing) return;
+    this.held.delete(key);
+    this.audio.noteOff(playing.instrument, key);
     this.emit('notes');
+  }
+
+  // ── The MIDI keyboard ──────────────────────────────────────────────────
+
+  /** Plays a key of the MIDI keyboard. Returns what it played, or null if that is not a note. */
+  midiNoteOn(key: number, velocity: number): { note: number; instrument: number } | null {
+    if (this.midiSplitting) {
+      this.splitMidiAt(key);
+      return null;
+    }
+    const { instrument, octaves } = this.midi[sideOf(this.midi, key)];
+    const played = { note: key + octaves * 12, instrument: instrument ?? this.instrumentIndex };
+    if (played.note < MIN_NOTE || played.note > MAX_NOTE) return null;
+    void this.noteOn(played.note, velocity, { key: MIDI_KEYS + key, instrument: played.instrument });
+    return played;
+  }
+
+  midiNoteOff(key: number) {
+    this.noteOff(MIDI_KEYS + key);
+  }
+
+  setMidiConnected(on: boolean) {
+    if (on === this.midiConnected) return;
+    this.midiConnected = on;
+    this.midiSplitting = false;
+    // Nobody can let go of a key that is unplugged.
+    if (!on) for (const key of [...this.held.keys()]) if (key >= MIDI_KEYS) this.noteOff(key);
+    this.emit('midi');
+  }
+
+  setMidiHalf(side: MidiSide, changes: Partial<MidiHalf>) {
+    this.setMidi({ ...this.midi, [side]: { ...this.midi[side], ...changes } });
+  }
+
+  setMidiSplit(split: boolean) {
+    this.setMidi({ ...this.midi, split });
+  }
+
+  /** Waits for a key to split the keyboard at, or stops waiting. */
+  askForMidiSplit(on: boolean) {
+    this.midiSplitting = on;
+    if (on) this.status('Press the lowest key of the right half, on the MIDI keyboard or on the piano on the screen');
+    this.emit('midi');
+  }
+
+  splitMidiAt(key: number) {
+    this.setMidi({ ...this.midi, splitAt: key });
+  }
+
+  /** Keeps the MIDI keyboard on its instruments when those get other numbers. */
+  private renumberMidi(newNumber: (instrument: number) => number | null) {
+    const { left, right } = this.midi;
+    if ([left, right].some(({ instrument: i }) => i !== null && newNumber(i) !== i)) this.setMidi(renumber(this.midi, newNumber));
+  }
+
+  private setMidi(midi: MidiSetup) {
+    this.midi = midi;
+    this.midiSplitting = false;
+    this.emit('midi');
   }
 
   private fromAudio(m: FromWorklet) {

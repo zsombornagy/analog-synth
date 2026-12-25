@@ -1,6 +1,6 @@
 import { PRESETS, PRESET_CATEGORIES } from '../../presets/factory';
 import { instrumentFromPreset, type Preset } from '../../presets/preset';
-import { deleteInstrument, isInstrumentUsed } from '../../song/edit';
+import { isInstrumentUsed } from '../../song/edit';
 import { hex2 } from '../../song/notes';
 import { isInstrumentAudible } from '../../song/song';
 import { MAX_INSTRUMENTS, type Instrument } from '../../song/types';
@@ -76,10 +76,7 @@ export class InstrumentList {
   private remove(index: number) {
     if (store.song.instruments.length <= 1) return store.status('A song needs at least one instrument');
     if (isInstrumentUsed(store.song, index)) return store.status(`Instrument ${hex2(index)} is used in the song; clear its notes first`);
-    // The ones after it move up, and the selected one stays selected.
-    const selected = store.instrumentIndex - (index < store.instrumentIndex ? 1 : 0);
-    store.change((s) => deleteInstrument(s, index));
-    store.selectInstrument(selected);
+    store.deleteInstrument(index);
   }
 
   /** A menu of presets under the + button. The browser closes it on Esc or a click elsewhere. */

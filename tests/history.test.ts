@@ -10,8 +10,8 @@ function counter() {
       history.record(state, key, at);
       state.n += by;
     },
-    undo: () => (state = history.undo(state) ?? state).n,
-    redo: () => (state = history.redo(state) ?? state).n,
+    undo: () => (state = history.undo(state)?.state ?? state).n,
+    redo: () => (state = history.redo(state)?.state ?? state).n,
   };
 }
 
@@ -32,6 +32,16 @@ describe('history', () => {
     c.add(10, 'fader', 2100);
     c.add(100, 'fader', 9000);
     expect([c.undo(), c.undo(), c.undo()]).toEqual([13, 3, 0]);
+  });
+
+  it('knows which steps deleted an instrument, in both directions', () => {
+    const history = new History<number>();
+    history.record(0, '', 0, 3);
+    history.record(1);
+    expect([history.undo(2), history.undo(1)].map((s) => s?.deleted)).toEqual([null, 3]);
+    expect([history.redo(0), history.redo(1)].map((s) => s?.deleted)).toEqual([3, null]);
+    history.undo(2);
+    expect(history.undo(1)?.deleted).toBe(3);
   });
 
   it('forgets what was undone once something new happens', () => {

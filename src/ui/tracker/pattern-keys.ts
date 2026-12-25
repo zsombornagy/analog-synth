@@ -103,11 +103,11 @@ function typeNote(e: KeyboardEvent): boolean {
   return true;
 }
 
-/** Writes a note of the current instrument at the cursor and moves on. Without a velocity, the cell keeps its volume. */
-export function writeNote(note: number, velocity?: number) {
+/** Writes a note at the cursor and moves on. Without a velocity, the cell keeps its volume. */
+export function writeNote(note: number, velocity?: number, instrument = store.instrumentIndex) {
   editCell((c) => {
     c.note = note;
-    c.inst = store.instrumentIndex;
+    c.inst = instrument;
     if (velocity !== undefined) c.vol = Math.round(velocity * MAX_VOLUME);
   });
   store.advance();

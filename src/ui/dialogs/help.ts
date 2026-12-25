@@ -30,6 +30,10 @@ const grid = (rows: [string, string][]) => h('div', { class: 'help-grid' }, ...r
 export function openHelp() {
   openDialog('help', 'Keys', [
     grid(KEYS),
+    h('h3', null, 'MIDI keyboard'),
+    h('p', null, 'requestMIDIAccess' in navigator
+      ? 'A connected MIDI keyboard plays the selected instrument, or another one that is chosen in the strip above the piano. The strip can also split the keyboard in two halves with an instrument each. If the strip does not show, the browser may not have permission to use MIDI.'
+      : 'This browser does not support MIDI keyboards on web pages. Safari does not, on any device. Chrome, Edge and Firefox on a computer do.'),
     h('h3', null, 'Pattern columns'),
     h('p', null, 'Each cell reads NOTE · INSTRUMENT · VOLUME · EFFECT. A note without a volume plays at 64 (hex). A new note in a track releases the one before it; === releases it on its own. Chords use several tracks.'),
     h('h3', null, 'Knobs'),

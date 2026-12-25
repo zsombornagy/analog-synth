@@ -3,6 +3,22 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.29.0 — 2026-12-25
+
+- A MIDI keyboard can play another instrument than the computer keyboard, so
+  that two people can play together. While one is connected, a strip above the
+  piano shows what it plays.
+- The MIDI keyboard can be split in two halves with an instrument each. The
+  place of the split can be changed, and each half can be moved by octaves.
+- When the same note is played on both keyboards, letting go of one no longer
+  stops the other.
+- In edit mode, notes from the MIDI keyboard are written with the instrument
+  that played them.
+- After a list has been opened, the computer keyboard plays again without a click
+  elsewhere.
+- The help under ? says whether the browser supports MIDI keyboards. Safari does
+  not.
+
 ## 0.28.0 — 2026-12-25
 
 - Eleven new presets, set up after synth sounds on known records from 1978 to

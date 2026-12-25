@@ -111,7 +111,7 @@ describe('machines', () => {
 
     it('take over held notes, and let go of them', () => {
       const { song, engine, second } = start();
-      for (const note of [48, 55, 60]) engine.liveNoteOn(0, note, 0.8);
+      for (const note of [48, 55, 60]) engine.liveNoteOn(0, note, note, 0.8);
       second();
       switchTo(song, 0, 'reverie');
       Object.assign(song.instruments[0].patch, { aS: 1, aR: 0.05 });
@@ -139,7 +139,7 @@ describe('machines', () => {
       for (const inst of song.instruments) inst.mute = true;
       for (const inst of song.instruments) inst.reverbSend = inst.delaySend = 0;
       engine.setSong(cloneSong(song));
-      engine.liveNoteOn(0, 60, 1);
+      engine.liveNoteOn(0, 60, 60, 1);
       second(2);
       switchTo(song, 0, 'heartbeat');
       song.instruments[0].mute = false;

@@ -85,3 +85,66 @@
 .status-info {
   font: 12px/1.4 var(--mono);
 }
+
+/* What the MIDI keyboard plays. There only while one is connected. */
+.midi-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 6px 14px;
+  color: var(--paper);
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
+}
+.midi-strip .btn {
+  background: #3d3840;
+  color: var(--paper);
+}
+.midi-strip .btn:hover,
+.midi-strip .btn:focus-visible {
+  background: var(--red);
+}
+.midi-strip .btn.on {
+  background: var(--marker);
+  color: var(--ink);
+}
+.midi-title {
+  font: 600 14px var(--serif);
+  font-style: italic;
+}
+.midi-half {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.midi-label {
+  color: #cfc7b5;
+}
+.midi-select {
+  width: 172px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.midi-octave {
+  min-width: 20px;
+  text-align: center;
+  font: 600 13px var(--mono);
+}
+.midi-strip > .btn + .btn {
+  margin-left: -10px;
+}
+/* The first key of the right half has a red edge, and asks for a new place while that is being chosen. */
+.pk.split::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 -3px;
+  width: 4px;
+  z-index: 3;
+  background: var(--red);
+}
+.piano-keys.splitting {
+  cursor: col-resize;
+  outline: 3px solid var(--marker);
+  outline-offset: -3px;
+}

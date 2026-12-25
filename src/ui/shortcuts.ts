@@ -44,11 +44,18 @@ function keydown(e: KeyboardEvent): boolean {
 }
 
 /** A fader is an input too, but takes no letters. */
-const isTyping = (target: EventTarget | null) => target instanceof HTMLElement && target.matches('input:not([type="range"]), select, textarea');
+const isTyping = (target: EventTarget | null) => target instanceof HTMLElement && target.matches('input:not([type="range"]), textarea');
+
+/** What someone needs to choose from a list. Any other key leaves the list, and does what it does elsewhere. */
+const LIST_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', 'Enter', 'Escape', 'Tab', 'Shift', 'Control', 'Alt', 'Meta']);
 
 export function installShortcuts() {
   window.addEventListener('keydown', (e) => {
     if (isTyping(e.target) || isDialogOpen()) return;
+    if (e.target instanceof HTMLSelectElement) {
+      if (LIST_KEYS.has(e.key)) return;
+      e.target.blur();
+    }
     if (keydown(e)) e.preventDefault();
   });
   window.addEventListener('keyup', (e) => liveKeys.release(e));

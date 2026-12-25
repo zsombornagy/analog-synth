@@ -2,35 +2,42 @@ const LIMIT = 150;
 /** Changes with the same key count as one step while they keep coming within this time. */
 const MERGE_MS = 1500;
 
+export interface Step<T> {
+  state: T;
+  /** The number of the instrument that the change deleted, if it did: the ones after it are renumbered by going back. */
+  deleted: number | null;
+}
+
 /** Undo and redo by keeping copies of the whole state. Songs are small, so this stays simple and always right. */
 export class History<T> {
-  private past: { state: T; key: string; time: number }[] = [];
-  private future: T[] = [];
+  private past: (Step<T> & { key: string; time: number })[] = [];
+  private future: Step<T>[] = [];
 
   /** Call before a change. A non-empty key merges a run of changes, such as a knob turn, into one step. */
-  record(state: T, key = '', now = performance.now()) {
+  record(state: T, key = '', now = performance.now(), deleted: number | null = null) {
     this.future = [];
     const top = this.past.at(-1);
     if (key && top?.key === key && now - top.time < MERGE_MS) {
       top.time = now;
       return;
     }
-    this.past.push({ state: structuredClone(state), key, time: now });
+    this.past.push({ state: structuredClone(state), key, time: now, deleted });
     if (this.past.length > LIMIT) this.past.shift();
   }
 
   /** The state before the last change, or null when there is none. */
-  undo(current: T): T | null {
+  undo(current: T): Step<T> | null {
     const step = this.past.pop();
     if (!step) return null;
-    this.future.push(structuredClone(current));
-    return step.state;
+    this.future.push({ state: structuredClone(current), deleted: step.deleted });
+    return step;
   }
 
-  redo(current: T): T | null {
+  /** The state after the change that was undone last, or null when there is none. */
+  redo(current: T): Step<T> | null {
     const next = this.future.pop();
-    if (next === undefined) return null;
-    this.past.push({ state: structuredClone(current), key: '', time: 0 });
+    if (!next) return null;
+    this.past.push({ state: structuredClone(current), key: '', time: 0, deleted: next.deleted });
     return next;
   }
 }

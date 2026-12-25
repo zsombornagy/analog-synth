@@ -52,6 +52,7 @@ The page talks to the worklet only through the messages in [`protocol.ts`](../sr
 | `instrument`, `view` | Another instrument or page was chosen | Panels |
 | `transport`, `meters` | Playback moved | Playhead, meters, lights, the piano |
 | `notes` | A live note started or stopped | The piano |
+| `midi` | A MIDI keyboard was plugged in or out, split, or given another instrument | The strip above the piano, the piano |
 | `status` | There is something to tell the user | Status bar |
 
 There are two ways to change a song:

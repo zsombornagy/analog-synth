@@ -18,7 +18,7 @@ It is also an experiment in [making things with AI](https://zsombor42.dev/#ai-ex
 2. **Space** plays and stops the song. The first one is "First Light".
 3. **F1** shows the tracker, **F2** the synth and **F3** the mixer. Knobs can be turned while the song plays.
 4. A click on an instrument in the list on the left selects it. The piano at the bottom then shows in yellow what the song plays on it.
-5. The computer keyboard works as a piano: `Z` to `M` is one octave, `Q` to `U` the next. A MIDI keyboard also works.
+5. The computer keyboard works as a piano: `Z` to `M` is one octave, `Q` to `U` the next. A [MIDI keyboard](#a-midi-keyboard) also works.
 6. **Songs** has three more demo songs, and **Surprise me**, which generates a new one.
 7. **New** starts an empty song.
 
@@ -67,6 +67,18 @@ It has twelve drums with five to seven sounds each. The sound called **Machine**
 A drum played an octave higher or lower is tuned higher or lower.
 
 ![The panel of Heartbeat, the drum machine: twelve pads, a row of sounds to choose from for each drum, and knobs for kick, snare and hats](docs/images/drums.jpg)
+
+### A MIDI keyboard
+
+A keyboard that is connected to the computer can play the instruments too. This works in Chrome, Edge and Firefox. Safari does not support it. The browser may ask for permission first.
+
+While a keyboard is connected, a strip above the piano shows what it plays:
+
+- **Selected instrument** is the same one that the computer keyboard plays. When another instrument is chosen from the list, the MIDI keyboard stays on that one, so two people can play different instruments at the same time.
+- **Split** divides the MIDI keyboard in two halves with an instrument each, for example a bass on the left and a melody on the right. The button next to it changes where the right half begins: after a click on it, the next key that is pressed becomes the lowest one of the right half.
+- **−** and **+** move the notes down or up by octaves. This helps on short keyboards, where the left half may be too high for a bass.
+
+In edit mode, the notes are written into the tracker with the instrument that played them. The settings are not part of the song. Opening another song or reloading the page resets them.
 
 ### A tracker
 

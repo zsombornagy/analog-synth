@@ -35,7 +35,15 @@ export function createPiano(): HTMLElement {
   }
   const board = h('div', { class: 'piano-keys', vars: { '--whites': String(whites) } }, ...keys.values());
   playWithPointers(board);
-  store.on('notes', () => keys.forEach((el, note) => el.classList.toggle('held', store.held.has(note))));
+  store.on('notes', () => {
+    const held = new Set([...store.held.values()].map(({ note }) => note));
+    keys.forEach((el, note) => el.classList.toggle('held', held.has(note)));
+  });
+  store.on('midi', () => {
+    const { midi, midiConnected, midiSplitting } = store;
+    keys.forEach((el, note) => el.classList.toggle('split', midiConnected && midi.split && note === midi.splitAt));
+    board.classList.toggle('splitting', midiSplitting);
+  });
 
   const view = h('div', { class: 'piano-view' }, board);
   let shown = -1;
@@ -114,6 +122,7 @@ function playWithPointers(board: HTMLElement) {
     const key = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('.pk');
     if (!key) return;
     const note = Number(key.dataset.note);
+    if (store.midiSplitting) return store.splitMidiAt(note);
     if (note === playing.get(e.pointerId)) return;
     stop(e);
     // Lower on the key plays louder, like hitting it harder.

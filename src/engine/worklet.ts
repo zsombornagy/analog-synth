@@ -52,10 +52,10 @@ class AfterglowProcessor extends AudioWorkletProcessor {
         e.seq.once = m.once;
         break;
       case 'noteOn':
-        e.liveNoteOn(m.inst, m.note, m.vel);
+        e.liveNoteOn(m.inst, m.key, m.note, m.vel);
         break;
       case 'noteOff':
-        e.liveNoteOff(m.inst, m.note);
+        e.liveNoteOff(m.inst, m.key);
         break;
     }
   }

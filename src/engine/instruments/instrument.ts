@@ -26,8 +26,10 @@ export interface Clock {
 
 /** The first of the channels for notes played live, one for each key. The tracker's tracks are far below. */
 export const LIVE_CHANNEL = 1000;
+/** How many of them there are: for the notes played on this computer, and as many for a MIDI keyboard. */
+export const LIVE_KEYS = 256;
 
-export const isLive = (ch: number) => ch >= LIVE_CHANNEL && ch < LIVE_CHANNEL + 128;
+export const isLive = (ch: number) => ch >= LIVE_CHANNEL && ch < LIVE_CHANNEL + LIVE_KEYS;
 
 export interface HeldNote {
   ch: number;

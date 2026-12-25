@@ -116,12 +116,12 @@ export class Engine {
     for (const s of this.strips) s.resetMods();
   }
 
-  liveNoteOn(inst: number, note: number, vel: number) {
-    this.strips[inst]?.engine.noteOn(LIVE_CHANNEL + note, note, vel);
+  liveNoteOn(inst: number, key: number, note: number, vel: number) {
+    this.strips[inst]?.engine.noteOn(LIVE_CHANNEL + key, note, vel);
   }
 
-  liveNoteOff(inst: number, note: number) {
-    this.strips[inst]?.engine.noteOff(LIVE_CHANNEL + note);
+  liveNoteOff(inst: number, key: number) {
+    this.strips[inst]?.engine.noteOff(LIVE_CHANNEL + key);
   }
 
   set onRow(fn: ((p: Position) => void) | null) {

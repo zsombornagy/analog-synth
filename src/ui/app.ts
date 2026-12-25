@@ -1,7 +1,7 @@
-import { connectMidi } from '../audio/midi';
 import { store } from '../state/store';
 import { h } from './dom';
 import { createHeader } from './header';
+import { createMidiStrip, startMidi } from './midi-strip';
 import { MixerView } from './mixer-view';
 import { announceSong } from './now-playing';
 import { createPiano } from './piano';
@@ -13,7 +13,6 @@ import { openSharedSong } from './song-files';
 import { createStatusBar } from './status-bar';
 import { preparePhotos } from './synth/rack';
 import { SynthView } from './synth/synth-view';
-import { writeNote } from './tracker/pattern-keys';
 import { TrackerView } from './tracker/tracker-view';
 import { createWayBack } from './way-back';
 
@@ -34,21 +33,16 @@ export function startApp(root: HTMLElement) {
       h('aside', { class: 'sidebar' }, new InstrumentList().el, new SongOrder().el),
       h('main', { class: 'main' }, createWayBack(), ...Object.values(views)),
     ),
-    h('footer', { class: 'footer' }, createPiano(), createStatusBar()),
+    h('footer', { class: 'footer' }, createMidiStrip(), createPiano(), createStatusBar()),
   );
   installShortcuts();
   preparePhotos();
   announceSong();
   showPowerOn(() => {
     void store.ensureAudio();
-    void connectMidi({ noteOn: midiNoteOn, noteOff: (note) => store.noteOff(note) });
+    void startMidi();
   });
   void openSharedSong();
   // A link pasted over the address of the open page does not load it again.
   window.addEventListener('hashchange', () => void openSharedSong());
-}
-
-function midiNoteOn(note: number, velocity: number) {
-  void store.noteOn(note, velocity);
-  if (store.editing && store.view === 'tracker') writeNote(note, velocity);
 }

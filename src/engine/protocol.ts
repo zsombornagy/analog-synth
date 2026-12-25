@@ -13,8 +13,9 @@ export type ToWorklet =
   | { type: 'stop' }
   /** Whether a song stops at its end, and says so, or starts again. */
   | { type: 'once'; once: boolean }
-  | { type: 'noteOn'; inst: number; note: number; vel: number }
-  | { type: 'noteOff'; inst: number; note: number };
+  /** `key` tells the live notes apart: two people can play the same note. Below LIVE_KEYS. */
+  | { type: 'noteOn'; inst: number; key: number; note: number; vel: number }
+  | { type: 'noteOff'; inst: number; key: number };
 
 export type FromWorklet =
   /** `settings` are those just before the row, while playing. */
