@@ -3,6 +3,14 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.45.0 — 2026-12-25
+
+- **Disco Classics** is now **Club Classics**. The four pieces have the same
+  tunes, but new drums, basses and sounds: Für Elise as electronic dance music,
+  the Rondo alla Turca and the storm from Vivaldi's Summer as drum and bass, and
+  the Toccata in D minor as dubstep. Copies of the old versions that you have
+  saved stay as they are.
+
 ## 0.44.1 — 2026-12-25
 
 - On the lock screen of an iPhone, the buttons for the next and the previous

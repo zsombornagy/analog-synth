@@ -116,14 +116,14 @@ They are on the cassette **Classics**, next to the demo tape. Old music belongs 
 | **In the Hall of the Mountain King**, Grieg | Two sneaking basses at first, brass and full drums at the end |
 | **Moonlight Sonata**, Beethoven | The first movement, slow and dark, with a choir in the second half |
 
-A third cassette, **Disco Classics**, has old tunes with a new beat under them:
+A third cassette, **Club Classics**, has old tunes as electronic dance music:
 
 | Piece | How it is played |
 |---|---|
-| **Für Elise (Disco)**, Beethoven | A bass in octaves, strings, and a kick drum on every beat |
-| **Rondo alla Turca (Electro)**, Mozart | Fast and bright, with claps and a cowbell in the march |
-| **Toccata in D Minor (Space Disco)**, Bach | An organ at the start, and a fugue that runs like a sequencer |
-| **Summer Storm (Techno)**, Vivaldi | Very fast strings over a hard beat |
+| **Für Elise (EDM)**, Beethoven | The tune almost alone, a build-up, and wide chords over a kick drum on every beat |
+| **Rondo alla Turca (Drum and Bass)**, Mozart | Very fast, over a broken beat and a deep, moving bass |
+| **Toccata in D Minor (Dubstep)**, Bach | An organ at the start, then a slow, heavy beat and a wobbling bass |
+| **Summer Storm (Drum and Bass)**, Vivaldi | Fast strings over a broken beat in bars of three |
 
 [The classical pieces](docs/classics.md) explains what was kept and what was changed.
 

@@ -1,6 +1,6 @@
 # The classical pieces
 
-The cassette **Classics**, under **Songs**, has five old pieces that are played by the synths of Afterglow, and **Disco Classics** has four more as dance music. This page explains what was kept, what was changed, and what to listen for.
+The cassette **Classics**, under **Songs**, has five old pieces that are played by the synths of Afterglow, and **Club Classics** has four more as electronic dance music. This page explains what was kept, what was changed, and what to listen for.
 
 - [Why these can be included](#why-these-can-be-included)
 - [What an arrangement changes](#what-an-arrangement-changes)
@@ -9,7 +9,7 @@ The cassette **Classics**, under **Songs**, has five old pieces that are played 
 - [Canon in D](#canon-in-d)
 - [In the Hall of the Mountain King](#in-the-hall-of-the-mountain-king)
 - [Moonlight Sonata](#moonlight-sonata)
-- [Disco Classics](#disco-classics)
+- [Club Classics](#club-classics)
 - [How the notes were checked](#how-the-notes-were-checked)
 
 ## Why these can be included
@@ -86,40 +86,56 @@ Three quiet notes on every beat go through the whole piece. Below them are slow 
 - From bar 42 the first part returns, and a choir joins the tune an octave higher.
 - In the last ten bars the tune moves into the bass.
 
-## Disco Classics
+## Club Classics
 
-These four keep the tune and most of the chords, and get a new beat and a new bass. Disco has a kick drum on every beat, a clap on every second one, and an open hi-hat between the kicks. The bass often jumps between a note and the same note an octave higher.
+These four keep the tune and most of the chords, and get new drums and a new bass. They follow three kinds of club music, which differ most in their drums:
 
-### Für Elise (Disco)
+| Style | Beats per minute | Drums |
+|---|---|---|
+| **EDM** (electronic dance music) | About 128 | A kick on every beat, a clap on every second one, and an open hi-hat between the kicks |
+| **Dubstep** | 140 | One kick and one snare in a bar, so it sounds half as fast as it is counted |
+| **Drum and bass** | 170 to 175 | A broken beat: the snare is on the second and fourth beat, and the kick falls between the beats |
 
-*Ludwig van Beethoven, 1810. 74 bars, two and a half minutes.*
+Some things are common to all of them:
 
-- The piece has six short notes in each bar, but disco needs groups of eight. So the first note of each group is held longer. The quick notes that lead into the tune are eight already, and stay as they are.
-- In the dark part, Beethoven repeats one low A in even notes. That is close to a disco bass, so only the sound had to change.
-- The run before the last part goes up a chord and down over every key, as in the original, but is an octave shorter.
+- **The build-up and the drop.** The drums and the bass stop, a snare gets faster and louder, and noise rises. After a moment of silence everything comes in at once, which is called the drop.
+- **Two basses.** The sub plays only the lowest tone, a nearly pure sine. The other bass is rough, and has its lowest part taken out so that the two do not disturb each other.
+- **The bass of drum and bass** consists of saw waves that are slightly out of tune. They drift against each other, so a long note keeps moving.
+- **The wobble of dubstep** is a filter that opens and closes in rhythm. Here every note opens it once, so the rhythm of the notes is the rhythm of the wobble.
 
-### Rondo alla Turca (Electro)
+### Für Elise (EDM)
 
-*Wolfgang Amadeus Mozart, around 1783. All parts without the repeats, 2 minutes.*
+*Ludwig van Beethoven, 1810. 78 bars, nearly two and a half minutes.*
 
-- The right hand is complete, except for the smallest ornaments. The left hand became a bass and short chords.
-- "Alla Turca" means in the Turkish way. Military bands from Turkey, with their drums and cymbals, were in fashion in Vienna. The march has the most drums here for this reason.
+- The piece has six short notes in each bar, but dance music needs groups of eight. So the first note of each group is held longer. The quick notes that lead into the tune are eight already, and stay as they are.
+- The build-up repeats the first two notes of the tune, E and D sharp. Beethoven does the same on the way back to the tune.
+- In the dark part, Beethoven repeats one low A in even notes. That is close to the bass of a dance song, so only the sound had to change.
+- The run before the second drop goes up a chord and down over every key, as in the original, but is an octave shorter.
 
-### Toccata in D Minor (Space Disco)
+### Rondo alla Turca (Drum and Bass)
+
+*Wolfgang Amadeus Mozart, around 1783. All parts without the repeats, one and a half minutes.*
+
+- The right hand is complete, except for the smallest ornaments. The left hand became a bass and wide chords.
+- Every part of the piece starts on the second beat of a bar, where the snare is. The drums were moved to fit that.
+- "Alla Turca" means in the Turkish way. Military bands from Turkey, with their drums and cymbals, were in fashion in Vienna.
+
+### Toccata in D Minor (Dubstep)
 
 *Johann Sebastian Bach, perhaps around 1705. About a third of the piece, a little over 2 minutes.*
 
-- The start is free and has no beat, as on an organ. The notes of one chord come in one after another.
+- The start is free and has no beat, as on an organ. The notes of one chord come in one after another, and here that chord leads up to the drop.
+- In the drop, the first three notes of the piece answer the bass.
 - The fast groups of three notes run over a beat that is counted in four, so each group starts on another part of the beat.
-- The tune of the fugue returns to the same A after every note. Many sequencer lines are made this way. The chords below it move in fifths, which is also common in disco.
+- The tune of the fugue returns to the same A after every note. Many sequencer lines are made this way. It is played twice, first almost without drums and then over the wobbling bass.
 
-### Summer Storm (Techno)
+### Summer Storm (Drum and Bass)
 
-*Antonio Vivaldi, around 1720. 85 of the 129 bars of the last movement of Summer, 2 minutes.*
+*Antonio Vivaldi, around 1720. 85 of the 129 bars of the last movement of Summer, a little over one and a half minutes.*
 
 - The violin plays the notes of the score, four on nearly every beat.
-- The bars have three beats, which is rare in dance music. The kick is on every beat and the clap on every second one, so the clap falls on another place in each bar.
-- The drums stop where the orchestra stops, and in the two quiet parts.
+- The bars have three beats, which is rare in dance music. The broken beat was cut to fit, and two bars make one round of it.
+- The drums stop where the orchestra stops, and in the part where the violin is alone.
 
 ## How the notes were checked
 
@@ -134,9 +150,9 @@ A note that is written is not always heard. Some synths play only one note at a 
 | Canon in D | Every note is there, three of them in another octave |
 | Moonlight Sonata | Three notes that double another one are left out, and five are in another octave |
 | In the Hall of the Mountain King | The tune is complete. The accompaniment is simplified |
-| Rondo alla Turca (Electro) | Every note of the tune is there, apart from two in an ornament |
-| Toccata in D Minor (Space Disco) | Every note of the fugue's tune is there in the parts that were used. The start is written more freely |
-| Summer Storm (Techno) | Every note of the solo violin is there in the bars that were used |
-| Für Elise (Disco) | The notes were taken from the score, but have another rhythm, so they cannot be compared by a script |
+| Rondo alla Turca (Drum and Bass) | Every note of the tune is there, apart from two in an ornament |
+| Toccata in D Minor (Dubstep) | Every note of the fugue's tune is there in the parts that were used. The start is written more freely |
+| Summer Storm (Drum and Bass) | Every note of the solo violin is there in the bars that were used |
+| Für Elise (EDM) | The notes were taken from the score, but have another rhythm, so they cannot be compared by a script |
 
-The songs are written in [`src/songs/classics`](../src/songs/classics) and [`src/songs/disco`](../src/songs/disco). A line of notes looks like `G-4/4 A-4 ./2 B-4/8`: the number is the length in rows, and a dot is a rest. `G-3*4` is the same note four times.
+The songs are written in [`src/songs/classics`](../src/songs/classics) and [`src/songs/club`](../src/songs/club). A line of notes looks like `G-4/4 A-4 ./2 B-4/8`: the number is the length in rows, and a dot is a rest. `G-3*4` is the same note four times.

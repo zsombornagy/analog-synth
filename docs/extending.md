@@ -61,7 +61,7 @@ export function nightBus(): Song {
 }
 ```
 
-Add it to the list in [`songs/index.ts`](../src/songs/index.ts) and it appears on the demo tape, under **Songs**. Another cassette is one more entry in `TAPES`. The [suite](../src/songs/suite) shows how to go further: [`technique.ts`](../src/songs/suite/technique.ts) has the motif, drifting arpeggios, and small human errors. The [classical pieces](../src/songs/classics) are written as lines of notes from the first bar to the last, and cut into patterns at the end. Their [dance versions](../src/songs/disco) draw the drums, basses and chords as rows of characters, one for each row of the pattern. `npm run compare-score -- "Prelude in C" score.mid` compares a song with a score, given as a MIDI file, and prints the notes that are missing.
+Add it to the list in [`songs/index.ts`](../src/songs/index.ts) and it appears on the demo tape, under **Songs**. Another cassette is one more entry in `TAPES`. The [suite](../src/songs/suite) shows how to go further: [`technique.ts`](../src/songs/suite/technique.ts) has the motif, drifting arpeggios, and small human errors. The [classical pieces](../src/songs/classics) are written as lines of notes from the first bar to the last, and cut into patterns at the end. Their [club versions](../src/songs/club) draw the drums, basses and chords as rows of characters, one for each row of the pattern. `npm run compare-score -- "Prelude in C" score.mid` compares a song with a score, given as a MIDI file, and prints the notes that are missing.
 
 ## The song generator
 

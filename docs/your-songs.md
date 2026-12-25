@@ -36,7 +36,7 @@ Cassettes are folders for songs.
 | Play all its songs | **Play cassette** above the list |
 | Remove one | **Remove** while it is selected. Its songs move to **My songs** |
 
-**My songs** always exists and can also be renamed. **Demo tape**, **Classics** and **Disco Classics** hold the songs that come with Afterglow. Changing one of them creates a copy on another cassette. **From friends** appears when the first song is opened from a link.
+**My songs** always exists and can also be renamed. **Demo tape**, **Classics** and **Club Classics** hold the songs that come with Afterglow. Changing one of them creates a copy on another cassette. **From friends** appears when the first song is opened from a link.
 
 The songs on a cassette stay in the order they are put in. A new song comes last. The cassettes that come with Afterglow have an order that cannot be changed.
 

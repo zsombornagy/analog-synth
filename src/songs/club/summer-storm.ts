@@ -1,19 +1,16 @@
-// Antonio Vivaldi, the storm from Summer, around 1720, as techno. 85 of its 129 bars.
+// Antonio Vivaldi, the storm from Summer, around 1720, as drum and bass. 85 of its 129 bars.
 //
-// The strings play four notes on every beat almost all the time, as a sequencer does. The bars have three beats. The kick
-// is on every one of them, and the clap on every second, so it goes across the bars.
+// The strings play four notes on every beat almost all the time, which is also what the hi-hats of drum and bass do. The
+// bars have three beats, so the broken beat was cut to fit: two of them make one round of it.
 
 import { emptyPattern, type Song } from '../../song/types';
-import { CYMBAL, KICK, instrument, off, put } from '../compose';
+import { KICK, instrument, off, put } from '../compose';
 import { piece, play } from '../classics/score';
-import { disco, fill, harmony, roll, strike, sweep, type Chords, type Span } from './groove';
+import { BREAK_IN_THREE, TRACKS, T_BASS, T_CHORD, T_KICK, T_NOISE, T_SECOND, T_SUB, T_TUNE, build, crash, drums, harmony, hush, noise, reese, rise, sub, sweep, wide, type Chords, type Span } from './beats';
 
 const BAR = 12;
 
-const TRACKS = ['Violin', 'Octave', 'Chord 1', 'Chord 2', 'Chord 3', 'Bass', 'Kick', 'Clap', 'Hats', 'Bell'];
-const [T_TUNE, T_OCTAVE, T_CHORD, , , T_BASS, T_KICK, T_CLAP, T_HATS, T_BELL] = TRACKS.keys();
-const [BASS, VIOLIN, PULSE, STAB, STRINGS, LEAD, KIT] = [0, 1, 2, 3, 4, 5, 6];
-const kit = { inst: KIT, kick: T_KICK, clap: T_CLAP, hats: T_HATS, bell: T_BELL };
+const [SUB, REESE, VIOLIN, PULSE, WIDE, LEAD, NOISE, KIT] = Array(8).keys();
 
 /** Bars 1 to 10: thunder far away. */
 const THUNDER = `G-4/1 G-3*11 | F-4 G-3*11 | D#4 G-3*11 | D-4 G-3*7 G-3/2 . | ./12
@@ -90,11 +87,12 @@ export function summerStorm(): Song {
     ['The end', 2, 'G-4/6 ./18', 'Gm Gm'],
   ];
   const sheet = emptyPattern(TRACKS.length, parts.reduce((sum, [, bars]) => sum + bars, 0) * BAR);
-  const bass = { track: T_BASS, inst: BASS, vol: 0x6c, hold: 1 };
-  const stabs = { track: T_CHORD, inst: STAB, vol: 0x50, hold: 2 };
-  const pads = { track: T_CHORD, inst: STRINGS, vol: 0x54, hold: BAR };
-  /** Between the kicks, so that both are heard. */
-  const PUMP = '.xHx';
+  const low = { track: T_SUB, inst: SUB, vol: 0x6c, hold: 3 };
+  const growl = { track: T_BASS, inst: REESE, vol: 0x68, hold: BAR };
+  const pads = { track: T_CHORD, inst: WIDE, vol: 0x54, hold: BAR };
+  const stabs = { ...pads, vol: 0x58, hold: 2 };
+  const HELD = 'X...........';
+  const ROLLING = 'X..x..x...x.X..x....x.x.';
 
   let at = 0;
   for (const [name, bars, tune, chords] of parts) {
@@ -102,68 +100,72 @@ export function summerStorm(): Song {
     const end = span[1];
     const isHail = name.startsWith('Hail');
     const isLast = name === 'Last hail' || name === 'Hail II';
-    const isQuiet = name === 'Alone' || name === 'Climbing' || name === 'Higher';
     if (tune) play(sheet, T_TUNE, VIOLIN, tune, { at, vol: isLast ? 0x70 : 0x68 });
 
     if (name === 'Far away') {
-      strike(sheet, { track: T_KICK, inst: KIT, vol: 0x6a }, 'X...', span, () => [KICK]);
-      harmony(sheet, CHORDS, chords, BAR, [at + 2 * BAR, end], { bass: [bass, PUMP] });
-      sweep(sheet, T_BASS, BASS, [at + 2 * BAR, end - 4], 72, 120);
+      drums(sheet, KIT, span, { hats: BREAK_IN_THREE.hats });
+      harmony(sheet, CHORDS, chords, BAR, span, { bass: [[growl, HELD]] });
+      sweep(sheet, T_BASS, REESE, [at + 2, end - 4], 56, 110);
+      rise(sheet, NOISE, [at + 2 * BAR, end]);
     } else if (name === 'Thunder') {
       // The orchestra stops twice, and so do the drums.
       for (const [from, to] of [[0, 4], [5, 9]]) {
         const some: Span = [at + from * BAR, at + to * BAR];
-        disco(sheet, kit, some, from ? 2 : 1);
-        harmony(sheet, CHORDS, from ? 'D' : 'Gm', BAR, some, { bass: [bass, PUMP] });
-        play(sheet, T_OCTAVE, PULSE, from ? 'D-4/2 .*5 | C-4 .*5 | A#3 .*5 | A-3 .*5' : 'G-3/2 .*5 | F-3 .*5 | D#3 .*5 | D-3 .*5', { at: some[0], vol: 0x68 });
+        drums(sheet, KIT, some, from ? { ...BREAK_IN_THREE, kick: undefined } : { hats: BREAK_IN_THREE.hats, clap: BREAK_IN_THREE.clap });
+        harmony(sheet, CHORDS, from ? 'D' : 'Gm', BAR, some, { bass: [[{ ...low, hold: BAR }, HELD], [growl, HELD]] });
+        play(sheet, T_SECOND, PULSE, from ? 'D-4/2 .*5 | C-4 .*5 | A#3 .*5 | A-3 .*5' : 'G-3/2 .*5 | F-3 .*5 | D#3 .*5 | D-3 .*5', { at: some[0], vol: 0x68 });
+        crash(sheet, KIT, some[0], 0x54);
       }
-      roll(sheet, kit, [end - BAR, end]);
+      for (const t of [T_SUB, T_BASS]) off(sheet, end - BAR, t);
+      build(sheet, KIT, NOISE, [end - 3 * BAR, end - 4]);
     } else if (name === 'The end') {
-      harmony(sheet, CHORDS, 'Gm', BAR, [at, at + BAR], { bass: [{ ...bass, hold: 6 }, 'X...........'], chords: [{ ...stabs, vol: 0x64, hold: 6 }, 'X...........'] });
+      harmony(sheet, CHORDS, 'Gm', BAR, [at, at + BAR], { bass: [[{ ...low, vol: 0x74, hold: 6 }, HELD], [{ ...growl, hold: 6 }, HELD]], chords: [{ ...stabs, vol: 0x64, hold: 6 }, HELD] });
       put(sheet, at, T_KICK, KICK, KIT, 0x74);
-      put(sheet, at, T_HATS, CYMBAL, KIT, 0x68);
-    } else if (isQuiet) {
-      harmony(sheet, CHORDS, chords, BAR, span, { chords: [pads, 'X...........'] });
-      if (name === 'Alone') play(sheet, T_BASS, BASS, 'D-2/12 ./48 A-1/12', { at, vol: 0x58 });
-      if (name === 'Climbing') {
-        play(sheet, T_BASS, BASS, BASS_RUNS, { at, vol: 0x64, up: -1 });
-        play(sheet, T_OCTAVE, PULSE, BASS_RUNS, { at, vol: 0x54 });
-        disco(sheet, kit, span, 1);
-      }
-      if (name === 'Higher') {
-        harmony(sheet, CHORDS, chords, BAR, span, { bass: [bass, 'x'] });
-        sweep(sheet, T_BASS, BASS, [at, end - 4], 80, 150);
-        roll(sheet, kit, span);
-      }
+      crash(sheet, KIT, at, 0x68);
+    } else if (name === 'Trembling' || name === 'Alone') {
+      // Half as fast, and then the violin with only the chords.
+      harmony(sheet, CHORDS, chords, BAR, span, { bass: [[{ ...low, hold: BAR }, HELD]], chords: [pads, HELD] });
+      if (name === 'Trembling') drums(sheet, KIT, span, { kick: 'X.......................', snare: '............X...........', hats: BREAK_IN_THREE.hats });
+      crash(sheet, KIT, at, 0x54);
+    } else if (name === 'Climbing') {
+      harmony(sheet, CHORDS, chords, BAR, span, { chords: [pads, HELD] });
+      play(sheet, T_BASS, REESE, BASS_RUNS, { at, vol: 0x68 });
+      play(sheet, T_SUB, SUB, BASS_RUNS, { at, vol: 0x64, up: -1 });
+      play(sheet, T_SECOND, PULSE, BASS_RUNS, { at, vol: 0x58 });
+      drums(sheet, KIT, span, { kick: 'X...', hats: BREAK_IN_THREE.hats, clap: '....X.......X.......X...' });
+    } else if (name === 'Higher') {
+      harmony(sheet, CHORDS, chords, BAR, span, { bass: [[{ ...low, hold: 1 }, 'x']], chords: [pads, HELD] });
+      build(sheet, KIT, NOISE, [at, end - 4]);
+      hush(sheet, [end - 4, end]);
     } else {
-      harmony(sheet, CHORDS, chords, BAR, span, { bass: [bass, PUMP], chords: isHail || isLast ? [stabs, 'X..X..X.....'] : [{ ...pads, vol: 0x48 }, 'X...........'] });
-      disco(sheet, kit, span, name === 'Gusts' ? 2 : 3, { bells: '..o..o' });
-      if (isLast || name === 'Jumps' || name === 'Falling') play(sheet, T_OCTAVE, LEAD, tune, { at, vol: 0x54, up: -1 });
-      put(sheet, at, T_BASS, null, BASS, -1, 'C', 128);
-      if (name !== 'Hail') fill(sheet, kit, end);
+      harmony(sheet, CHORDS, chords, BAR, span, { bass: [[low, ROLLING], [growl, HELD]], chords: isHail || isLast ? [stabs, 'X..X..X.....'] : [{ ...pads, vol: 0x4c }, HELD] });
+      drums(sheet, KIT, span, BREAK_IN_THREE);
+      if (isLast || name === 'Jumps' || name === 'Falling') play(sheet, T_SECOND, LEAD, tune, { at, vol: 0x58, up: -1 });
+      put(sheet, at, T_BASS, null, REESE, -1, 'C', 128);
+      if (name !== 'Hail, on') crash(sheet, KIT, at);
     }
     // What was held in the part before ends here, unless this one goes on with it.
-    for (let t = T_OCTAVE; t <= T_BASS; t++) if (at && sheet.cells[at][t].note < 0) off(sheet, at, t);
-    if (isHail) put(sheet, at, T_HATS, CYMBAL, KIT, 0x64);
+    for (let t = T_SECOND; t < T_NOISE; t++) if (at && sheet.cells[at][t].note < 0) off(sheet, at, t);
     at = end;
   }
 
   return piece({
-    title: 'Summer Storm (Techno)',
-    bpm: 140,
+    title: 'Summer Storm (Drum and Bass)',
+    bpm: 170,
     lpb: 4,
     tracks: TRACKS,
     instruments: [
-      instrument('Bedrock Bass', 0.86, { reverbSend: 0.03 }, { osc2Oct: 0, cutoff: 460, resonance: 0.35 }),
-      instrument('Stadium Pluck', 0.64, { pan: -0.08, delaySend: 0.12, reverbSend: 0.25 }, { aR: 0.25 }),
-      instrument('Raider Pulse', 0.8, { pan: 0.2, reverbSend: 0.15 }, { cutoff: 900 }),
-      instrument('Arena Brass', 0.36, { reverbSend: 0.25 }),
-      instrument('Silver Strings', 0.4, { reverbSend: 0.45 }, { aA: 0.05, fA: 0.1, aR: 0.4, cutoff: 2400 }),
-      instrument('Bedrock Lead', 0.56, { pan: 0.1, delaySend: 0.1, reverbSend: 0.2 }, { lfoPitch: 0 }),
-      instrument('Deep Machine', 0.62, { reverbSend: 0.05 }, { kickDecay: 0.4, kickPunch: 0.7 }),
+      sub(0.8),
+      reese(0.95),
+      instrument('Stadium Pluck', 0.68, { pan: -0.08, delaySend: 0.1, reverbSend: 0.22 }, { aR: 0.2 }),
+      instrument('Raider Pulse', 0.8, { pan: 0.2, reverbSend: 0.15 }, { cutoff: 1100 }),
+      wide(0.38),
+      instrument('Bedrock Lead', 0.58, { pan: 0.1, delaySend: 0.08, reverbSend: 0.18 }, { lfoPitch: 0 }),
+      noise(0.5),
+      instrument('Dusty Tape Kit', 0.8, { reverbSend: 0.06 }, { kickTune: 50, kickDecay: 0.3, kickPunch: 0.8, snareTune: 200, snareSnappy: 0.8, snareDecay: 0.22, snareLevel: 0.9, hatTone: 0.65, hatLevel: 0.42, drumTone: 0.65, drumDrive: 0.5, drumRoom: 0.25 }),
     ],
     sheet,
     parts: parts.map(([name, bars]): [string, number] => [name, bars * BAR]),
-    fx: { delayTime: 0.75, delayFeedback: 0.3, reverbSize: 0.7, reverbDecay: 2.6 },
+    fx: { delayTime: 0.75, delayFeedback: 0.3, reverbSize: 0.7, reverbDecay: 2.4 },
   });
 }

@@ -400,10 +400,9 @@ export const checks = {
     assert.match(await page.locator('.cassette.on').textContent(), /Classics/);
     assert.equal(await page.locator('.song-list .song').count(), 5);
     assert.match(await page.locator('.cassette:has-text("My songs")').textContent(), /0 songs/);
-    await page.click('.cassette:has-text("Disco Classics")');
+    await page.click('.cassette:has-text("Club Classics")');
     assert.equal(await page.locator('.song-list .song').count(), 4);
-    // This one is a little shorter than two minutes, which is rounded.
-    assert.match(await page.locator('.song:has-text("Rondo alla Turca") .song-meta').textContent(), /^2:00 /);
+    assert.match(await page.locator('.song:has-text("Rondo alla Turca") .song-meta').textContent(), /^1:32 /);
     // Each cassette that comes with the app has a colour of its own.
     const colours = await page.locator('.cassette:not(.blank)').evaluateAll((all) => all.map((el) => el.style.getPropertyValue('--stripe')));
     assert.equal(new Set(colours.filter(Boolean)).size, 4);

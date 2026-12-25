@@ -1,5 +1,5 @@
 import { canonInD, gymnopedie, moonlight, mountainKing, preludeInC } from './classics';
-import { furElise, rondo, summerStorm, toccata } from './disco';
+import { furElise, rondo, summerStorm, toccata } from './club';
 import { firstLight } from './first-light';
 import { leaveALightOn, nobodysFrequency, somethingMoves } from './suite';
 import type { Song } from '../song/types';
@@ -28,11 +28,11 @@ export const CLASSICS: BuiltInSong[] = [
 ];
 
 /** Old pieces again, with a beat under them. */
-export const DISCO: BuiltInSong[] = [
-  { title: 'Für Elise (Disco)', mood: 'Ludwig van Beethoven, 1810. A bass in octaves, strings, and a kick drum on every beat.', make: furElise },
-  { title: 'Rondo alla Turca (Electro)', mood: 'Wolfgang Amadeus Mozart, around 1783. Fast and bright, with claps and a cowbell in the march.', make: rondo },
-  { title: 'Toccata in D Minor (Space Disco)', mood: 'Johann Sebastian Bach, around 1705. It starts like an organ, and the fugue then runs over a disco beat.', make: toccata },
-  { title: 'Summer Storm (Techno)', mood: 'Antonio Vivaldi, around 1720. Very fast strings over a hard beat, with two moments of quiet.', make: summerStorm },
+export const CLUB: BuiltInSong[] = [
+  { title: 'Für Elise (EDM)', mood: 'Ludwig van Beethoven, 1810. The tune almost alone, a long build-up, and wide chords over a kick drum on every beat.', make: furElise },
+  { title: 'Rondo alla Turca (Drum and Bass)', mood: 'Wolfgang Amadeus Mozart, around 1783. Very fast, over a broken beat and a deep, moving bass.', make: rondo },
+  { title: 'Toccata in D Minor (Dubstep)', mood: 'Johann Sebastian Bach, around 1705. It starts like an organ. Then the beat is slow and heavy, and the bass wobbles.', make: toccata },
+  { title: 'Summer Storm (Drum and Bass)', mood: 'Antonio Vivaldi, around 1720. Fast strings over a broken beat in bars of three, with a quiet part in the middle.', make: summerStorm },
 ];
 
 export interface BuiltInTape {
@@ -47,7 +47,7 @@ export interface BuiltInTape {
 export const TAPES: BuiltInTape[] = [
   { id: 'demos', name: 'Demo tape', about: 'Songs that come with Afterglow.', songs: SONGS },
   { id: 'classics', name: 'Classics', about: 'Classical pieces, arranged for the synths.', songs: CLASSICS },
-  { id: 'disco', name: 'Disco Classics', about: 'Classical pieces as dance music. The tunes are old, and the beats are new.', songs: DISCO },
+  { id: 'club', name: 'Club Classics', about: 'Classical pieces as electronic dance music. The tunes are old, and the beats are new.', songs: CLUB },
 ];
 
 export const ALL_SONGS = TAPES.flatMap((tape) => tape.songs);
