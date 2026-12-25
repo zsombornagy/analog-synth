@@ -189,7 +189,7 @@ export class SongLibrary {
     if (!saved || this.tapeOf(saved) === tape) return;
     const order = this.inOrder(tape).map((s) => s.id);
     this.write({ ...saved, tape });
-    this.writeOrder(tape, [...order, id]);
+    this.tryOrder(tape, [...order, id]);
   }
 
   trash(id: string) {
@@ -243,6 +243,15 @@ export class SongLibrary {
     if (tape) this.writeTape({ ...tape, order });
   }
 
+  /** For when the order is not what someone asked for. Without room for it, the songs still show, only elsewhere. */
+  private tryOrder(id: string, order: string[]) {
+    try {
+      this.writeOrder(id, order);
+    } catch {
+      // Full.
+    }
+  }
+
   /** Moves a song up or down on its cassette, to the place where the song `to` is. */
   moveOnTape(id: string, to: string) {
     const saved = this.find(id);
@@ -272,8 +281,8 @@ export class SongLibrary {
     const order = [MY_SONGS.id, id].flatMap((tape) => this.inOrder(tape).map((s) => s.id));
     const songs = this.everySong().filter((s) => s.tape === id);
     for (const s of songs) this.write({ ...s, tape: MY_SONGS.id });
-    if (songs.length) this.writeOrder(MY_SONGS.id, order);
     this.storage.removeItem(TAPE_KEY + id);
+    if (songs.length) this.tryOrder(MY_SONGS.id, order);
   }
 
   /** The cassette for songs from links. */

@@ -15,7 +15,6 @@ interface Track {
 interface Place {
   tape: string;
   key: string;
-  index: number;
 }
 
 /** The cassette that is playing, and the song on it. */
@@ -48,7 +47,7 @@ function playFrom(tape: string, index: number, by: 1 | -1): boolean {
     const { key, open } = tracks[at];
     // Set first, because the pages look here as soon as the song opens.
     const before = playing;
-    playing = { tape, key, index: at };
+    playing = { tape, key };
     if (open(`${nameOf(tape)}, song ${at + 1} of ${tracks.length}`)) {
       changing = false;
       void store.playSlot(0);
@@ -78,15 +77,15 @@ function openPlace(): Place {
   const saved = songId ? library.find(songId) : null;
   const key = songId ?? song.title;
   const tape = saved ? library.tapeOf(saved) : (builtInTape(song.title) ?? (library.songsOn(MY_SONGS.id).length ? MY_SONGS : TAPES[0])).id;
-  return { tape, key, index: 0 };
+  return { tape, key };
 }
 
 /** Plays the next song on the cassette, or with -1 the one before. The cassette then plays on from there. */
 export function changeTrack(by: 1 | -1) {
-  const { tape, key, index } = playing ?? openPlace();
+  const { tape, key } = playing ?? openPlace();
   const at = tracksOn(tape).findIndex((track) => track.key === key);
-  // If the song is gone, the next one has moved up into its place.
-  const from = at >= 0 ? at + by : by > 0 ? index : index - 1;
+  // Before the first song is the last one.
+  const from = at >= 0 ? at + by : by > 0 ? 0 : -1;
   if (!playTape(tape, from, by)) stopTape();
 }
 
@@ -98,11 +97,14 @@ export function stopTape() {
   store.emit('library');
 }
 
-/** Whether the open song is the one that the cassette has got to. */
-const isOnTrack = () => (store.songId ?? (store.song.recipe ? null : store.song.title)) === playing?.key;
+/** Whether the open song is the one that the cassette has got to, and still on it. */
+function isOnTrack({ tape, key }: Place) {
+  const open = store.songId ?? (store.song.recipe ? null : store.song.title);
+  return open === key && tracksOn(tape).some((track) => track.key === key);
+}
 
 afterSong(() => playing && changeTrack(1));
 // Someone who changes a song, or opens another one, would not want the next to take its place.
 store.on('work', stopTape);
-store.on('library', () => playing && !changing && !isOnTrack() && stopTape());
+store.on('library', () => playing && !changing && !isOnTrack(playing) && stopTape());
 store.on('transport', () => store.playsPattern && stopTape());

@@ -115,6 +115,21 @@ describe('the order on a cassette', () => {
     expect(on()).toBe('b c a');
   });
 
+  it('moves songs and removes a cassette also without room for the order', () => {
+    const tape = library.addTape('Sketches');
+    library.move('a', tape);
+    const { setItem } = storage;
+    storage.setItem = (key, value) => {
+      if (key.includes('tapes')) throw new Error('full');
+      setItem.call(storage, key, value);
+    };
+    library.move('b', tape);
+    expect(on(tape)).toBe('a b');
+    library.removeTape(tape);
+    expect(library.tapes().map((t) => t.id)).toEqual([MY_SONGS.id]);
+    expect(on()).toBe('a b c');
+  });
+
   it('gives a song from the trash its place back', () => {
     library.moveOnTape('c', 'a');
     library.trash('a');

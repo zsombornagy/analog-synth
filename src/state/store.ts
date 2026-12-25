@@ -231,6 +231,7 @@ class Store extends Emitter<Events> {
   }
 
   private restore({ state: song, lasting }: Step<Song>, done: string, change: Change) {
+    this.emit('work');
     const before = this.song.order;
     this.followSlots((slot) => followSlot(before, song.order, slot));
     this.song = song;

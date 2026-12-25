@@ -188,6 +188,34 @@ export const checks = {
     assert.equal(await page.locator('.way-back').isVisible(), false);
   },
 
+  async 'ends a cassette when its song is changed or taken off it'(page) {
+    const strip = page.locator('.way-back');
+    const playTape = async () => {
+      await page.click('.menu >> text=Songs');
+      await page.click('.cassette >> text="My songs"');
+      await page.click('text=Play cassette');
+      await page.waitForSelector('.way-back:has-text("song 1 of")');
+    };
+    await rename(page, 'One');
+    await page.click('.menu >> text=New');
+    await rename(page, 'Two');
+    await page.click('.menu >> text=Songs');
+    await page.click('.song:has-text("One")');
+    await page.click('.pattern-bar >> text=New');
+    await playTape();
+    await page.keyboard.press('ControlOrMeta+z');
+    assert.equal(await strip.isVisible(), false);
+    await playTape();
+    await page.click('.menu >> text=Songs');
+    await page.click('.cassette.blank');
+    await page.fill('.tape-name', 'Sketches');
+    await page.press('.tape-name', 'Enter');
+    await page.click('.cassette >> text="My songs"');
+    await page.click('.song-row:has-text("One") .song-tools-btn');
+    await page.selectOption('.song-tools select', { label: 'Sketches' });
+    assert.equal(await strip.isVisible(), false);
+  },
+
   async 'suggests a backup now and then'(page) {
     // Older versions of Safari do not have this.
     await page.addInitScript(() => delete Element.prototype.checkVisibility);
