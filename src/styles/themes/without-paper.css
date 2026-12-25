@@ -1,0 +1,352 @@
+/*
+ * What every theme but the magazine has in common: nothing is cut out, tilted, printed in dots or pasted on. The rules
+ * start with html[data-theme], which the magazine does not have, and so they win over the ones they replace. Sizes that
+ * phone.css sets are left alone.
+ */
+html[data-theme] body {
+  background: var(--desk);
+}
+html[data-theme] :is(.btn, .tbtn, .tab, .scope, .header, .inst-row.on, .panel-body, .rack-btn, .psec h3, .drum-pad, .strip, .fx-panel) {
+  clip-path: none;
+}
+html[data-theme] :is(.btn, .tbtn, .th-btn, .version, .rack-btn, .drum-pad, .scope, .panel-body, .fx-panel, .strip, .modal, .picker, .fx-help, .oct-btn, .sw-row, .order-slot, input:not(.th-name, .song-headline, .tape-name), select) {
+  border-radius: var(--radius);
+}
+
+/* Headlines in the letters of the theme. */
+html[data-theme] :is(.logo-word, .tab, .side-head h2, .picker-cat, .song-headline, .fx-help h4, .brand-model, .rack-name, .psec h3, .more-title, .modal h3, .rel-version, .cassette-name, .tape-name, .song b, .power-title, .power-btn) {
+  font-weight: var(--head-weight);
+  letter-spacing: var(--head-space);
+}
+html[data-theme] :is(.tab, .side-head h2, .picker-cat, .brand-model, .rack-name, .psec h3, .more-title, .modal h3) {
+  text-transform: var(--head-case);
+}
+
+/* ── Header ── */
+html[data-theme] .header {
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--line);
+}
+html[data-theme] .logo-word {
+  text-shadow: none;
+}
+html[data-theme] .logo-sub {
+  font: 500 13px/1 var(--ui);
+}
+html[data-theme] .version::before {
+  content: '';
+}
+/* News is a dot. */
+html[data-theme] .version.unseen::after {
+  content: '';
+  top: -4px;
+  right: -4px;
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--red);
+  transform: none;
+}
+html[data-theme] .tab.on {
+  background: var(--chosen);
+  color: var(--on-chosen);
+}
+html[data-theme] .tbtn.loop.on {
+  background: var(--chosen);
+  color: var(--on-chosen);
+}
+@media (hover: hover) {
+  html[data-theme] .tbtn:hover {
+    filter: brightness(1.15);
+  }
+}
+/* So that the buttons stay on one line with the pages. */
+@media (max-width: 900px), (max-height: 500px) {
+  html[data-theme] .scope-wrap {
+    flex-basis: 130px;
+  }
+  html[data-theme] .menu .btn.songs-btn {
+    color: var(--on-chosen);
+    background: var(--chosen);
+  }
+}
+html[data-theme] :is(.scope-wrap, .big-scope) {
+  filter: none;
+}
+html[data-theme] .scope-wrap:hover {
+  transform: none;
+}
+
+/* ── Sidebar and page ── */
+html[data-theme] .sidebar {
+  border-style: solid;
+}
+@media (min-width: 901px) and (min-height: 501px) {
+  html[data-theme] .sidebar {
+    border-width: 0 1px 0 0;
+  }
+}
+html[data-theme] .order-slot.on :is(.order-play, .order-pos, .order-pat, .icon-btn) {
+  color: inherit;
+}
+/* The mark of the part that plays, and buttons under the mouse. */
+html[data-theme] .order-slot.on.playing .order-play {
+  color: var(--chosen);
+  background: radial-gradient(circle closest-side, var(--on-chosen) 80%, transparent 86%);
+}
+@media (hover: hover) {
+  html[data-theme] .order-slot.on :is(.order-play, .icon-btn):hover {
+    background: var(--field);
+    color: var(--ink);
+  }
+}
+html[data-theme] .side-head {
+  border-bottom-width: 1px;
+}
+html[data-theme] .inst-kind {
+  font: 500 12px/1.2 var(--ui);
+}
+html[data-theme] .main {
+  background: var(--desk);
+}
+html[data-theme] :is(.main, .power)::before,
+html[data-theme] :is(.main, .power-sun)::after {
+  display: none;
+}
+html[data-theme] .way-back {
+  padding-top: 8px;
+  border-width: 0 0 1px;
+}
+html[data-theme] .picker {
+  border-width: 1px;
+  box-shadow: 0 8px 30px rgb(0 0 0 / 0.4);
+}
+
+/* ── Tracker ── */
+html[data-theme] .song-headline {
+  text-shadow: none;
+}
+html[data-theme] .grid-scroll,
+html[data-theme] .tracker-view.editing .grid-scroll {
+  box-shadow: none;
+}
+html[data-theme] .tracker-view.editing .grid-scroll {
+  outline: 2px solid var(--red);
+}
+html[data-theme] .row .rn::before {
+  display: none;
+}
+html[data-theme] .rn {
+  color: var(--grey);
+  border-right-style: solid;
+}
+html[data-theme] .row.bar {
+  box-shadow: inset 0 1px 0 var(--line);
+}
+html[data-theme] .row.cur-row {
+  box-shadow: inset 0 0 0 1px var(--grey);
+}
+html[data-theme] .cell .cur {
+  background: var(--yellow);
+  color: var(--on-yellow) !important;
+}
+html[data-theme] .cell .cur .off {
+  color: inherit;
+}
+html[data-theme] .tracker-view.editing .cell .cur {
+  background: var(--red);
+}
+html[data-theme] .fx-help {
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 30px rgb(0 0 0 / 0.4);
+}
+html[data-theme] .fx-row b {
+  color: var(--cell-fx);
+}
+
+/* ── Synth and mixer ── */
+html[data-theme] .panel-photo,
+html[data-theme] .rack-btn img {
+  display: none;
+}
+html[data-theme] .panel .panel-head {
+  min-height: 0;
+  padding: 0 0 14px;
+}
+html[data-theme] :is(.brand, .model-blurb) {
+  padding-right: 0;
+}
+html[data-theme] .brand-model {
+  text-shadow: none;
+}
+html[data-theme] :is(.model-blurb, .more-note, .song-more, .midi-title) {
+  font-family: var(--ui);
+  font-style: normal;
+}
+html[data-theme] .rack-btn.on .rack-name {
+  color: inherit;
+}
+html[data-theme] .psec {
+  margin: 0 -1px -1px 0;
+  border: 1px solid var(--line);
+}
+html[data-theme] .psec::after {
+  content: none;
+}
+/* The knob is drawn instead of a photo. Each machine has its own, so this has to win from all of them. */
+html[data-theme] .knob svg {
+  background: none !important;
+}
+.k-cap {
+  stroke-width: 1.5;
+}
+html[data-theme] .k-cap {
+  fill: var(--knob);
+  stroke: var(--line);
+}
+html[data-theme] .k-ptr {
+  stroke: var(--ink);
+}
+html[data-theme] :is(.k-track, .k-arc, .k-ptr) {
+  stroke-linecap: round;
+}
+html[data-theme] .sl-slot {
+  background:
+    linear-gradient(var(--knob-track), var(--knob-track)) center / 4px 100% no-repeat,
+    repeating-linear-gradient(to bottom, var(--hair) 0 1px, transparent 1px 8.3px) center / 26px 100% no-repeat;
+}
+html[data-theme] .fader {
+  background: linear-gradient(90deg, transparent 15px, var(--knob-track) 15px 19px, transparent 19px), repeating-linear-gradient(transparent 0 15px, var(--hair) 15px 16px);
+}
+html[data-theme] .sl-cap {
+  border-color: var(--line);
+  box-shadow: none;
+}
+html[data-theme] .env-line {
+  stroke: var(--model);
+}
+html[data-theme] .env-fill {
+  fill: color-mix(in srgb, var(--model) 25%, transparent);
+}
+html[data-theme] .drum-pad {
+  background: var(--solid-2);
+  color: var(--on-solid);
+}
+html[data-theme] :is(.drum-pad.hit, .drum-pad:hover) {
+  background: var(--chosen);
+  color: var(--on-chosen);
+}
+html[data-theme] .big-scope .scope,
+html[data-theme] .big-scope::after {
+  clip-path: none;
+}
+html[data-theme] .big-scope::after {
+  --grid: color-mix(in srgb, var(--scope-trace) 22%, transparent);
+  background: repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px 10%), repeating-linear-gradient(var(--grid) 0 1px, transparent 1px 25%);
+}
+html[data-theme] :is(.voices, .readout, .mark) {
+  color: var(--scope-trace);
+}
+html[data-theme] .strip {
+  margin-block: 0;
+  border-top-width: 4px;
+}
+
+/* ── Piano ── */
+html[data-theme] .pk.white::before {
+  display: none;
+}
+html[data-theme] .pk.black:not(.played, .held) {
+  background: linear-gradient(color-mix(in srgb, var(--key-black) 75%, #fff), var(--key-black) 40%);
+}
+html[data-theme] .pk {
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+/* An arrow lights up when notes play out of sight on its side. */
+html[data-theme] .piano .oct-btn.played {
+  color: var(--on-yellow);
+  background: var(--yellow);
+}
+html[data-theme] .midi-strip .btn:not(.on):is(:hover, :focus-visible) {
+  color: var(--on-chosen);
+  background: var(--chosen);
+}
+
+/* ── Dialogs ── */
+html[data-theme] .modal {
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 50px rgb(0 0 0 / 0.5);
+}
+html[data-theme] .modal > h3:first-child {
+  color: var(--ink);
+  text-shadow: none;
+  border-bottom-width: 1px;
+}
+html[data-theme] :is(.modal p, .release-body, .rel-date) {
+  font-family: var(--ui);
+  font-style: normal;
+}
+html[data-theme] :is(.modal p, .release-body) {
+  font-size: 16px;
+}
+/* Cassettes are made of the same plastic everywhere. */
+html[data-theme] .cassette {
+  transform: none;
+}
+html[data-theme] .cassette:not(.blank) {
+  --paper: #f1ead8;
+  --ink: #1d191b;
+}
+
+/* ── The first screen: a name and a button ── */
+html[data-theme] .power {
+  background: var(--desk);
+}
+html[data-theme] .power.gone {
+  transform: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+html[data-theme] :is(.power-inner > img, .cover-line, .power-sun, .power-version span) {
+  display: none;
+}
+html[data-theme] .power-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+html[data-theme] .power-inner > * {
+  position: static;
+  transform: none;
+  clip-path: none;
+}
+html[data-theme] .power-title {
+  font-size: min(15vw, 110px);
+  line-height: 1;
+  color: var(--red);
+  text-shadow: none;
+}
+html[data-theme] :is(.power-sub, .power-version) {
+  padding: 0;
+  font: 500 20px/1.2 var(--ui);
+  color: var(--on-page);
+  background: none;
+}
+html[data-theme] .power-version {
+  order: 1;
+  font-size: 15px;
+}
+html[data-theme] .power-btn {
+  width: auto;
+  height: auto;
+  margin-top: 26px;
+  padding: 16px 34px;
+  font: 24px/1 var(--head);
+  border-radius: var(--radius);
+}

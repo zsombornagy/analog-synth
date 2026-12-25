@@ -108,8 +108,8 @@ input.inst-name {
   background: color-mix(in srgb, var(--c) 55%, var(--paper));
 }
 .rack-btn.on {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--chosen);
+  color: var(--on-chosen);
 }
 /* A bookmark, on a machine where a sound of your own waits. */
 .rack-btn.kept::after {
@@ -148,7 +148,7 @@ input.inst-name {
   flex: 1 1 300px;
   padding: 12px 12px 14px;
   margin: 0 -2px -2px 0;
-  border: 2px dashed var(--ink);
+  border: 2px dashed var(--line);
 }
 .psec.wide {
   flex: 2 1 410px;
@@ -170,8 +170,8 @@ input.inst-name {
   margin: 0 0 8px;
   padding: 3px 10px 2px 20px;
   font: 14px/1.15 var(--head);
-  background: linear-gradient(90deg, var(--model) 13px, var(--ink) 13px);
-  color: var(--paper);
+  background: linear-gradient(90deg, var(--model) 13px, var(--solid) 13px);
+  color: var(--on-solid);
   clip-path: var(--snip-c);
 }
 /* What a machine can also do, folded away. */
@@ -320,15 +320,15 @@ input.inst-name {
 }
 .drum-pad:nth-child(3n + 2) {
   background: #ff7a00;
-  color: var(--ink);
+  color: var(--on-yellow);
   clip-path: var(--snip-a);
 }
 .drum-pad:nth-child(3n) {
   background: var(--yellow);
-  color: var(--ink);
+  color: var(--on-yellow);
 }
 .drum-pad:hover,
 .drum-pad.hit {
-  background: var(--ink);
+  background: var(--chosen);
   color: #fff;
 }

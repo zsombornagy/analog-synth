@@ -29,7 +29,7 @@
   stroke-width: 3.4;
 }
 .k-track {
-  stroke: #d6cdb8;
+  stroke: var(--knob-track);
 }
 .k-arc {
   stroke: var(--model);
@@ -58,7 +58,7 @@
 .knob.active .k-value,
 .knob:hover .k-value,
 .knob:focus .k-value {
-  color: var(--ink);
+  color: var(--on-marker);
   background: var(--marker);
 }
 
@@ -98,7 +98,7 @@
 .sw-row {
   display: flex;
   margin-top: 9px;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--line);
 }
 .sw-btn {
   min-width: 29px;
@@ -106,9 +106,9 @@
   font-size: 13px;
   font-weight: 700;
   line-height: 1.1;
-  background: #fff;
+  background: var(--field);
   border: 0;
-  border-left: 1.5px solid var(--ink);
+  border-left: 1.5px solid var(--line);
   cursor: pointer;
 }
 .sw-btn:first-child {
@@ -116,9 +116,10 @@
 }
 .sw-btn:hover {
   background: var(--marker);
+  color: var(--on-marker);
 }
 .sw-btn.on {
-  background: var(--ink);
+  background: var(--chosen);
   color: #fff;
 }
 
@@ -138,7 +139,7 @@
   height: 100%;
 }
 .die rect {
-  fill: #fff;
+  fill: var(--field);
   stroke: var(--ink);
   stroke-width: 1.5;
 }

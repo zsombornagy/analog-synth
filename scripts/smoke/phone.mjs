@@ -228,8 +228,9 @@ export const checks = {
 };
 
 // Every page fits, without scrolling the window or losing a button off its edge.
-for (const [width, height] of [[320, 568], [360, 640], [430, 800], [820, 1106], [844, 340]]) {
-  checks[`fits a ${width} by ${height} touch screen`] = async (page) => {
+for (const [width, height] of [[320, 568], [360, 640], [430, 800], [820, 1106], [844, 340]]) for (const theme of ['magazine', 'amber', 'nineties', 'biomech', 'plain']) {
+  checks[`fits a ${width} by ${height} touch screen in ${theme}`] = async (page) => {
+    await page.evaluate((id) => import('/src/ui/themes.ts').then(({ setTheme }) => setTheme(id)), theme);
     await rename(page, 'A Song with Quite a Long Title for a Small Screen');
     await loadSong(page, 'First Light');
     await page.setViewportSize({ width, height });

@@ -4,6 +4,7 @@ import { PREVIEW } from '../version';
 import { exportWav } from './dialogs/export-wav';
 import { openHelp } from './dialogs/help';
 import { newSong, openSongs } from './dialogs/songs';
+import { openThemes } from './dialogs/theme';
 import { versionButton } from './dialogs/whats-new';
 import { button, h, numberField, svg } from './dom';
 import { createScopeButton } from './scope';
@@ -26,6 +27,7 @@ export function createHeader(): HTMLElement {
       button('Save', 'Save the song as a file. In this browser it is saved automatically.', () => saveSongFile()),
       button('Export WAV', 'Render the song to a WAV file', exportWav),
       button('Share', 'Copy a link that contains the whole song', () => void shareLink()),
+      button('Theme', 'Choose how the app looks', openThemes),
       button('?', 'Keys and effects (?)', openHelp, 'btn wide-only'),
     ),
   );

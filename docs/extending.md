@@ -127,6 +127,18 @@ A sampler, say, or an FM synth.
 
 The tracker, mixer and effects treat all kinds alike.
 
+## A theme
+
+A theme is a stylesheet in [`src/styles/themes/`](../src/styles/themes) and a line in [`themes.ts`](../src/ui/themes.ts).
+
+1. The stylesheet starts with a block for `[data-theme='name']` that sets the variables of [`tokens.css`](../src/styles/tokens.css): colours, fonts, and what a chosen button or a pattern row looks like. For many themes this is enough. [`plain.css`](../src/styles/themes/plain.css) is a good one to copy.
+2. Rules for shapes and pictures go below it and start with `html[data-theme='name']`. [`without-paper.css`](../src/styles/themes/without-paper.css) has already taken away the cut edges, photos and dots by then.
+3. The file is imported in [`index.css`](../src/styles/index.css), and the theme is added to the list in `themes.ts`. The dialog draws its card from the variables.
+
+`npm test` checks that no variable is missing and that the text has enough contrast. The smoke test checks that the themes in [`scripts/smoke/themes.mjs`](../scripts/smoke/themes.mjs) fit in windows of several widths, and on a phone.
+
+The bones and tubes of Biomech are drawn by [`art/biomech.py`](../art/biomech.py).
+
 ## A release
 
 1. Set the version in `package.json` and run `npm install` to update the lock file.

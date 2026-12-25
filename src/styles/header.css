@@ -39,8 +39,8 @@
   position: relative;
   grid-area: 2 / 2;
   white-space: nowrap;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--solid);
+  color: var(--on-solid);
   border: 0;
   padding: 1px 5px;
   font: 700 12px/1.25 var(--ui);
@@ -60,7 +60,7 @@
   right: -5px;
   padding: 1px 4px;
   background: var(--marker);
-  color: var(--ink);
+  color: var(--on-marker);
   font-size: 11px;
   transform: rotate(-9deg);
 }
@@ -74,8 +74,8 @@
   width: 42px;
   height: 38px;
   border: 0;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--solid);
+  color: var(--on-solid);
   font-size: 17px;
   cursor: pointer;
   clip-path: var(--snip-b);
@@ -100,7 +100,7 @@
 }
 .tbtn.play.on {
   background: var(--marker);
-  color: var(--ink);
+  color: var(--on-marker);
 }
 .tbtn.loop.on {
   background: var(--cyan);
@@ -113,17 +113,17 @@
   color: #fff;
 }
 @media (hover: hover) {
-  .tbtn:hover {
+  html:not([data-theme]) .tbtn:hover {
     background: var(--grey);
   }
-  .tbtn.play:hover,
-  .tbtn.rec.on:hover {
+  html:not([data-theme]) .tbtn.play:hover,
+  html:not([data-theme]) .tbtn.rec.on:hover {
     background: #ff5a4d;
   }
-  .tbtn.play.on:hover {
+  html:not([data-theme]) .tbtn.play.on:hover {
     background: var(--yellow);
   }
-  .tbtn.loop.on:hover {
+  html:not([data-theme]) .tbtn.loop.on:hover {
     background: #2fb0e6;
   }
 }
@@ -169,7 +169,7 @@
 }
 .tab:nth-child(2).on {
   background: var(--yellow);
-  color: var(--ink);
+  color: var(--on-yellow);
 }
 .tab:nth-child(3).on {
   background: var(--pink);
@@ -216,5 +216,5 @@ a.preview {
   display: block !important;
   padding: 2px 5px 1px;
   background: var(--marker);
-  color: var(--ink);
+  color: var(--on-marker);
 }

@@ -87,7 +87,7 @@
   .sidebar {
     padding: 8px 0 0;
     border: 0;
-    border-bottom: 2px dashed var(--ink);
+    border-bottom: 2px dashed var(--line);
     overflow: hidden;
   }
   .sidebar > section {
@@ -145,14 +145,14 @@
     font-size: 13px;
   }
   .order-slot.playing .order-play {
-    color: var(--ink);
+    color: var(--on-marker);
   }
   .order-pos {
     display: none;
   }
   .order-slot.playing {
     background: var(--marker);
-    color: var(--ink);
+    color: var(--on-marker);
   }
   .order-slot.playing .order-pat {
     color: var(--red);
@@ -264,19 +264,19 @@
     width: max(100%, var(--whites) * 36px);
   }
   .pk.black:not(.played, .held) {
-    background: linear-gradient(90deg, #4b454e 3px, transparent 3px), linear-gradient(transparent 88%, #4b454e 88%), var(--ink);
+    background: linear-gradient(90deg, #4b454e 3px, transparent 3px), linear-gradient(transparent 88%, #4b454e 88%), var(--key-black);
   }
   .oct-btn {
     width: 32px;
     padding: 0;
     border: 0;
-    background: #3d3840;
-    color: var(--paper);
+    background: var(--solid-2);
+    color: var(--on-solid);
     font-size: 14px;
   }
   .oct-btn.played {
     background: var(--yellow);
-    color: var(--ink);
+    color: var(--on-yellow);
   }
   .statusbar {
     position: absolute;
@@ -292,7 +292,7 @@
   }
   .status-text {
     padding: 5px 10px;
-    background: var(--ink);
+    background: var(--solid);
     opacity: 0;
     transition: opacity 0.3s;
   }

@@ -4,7 +4,7 @@
   background: var(--paper);
   overflow-y: auto;
   padding: 4px 4px 20px;
-  border-right: 2px dashed var(--ink);
+  border-right: 2px dashed var(--line);
 }
 .side-head {
   display: flex;
@@ -12,7 +12,7 @@
   justify-content: space-between;
   margin: 10px 10px 4px;
   padding-bottom: 3px;
-  border-bottom: 4px solid var(--ink);
+  border-bottom: 4px solid var(--line);
 }
 .side-head h2 {
   margin: 0;
@@ -46,6 +46,7 @@
 }
 .inst-row.on {
   background: var(--marker);
+  color: var(--on-marker);
   clip-path: polygon(0 3%, 97% 0, 100% 95%, 2% 100%);
 }
 .inst-idx {
@@ -74,7 +75,7 @@
   color: var(--grey);
 }
 .inst-row.on .inst-kind {
-  color: var(--ink);
+  color: var(--on-marker);
 }
 .inst-tools {
   grid-column: 4;
@@ -112,8 +113,8 @@
   background: var(--paper-2);
 }
 .order-slot.on {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--chosen);
+  color: var(--on-chosen);
 }
 .order-slot {
   -webkit-user-select: none;
@@ -172,7 +173,7 @@
 }
 .order-slot.playing .order-play {
   font-size: 13px;
-  color: var(--marker);
+  color: var(--fresh);
   -webkit-text-stroke: 0.5px var(--ink);
 }
 .order-pos {
@@ -212,7 +213,7 @@
   margin: 0;
   color: inherit;
   background: var(--paper);
-  border: 2px solid var(--ink);
+  border: 2px solid var(--line);
   padding: 6px;
   max-height: 70vh;
   overflow-y: auto;
@@ -237,6 +238,7 @@
 .picker-item:hover,
 .picker-item:focus-visible {
   background: var(--marker);
+  color: var(--on-marker);
 }
 .inst-row.silent .inst-label,
 .inst-row.silent .inst-kind {

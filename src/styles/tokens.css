@@ -1,5 +1,6 @@
 /* The look of an 80s computer music magazine: four inks on cheap paper, cut up and pasted down. */
-:root {
+:root,
+[data-theme='magazine'] {
   --paper: #faf6e9;
   --paper-2: #ece5d0;
   --ink: #18151a;
@@ -13,10 +14,53 @@
   --marker: #fff14a;
   --model: var(--red);
 
+  /* What the inks are used for. Other themes set these apart. */
+  --line: var(--ink);
+  --field: #fff;
+  --on-page: #fff;
+  --on-marker: var(--ink);
+  --on-yellow: var(--ink);
+  --fresh: var(--marker); /* Bright words on a solid. */
+  --solid: var(--ink);
+  --solid-2: #3d3840;
+  --solid-line: #4a444c;
+  --on-solid: var(--paper);
+  --quiet: #cfc7b5;
+  --chosen: var(--ink);
+  --on-chosen: var(--paper);
+  --knob-track: #d6cdb8;
+  --key: var(--paper);
+  --on-key: var(--ink);
+  --key-black: var(--ink);
+
+  /* The pattern. */
+  --list: #fbfaf3;
+  --bar: #d3ebd6;
+  --rule: #9fcbaa;
+  --cell-inst: #625c55;
+  --cell-vol: var(--ink);
+  --cell-fx: #b8005c;
+  --cell-empty: #a9beae;
+  --cell-sel: rgba(255, 60, 140, 0.3);
+  --ic0: #c1121f;
+  --ic1: #0058a8;
+  --ic2: #00683f;
+  --ic3: #a3005a;
+  --ic4: #7d4600;
+  --ic5: #55309c;
+  --ic6: #00656f;
+  --ic7: #a83a00;
+
   --head: 'Bowlby One', 'Arial Black', sans-serif;
   --serif: 'Besley', 'Rockwell', Georgia, serif;
   --ui: 'Barlow Condensed', 'Avenir Next Condensed', 'Arial Narrow', sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --head-weight: 400;
+  --head-case: none;
+  --head-space: normal;
+  --desk: var(--cyan);
+  --radius: 0;
+  --knob: none;
 
   /* Outlines left by scissors: nearly straight, never quite. */
   --snip-a: polygon(0 4%, 38% 0, 100% 3%, 99% 96%, 55% 100%, 1% 97%);

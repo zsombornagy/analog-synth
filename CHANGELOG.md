@@ -3,6 +3,14 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.34.0 — 2026-12-25
+
+- The app has five themes, under Theme in the top bar. Magazine is the look it
+  had so far. Amber is the dark one from the very first version, Nineties has
+  bevelled buttons and pixel letters, Biomech is made of bones and tubes, and
+  Plain has no decoration and is light or dark, as the computer is set.
+- The browser remembers the theme. Songs and sounds are not affected.
+
 ## 0.33.0 — 2026-12-25
 
 - Generated songs have other titles, of several kinds: single words, invented

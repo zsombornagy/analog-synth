@@ -1,0 +1,221 @@
+/* A program for DOS: slate grey, buttons with a light and a dark edge, and letters made of pixels. */
+[data-theme='nineties'] {
+  --desk: #56657c;
+  --paper: #56657c;
+  --paper-2: #64748d;
+  --ink: #ffffff;
+  --grey: #dde5f0;
+  --hair: #7f8fa8;
+  --red: #ffaa9f;
+  --yellow: #ffe45c;
+  --cyan: #7fe0ff;
+  --pink: #ff9fe0;
+  --green: #8ff09a;
+  --marker: #2c3f78;
+  --model: #ffe45c;
+
+  --head: 'VT323', 'IBM Plex Mono', monospace;
+  --serif: 'VT323', 'IBM Plex Mono', monospace;
+  --ui: 'VT323', 'IBM Plex Mono', monospace;
+  --mono: 'VT323', 'IBM Plex Mono', monospace;
+  --head-weight: 400;
+  --head-case: none;
+  --head-space: 0;
+
+  --line: #2b3545;
+  --field: #0c1018;
+  --on-page: #ffffff;
+  --on-marker: #ffffff;
+  --on-yellow: #101010;
+  --fresh: #ffe45c;
+  --solid: #414e63;
+  --solid-2: #5b6b84;
+  --solid-line: #2b3545;
+  --on-solid: #ffffff;
+  --quiet: #d5deeb;
+  --chosen: #2c3f78;
+  --on-chosen: #ffffff;
+  --knob: #a9b6ca;
+  --knob-track: #2b3545;
+  --key: #f2f2f2;
+  --on-key: #333333;
+  --key-black: #141414;
+  --radius: 0;
+
+  --list: #000000;
+  --bar: #0e1420;
+  --rule: #2b3545;
+  --cell-inst: #9fb2d0;
+  --cell-vol: #8ff09a;
+  --cell-fx: #ff9fe0;
+  --cell-empty: #3f4c63;
+  --cell-sel: rgba(127, 224, 255, 0.3);
+  --ic0: #ffe45c;
+  --ic1: #7fe0ff;
+  --ic2: #8ff09a;
+  --ic3: #ff9fe0;
+  --ic4: #ffb870;
+  --ic5: #c3b5ff;
+  --ic6: #7ff0d8;
+  --ic7: #ff9a8a;
+
+  --scope-fade: rgba(0, 0, 0, 0.6);
+  --scope-trace: #ffffff;
+  --scope-glow: #56657c;
+  color-scheme: dark;
+
+  --face: #a9b6ca;
+  --raised: inset 1px 1px 0 #e3eaf5, inset -1px -1px 0 #4a566b, 0 0 0 1px #1d2430;
+  --pressed: inset 1px 1px 0 #1d2f5e, inset -1px -1px 0 #7f93d6, 0 0 0 1px #1d2430;
+  --plate: inset 1px 1px 0 #8898b2, inset -1px -1px 0 #333e50;
+  --sunken: inset 1px 1px 0 #1d2430, inset -1px -1px 0 #8898b2;
+}
+
+/* These letters are drawn on a grid of 16. They are narrow, so the text can be larger. */
+html[data-theme='nineties'] body {
+  font-size: 18px;
+}
+html[data-theme='nineties'] :is(.btn, .k-label, .inst-label, .order-name, .th-name, .sw-btn, .rack-use, .statusbar, .bar-label, .bpm-wrap, .fx-row, .help-grid) {
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+html[data-theme='nineties'] :is(.modal p, .release-body, .model-blurb, .more-note, .song-more) {
+  font-size: 19px;
+  line-height: 1.2;
+}
+html[data-theme='nineties'] :is(.strip-name, .inst-kind, .k-value, .logo-sub, .version, .order-pos, .voices, .readout, .mark, .pk-label, .song-meta, .status-info, .th-btn, .cassette-count) {
+  font-size: 16px;
+  font-weight: 400;
+}
+html[data-theme='nineties'] .grid-scroll {
+  font-size: 19px;
+  font-weight: 400;
+}
+html[data-theme='nineties'] :is(.inst-idx, .order-pat, .pat-select, .pat-rows, .pos, .num-input) {
+  font-size: 18px;
+  font-weight: 400;
+}
+html[data-theme='nineties'] :is(.psec h3, .rack-name, .side-head h2, .picker-cat, .cassette-name) {
+  font-size: 20px;
+}
+html[data-theme='nineties'] .k-value {
+  height: 16px;
+  line-height: 16px;
+}
+@media (min-width: 901px) and (min-height: 501px) {
+  html[data-theme='nineties'] .logo-word {
+    font-size: 44px;
+    line-height: 0.7;
+  }
+  html[data-theme='nineties'] .tab {
+    font-size: 20px;
+  }
+}
+@media (max-width: 900px), (max-height: 500px) {
+  html[data-theme='nineties'] .logo-word {
+    font-size: 33px;
+    line-height: 0.76;
+  }
+  html[data-theme='nineties'] .tab {
+    padding-inline: 5px;
+    font-size: 17px;
+  }
+  html[data-theme='nineties'] .menu .btn {
+    padding: 5px 6px;
+    font-size: 16px;
+  }
+  html[data-theme='nineties'] :is(.inst-row, .order-slot) {
+    line-height: 1;
+  }
+  html[data-theme='nineties'] .tab {
+    padding-block: 8px;
+  }
+}
+html[data-theme='nineties'] .logo-word {
+  color: #ffffff;
+  text-shadow: 2px 2px 0 #1d2430;
+}
+html[data-theme='nineties'] .power-title {
+  color: #ffffff;
+  text-shadow: 5px 5px 0 #1d2430;
+}
+/* Its card in the dialog, whatever theme is on. */
+.theme-card[data-theme='nineties'] :is(.theme-sample, .theme-text) {
+  font-size: 18px;
+  font-weight: 400;
+}
+.theme-card[data-theme='nineties'] :is(.theme-title, .theme-name) {
+  font-size: 21px;
+}
+
+/* Everything that can be pressed stands out, and what is on is pushed in. */
+html[data-theme='nineties'] :is(.btn, .tbtn, .tab, .th-btn, .version, .sw-btn, .rack-btn, .drum-pad, .oct-btn, .power-btn) {
+  color: #0c1018;
+  background: var(--face);
+  border: 0;
+  text-transform: none;
+  box-shadow: var(--raised);
+}
+html[data-theme='nineties'] :is(.btn, .tbtn, .tab, .sw-btn, .rack-btn, .drum-pad, .oct-btn, .power-btn):hover {
+  background: #c0ccde;
+}
+html[data-theme='nineties'] :is(.btn.on, .tbtn.on, .tab.on, .th-btn.on, .sw-btn.on, .rack-btn.on, .drum-pad.hit, .btn:active, .tbtn:active, .drum-pad:active) {
+  color: var(--yellow);
+  background: var(--chosen);
+  box-shadow: var(--pressed);
+}
+html[data-theme='nineties'] .tbtn.rec {
+  color: #a01010;
+}
+html[data-theme='nineties'] .tbtn.rec.on {
+  color: #ffffff;
+  background: #a01010;
+}
+html[data-theme='nineties'] .sw-row {
+  border: 0;
+  gap: 2px;
+}
+html[data-theme='nineties'] :is(.header, .sidebar, .footer, .panel-body, .strip, .fx-panel, .modal, .picker, .fx-help) {
+  border-color: #1d2430;
+  box-shadow: var(--plate);
+}
+html[data-theme='nineties'] .psec {
+  margin: 0;
+  border: 0;
+  background: var(--paper);
+  box-shadow: var(--plate);
+}
+html[data-theme='nineties'] .psec h3 {
+  padding: 0;
+  background: none;
+}
+html[data-theme='nineties'] :is(input:not(.th-name, .song-headline, .tape-name), select, .scope, .meter) {
+  border: 0;
+  box-shadow: var(--sunken);
+}
+html[data-theme='nineties'] .scope {
+  background: #000000;
+}
+html[data-theme='nineties'] .big-scope {
+  image-rendering: pixelated;
+}
+html[data-theme='nineties'] .side-head {
+  border: 0;
+}
+html[data-theme='nineties'] .inst-row {
+  margin: 0;
+  border: 0;
+}
+html[data-theme='nineties'] .led {
+  border-radius: 0;
+}
+html[data-theme='nineties'] .k-cap {
+  stroke: #1d2430;
+}
+html[data-theme='nineties'] .k-ptr {
+  stroke: #0c1018;
+}
+html[data-theme='nineties'] .strip {
+  border-top: 0;
+}

@@ -141,6 +141,7 @@ Plain DOM, with a small helper in [`dom.ts`](../src/ui/dom.ts): `h('div', { clas
 - [`controls/`](../src/ui/controls) draws a knob or a switch from a parameter's description, so panels are lists of names rather than code.
 - Dialogs are the browser's own `<dialog>`, which handles focus and Esc.
 - Colours, fonts and the scissor-cut outlines are variables in [`tokens.css`](../src/styles/tokens.css).
+- The stylesheets describe the magazine. The other [themes](extending.md#a-theme) are laid over it, each in one file, and the code does not know which one is on. Only [`scope.ts`](../src/ui/scope.ts), which draws on a canvas, asks for the colours again when the theme changes.
 - Small screens use the same elements, arranged by [`phone.css`](../src/styles/phone.css). A `wide-only` or `narrow-only` class leaves something out of one layout. [`touch.css`](../src/styles/touch.css) is for fingers on a screen of any size.
 
 ## The song format

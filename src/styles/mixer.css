@@ -94,6 +94,7 @@
 }
 .strip.on {
   background: var(--marker);
+  color: var(--on-marker);
 }
 .strip-head {
   display: flex;
@@ -167,7 +168,7 @@
 }
 .meter {
   width: 11px;
-  background: var(--ink);
+  background: var(--solid);
   position: relative;
   overflow: hidden;
   height: 100%;
@@ -179,12 +180,12 @@
   left: 2px;
   right: 2px;
   height: 0;
-  background: repeating-linear-gradient(to top, transparent 0 4px, var(--ink) 4px 6px),
+  background: repeating-linear-gradient(to top, transparent 0 4px, var(--solid) 4px 6px),
     linear-gradient(to top, #35c46a 0 100px, var(--yellow) 100px 140px, #ff3b24 140px);
   transition: height 60ms linear;
 }
 .master-meter .meter-fill {
-  background: repeating-linear-gradient(to top, transparent 0 4px, var(--ink) 4px 6px),
+  background: repeating-linear-gradient(to top, transparent 0 4px, var(--solid) 4px 6px),
     linear-gradient(to top, #35c46a 0 40px, var(--yellow) 40px 54px, #ff3b24 54px);
 }
 .fx-panel {

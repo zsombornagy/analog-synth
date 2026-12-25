@@ -1,0 +1,169 @@
+/* No decoration. Two sets of colours: light, and dark for a computer that is set to that. */
+[data-theme='plain'] {
+  --desk: #f3f4f6;
+  --paper: #ffffff;
+  --paper-2: #eceef1;
+  --ink: #1b1e23;
+  --grey: #5c6470;
+  --hair: #d5d9df;
+  --red: #cf2e2e;
+  --yellow: #1f63c6;
+  --cyan: #1f63c6;
+  --pink: #a83279;
+  --green: #2b7a4b;
+  --marker: #d6e6fb;
+  --model: #1f63c6;
+
+  --head: 'Barlow Condensed', 'Avenir Next Condensed', 'Arial Narrow', sans-serif;
+  --serif: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --ui: 'Barlow Condensed', 'Avenir Next Condensed', 'Arial Narrow', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --head-weight: 600;
+  --head-case: none;
+  --head-space: 0;
+
+  --line: #cbd0d7;
+  --field: #ffffff;
+  --on-page: #1b1e23;
+  --on-marker: #1b1e23;
+  --on-yellow: #ffffff;
+  --fresh: #1f63c6;
+  --solid: #e6e9ed;
+  --solid-2: #d5d9df;
+  --solid-line: #cbd0d7;
+  --on-solid: #1b1e23;
+  --quiet: #5c6470;
+  --chosen: #1f63c6;
+  --on-chosen: #ffffff;
+  --knob: #ffffff;
+  --knob-track: #d5d9df;
+  --key: #ffffff;
+  --on-key: #5c6470;
+  --key-black: #2b2f36;
+  --radius: 4px;
+
+  --list: #ffffff;
+  --bar: #f4f5f7;
+  --rule: #dfe2e7;
+  --cell-inst: #5f6875;
+  --cell-vol: #1b1e23;
+  --cell-fx: #a01f68;
+  --cell-empty: #b4bac3;
+  --cell-sel: rgba(31, 99, 198, 0.2);
+  --ic0: #b3261e;
+  --ic1: #1558b0;
+  --ic2: #1b6e42;
+  --ic3: #9a1c62;
+  --ic4: #7a4b00;
+  --ic5: #5b36a8;
+  --ic6: #07666f;
+  --ic7: #9c3d00;
+
+  --scope-fade: rgba(255, 255, 255, 0.5);
+  --scope-trace: #1f63c6;
+  --scope-glow: #8db5ee;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme='plain'] {
+    --desk: #16181c;
+    --paper: #1e2126;
+    --paper-2: #2a2e35;
+    --ink: #e4e7ec;
+    --grey: #9aa2ae;
+    --hair: #3a3f48;
+    --red: #f06a62;
+    --yellow: #7db0f7;
+    --cyan: #7db0f7;
+    --pink: #e08bbd;
+    --green: #7fc79b;
+    --marker: #27405f;
+    --model: #7db0f7;
+
+    --line: #3f454f;
+    --field: #14161a;
+    --on-page: #e4e7ec;
+    --on-marker: #ffffff;
+    --on-yellow: #10141a;
+    --fresh: #7db0f7;
+    --solid: #2a2e35;
+    --solid-2: #3a3f48;
+    --solid-line: #3f454f;
+    --on-solid: #e4e7ec;
+    --quiet: #9aa2ae;
+    --chosen: #2f5f9e;
+    --on-chosen: #ffffff;
+    --knob: #2a2e35;
+    --knob-track: #3f454f;
+    --key: #d9dce1;
+    --on-key: #4b525d;
+    --key-black: #14161a;
+
+    --list: #14161a;
+    --bar: #1b1e23;
+    --rule: #2a2e35;
+    --cell-inst: #9aa2ae;
+    --cell-vol: #e4e7ec;
+    --cell-fx: #eb9bca;
+    --cell-empty: #4d545f;
+    --cell-sel: rgba(125, 176, 247, 0.25);
+    --ic0: #f49a92;
+    --ic1: #8fbcf8;
+    --ic2: #8ed3a9;
+    --ic3: #f0a0cc;
+    --ic4: #e0bd7a;
+    --ic5: #bda6f2;
+    --ic6: #7fcbd3;
+    --ic7: #f0ac80;
+
+    --scope-fade: rgba(20, 22, 26, 0.5);
+    --scope-trace: #7db0f7;
+    --scope-glow: #2f5f9e;
+    color-scheme: dark;
+  }
+}
+
+html[data-theme='plain'] :is(.btn:hover, .btn:focus-visible, .tbtn:hover):not(.on) {
+  background: var(--solid-2);
+}
+html[data-theme='plain'] :is(.tbtn.play, .tbtn.play.on, .power-btn) {
+  color: var(--on-chosen);
+  background: var(--chosen);
+}
+html[data-theme='plain'] :is(.logo-word, .power-title) {
+  color: var(--ink);
+}
+html[data-theme='plain'] .tbtn.rec:not(.on) {
+  color: var(--red);
+}
+html[data-theme='plain'] .footer {
+  border-top: 1px solid var(--line);
+}
+/* White keys on a light page need an edge. */
+html[data-theme='plain'] .pk.white {
+  margin-right: 0;
+  border: solid var(--line);
+  border-width: 0 1px 1px 0;
+}
+html[data-theme='plain'] .grid-scroll {
+  border: 1px solid var(--line);
+}
+html[data-theme='plain'] .psec h3 {
+  padding: 0;
+  font-size: 16px;
+  color: var(--ink);
+  background: none;
+}
+html[data-theme='plain'] .led {
+  background: var(--chosen);
+}
+html[data-theme='plain'] :is(.scope, .meter) {
+  background: var(--field);
+  border: 1px solid var(--line);
+}
+html[data-theme='plain'] .meter-fill {
+  background: var(--chosen);
+}
+html[data-theme='plain'] .sl-cap {
+  background: linear-gradient(var(--chosen) 40%, var(--on-chosen) 40% 58%, var(--chosen) 58%);
+}

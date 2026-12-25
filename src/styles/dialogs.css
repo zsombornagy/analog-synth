@@ -38,7 +38,7 @@ dialog.whats-new {
   letter-spacing: -0.02em;
   color: var(--red);
   text-shadow: 2.5px 2px 0 var(--yellow);
-  border-bottom: 5px solid var(--ink);
+  border-bottom: 5px solid var(--line);
 }
 .modal p {
   font: 500 15px/1.5 var(--serif);
@@ -51,8 +51,8 @@ dialog.whats-new {
 }
 kbd {
   font: 600 12px/1.5 var(--mono);
-  background: #fff;
-  border: 1.5px solid var(--ink);
+  background: var(--field);
+  border: 1.5px solid var(--line);
   padding: 0 6px;
   align-self: start;
   justify-self: start;
@@ -63,7 +63,7 @@ kbd {
 }
 .progress {
   height: 20px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--line);
   margin: 12px 0 16px;
 }
 .progress-fill {
@@ -74,7 +74,7 @@ kbd {
 }
 
 .release {
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid var(--line);
   padding: 12px 0 6px;
 }
 .release:first-of-type {
@@ -193,6 +193,7 @@ dialog.songs {
 }
 .cassette.blank:hover {
   background: var(--marker);
+  color: var(--on-marker);
 }
 
 .tape-head {
@@ -214,13 +215,13 @@ input.tape-name:hover {
 }
 input.tape-name:focus {
   padding-left: 6px;
-  color: var(--ink);
+  color: var(--on-marker);
   background: var(--marker);
 }
 
 .song-list {
   margin-bottom: 16px;
-  border-bottom: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--line);
 }
 .song-row {
   display: grid;
@@ -237,7 +238,7 @@ input.tape-name:focus {
   color: inherit;
   background: none;
   border: 0;
-  border-top: 1.5px solid var(--ink);
+  border-top: 1.5px solid var(--line);
 }
 button.song {
   cursor: pointer;
@@ -245,6 +246,7 @@ button.song {
 button.song:hover,
 button.song:focus-visible {
   background: var(--marker);
+  color: var(--on-marker);
 }
 .song.open {
   box-shadow: inset 6px 0 0 var(--red);
@@ -264,7 +266,7 @@ button.song:focus-visible {
 }
 .song-tools-btn {
   min-width: 42px;
-  border-top: 1.5px solid var(--ink);
+  border-top: 1.5px solid var(--line);
 }
 .song-tools {
   grid-column: 1 / -1;
@@ -294,4 +296,5 @@ button.song:focus-visible {
   margin: 0 0 12px;
   padding: 5px 9px;
   background: var(--marker);
+  color: var(--on-marker);
 }

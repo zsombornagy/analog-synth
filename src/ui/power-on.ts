@@ -24,7 +24,7 @@ export function showPowerOn(onStart: () => void) {
       h('div', { class: 'power-sun' }),
       h('div', { class: 'power-title' }, 'Afterglow'),
       h('div', { class: 'power-sub' }, 'A vintage analog polysynth and tracker'),
-      h('div', { class: 'power-version' }, `ISSUE ${VERSION}`),
+      h('div', { class: 'power-version' }, h('span', null, 'ISSUE '), VERSION),
       photo('crt', crt),
       photo('headphones', headphones),
       photo('synth', synth),

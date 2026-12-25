@@ -14,10 +14,12 @@ import { createStatusBar } from './status-bar';
 import { preparePhotos } from './synth/rack';
 import { SynthView } from './synth/synth-view';
 import { TrackerView } from './tracker/tracker-view';
+import { startThemes } from './themes';
 import { createWayBack } from './way-back';
 
 /** Puts the interface together and starts it. */
 export function startApp(root: HTMLElement) {
+  startThemes();
   const views: Record<string, HTMLElement> = {};
   const showView = () => {
     for (const [name, el] of Object.entries(views)) el.hidden = name !== store.view;

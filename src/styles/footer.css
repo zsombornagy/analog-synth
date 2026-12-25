@@ -1,7 +1,7 @@
 .footer {
   position: relative;
   z-index: 4;
-  background: var(--ink);
+  background: var(--solid);
 }
 .piano {
   display: flex;
@@ -28,8 +28,9 @@
   flex: 1;
   position: relative;
   margin-right: 2px;
-  --up: var(--paper);
+  --up: var(--key);
   background: var(--up);
+  color: var(--on-key);
 }
 .pk.white::before {
   content: '';
@@ -46,9 +47,9 @@
   height: 62%;
   margin-left: -1px;
   z-index: 2;
-  background: linear-gradient(90deg, #4b454e 3px, transparent 3px), linear-gradient(transparent 32px, #4b454e 32px), var(--ink);
-  border: 1.5px solid var(--ink);
-  --up: var(--ink);
+  background: linear-gradient(90deg, #4b454e 3px, transparent 3px), linear-gradient(transparent 32px, #4b454e 32px), var(--key-black);
+  border: 1.5px solid var(--key-black);
+  --up: var(--key-black);
 }
 /* Yellow is the song, like the line in the tracker. Red is you. */
 .pk.played {
@@ -76,11 +77,11 @@
   display: flex;
   justify-content: space-between;
   padding: 4px 16px 5px;
-  color: #cfc7b5;
+  color: var(--quiet);
   min-height: 26px;
 }
 .status-text.fresh {
-  color: var(--marker);
+  color: var(--fresh);
 }
 .status-info {
   font: 12px/1.4 var(--mono);
@@ -92,14 +93,14 @@
   align-items: center;
   gap: 6px 16px;
   padding: 6px 14px;
-  color: var(--paper);
+  color: var(--on-solid);
   overflow-x: auto;
   scrollbar-width: none;
   white-space: nowrap;
 }
 .midi-strip .btn {
-  background: #3d3840;
-  color: var(--paper);
+  background: var(--solid-2);
+  color: var(--on-solid);
 }
 .midi-strip .btn:hover,
 .midi-strip .btn:focus-visible {
@@ -107,7 +108,7 @@
 }
 .midi-strip .btn.on {
   background: var(--marker);
-  color: var(--ink);
+  color: var(--on-marker);
 }
 .midi-title {
   font: 600 14px var(--serif);
@@ -119,7 +120,7 @@
   gap: 5px;
 }
 .midi-label {
-  color: #cfc7b5;
+  color: var(--quiet);
 }
 .midi-select {
   width: 172px;

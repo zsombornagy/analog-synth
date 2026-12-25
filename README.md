@@ -131,6 +131,22 @@ A song can also be saved as a file, exported as a **WAV**, or shared with **Shar
 
 ## The look
 
+### Themes
+
+**Theme**, in the top bar, changes how the app looks. It has no effect on the sound, and the browser remembers the choice.
+
+![Four of the themes: Amber with wooden sides, Nineties with grey buttons and pixel letters, Biomech with a frame of tubes and bones, and Plain in white and blue](docs/images/themes.jpg)
+
+| Theme | |
+|---|---|
+| **Magazine** | The normal one, described below |
+| **Amber** | Dark, with warm lights and wooden sides. The app looked like this at first |
+| **Nineties** | Inspired by FastTracker 2, a tracker for DOS from 1994 |
+| **Biomech** | Inspired by the paintings of H. R. Giger |
+| **Plain** | Without decoration. It is light or dark, as the computer is set |
+
+### The magazine
+
 The design follows computer and music magazines of the 1980s. The tracker looks like a program listing on striped printer paper, and the panels look like pages of coupons.
 
 The photos in the app are made from 3D models. [`art/photograph.py`](art/photograph.py) builds the seven machines, a cassette, a monitor and other objects in Blender and renders them. [`art/reproduce.py`](art/reproduce.py) then imitates magazine printing: it separates each picture into cyan, magenta, yellow and black, turns each colour into dots at a different angle, shifts them slightly against each other, and cuts out the object.
@@ -152,7 +168,7 @@ flowchart LR
 - **The engine is plain TypeScript.** Digital sound is a list of numbers, called samples, usually 44,100 or 48,000 per second. The engine calculates these numbers from a song and does not depend on the browser. The same code plays live on the browser's audio thread, exports WAV files in the background, and runs in Node for the tests.
 - **A song is plain data.** The tracker edits it, the engine plays it, and files and links are two ways of storing it.
 - **Timing is exact.** Every note starts on the correct sample, even when the page is busy.
-- **There is no framework**, and there are no runtime dependencies apart from four fonts.
+- **There is no framework**, and there are no runtime dependencies apart from five fonts.
 
 [Architecture](docs/architecture.md) describes the parts of the code and what happens when a key is pressed. [Sound](docs/sound.md) explains how each sound is made and how the songs were mixed.
 
@@ -186,7 +202,7 @@ src/
   audio/     connects the engine to the browser, and MIDI
   state/     the store: current song, undo, autosave, and the saved songs
   ui/        everything on screen
-  styles/    one stylesheet per part of the screen
+  styles/    one stylesheet per part of the screen, and one per theme
   assets/    the printed photos
 docs/        the guides, and pages about the original instruments
 public/      the picture for shared links

@@ -44,8 +44,8 @@ select {
 
 /* A word cut out of a headline. */
 .btn {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--solid);
+  color: var(--on-solid);
   border: 0;
   clip-path: var(--snip-a);
   padding: 4px 11px;
@@ -72,7 +72,7 @@ select {
 }
 .btn.toggle.on {
   background: var(--marker);
-  color: var(--ink);
+  color: var(--on-marker);
 }
 
 .icon-btn {
@@ -92,8 +92,8 @@ select {
 input[type='number'],
 input:not([type]),
 select {
-  background: #fff;
-  border: 1.5px solid var(--ink);
+  background: var(--field);
+  border: 1.5px solid var(--line);
   border-radius: 0;
   padding: 2px 6px;
 }
@@ -101,4 +101,5 @@ input:focus,
 select:focus {
   outline: none;
   background: var(--marker);
+  color: var(--on-marker);
 }

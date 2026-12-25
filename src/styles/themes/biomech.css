@@ -1,0 +1,199 @@
+/* Bones, tubes and dark metal. The drawings are in assets/themes/. */
+[data-theme='biomech'] {
+  --desk: #121310;
+  --paper: #1b1c18;
+  --paper-2: #2a2b25;
+  --ink: #d8d0b8;
+  --grey: #9b957f;
+  --hair: #3a3a32;
+  --red: #d8735a;
+  --yellow: #d6b56a;
+  --cyan: #8faea0;
+  --pink: #b98a8a;
+  --green: #9aa878;
+  --marker: #45402c;
+  --model: #d6b56a;
+
+  --head: 'Barlow Condensed', 'Avenir Next Condensed', 'Arial Narrow', sans-serif;
+  --serif: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --ui: 'Barlow Condensed', 'Avenir Next Condensed', 'Arial Narrow', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --head-weight: 400;
+  --head-case: uppercase;
+  --head-space: 0.2em;
+
+  --line: #45443a;
+  --field: #0c0d0b;
+  --on-page: #d8d0b8;
+  --on-marker: #f5ecd2;
+  --on-yellow: #14130d;
+  --fresh: #e6cd8f;
+  --solid: #24251f;
+  --solid-2: #3a3a32;
+  --solid-line: #3a3a32;
+  --on-solid: #d8d0b8;
+  --quiet: #9b957f;
+  --chosen: #45402c;
+  --on-chosen: #f0dda8;
+  --knob: #2a2b25;
+  --knob-track: #3a3a32;
+  --key: #cfc6ac;
+  --on-key: #4b4636;
+  --key-black: #14150f;
+  --radius: 10px;
+
+  --list: #0b0c0a;
+  --bar: #141511;
+  --rule: #2a2b25;
+  --cell-inst: #928c77;
+  --cell-vol: #b5bfa8;
+  --cell-fx: #d99a8a;
+  --cell-empty: #45443a;
+  --cell-sel: rgba(214, 181, 106, 0.25);
+  --ic0: #e0cf9a;
+  --ic1: #a9bfb4;
+  --ic2: #b9c491;
+  --ic3: #dba08c;
+  --ic4: #cfae70;
+  --ic5: #b3b3c4;
+  --ic6: #9fbfbf;
+  --ic7: #c9a99a;
+
+  --scope-fade: rgba(8, 10, 7, 0.4);
+  --scope-trace: #cdd9a8;
+  --scope-glow: #6f8050;
+  color-scheme: dark;
+
+  --bone: linear-gradient(#575445, #2c2c25 45%, #15160f);
+}
+
+html[data-theme='biomech'] .main {
+  background: linear-gradient(rgb(12 13 11 / 0.35), rgb(12 13 11 / 0.35)), url('../../assets/themes/ribs.svg') center top;
+}
+html[data-theme='biomech'] .power {
+  background: radial-gradient(closest-side, #0c0d0b 25%, transparent 95%), url('../../assets/themes/spine.svg') center / 56px repeat-y, url('../../assets/themes/ribs.svg') center top / 480px;
+}
+html[data-theme='biomech'] .header {
+  border-bottom: 0;
+  background: url('../../assets/themes/hose.svg') left bottom repeat-x, linear-gradient(#262720, #14150f);
+}
+html[data-theme='biomech'] .footer {
+  background: url('../../assets/themes/hose.svg') left top repeat-x, linear-gradient(#1b1c18, #0c0d0b);
+}
+html[data-theme='biomech'] :is(.logo-word, .power-title) {
+  font-weight: 400;
+  background: linear-gradient(#f2ead0, #9b957f 55%, #57533f);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* A spine runs down between the list and the page. */
+@media (min-width: 901px) and (min-height: 501px) {
+  html[data-theme='biomech'] .logo-word {
+    font-size: 30px;
+  }
+  html[data-theme='biomech'] .header {
+    padding-bottom: 20px;
+  }
+  html[data-theme='biomech'] .footer {
+    padding-top: 14px;
+  }
+  html[data-theme='biomech'] .sidebar {
+    padding-right: 30px;
+    border: 0;
+    background: url('../../assets/themes/spine.svg') right top repeat-y, linear-gradient(90deg, #1b1c18, #14150f);
+  }
+}
+html[data-theme='biomech'] :is(.btn, .tbtn, .rack-btn, .drum-pad, .oct-btn, .power-btn) {
+  color: var(--ink);
+  background: var(--bone);
+  border: 1px solid #0b0c0a;
+  box-shadow: inset 0 1px 0 rgb(240 230 200 / 0.25), 0 1px 3px rgb(0 0 0 / 0.7);
+}
+html[data-theme='biomech'] :is(.btn, .tbtn):hover {
+  color: var(--fresh);
+}
+html[data-theme='biomech'] :is(.btn.on, .tbtn.on, .rack-btn.on, .drum-pad.hit, .power-btn:hover) {
+  color: var(--on-chosen);
+  background: linear-gradient(#2a2616, #6b5c33);
+  box-shadow: inset 0 2px 5px #000;
+}
+html[data-theme='biomech'] .tbtn.rec {
+  color: var(--red);
+}
+html[data-theme='biomech'] .tbtn.rec.on {
+  color: #ffd9c9;
+  background: linear-gradient(#3a130c, #8a3322);
+}
+html[data-theme='biomech'] .side-head {
+  border-bottom-color: var(--hair);
+}
+html[data-theme='biomech'] .inst-row.on {
+  border-radius: var(--radius);
+}
+/* Frames of tubes with joints at the corners. */
+html[data-theme='biomech'] :is(.grid-scroll, .panel-body, .fx-panel, .modal, .big-scope) {
+  border: 14px solid transparent;
+  border-image: url('../../assets/themes/frame.svg') 16 round;
+  border-radius: 14px;
+  background-clip: padding-box;
+}
+html[data-theme='biomech'] .tracker-view.editing .grid-scroll {
+  outline-offset: -14px;
+}
+html[data-theme='biomech'] .psec h3 {
+  padding: 0;
+  color: var(--yellow);
+  background: none;
+}
+html[data-theme='biomech'] .panel-body {
+  --own: var(--paper);
+}
+html[data-theme='biomech'] .k-arc,
+html[data-theme='biomech'] .env-line {
+  stroke: color-mix(in srgb, var(--model) 55%, #d8d0b8);
+}
+html[data-theme='biomech'] .sl-cap {
+  background: linear-gradient(#a79f86, #57533f 40%, var(--model) 40% 58%, #45402c 58%, #24251f);
+  border-color: #0b0c0a;
+  border-radius: 4px;
+}
+/* Knobs sit in ribbed sockets. */
+html[data-theme='biomech'] .knob svg {
+  background: repeating-conic-gradient(#3b3a30 0 8deg, #12130f 8deg 18deg) center / 74% 74% no-repeat !important;
+  border-radius: 50%;
+}
+html[data-theme='biomech'] .k-cap {
+  r: 9.5px;
+  stroke: #0b0c0a;
+}
+html[data-theme='biomech'] .strip {
+  border-top: 0;
+  border-radius: 20px 20px 10px 10px;
+  background: linear-gradient(90deg, #0f100d, #2c2c25 30%, #24251f 70%, #0c0d0b);
+}
+html[data-theme='biomech'] .strip.on {
+  background: linear-gradient(90deg, #1d1a0f, #57502f 30%, #45402c 70%, #17150c);
+}
+html[data-theme='biomech'] .pk.white:not(.played, .held) {
+  background: linear-gradient(90deg, #6e6852, transparent 25% 75%, #6e6852), linear-gradient(#8b846c, #d8d0b8 75%, #a79f86);
+}
+html[data-theme='biomech'] .pk.white {
+  border-radius: 0 0 14px 14px;
+}
+
+/* On a small screen the page needs the room: the hose and the frames are thinner, and the piano has no hose. */
+@media (max-width: 900px), (max-height: 500px) {
+  html[data-theme='biomech'] .header {
+    background-size: 14px 8px, auto;
+  }
+  html[data-theme='biomech'] .footer {
+    background-size: 0 0, auto;
+  }
+  html[data-theme='biomech'] :is(.grid-scroll, .panel-body, .fx-panel, .big-scope) {
+    border-width: 8px;
+  }
+  html[data-theme='biomech'] .tracker-view.editing .grid-scroll {
+    outline-offset: -8px;
+  }
+}

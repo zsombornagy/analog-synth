@@ -14,16 +14,16 @@ input.song-headline {
   background: none;
   font: 28px/1.1 var(--head);
   letter-spacing: -0.02em;
-  color: #fff;
+  color: var(--on-page);
   text-shadow: 2.5px 2px 0 var(--ink);
   text-overflow: ellipsis;
 }
 input.song-headline:hover {
-  color: var(--marker);
+  color: var(--fresh);
 }
 input.song-headline:focus {
   padding-left: 8px;
-  color: var(--ink);
+  color: var(--on-marker);
   background: var(--marker);
   text-shadow: none;
 }
@@ -37,7 +37,7 @@ input.song-headline:focus {
 .bar-label,
 .bar-val {
   font-weight: 700;
-  color: #fff;
+  color: var(--on-page);
 }
 .bar-label {
   letter-spacing: 0.04em;
@@ -65,9 +65,6 @@ input.song-headline:focus {
 
 /* Fan-fold printer paper: pale green bars and a strip of tractor holes. */
 .grid-scroll {
-  --bar: #d3ebd6;
-  --rule: #9fcbaa;
-  --list: #fbfaf3;
   flex: 1;
   overflow: auto;
   font: 600 13px var(--mono);
@@ -85,15 +82,15 @@ input.song-headline:focus {
   top: 0;
   z-index: 3;
   display: flex;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--solid);
+  color: var(--on-solid);
   width: max-content;
   min-width: 100%;
 }
 .track-heads .rn {
   position: sticky;
   left: 0;
-  background: var(--ink);
+  background: var(--solid);
   z-index: 4;
 }
 .track-heads .rn::before {
@@ -105,7 +102,7 @@ input.song-headline:focus {
   gap: 2px;
   width: 126px;
   padding: 4px 4px 4px 6px;
-  border-left: 1px solid #4a444c;
+  border-left: 1px solid var(--solid-line);
   font-family: var(--ui);
 }
 .th.muted {
@@ -119,18 +116,18 @@ input.th-name {
   padding: 2px;
   font-size: 15px;
   font-weight: 700;
-  color: var(--paper);
+  color: var(--on-solid);
 }
 input.th-name:focus {
   background: var(--marker);
-  color: var(--ink);
+  color: var(--on-marker);
 }
 .th-btn {
   width: 19px;
   height: 18px;
   border: 0;
-  background: #3d3840;
-  color: var(--paper);
+  background: var(--solid-2);
+  color: var(--on-solid);
   font-size: 12px;
   font-weight: 700;
   padding: 0;
@@ -141,7 +138,7 @@ input.th-name:focus {
 }
 .th-btn.s.on {
   background: var(--yellow);
-  color: var(--ink);
+  color: var(--on-yellow);
 }
 
 .rows {
@@ -198,7 +195,7 @@ input.th-name:focus {
   display: none;
 }
 .row.play .rn {
-  color: var(--ink);
+  color: var(--on-marker);
 }
 .cell {
   width: 126px;
@@ -225,58 +222,58 @@ input.th-name:focus {
   color: var(--grey);
 }
 .cell .i {
-  color: #625c55;
+  color: var(--cell-inst);
   font-weight: 400;
 }
 .cell .v {
-  color: var(--ink);
+  color: var(--cell-vol);
   font-weight: 400;
 }
 .cell .f,
 .cell .p {
-  color: #b8005c;
+  color: var(--cell-fx);
 }
 .cell .e {
-  color: #a9beae;
+  color: var(--cell-empty);
   font-weight: 400;
 }
 .ic0 .n:not(.e),
 .inst-idx.ic0 {
-  color: #c1121f;
+  color: var(--ic0);
 }
 .ic1 .n:not(.e),
 .inst-idx.ic1 {
-  color: #0058a8;
+  color: var(--ic1);
 }
 .ic2 .n:not(.e),
 .inst-idx.ic2 {
-  color: #00683f;
+  color: var(--ic2);
 }
 .ic3 .n:not(.e),
 .inst-idx.ic3 {
-  color: #a3005a;
+  color: var(--ic3);
 }
 .ic4 .n:not(.e),
 .inst-idx.ic4 {
-  color: #7d4600;
+  color: var(--ic4);
 }
 .ic5 .n:not(.e),
 .inst-idx.ic5 {
-  color: #55309c;
+  color: var(--ic5);
 }
 .ic6 .n:not(.e),
 .inst-idx.ic6 {
-  color: #00656f;
+  color: var(--ic6);
 }
 .ic7 .n:not(.e),
 .inst-idx.ic7 {
-  color: #a83a00;
+  color: var(--ic7);
 }
 .cell.sel {
-  background: rgba(255, 60, 140, 0.3);
+  background: var(--cell-sel);
 }
 .cell .cur {
-  background: var(--ink);
+  background: var(--chosen);
   color: #fff !important;
 }
 /* Recording: notes go here, and not to the cursor. */
@@ -295,7 +292,8 @@ input.th-name:focus {
   z-index: 10;
   width: 400px;
   background: var(--yellow);
-  border: 2px dashed var(--ink);
+  color: var(--on-yellow);
+  border: 2px dashed var(--line);
   padding: 12px 16px;
   box-shadow: 6px 6px 0 rgba(24, 21, 26, 0.35);
 }

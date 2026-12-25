@@ -2,6 +2,7 @@ import { loudestTone } from '../audio/loudest-tone';
 import { noteName } from '../song/notes';
 import { store } from '../state/store';
 import { h } from './dom';
+import { onColours } from './themes';
 
 /** The width of the screen, and how many squares it has. The grid itself is in mixer.css. */
 const SECONDS = 0.02;
@@ -71,6 +72,8 @@ function createScope(lineWidth: number, onWave: (wave: Float32Array, analyser: A
     canvas.width = canvas.clientWidth * sharpness;
     canvas.height = canvas.clientHeight * sharpness;
   }).observe(canvas);
+
+  onColours(() => (colours = null));
 
   const stroke = (colour: string, width: number, alpha: number) => {
     g.globalAlpha = alpha;

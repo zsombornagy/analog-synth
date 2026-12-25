@@ -1,0 +1,63 @@
+/* The dialog where a theme is chosen. Each card shows its own theme, whatever the rest of the page wears. */
+dialog.themes {
+  width: min(900px, 94vw);
+}
+.theme-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.theme-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 10px;
+  text-align: left;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  font: 500 15px/1.25 var(--ui);
+  cursor: pointer;
+}
+.theme-card:hover {
+  outline: 2px solid var(--red);
+}
+.theme-card[aria-pressed='true'] {
+  outline: 4px solid var(--red);
+}
+.theme-sample {
+  display: block;
+  padding-bottom: 6px;
+  background: var(--list);
+  font: 600 13px/19px var(--mono);
+  color: var(--cell-inst);
+}
+.theme-title {
+  display: block;
+  margin-bottom: 5px;
+  padding: 8px 9px 7px;
+  font: var(--head-weight) 17px/1 var(--head);
+  color: var(--red);
+  background: var(--paper);
+  border-bottom: 2px solid var(--line);
+}
+.theme-row {
+  display: block;
+  padding: 0 10px;
+}
+.theme-row .n {
+  display: inline-block;
+  width: 3ch;
+}
+.theme-row.play {
+  background: var(--marker);
+}
+.theme-name {
+  padding: 9px 10px 3px;
+  font: var(--head-weight) 16px/1.1 var(--head);
+}
+.theme-text {
+  padding: 0 10px;
+}

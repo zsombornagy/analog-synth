@@ -13,3 +13,9 @@
 @import './narrow.css';
 @import './touch.css';
 @import './phone.css';
+@import './themes/cards.css';
+@import './themes/without-paper.css';
+@import './themes/amber.css';
+@import './themes/nineties.css';
+@import './themes/biomech.css';
+@import './themes/plain.css';

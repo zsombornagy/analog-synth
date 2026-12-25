@@ -96,6 +96,25 @@ const parts = {
     await cover.screenshot({ path: 'public/social.jpg', type: 'jpeg', quality: 86 });
   },
 
+  async themes(open) {
+    // The four other looks, each on a page that shows it well.
+    const screens = await Promise.all([['amber', 'F2'], ['nineties', 'F1'], ['biomech', 'F3'], ['plain', 'F1']].map(async ([theme, key]) => {
+      const page = await open();
+      await powerOn(page);
+      await page.click('.menu >> text=Theme');
+      await page.click(`.theme-card[data-theme="${theme}"]`);
+      await page.keyboard.press('Escape');
+      await page.keyboard.press(key);
+      await page.click('.inst-row:has-text("Horizon Arp")');
+      await page.click('.play');
+      await page.waitForFunction(() => / · 0[4-9]$/.test(document.querySelector('.pos').textContent));
+      return (await page.screenshot()).toString('base64');
+    }));
+    const sheet = await (await open()).context().browser().newPage({ viewport: { width: 1840, height: 1160 } });
+    await sheet.setContent(`<body style="margin:0;display:grid;grid-template-columns:1fr 1fr;gap:16px;background:#fff">${screens.map((s) => `<img style="width:100%" src="data:image/png;base64,${s}">`).join('')}`);
+    await sheet.screenshot({ path: `${out}/themes.jpg`, type: 'jpeg', quality: 86, fullPage: true });
+  },
+
   async phones(open) {
     // Four phones side by side, laid out on a page of their own.
     const phone = await open({ viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
