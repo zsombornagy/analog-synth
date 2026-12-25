@@ -117,16 +117,15 @@ export const nameOf = ({ name, preset }: Sound) => name ?? preset;
 
 /** Picks a sound for every role from those a style allows, none of them the one it has in `before` if there is another. */
 export function chooseBand(dice: Dice, players: Partial<Record<Role, string[]>> = {}, before?: Band): Band {
-  const others = (role: Role) => {
-    const wanted = players[role];
-    const fitting = SOUNDS[role].filter((s) => (wanted ? wanted.includes(nameOf(s)) : !s.guest));
-    return fitting.length > 1 ? fitting.filter((s) => s !== before?.[role]) : fitting;
-  };
   const band = {} as Band;
   const taken = new Set<string>();
   for (const role of ROLES) {
-    // The same sound on two parts would blur them together.
-    band[role] = dice.pick(others(role).filter((s) => !taken.has(s.preset)));
+    const wanted = players[role];
+    const fitting = SOUNDS[role].filter((s) => (wanted ? wanted.includes(nameOf(s)) : !s.guest));
+    // The same sound on two parts would blur them together, which is worse than one that stays.
+    const free = fitting.filter((s) => !taken.has(s.preset));
+    const others = free.filter((s) => s !== before?.[role]);
+    band[role] = dice.pick(others.length ? others : free);
     taken.add(band[role].preset);
   }
   return band;

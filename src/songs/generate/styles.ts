@@ -239,7 +239,8 @@ export const STYLES: Style[] = [
       pad: ['Silver Strings', 'Melancholy Strings', 'Horizon Glow', 'Night Pad', 'Haven Pad'],
       bass: ['Earth Sub', 'Reverie Bass'],
       arp: ['Dream Pluck', 'Copper Pluck', 'Stadium Pluck'],
-      lead: ['Dust Choir', 'Cinema Strings', 'Low Reed'],
+      // None that plays an octave lower: the second voice would be above it.
+      lead: ['Dust Choir', 'Cinema Strings', 'Far Strings'],
       keys: ['Felt Piano', 'Solar Keys', 'Hearth Keys'],
       bells: ['Far Choir', 'Bowed Metal', 'Far Strings'],
     },

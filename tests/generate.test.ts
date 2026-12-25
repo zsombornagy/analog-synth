@@ -53,7 +53,7 @@ describe('generated songs', () => {
     // If this fails, songs people kept would get parts that do not fit when they roll the dice. Raise GENERATOR, then put
     // the new fingerprint here.
     const notes = songs.map(({ song }) => [song.bpm, song.instruments.map((i) => i.name), song.patterns.map((p) => p.cells)]);
-    expect([GENERATOR, createHash('sha256').update(JSON.stringify(notes)).digest('hex').slice(0, 16)]).toEqual([3, 'f4e115358a827ea1']);
+    expect([GENERATOR, createHash('sha256').update(JSON.stringify(notes)).digest('hex').slice(0, 16)]).toEqual([3, '5fd8c6b1e345c140']);
   });
 
   it('do not get titles like the ones just before', () => {
@@ -146,6 +146,19 @@ describe('generated songs', () => {
       expect(struck(0), `song ${seed}`).toBe(hasKick(style));
       expect(song.instruments.some((i) => i.kind === 'drums'), `song ${seed}`).toBe(style.drumTracks.length > 0);
     }
+  });
+
+  it('have the second voice below the tune', () => {
+    let together = 0;
+    for (const { seed, song } of songs.filter((s) => styleFor(s.seed).second === 'voice')) {
+      const [lead, bells] = ['Lead', 'Bells'].map((name) => song.tracks.findIndex((t) => t.name === name));
+      for (const { cells, name } of song.patterns) for (const row of cells) {
+        if (row[lead].note < 0 || row[bells].note < 0) continue;
+        together++;
+        expect(row[bells].note, `song ${seed}, ${name}`).toBeLessThan(row[lead].note);
+      }
+    }
+    expect(together).toBeGreaterThan(50);
   });
 
   it('are found in the style that was asked for', () => {

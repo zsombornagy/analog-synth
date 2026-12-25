@@ -7,7 +7,7 @@ import { SONGS } from '../src/songs';
 import { generateSong } from '../src/songs/generate';
 import { canRollBand, partOf, rollBand, rollPart } from '../src/songs/generate/reroll';
 import { DRUMS, TRACKS, TRACKS_OF } from '../src/songs/generate/tracks';
-import { styleFor } from '../src/songs/generate/plan';
+import { makePlan, newRecipe, styleFor } from '../src/songs/generate/plan';
 import type { Role } from '../src/songs/generate/sounds';
 
 const indexOf = (song: Song, role: Role) => song.instruments.findIndex((i) => i.role === role);
@@ -113,6 +113,18 @@ describe('rolling a part again', () => {
 });
 
 describe('a new band', () => {
+  it('always finds another band, however often', () => {
+    for (const seed of SEEDS) {
+      let { band } = makePlan(newRecipe(seed));
+      for (let times = 1; times <= 20; times++) {
+        const next = makePlan({ ...newRecipe(seed), rolls: { band: times } }).band;
+        expect(Object.values(next).every(Boolean), `song ${seed}, band ${times}`).toBe(true);
+        expect(next.lead, `song ${seed}, band ${times}`).not.toBe(band.lead);
+        band = next;
+      }
+    }
+  });
+
   it('changes the sounds and keeps the notes, but for the octave of the lead', () => {
     for (const seed of SEEDS) {
       const song = generateSong(seed);
