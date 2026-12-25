@@ -33,6 +33,9 @@ function silence(): Blob {
 export class SilentTrack {
   private el: HTMLAudioElement | null = null;
   private place = 0;
+  private isWanted = false;
+  /** The phone has paused it, and not the app. */
+  onStopped: () => void = () => {};
 
   get playing() {
     return !!this.el && !this.el.paused;
@@ -44,12 +47,16 @@ export class SilentTrack {
       this.el = new Audio(URL.createObjectURL(silence()));
       this.el.loop = true;
       this.el.currentTime = this.place;
+      // When it was only started afresh, it plays again by the time this comes.
+      this.el.addEventListener('pause', () => this.isWanted && this.el?.paused && this.onStopped());
     }
+    this.isWanted = true;
     // Without it, only the buttons are missing.
     if (this.el.paused) await this.el.play().catch(() => {});
   }
 
   pause() {
+    this.isWanted = false;
     this.el?.pause();
   }
 

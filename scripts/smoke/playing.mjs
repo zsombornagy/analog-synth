@@ -156,6 +156,26 @@ export const checks = {
     await pause();
     await page.waitForSelector('.tbtn.play:not(.on)');
     assert.equal(await state(), 'paused');
+    // If the phone stops only the silent track, that comes back, as the engine alone would get the buttons and ignore most.
+    await press('play');
+    await sound(true, 'running');
+    await inStore(page, (store) => {
+      window.first = 'context';
+      store.audio.track.el.pause();
+    });
+    await page.waitForFunction(() => window.first === 'track');
+    await sound(true, 'running');
+    // It also comes first when the screen is locked.
+    await page.evaluate(() => {
+      window.first = 'context';
+      Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+      delete document.hidden;
+    });
+    assert.equal(await page.evaluate(() => window.first), 'track');
+    await sound(true, 'running');
+    await pause();
+    await page.waitForSelector('.tbtn.play:not(.on)');
     // The silent track starts before the song goes on, as a start may interrupt what sounds.
     await inStore(page, (store) => {
       window.late = 0;
@@ -254,7 +274,8 @@ export const checks = {
     // What someone is writing is about the song that was open.
     await page.fill('.song-headline', 'My Gymnopédie');
     await press('nexttrack');
-    assert.notEqual(await title(), 'My Gymnopédie');
+    assert.equal(await title(), 'Canon in D');
+    assert.equal(await page.locator('.way-back-note').textContent(), 'Classics, song 3 of 5.');
     assert.deepEqual(await inStore(page, (store) => store.library.songs().map((s) => s.song.title)), ['My Gymnopédie']);
   },
 

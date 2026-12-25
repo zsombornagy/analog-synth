@@ -18,6 +18,9 @@ the app. Each change bumps it, and each heading carries the day it came out.
 - **Back to**, on the yellow strip, returns to the place where you were working,
   also after a cassette has played that song.
 - A damaged song on a cassette is always left out.
+- On the lock screen of an iPhone, the buttons for the next and the previous
+  song and the slider could stop working. They are now claimed again when the
+  screen is locked.
 - After a song had ended while a field was being written in, starting and
   pausing it again could open another song.
 
