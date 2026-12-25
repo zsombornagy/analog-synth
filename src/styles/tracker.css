@@ -51,6 +51,10 @@ input.song-headline:focus {
 .bar-gap {
   width: 10px;
 }
+/* Its place is kept, so that the pattern does not move while someone selects. */
+.fill:not(.offered) {
+  visibility: hidden;
+}
 .pat-select,
 .pat-rows {
   font: 600 13px var(--mono);

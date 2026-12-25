@@ -139,6 +139,31 @@ A slow filter sweep        A bass that slides       A drum roll          A lazy 
 
 `037` is a minor chord squeezed into one track, and `047` a major one. Old game consoles could only play a few notes at once and often used this technique, so it is typical of their music.
 
+### Filling values
+
+A value stays until the next one, so a slow change is a row of small steps. They do not have to be typed one by one:
+
+1. Type the first value, such as `C40`, and further down the last one, such as `CFF`.
+2. Select the rows from the first to the last, by dragging or with **Shift** and a click.
+3. Press **⌘/Ctrl + I**, or **Fill** above the pattern.
+
+```
+Before                     After
+00  D-4 02 64 C40          00  D-4 02 64 C40
+01  ··· ·· ·· ···          01  ··· ·· ·· C50
+02  ··· ·· ·· ···          02  ··· ·· ·· C60
+03  ··· ·· ·· ···          03  ··· ·· ·· C70
+04  ··· ·· ·· C80          04  ··· ·· ·· C80
+```
+
+- This works for the effects that stay: C, Q, M, P, F and the four own knobs. Both ends need the same effect.
+- Notes and other effects are not changed. A row that has another effect already is left out.
+- A selection can have more than two values, for example up and down again. Every gap is filled by itself.
+- With the cursor in the volume column, the volumes are filled instead. A held note gets louder or quieter this way, if its sound follows the volume. On drums only the strokes get a volume, for example for a roll that gets louder.
+- After an end is changed, filling again writes new even steps from the first value to the last.
+- More rows between two values make smaller steps, which sound smoother.
+- One **Undo** takes back the whole fill.
+
 ### Knobs of your choice
 
 E, X, Y and Z have no fixed meaning. For each instrument, **Knobs for the song** on the Synth page sets which knob each of them turns. This can be any knob of the machine that turns smoothly, and also the volume, the echo and the reverb. The letter then shows beside the knob. The four are separate for every instrument, so E can be the drive of a bass and the snare's decay on the drums.
@@ -286,6 +311,7 @@ Mixing sets how loud each instrument is and how close or distant it sounds.
 | Shift + arrows, Page Up, Page Down, Home or End, or drag | Select a block |
 | ⌘/Ctrl + A | Select the track. Pressed again, it selects the whole pattern |
 | ⌘/Ctrl + C, X, V | Copy, cut, paste |
+| ⌘/Ctrl + I | [Fill](#filling-values) the rows between the values of the selection |
 | ⌘/Ctrl + ↑ ↓ | Transpose by a semitone. With Shift, an octave |
 | Delete, Backspace | Clear the field. With Shift, the whole cell |
 | Insert | Push the track down one row |

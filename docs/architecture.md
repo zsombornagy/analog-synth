@@ -188,7 +188,7 @@ Some things are promises to people's saved work, and must not change: the share-
 | [`strip`](../tests/strip.test.ts) | A machine that is switched away fades out by itself |
 | [`keys`](../tests/keys.test.ts) | The piano shows the notes a song plays, however short, and only those |
 | [`sequencer`](../tests/sequencer.test.ts) | Notes on the right sample, each effect, every song without going over the top, exports the right length |
-| [`song`](../tests/song.test.ts), [`edit`](../tests/edit.test.ts), [`history`](../tests/history.test.ts), [`compare`](../tests/compare.test.ts) | Files and links survive a round trip, editing, undo, and what undo says |
+| [`song`](../tests/song.test.ts), [`edit`](../tests/edit.test.ts), [`fill`](../tests/fill.test.ts), [`history`](../tests/history.test.ts), [`compare`](../tests/compare.test.ts) | Files and links survive a round trip, editing, filling, undo, and what undo says |
 | [`machines`](../tests/machines.test.ts) | Switching back and forth loses nothing and does not click, and every panel has every control |
 | [`presets`](../tests/presets.test.ts), [`scope`](../tests/scope.test.ts) | Saved presets do not overwrite each other, the oscilloscope names the right pitch |
 | [`generate`](../tests/generate.test.ts), [`reroll`](../tests/reroll.test.ts) | 150 generated songs are valid, singable and free of sour notes, and rolling one part leaves the others alone |

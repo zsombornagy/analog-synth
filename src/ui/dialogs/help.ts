@@ -17,6 +17,7 @@ const KEYS: [keys: string, action: string][] = [
   ['Shift + arrows, PgUp/PgDn, Home/End, or drag', 'Select a block'],
   ['⌘/Ctrl A', 'Select the track (twice: the whole pattern)'],
   ['⌘/Ctrl C X V', 'Copy, cut, paste'],
+  ['⌘/Ctrl I', 'Fill the rows between the first and the last effect of the selection. In the volume column: volumes'],
   ['⌘/Ctrl ↑ ↓', 'Transpose a semitone (with Shift: an octave)'],
   ['Delete / Backspace', 'Clear the field (Shift: whole cell)'],
   ['Insert', 'Insert a row in this track'],

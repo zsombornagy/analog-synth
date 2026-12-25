@@ -91,7 +91,8 @@ Add it to the list in [`songs/index.ts`](../src/songs/index.ts) and it appears o
 1. Describe it in `EFFECTS`, in [`types.ts`](../src/song/types.ts). It then works in the grid and appears in the help.
 2. Make it do something in [`sequencer.ts`](../src/engine/sequencer.ts): `processRow` for effects that act once, `processTick` for those that move within a row.
 3. If it needs something new from an instrument, add a method to `SeqSink` and connect it in [`engine.ts`](../src/engine/engine.ts).
-4. Test it in [`sequencer.test.ts`](../tests/sequencer.test.ts). The others there record what the sequencer asked for, and on which tick.
+4. If its value stays until the next one, add it to `LASTING` in [`fill.ts`](../src/song/fill.ts), so that **Fill** can write the steps between two values.
+5. Test it in [`sequencer.test.ts`](../tests/sequencer.test.ts). The others there record what the sequencer asked for, and on which tick.
 
 ## A knob
 

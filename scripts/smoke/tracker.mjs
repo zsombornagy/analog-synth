@@ -372,6 +372,41 @@ export const checks = {
     assert.equal(await page.locator('.cell.sel').count(), 0);
   },
 
+  async 'fills the rows between two values of the selection'(page) {
+    await page.click('.pattern-bar >> text=New');
+    const cell = (row, col) => page.locator(`.row[data-r="${row}"] [data-t="0"] [data-c="${col}"]`);
+    const type = async (row, col, keys) => {
+      await cell(row, col).click();
+      for (const key of keys) await page.keyboard.press(key);
+    };
+    const text = (row) => page.locator(`.row[data-r="${row}"] [data-t="0"]`).textContent();
+    const button = page.locator('.pattern-bar >> text=Fill');
+    assert.equal(await button.isVisible(), false);
+    await page.keyboard.press('Escape');
+    await type(0, 5, ['c', '4', '0']);
+    await type(8, 5, ['c', '8', '0']);
+    await cell(0, 5).click();
+    const barHeight = () => page.locator('.pattern-bar').evaluate((el) => el.offsetHeight);
+    const height = await barHeight();
+    await cell(8, 5).click({ modifiers: ['Shift'] });
+    assert.ok(await button.isVisible());
+    // The pattern does not move under the mouse when the button appears.
+    assert.equal(await barHeight(), height);
+    await page.keyboard.press('ControlOrMeta+i');
+    assert.equal(await page.locator('.popup.shown').textContent(), 'Filled7 rows');
+    assert.match(await text(4), /C60$/);
+    // One undo takes all of it back. The button does the same as the keys.
+    await page.keyboard.press('ControlOrMeta+z');
+    assert.doesNotMatch(await text(4), /C60/);
+    assert.match(await text(8), /C80$/);
+    await cell(0, 5).click();
+    await cell(8, 5).click({ modifiers: ['Shift'] });
+    await button.click();
+    assert.match(await text(4), /C60$/);
+    await button.click();
+    assert.equal(await page.locator('.popup.shown').textContent(), 'FillNothing to fill');
+  },
+
   async 'adds, deletes and restores patterns'(page) {
     const patterns = () => page.locator('.pat-select option').count();
     const count = await patterns();

@@ -86,7 +86,7 @@ In a tracker, music is written in a grid. Time runs downwards, each column is a 
 
 ![Typing a bass line: notes appear down the Bass track, then the pattern plays from the top](docs/images/writing.gif)
 
-A song can have 16 tracks and 32 instruments. There are sixteen effects, for example for slides, drum rolls and fast arpeggios. Four of them turn [a knob of your choice](docs/writing-music.md#knobs-of-your-choice), so nearly every setting of an instrument can change during a song. The [music guide](docs/writing-music.md) starts with the basics and contains a small example.
+A song can have 16 tracks and 32 instruments. There are sixteen effects, for example for slides, drum rolls and fast arpeggios. Four of them turn [a knob of your choice](docs/writing-music.md#knobs-of-your-choice), so nearly every setting of an instrument can change during a song. For a slow change, only the first and the last value have to be typed, and [Fill](docs/writing-music.md#filling-values) writes the ones between. The [music guide](docs/writing-music.md) starts with the basics and contains a small example.
 
 ### A mixer
 

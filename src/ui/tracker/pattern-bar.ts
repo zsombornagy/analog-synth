@@ -3,10 +3,12 @@ import { hex2 } from '../../song/notes';
 import { MAX_PATTERNS, MAX_ROWS, MAX_SLOTS, emptyPattern, type Pattern } from '../../song/types';
 import { store } from '../../state/store';
 import { button, h, numberField, textField } from '../dom';
+import { fill } from './pattern-keys';
 
 /** Which pattern is being edited, and its name, length and tracks. */
 export class PatternBar {
   readonly el = h('div', { class: 'pattern-bar wide-only' });
+  private readonly fill = button('Fill', 'Fill the rows between the first and the last value of the selection (⌘/Ctrl I)', fill, 'btn fill');
 
   constructor(private readonly toggleEffects: () => void) {}
 
@@ -38,7 +40,15 @@ export class PatternBar {
       gap(),
       follow,
       button('Effects', 'Effect commands', this.toggleEffects),
+      this.fill,
     );
+    this.showSelection();
+  }
+
+  /** Offers to fill a selection that has rows between its ends. */
+  showSelection() {
+    const { selection } = store;
+    this.fill.classList.toggle('offered', selection !== null && Math.abs(selection.r1 - selection.r0) > 1);
   }
 
   private add(pattern: Pattern) {

@@ -3,6 +3,14 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.43.0 — 2026-12-25
+
+- **Fill** writes the values between two others, for example to open the cutoff
+  slowly. It needs the first and the last value and a selection from one to the
+  other. **⌘/Ctrl + I** or the button above the pattern then fills the rows
+  between them in even steps. It works for the effects that stay, such as cutoff
+  and pan, and for volumes when the cursor is in their column.
+
 ## 0.42.0 — 2026-12-25
 
 - A third cassette, **Disco Classics**, has old pieces as dance music: Für Elise

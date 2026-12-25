@@ -30,6 +30,7 @@ export class TrackerView {
     store.on('cursor', () => {
       showEditing();
       if (!this.visible) return;
+      this.bar.showSelection();
       this.grid.drawCursor();
       this.grid.revealCursor();
     });

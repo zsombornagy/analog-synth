@@ -1,9 +1,11 @@
 import { clearCells, copyCells, insertCell, pasteCells, transposeCells, type Region } from '../../song/edit';
+import { fillBetween } from '../../song/fill';
 import { knobFor } from '../../song/knobs';
 import { labelOf } from '../../song/param-spec';
 import { EFFECT_KEYS, EMPTY, NOTE_OFF, emptyCell, isKnobCommand, type Cell, type KnobCommand, type Pattern } from '../../song/types';
 import { store } from '../../state/store';
 import { liveKeys } from '../live-keys';
+import { popup } from '../popup';
 import { recordNote, recordNoteOff } from './recording';
 import { COLUMN, COLUMNS, hexFieldAt } from './columns';
 
@@ -53,6 +55,26 @@ function selectAll() {
 }
 
 const transpose = (semitones: number) => editPattern((p) => transposeCells(p, region(), semitones), 'transpose');
+
+/** Fills the rows between the values of the selection: volumes if the cursor is in their column, and effects otherwise. */
+export function fill() {
+  const { col } = store.cursor;
+  const what = col >= COLUMN.vol && col < COLUMN.fx ? 'volumes' : 'effects';
+  const { cells, again, hasEnds } = fillBetween(store.song, store.pattern, region(), what);
+  if (cells.length === 0) {
+    popup('Fill', 'Nothing to fill');
+    if (hasEnds) return store.status(`The rows between the ${what} have even steps already, or no room for them`);
+    return store.status(what === 'volumes'
+      ? 'Fill needs a selection with a volume in its first and last row'
+      : 'Fill needs a selection with the same effect in its first and last row, such as C40 and CFF. For volumes, the cursor has to be in their column');
+  }
+  editPattern((p) => cells.forEach(({ row, track, cell }) => Object.assign(p.cells[row][track], cell)));
+  const rows = new Set(cells.map(({ row }) => row)).size;
+  popup(again ? 'Filled again' : 'Filled', rows === 1 ? '1 row' : `${rows} rows`);
+  store.status(again
+    ? `No row was free, so the ${what} between the first and the last were written again. Undo brings the old ones back`
+    : `Filled the ${what} of ${rows === 1 ? '1 row' : `${rows} rows`}`);
+}
 
 function clearField() {
   const { col } = store.cursor;
@@ -194,6 +216,9 @@ const COMMANDS: Record<string, (e: KeyboardEvent) => void> = {
   KeyC: copy,
   KeyX: cut,
   KeyV: paste,
+  KeyI: (e) => {
+    if (!e.repeat) fill();
+  },
   ArrowUp: (e) => transpose(e.shiftKey ? 12 : 1),
   ArrowDown: (e) => transpose(e.shiftKey ? -12 : -1),
 };
@@ -222,6 +247,8 @@ const ACTIONS: Record<string, (e: KeyboardEvent) => boolean | void> = {
 /** Handles a key while the tracker is showing. Returns true when it used it. */
 export function patternKeydown(e: KeyboardEvent): boolean {
   if (e.metaKey || e.ctrlKey) {
+    // With Alt or Shift, this opens the developer tools of the browser.
+    if (e.code === 'KeyI' && (e.altKey || e.shiftKey)) return false;
     const command = COMMANDS[e.code];
     command?.(e);
     return command !== undefined;
