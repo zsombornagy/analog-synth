@@ -3,6 +3,14 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.44.1 — 2026-12-25
+
+- On the lock screen of an iPhone, the buttons for the next and the previous
+  song are now there for every song, and go through its cassette. Before, most
+  songs had buttons for ten seconds back and forward, which did nothing.
+- The slider on the lock screen goes to that place in the song.
+- A song that is started in the middle has the tempo it would have there.
+
 ## 0.44.0 — 2026-12-25
 
 - **Play cassette**, in the **Songs** window, plays all songs of a cassette one

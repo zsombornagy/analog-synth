@@ -42,7 +42,7 @@ The songs on a cassette stay in the order they are put in. A new song comes last
 
 **Play cassette** starts with the first song and goes on to the next when one ends. After the last one it starts again from the beginning. The yellow strip shows which song it is, with these buttons:
 
-- **Previous** and **Next** change the song. The skip buttons of a car, headphones or the lock screen do the same, if the browser passes them on.
+- **Previous** and **Next** change the song. The skip buttons of a car, headphones or the lock screen do the same, if the browser passes them on. They also work for a song that was opened by itself, and the cassette then plays on from there.
 - **Only this song** ends the cassette. The song then repeats when it ends, as songs normally do.
 
 The cassette also ends when the song is changed or another one is opened, so that the next song does not come in between.

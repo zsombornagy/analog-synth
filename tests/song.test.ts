@@ -4,7 +4,7 @@ import { noteName, parseNote } from '../src/song/notes';
 import { FX_PARAMS, STRIP_PARAMS } from '../src/song/mix-params';
 import { fromNorm, toNorm } from '../src/song/param-spec';
 import { DRUM_PARAMS, SYNTH_PARAMS, normalisePatch } from '../src/song/params';
-import { songSeconds } from '../src/song/song';
+import { placeAt, songSeconds, tempoAt } from '../src/song/song';
 import { validateSong } from '../src/song/validate';
 import { EMPTY, NOTE_OFF } from '../src/song/types';
 import { ALL_SONGS, SONGS } from '../src/songs';
@@ -102,6 +102,11 @@ describe('songs', () => {
     // 32 rows at 100 BPM, and the other 96 at 50: a tempo stays until the next one.
     expect(songSeconds(s)).toBeCloseTo(32 * 0.15 + 96 * 0.3, 6);
     expect(songSeconds(s, { order: 0, row: 40 })).toBeCloseTo(32 * 0.15 + 8 * 0.3, 6);
+    // The other way round, and what the tempo is there.
+    expect(placeAt(s, 32 * 0.15 + 8 * 0.3 + 0.1)).toEqual({ order: 0, row: 40 });
+    expect(placeAt(s, -5)).toEqual({ order: 0, row: 0 });
+    expect(placeAt(s, 9999)).toEqual({ order: s.order.length - 1, row: 63 });
+    expect(tempoAt(s, { order: 0, row: 40 })).toBeCloseTo(tempoAt(s, { order: 0, row: 10 }) / 2, 6);
     expect(songSeconds(s, { order: 1, row: 0 })).toBeCloseTo(32 * 0.15 + 32 * 0.3, 6);
     s.tracks[0].mute = true;
     expect(songSeconds(s)).toBeCloseTo(128 * 0.15, 6);

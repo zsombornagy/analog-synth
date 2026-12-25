@@ -1,6 +1,7 @@
 // Plays the songs of a cassette one after another, and starts again after the last.
 
-import { TAPES } from '../songs';
+import { TAPES, builtInTape } from '../songs';
+import { MY_SONGS } from '../state/song-library';
 import { store } from '../state/store';
 import { afterSong } from './after-song';
 import { setNonStop } from './by-chance';
@@ -11,8 +12,14 @@ interface Track {
   open(message: string): boolean;
 }
 
+interface Place {
+  tape: string;
+  key: string;
+  index: number;
+}
+
 /** The cassette that is playing, and the song on it. */
-let playing: { tape: string; key: string; index: number } | null = null;
+let playing: Place | null = null;
 let changing = false;
 
 function tracksOn(tape: string): Track[] {
@@ -23,18 +30,13 @@ function tracksOn(tape: string): Track[] {
 
 const nameOf = (tape: string) => [...TAPES, ...store.library.tapes()].find((t) => t.id === tape)?.name ?? '';
 
-/** The song may have been moved or taken off the cassette since it started. */
-function place(tracks: Track[]) {
-  const index = tracks.findIndex(({ key }) => key === playing!.key);
-  return { index, isThere: index >= 0 };
-}
 
 /** What is playing, for showing it. Null if it is no cassette. */
 export function playingTape(): { name: string; number: number; count: number } | null {
   if (!playing) return null;
-  const tracks = tracksOn(playing.tape);
-  const { index, isThere } = place(tracks);
-  return { name: nameOf(playing.tape), number: isThere ? index + 1 : 0, count: tracks.length };
+  const { tape, key } = playing;
+  const tracks = tracksOn(tape);
+  return { name: nameOf(tape), number: tracks.findIndex((track) => track.key === key) + 1, count: tracks.length };
 }
 
 /** Opens and plays the first song that can be opened, from `index` on, in steps of 1 or -1. */
@@ -61,20 +63,31 @@ function playFrom(tape: string, index: number, by: 1 | -1): boolean {
   return false;
 }
 
-/** Plays a cassette from its first song on. */
-export function playTape(tape: string) {
+/** Plays a cassette from its first song on, or from another one. */
+export function playTape(tape: string, index = 0, by: 1 | -1 = 1): boolean {
   setNonStop(false);
   if (store.playsPattern) store.setLoopPattern(false);
-  if (playFrom(tape, 0, 1)) store.playOnce(true);
+  const plays = playFrom(tape, index, by);
+  if (plays) store.playOnce(true);
+  return plays;
 }
 
-/** Goes on to the next song, or with -1 back to the one before. */
+/** The cassette that the open song is on. One that is new and not saved yet comes before the first of them. */
+function openPlace(): Place {
+  const { library, song, songId } = store;
+  const saved = songId ? library.find(songId) : null;
+  const key = songId ?? song.title;
+  const tape = saved ? library.tapeOf(saved) : (builtInTape(song.title) ?? (library.songsOn(MY_SONGS.id).length ? MY_SONGS : TAPES[0])).id;
+  return { tape, key, index: 0 };
+}
+
+/** Plays the next song on the cassette, or with -1 the one before. The cassette then plays on from there. */
 export function changeTrack(by: 1 | -1) {
-  if (!playing) return;
-  const { index, isThere } = place(tracksOn(playing.tape));
+  const { tape, key, index } = playing ?? openPlace();
+  const at = tracksOn(tape).findIndex((track) => track.key === key);
   // If the song is gone, the next one has moved up into its place.
-  const from = isThere ? index + by : by > 0 ? playing.index : playing.index - 1;
-  if (!playFrom(playing.tape, from, by)) stopTape();
+  const from = at >= 0 ? at + by : by > 0 ? index : index - 1;
+  if (!playTape(tape, from, by)) stopTape();
 }
 
 /** Goes on with only the open song, which then repeats. */

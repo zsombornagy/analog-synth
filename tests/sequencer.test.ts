@@ -243,6 +243,19 @@ describe('engine timing', () => {
     expect(seq.bpm).toBe(80);
   });
 
+  it('starts in the middle with the tempo that the song has there', () => {
+    const s = Object.assign(blankSong(), { bpm: 120, order: [0, 0] });
+    Object.assign(s.patterns[0].cells[8][0], { fx: 'F', param: 90 });
+    const sink = Object.fromEntries(['noteComing', 'noteOn', 'noteOff', 'glideTo', 'setBend', 'setVelocity', 'setMod', 'turnKnob'].map((k) => [k, () => {}])) as unknown as SeqSink;
+    const seq = new Sequencer(SR, s, sink);
+    for (const [order, row, bpm] of [[0, 0, 120], [0, 20, 90], [1, 0, 90]]) {
+      seq.start('song', order, 0, row);
+      expect(seq.bpm).toBe(bpm);
+    }
+    seq.start('pattern', 1, 0, 20);
+    expect(seq.bpm).toBe(120);
+  });
+
   it('exports a song once, to its last row, whatever its tempo does', () => {
     const s = songWith(blankSong(), (s) => {
       s.bpm = 97; // Its end falls inside a block of samples.

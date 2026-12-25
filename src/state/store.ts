@@ -5,7 +5,7 @@ import { compareSongs, type Change } from '../song/compare';
 import { deleteInstrument, type Region } from '../song/edit';
 import type { Moved } from '../song/moved';
 import { followSlot, moveSlot, slotAfterMove } from '../song/order';
-import { cloneSong } from '../song/song';
+import { cloneSong, placeAt } from '../song/song';
 import { MAX_INSTRUMENTS, MAX_SLOTS, type Instrument, type Pattern, type Song } from '../song/types';
 import { SONGS } from '../songs';
 import { Emitter } from './emitter';
@@ -130,6 +130,8 @@ class Store extends Emitter<Events> {
   loopPattern = false;
   /** Whether what plays, or played last, is one pattern over and over. */
   playsPattern = false;
+  /** Someone went to another place during the pause, where the song goes on. */
+  private soughtInPause = false;
   /** Edit mode was on when the song was paused, for a recording. */
   private pausedRecording = false;
 
@@ -654,6 +656,7 @@ class Store extends Emitter<Events> {
 
   private async start() {
     const wish = ++this.wish;
+    this.soughtInPause = false;
     if (this.strayed && !this.transport.playing) this.setFollow(true);
     const sounds = await this.ensureAudio();
     if (wish !== this.wish) return false;
@@ -672,6 +675,7 @@ class Store extends Emitter<Events> {
   async playFromCursor() {
     this.pauseEditing();
     const wish = ++this.wish;
+    this.soughtInPause = false;
     await this.ensureAudio();
     if (wish !== this.wish) return;
     this.playsPattern = true;
@@ -679,8 +683,21 @@ class Store extends Emitter<Events> {
     this.audio.play('pattern', this.orderPos, this.patternIndex, this.cursor.row);
   }
 
+  /** Goes to a moment of the song, in seconds, also in a pause. A pattern that goes round and round has none. */
+  seek(seconds: number) {
+    const { playing } = this.transport;
+    if (this.playsPattern || !(playing || this.paused)) return;
+    const { order, row } = placeAt(this.song, seconds);
+    const pattern = this.song.order[order];
+    if (playing) return this.audio.play('song', order, pattern, row);
+    this.soughtInPause = true;
+    this.transport = { ...this.transport, order, pattern, row };
+    this.emit('transport');
+  }
+
   stop() {
     this.wish++;
+    this.soughtInPause = false;
     this.audio.stop();
     // It had not begun yet, so nothing will say that it stopped.
     if (!this.transport.playing) this.resumeEditing();
@@ -732,9 +749,11 @@ class Store extends Emitter<Events> {
       this.status('The sound cannot start at the moment. The song is still paused.');
       return false;
     }
-    this.audio.setPaused(false);
+    const { order, pattern, row } = this.transport;
+    if (this.soughtInPause) this.audio.play('song', order, pattern, row);
+    else this.audio.setPaused(false);
+    this.soughtInPause = false;
     // The song may have been changed in the meantime.
-    const { order, pattern } = this.transport;
     this.transport = { ...this.transport, playing: true, pattern: this.playsPattern ? pattern : (this.song.order[order] ?? pattern), time: this.audio.now };
     this.emit('transport');
     return true;

@@ -19,7 +19,7 @@ function album(): string {
 /** Lets the buttons of the phone, the car, headphones or a keyboard work the song. Not every browser knows all of them. */
 function listenToButtons() {
   const { mediaSession } = navigator;
-  const set = (action: MediaSessionAction, run: (() => void) | null) => {
+  const set = (action: MediaSessionAction, run: MediaSessionActionHandler | null) => {
     try {
       mediaSession.setActionHandler(action, run);
     } catch {
@@ -28,20 +28,24 @@ function listenToButtons() {
   };
   set('play', () => void store.resume());
   set('pause', () => store.pause());
-  // Only on a cassette that plays and among generated songs is there a next one. Other songs would be left by mistake.
-  const showOthers = () => {
-    const generated = isPassing(store.song) || isNonStop();
-    const onTape = playingTape() !== null;
-    set('nexttrack', onTape ? () => changeTrack(1) : generated ? () => void surprise() : null);
-    set('previoustrack', onTape ? () => changeTrack(-1) : generated && hasEarlier() ? earlier : null);
-  };
-  store.on('library', showOthers);
-  showOthers();
+  // The slider for the time, which an iPhone shows anyway.
+  set('seekto', ({ seekTime }) => seekTime !== undefined && store.seek(seekTime));
+  // Always both, as an iPhone otherwise puts buttons for ten seconds back and forward in their place.
+  const isGenerated = () => !playingTape() && (isPassing(store.song) || isNonStop());
+  set('nexttrack', () => (isGenerated() ? void surprise() : changeTrack(1)));
+  set('previoustrack', () => {
+    if (!isGenerated()) changeTrack(-1);
+    else if (hasEarlier()) earlier();
+    else void store.playSlot(0);
+  });
   store.on('transport', () => {
     const state = store.transport.playing ? 'playing' : 'paused';
     if (mediaSession.playbackState !== state) mediaSession.playbackState = state;
   });
 }
+
+/** More rows than are missed when the page is busy. */
+const JUMP_ROWS = 4;
 
 /** Shows how far the song is. The browser counts on from there, so it is told only when something else happens. */
 function showProgress() {
@@ -50,10 +54,10 @@ function showProgress() {
   const show = () => {
     const { song, playsPattern, transport: { playing, order, row } } = store;
     const now = JSON.stringify([playing, order, playsPattern, song.title, song.bpm, song.order]);
-    // A song of one part starts again without going to another one.
-    const isBack = row < last;
+    // A song of one part starts again without going to another one, and someone may have gone to another place in it.
+    const isJump = row < last || row > last + JUMP_ROWS;
     last = row;
-    if (now === shown && !isBack) return;
+    if (now === shown && !isJump) return;
     shown = now;
     const duration = playsPattern ? Infinity : songSeconds(song);
     const position = playsPattern ? 0 : Math.min(songSeconds(song, { order, row }), duration);

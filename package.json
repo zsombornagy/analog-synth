@@ -1,7 +1,7 @@
 {
   "name": "afterglow",
   "private": true,
-  "version": "0.44.0",
+  "version": "0.44.1",
   "description": "A vintage-style synthesizer and music tracker that run in the browser.",
   "type": "module",
   "scripts": {

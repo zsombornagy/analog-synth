@@ -31,7 +31,7 @@ async function withButtons(page) {
   });
   await page.reload();
   await powerOn(page);
-  const press = (action) => page.evaluate((action) => window.pressed[action](), action);
+  const press = (action, details = {}) => page.evaluate(([action, details]) => window.pressed[action]({ action, ...details }), [action, details]);
   const state = () => page.evaluate(() => navigator.mediaSession.playbackState);
   /** Safari gives the buttons to the silent track, if that plays with the song and the other sound is off in a pause. */
   const sound = (track, context) => until(page, ({ audio }, [track, context]) => audio.track.playing === track && audio.ctx.state === context && (!track || window.first === 'track'), [track, context]);
@@ -147,8 +147,8 @@ export const checks = {
   async 'listens to the buttons of a car or headphones'(page) {
     const { press, state, sound, pause } = await withButtons(page);
     const title = () => page.inputValue('.song-headline');
-    // A song of your own has no next one, but it can be started and paused.
-    assert.equal(await page.evaluate(() => window.pressed.nexttrack), null);
+    // Without these two, an iPhone shows buttons for ten seconds back and forward.
+    assert.deepEqual(await page.evaluate(() => [typeof window.pressed.nexttrack, typeof window.pressed.previoustrack]), ['function', 'function']);
     await press('play');
     await page.waitForSelector('.tbtn.play.on');
     assert.equal(await state(), 'playing');
@@ -183,13 +183,49 @@ export const checks = {
     await page.click('.menu >> text=Songs');
     await page.click('.songs-actions >> text=Surprise me');
     const first = await title();
-    assert.equal(await page.evaluate(() => window.pressed.previoustrack), null);
+    // There is none before it, so it starts again.
+    await press('previoustrack');
+    assert.equal(await title(), first);
     await press('pause');
     await press('nexttrack');
     assert.notEqual(await title(), first);
     await page.waitForSelector('.tbtn.play.on');
     await press('previoustrack');
     assert.equal(await title(), first);
+  },
+
+  async 'changes the song and the place in it from the lock screen'(page) {
+    const { press, pause } = await withButtons(page);
+    const title = () => page.inputValue('.song-headline');
+    const place = () => inStore(page, async (store) => (await import('/src/song/song.ts')).songSeconds(store.song, store.transport));
+    const isNear = async (seconds) => {
+      const now = await place();
+      assert.ok(now >= seconds - 0.5 && now < seconds + 3, `at ${now}, not ${seconds}`);
+    };
+    await loadSong(page, 'Canon in D', 'Classics');
+    await press('play');
+    await until(page, (s) => s.transport.playing);
+    await press('seekto', { seekTime: 60 });
+    await until(page, (s) => s.transport.order > 2);
+    await isNear(60);
+    // In a pause, the song goes on from the new place.
+    await pause();
+    await press('seekto', { seekTime: 20 });
+    await isNear(20);
+    await page.waitForTimeout(300);
+    await isNear(20);
+    await press('play');
+    await until(page, (s) => s.transport.playing);
+    await page.waitForTimeout(600);
+    await isNear(20);
+    // Next and previous go through the cassette that the song is on.
+    await press('nexttrack');
+    assert.equal(await title(), 'In the Hall of the Mountain King');
+    assert.equal(await page.locator('.way-back-note').textContent(), 'Classics, song 4 of 5.');
+    await press('previoustrack');
+    await press('previoustrack');
+    assert.equal(await title(), 'Gymnopédie No. 1');
+    await until(page, (s) => s.transport.playing);
   },
 
   async 'keeps a song paused while the phone refuses the sound'(page) {

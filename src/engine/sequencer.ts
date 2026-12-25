@@ -1,5 +1,5 @@
 import type { Moved } from '../song/moved';
-import { isAudible, setsTempo } from '../song/song';
+import { isAudible, setsTempo, tempoAt } from '../song/song';
 import { EMPTY, NOTE_OFF, isKnobCommand, type Cell, type KnobCommand, type Song } from '../song/types';
 
 /** What the sequencer asks of the engine. */
@@ -145,8 +145,8 @@ export class Sequencer {
     this.row = row;
     this.tick = 0;
     this.counter = 0;
-    this.bpm = this.song.bpm;
     this.clampPosition();
+    this.bpm = mode === 'song' ? tempoAt(this.song, this) : this.song.bpm;
     this.jumped = true;
     this.playing = true;
   }

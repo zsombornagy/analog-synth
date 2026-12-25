@@ -88,7 +88,7 @@ export const checks = {
       assert.equal(await page.locator('.back-to').isVisible(), false);
     }
     await page.click('.menu >> text=Songs');
-    assert.deepEqual(await page.locator('.song b').allTextContents(), ['Something Moves 2', 'Something Moves', 'Zebra Crossing']);
+    assert.deepEqual(await page.locator('.song b').allTextContents(), ['Zebra Crossing', 'Something Moves', 'Something Moves 2']);
     await page.click('.song:has-text("Zebra Crossing")');
     assert.equal(await title(), 'Zebra Crossing');
   },
@@ -274,7 +274,7 @@ export const checks = {
     const [chooser] = await Promise.all([other.waitForEvent('filechooser'), other.click('text=Open file')]);
     await chooser.setFiles(await file.path());
     await other.click('.cassette:has-text("My songs2 songs")');
-    assert.deepEqual(await other.locator('.song b').allTextContents(), ['Owl', 'Zebra Crossing']);
+    assert.deepEqual(await other.locator('.song b').allTextContents(), ['Zebra Crossing', 'Owl']);
     await context.close();
   },
 
