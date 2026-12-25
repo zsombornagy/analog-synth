@@ -10,8 +10,10 @@ Recipes for programmers who want to change something, from easiest to largest. [
 - [A drum sound](#a-drum-sound)
 - [A machine](#a-machine)
 - [A new kind of instrument](#a-new-kind-of-instrument)
+- [A theme](#a-theme)
 - [A release](#a-release)
 - [A preview](#a-preview)
+- [A new computer](#a-new-computer)
 
 ## A preset
 
@@ -78,7 +80,7 @@ Add it to the list in [`songs/index.ts`](../src/songs/index.ts) and it appears o
 | Bass, arpeggio, bells | [`parts.ts`](../src/songs/generate/parts.ts) |
 | Who can play what | [`sounds.ts`](../src/songs/generate/sounds.ts). After adding a sound, run `npm run balance-sounds` to find its volume. A sound marked `guest` is used only by the styles that name it |
 
-`npm run render-song -- 7 out.wav` renders song number 7.
+`npm run render-song -- 7 out.wav` renders song number 7. `npm run measure-songs -- 1 12` prints the loudness and the bass of the first twelve, and `npm run song-statistics` counts what a thousand tunes have in common.
 
 **Rolling a part again.** A generated song carries its `recipe`: the number, and how often each part was rolled. Each part has dice of its own, and each instrument has tracks of its own. So [`reroll.ts`](../src/songs/generate/reroll.ts) can write the song as it was and as it would be now, and copy over only the tracks that differ. Every instrument also remembers its `role`, and every pattern its `section`, so this works after someone has moved things around.
 
@@ -137,14 +139,16 @@ A theme is a stylesheet in [`src/styles/themes/`](../src/styles/themes) and a li
 2. Rules for shapes and pictures go below it and start with `html[data-theme='name']`. [`without-paper.css`](../src/styles/themes/without-paper.css) has already taken away the cut edges, photos and dots by then.
 3. The file is imported in [`index.css`](../src/styles/index.css), and the theme is added to the list in `themes.ts`. The dialog draws its card from the variables.
 
-`npm test` checks that no variable is missing and that the text has enough contrast. The smoke test checks that the themes in [`scripts/smoke/themes.mjs`](../scripts/smoke/themes.mjs) fit in windows of several widths, and on a phone.
+`npm test` checks that no variable is missing and that the text has enough contrast. `npm run check-colours` prints which colours are hard to tell apart, also for people with colour blindness. The smoke test checks that the themes in [`scripts/smoke/themes.mjs`](../scripts/smoke/themes.mjs) fit in windows of several widths, and on a phone.
 
 ## A release
 
 1. Set the version in `package.json` and run `npm install` to update the lock file.
 2. Add an entry at the top of [CHANGELOG.md](../CHANGELOG.md), written for people who use the app. It is what they see under **What's new**.
-3. Run `npm test`, `npm run smoke` and `npm run build`.
+3. Run `npm test`, `npm run smoke` and `npm run build`. After a change to playing, pausing or the lock screen, also run `npm run safari`.
 4. If the look changed, run `npm run screens` and `npm run gifs`.
+5. Have the change reviewed, and fix what comes up.
+6. Push to `main` once all of these have passed, and look at the site.
 
 ## A preview
 
@@ -153,3 +157,12 @@ Whatever is on the branch `preview` is published at [`/preview/`](https://zsombo
 It is the same app, built with `PREVIEW=1`. That adds a label in the top corner, and gives it songs of its own in the browser, so a mistake there cannot touch anyone's real ones. To bring songs along, use **Back up all** in one and open the file in the other.
 
 The way it works: only `main` may publish, so [`preview.yml`](../.github/workflows/preview.yml) tests the branch, and then [`deploy.yml`](../.github/workflows/deploy.yml) runs on `main` and builds both. If the preview does not build, the site is published without it.
+
+## A new computer
+
+Everything that is needed is in the repository, apart from the key for pushing.
+
+1. Install Node 22.12 or newer, clone the repository, and run `npm install` and `npx playwright install chromium webkit`.
+2. To push, make a key with `ssh-keygen -t ed25519 -f ~/.ssh/afterglow_deploy`, and add the `.pub` file on GitHub under **Settings → Deploy keys**, with write access. The old key can be removed there.
+3. In `~/.ssh/config`, a block `Host github-afterglow` with `HostName github.com`, `User git`, `IdentityFile ~/.ssh/afterglow_deploy` and `IdentitiesOnly yes` makes git use it. The address of the repository is then `git@github-afterglow:zsombornagy/analog-synth.git`.
+4. The pictures of the synths are made with Blender and Python. What that needs is at the top of [`photograph.py`](../art/photograph.py) and [`reproduce.py`](../art/reproduce.py).

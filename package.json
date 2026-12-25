@@ -14,7 +14,11 @@
     "render-presets": "vite-node scripts/render-presets.ts --",
     "measure-mix": "vite-node scripts/measure-mix.ts --",
     "balance-sounds": "vite-node scripts/balance-sounds.ts --",
+    "measure-songs": "vite-node scripts/measure-songs.ts --",
+    "song-statistics": "vite-node scripts/song-statistics.ts --",
+    "check-colours": "vite-node scripts/check-colours.ts",
     "smoke": "node scripts/smoke.mjs",
+    "safari": "node scripts/safari.mjs",
     "screens": "node scripts/screens.mjs",
     "gifs": "node scripts/gifs.mjs"
   },

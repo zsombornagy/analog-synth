@@ -192,6 +192,7 @@ npm run dev          # http://localhost:5173
 | `npm run render-song -- "First Light" out.wav` | Renders a song without a browser |
 | `npm run render-presets -- out/ pad` | Renders presets playing a phrase, here those with "pad" in the name |
 | `npm run measure-mix -- "First Light"` | Prints each instrument's level, section by section |
+| `npm run safari` | Plays and pauses in the engine of Safari |
 | `npm run screens` and `npm run gifs` | Retake the pictures on this page |
 
 The browser commands need Chromium once: `npx playwright install chromium`.
@@ -218,7 +219,7 @@ Each release bumps the version in `package.json` and adds an entry to [CHANGELOG
 
 - Writing patterns needs a computer keyboard and a wide window. Listening, playing the piano, changing sounds and mixing also work on a phone or tablet.
 - The machines are modelled on [the originals](docs/originals/README.md), but they are not exact copies. The project is not connected with the companies that made them, and their names belong to those companies.
-- Possible next steps are listed in the [future plans](docs/future-plans.md).
+- What was decided along the way, and why, is in the [decisions](docs/decisions.md). Possible next steps are listed in the [future plans](docs/future-plans.md).
 
 ## Built with AI
 

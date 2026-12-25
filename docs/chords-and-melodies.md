@@ -272,7 +272,7 @@ These parts are written after the tune and listen to it:
 
 ## What comes out
 
-Rules say what is allowed, and not what usually happens. These numbers are from a thousand songs, with version 3 of the generator:
+Rules say what is allowed, and not what usually happens. These numbers are from a thousand songs, with version 3 of the generator. `npm run song-statistics` counts them again:
 
 | | |
 |---|---|

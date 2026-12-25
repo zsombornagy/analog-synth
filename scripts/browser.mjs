@@ -1,16 +1,16 @@
-// Opens the app in headless Chromium on its own dev server, for the smoke test and the screenshots.
+// Opens the app in a headless browser on its own dev server, for the smoke test and the screenshots.
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
 
 /**
  * Calls fn with a function that opens the app on a new page, each with its own storage.
- * Fails if any of them logged an error.
+ * Fails if any of them logged an error. The browser is Chromium unless another one of Playwright's is given.
  */
-export async function withApp(fn) {
+export async function withApp(fn, kind = chromium) {
   const server = await createServer({ server: { port: 0, hmr: false, watch: null }, logLevel: 'error' });
   await server.listen();
   const url = server.resolvedUrls.local[0];
-  const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+  const browser = await kind.launch(kind === chromium ? { args: ['--autoplay-policy=no-user-gesture-required'] } : {});
   const errors = [];
   const open = async (options = {}) => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options });
