@@ -79,6 +79,8 @@ export class DrumMachine implements InstrumentEngine {
     if (hard) for (const v of this.voices) v.done = true;
   }
 
+  songOver() {}
+
   get ringing() {
     return this.activeVoices > 0;
   }

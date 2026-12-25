@@ -68,8 +68,8 @@ export class Strip {
   private readonly moving = new Map<string, number>();
   /** What the commands make of the volume and the sends. */
   private over: Partial<TurnedStrip> = {};
-  /** The volume and the sends as they are now: they move to a new setting without a click. */
-  private now: TurnedStrip | null = null;
+  /** The volume, the sends and the pan as they are now: they move to a new setting without a click. */
+  private now: (TurnedStrip & { place: number }) | null = null;
   peak = 0;
   /** The machine it was switched from, how loud that still is, and a bus of its own, clear of the effects of the new one. */
   private leaving: { engine: InstrumentEngine; level: number; bus: StereoBus } | null = null;
@@ -97,6 +97,7 @@ export class Strip {
     this.byHand = Object.fromEntries(KNOB_COMMANDS.map((c) => [c, setByHand(inst, c)]));
     if (this.lettingGo) {
       const kept = Object.entries(this.turned).filter(([c]) => before[c as KnobCommand] === this.byHand[c as KnobCommand]);
+      if (kept.length < Object.keys(this.turned).length) gently = true;
       this.turned = Object.fromEntries(kept);
     }
     const any = Object.keys(this.turned).length > 0;
@@ -168,6 +169,7 @@ export class Strip {
     this.turned = old.turned;
     this.lettingGo = old.lettingGo;
     this.byHand = old.byHand;
+    this.sounds = old.sounds;
     this.now = old.now;
     Object.assign(this.engine.mods, old.engine.mods);
     if (holds) takeNotes(this.engine, old.engine.held);
@@ -190,6 +192,7 @@ export class Strip {
 
   /** What the effects of a song have set is over, but not yet for the notes that ring: a chord that was faded out would be back. */
   letGo() {
+    this.engine.songOver();
     this.lettingGo = true;
   }
 
@@ -197,7 +200,10 @@ export class Strip {
   startAfresh(inst: Instrument) {
     if (!this.lettingGo) return;
     // Nobody hears these notes, and nobody should when the volume is back.
-    if ((this.now?.volume ?? 1) < CLOSED && inst.volume >= CLOSED) this.engine.cut();
+    if ((this.now?.volume ?? 1) < CLOSED && inst.volume >= CLOSED) {
+      this.engine.cut();
+      this.leaving = null;
+    }
     this.goOnWith(inst, NOTHING_SET, true);
   }
 
@@ -208,6 +214,7 @@ export class Strip {
 
   /** Adds n samples to the outputs, from `off`. `open` is whether the mixer lets it through, and `dry` a bus to work in. */
   render(inst: Instrument, open: boolean, dry: StereoBus, { L, R, delay, reverb }: Outputs, off: number, n: number) {
+    if (this.lettingGo && !this.engine.ringing && (this.engine.activeVoices > 0 || !this.sounds)) this.startAfresh(inst);
     dry.clear(n);
     for (let pos = 0; pos < n; ) {
       const k = this.moving.size > 0 ? Math.min(TURN_STEP, n - pos) : n - pos;
@@ -217,22 +224,22 @@ export class Strip {
     }
     if (this.leaving) this.addLeaving(dry, n);
     this.sounds = this.engine.activeVoices > 0 || !isSilent(dry, n);
-    if (this.lettingGo && !this.engine.ringing && (this.engine.activeVoices > 0 || !this.sounds)) this.startAfresh(inst);
     const { L: dryL, R: dryR } = dry;
     const { L: delayL, R: delayR } = delay;
     const { L: reverbL, R: reverbR } = reverb;
-    const place = this.panMod ?? inst.pan;
-    const left = Math.min(1, 1 - place);
-    const right = Math.min(1, 1 + place);
     const gateStep = 1 / (GATE_TIME * this.sr);
-    const to = { volume: inst.volume, delaySend: inst.delaySend, reverbSend: inst.reverbSend, ...this.over };
-    let { volume, delaySend, reverbSend } = this.now ?? to;
+    const to = { volume: inst.volume, delaySend: inst.delaySend, reverbSend: inst.reverbSend, ...this.over, place: this.panMod ?? inst.pan };
+    let { volume, delaySend, reverbSend, place } = this.now ?? to;
+    if (!this.sounds) place = to.place;
     let { peak, gate } = this;
     for (let j = 0; j < n; j++) {
       if (open ? gate < 1 : gate > 0) gate = open ? Math.min(1, gate + gateStep) : Math.max(0, gate - gateStep);
       if (volume !== to.volume) volume = near(volume, to.volume, gateStep);
       if (delaySend !== to.delaySend) delaySend = near(delaySend, to.delaySend, gateStep);
       if (reverbSend !== to.reverbSend) reverbSend = near(reverbSend, to.reverbSend, gateStep);
+      if (place !== to.place) place = near(place, to.place, gateStep);
+      const left = Math.min(1, 1 - place);
+      const right = Math.min(1, 1 + place);
       // Volume knob law: 0.7 is unity gain, full is +6 dB.
       const gain = volume * volume * 2;
       const l = dryL[j] * (gain * left) * gate;
@@ -251,7 +258,7 @@ export class Strip {
     }
     this.peak = peak;
     this.gate = gate;
-    this.now = { volume, delaySend, reverbSend };
+    this.now = { volume, delaySend, reverbSend, place };
   }
 
   /** Adds what is left of the machine it was switched from. */

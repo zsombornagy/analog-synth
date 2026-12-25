@@ -29,6 +29,7 @@ function recorder() {
     setBend: (_: number, semis: number) => bends.push({ semis, at: now }),
     setVelocity() {},
     allOff() {},
+    songOver() {},
   } as unknown as InstrumentEngine;
   return { inner, on, off, bends };
 }

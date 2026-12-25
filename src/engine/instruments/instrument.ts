@@ -64,7 +64,9 @@ export interface InstrumentEngine {
   setBend(ch: number, semis: number): void;
   setVelocity(ch: number, vel: number): void;
   allOff(hard?: boolean): void;
-  /** Whether anything sounds besides the keys that someone holds down live. */
+  /** The song has stopped or jumped. */
+  songOver(): void;
+  /** Whether anything still sounds from before that, besides the keys that someone holds down live. */
   readonly ringing: boolean;
   /** Ends all of that at once, with its room or chorus. */
   cut(): void;

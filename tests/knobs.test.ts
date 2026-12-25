@@ -284,6 +284,50 @@ describe('effect commands for knobs of your choice', () => {
     expect(loudest(rest.slice(1000))).toBe(0);
   });
 
+  /** An instrument that the song has faded out, and which rings on for long. */
+  const fadedOut = (f: (s: Song) => void = () => {}) => {
+    const song = held((s) => {
+      s.instruments[1].knobs = { E: 'volume' };
+      s.instruments[1].patch = { ...defaultPatch('synth'), aR: 8 };
+      s.instruments[1].delaySend = s.instruments[1].reverbSend = 0;
+      put(s, 1, 1, { inst: 1, fx: 'E', param: 0 });
+      f(s);
+    });
+    const engine = new Engine(SR, song);
+    engine.bypassMaster = true;
+    engine.play('pattern', 0, 0);
+    play(engine, 0.5);
+    return { song, engine };
+  };
+
+  it('are not undone by opening another song', () => {
+    const { song, engine } = fadedOut();
+    engine.stop();
+    engine.setSong(songWith(song, (s) => {
+      s.instruments[1].volume = 0.9;
+      delete s.instruments[1].knobs;
+    }), { another: true });
+    expect(loudest(play(engine, 0.5))).toBeLessThan(0.001);
+  });
+
+  it('are not undone by another machine, with a key held down', () => {
+    const { song, engine } = fadedOut((s) => (s.instruments[1].patch.aA = 0.001));
+    engine.liveNoteOn(1, 0, 90, 0.01);
+    engine.stop();
+    const other = songWith(song, (s) => Object.assign(s.instruments[1].patch, { model: 2, aA: 5, a2A: 5 }));
+    engine.setSong(other);
+    expect(loudest(play(engine, 0.06))).toBeLessThan(0.01);
+  });
+
+  it('stay for what rings of an arpeggio, with a key held down', () => {
+    const { engine } = fadedOut((s) => Object.assign(s.instruments[1].patch, { arpMode: 1, aS: 1 }));
+    engine.liveNoteOn(1, 0, 60, 0.8);
+    engine.stop();
+    play(engine, 0.1);
+    expect(engine.settings.mods[1].turned).toEqual({});
+    expect(loudest(play(engine, 0.3))).toBeLessThan(0.01);
+  });
+
   /** How much there is above 4 kHz, which a low sine has nothing of. */
   const clicks = (x: Float32Array) => {
     const a = Math.exp((-2 * Math.PI * 4000) / SR);
@@ -308,6 +352,41 @@ describe('effect commands for knobs of your choice', () => {
     });
     const heard = sound(song, 2);
     expect(clicks(heard)).toBeLessThan(loudest(heard) * 0.005);
+  });
+
+  it('do not click any more than the pan does', () => {
+    const song = held((s) => {
+      s.instruments[1].patch = { ...defaultPatch('synth'), osc1Wave: 3, osc2Level: 0, cutoff: 2000, vintage: 0, lfoPitch: 0, aA: 0.05 };
+      for (let row = 2; row < 16; row++) put(s, row, 1, { inst: 1, fx: 'P', param: row % 2 ? 0 : 255 });
+    });
+    const heard = sound(song, 2);
+    expect(clicks(heard)).toBeLessThan(loudest(heard) * 0.005);
+  });
+
+  it.each(['the hand', 'the end of the song'])('go back without a click by %s', (by) => {
+    const song = held((s) => {
+      s.instruments[1].knobs = { E: 'sine1' };
+      s.instruments[1].patch = { ...defaultPatch('synth'), osc1Wave: 3, osc2Level: 0, cutoff: 2000, vintage: 0, lfoPitch: 0, aA: 0.05, aS: 1, aR: 12, osc1Level: 0.2, sine1: 0.8 };
+      put(s, 0, 1, { inst: 1, fx: 'E', param: 0 });
+      // To the right, and this listens on the left.
+      if (by !== 'the hand') put(s, 0, 2, { inst: 1, fx: 'P', param: 255 });
+    });
+    const engine = new Engine(SR, song);
+    engine.bypassMaster = true;
+    engine.play('pattern', 0, 0);
+    if (by !== 'the hand') engine.liveNoteOn(1, 0, 40, 0.8);
+    const before = play(engine, (190 * 128) / SR);
+    if (by === 'the hand') {
+      engine.stop();
+      engine.setPatch(1, { ...song.instruments[1].patch, sine1: 0.81 });
+    } else {
+      song.instruments[1].patch.aR = 0.01;
+      engine.setPatch(1, song.instruments[1].patch);
+      engine.stop();
+    }
+    const heard = new Float32Array([...before.slice(-4800), ...play(engine, 0.3)]);
+    expect(loudest(heard.slice(9600))).toBeGreaterThan(0.05);
+    expect(clicks(heard)).toBeLessThan(loudest(heard) * 0.01);
   });
 
   it('turn the drive of the drums without a click', () => {

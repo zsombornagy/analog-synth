@@ -28,6 +28,8 @@ export class PolySynth implements InstrumentEngine {
   private readonly ring: Ring;
   /** Counts the notes, so the oldest can be found. */
   private stamp = 0;
+  /** The last note before the song stopped. */
+  private lastOfSong = 0;
   /** Held notes when only one plays at a time, most recent last. */
   private queue: { ch: number; note: number; vel: number }[] = [];
   /** Samples played so far, and the last note of a shared crowd. */
@@ -197,8 +199,12 @@ export class PolySynth implements InstrumentEngine {
     }
   }
 
+  songOver() {
+    this.lastOfSong = this.stamp;
+  }
+
   get ringing() {
-    return this.voices.all.some((v) => v.active && !byHand(v));
+    return this.voices.all.some((v) => v.active && v.stamp <= this.lastOfSong && !byHand(v));
   }
 
   cut() {

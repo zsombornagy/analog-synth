@@ -84,6 +84,8 @@ export class Engine {
    */
   setSong(song: Song, moved: Moved = {}) {
     const before = this.strips.map((strip, i) => ({ strip, inst: this.song.instruments[i] }));
+    // What still rings of the song before is not to be heard louder in this one.
+    if (moved.another) this.strips.forEach((_, i) => this.fresh(i));
     this.song = song;
     if (moved.instruments) this.strips = inNewPlaces(this.strips, moved.instruments);
     const { strips } = this;

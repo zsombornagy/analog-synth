@@ -1,5 +1,7 @@
 /** Where the parts of a song are now that had these numbers before, if they have moved. */
 export interface Moved {
+  /** It is another song altogether. */
+  another?: boolean;
   /** For each slot of the song order. */
   slots?: number[];
   /** For each instrument, with null for one that was deleted. */

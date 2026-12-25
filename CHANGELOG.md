@@ -11,6 +11,9 @@ the app. Each change bumps it, and each heading carries the day it came out.
 - The Biomech theme has one large picture of spines, ribs and pipes behind the
   app, in place of the small drawings that were repeated. The colours of its
   instruments are easier to tell apart.
+- When a song stops, what its effects have set stays until the last notes have
+  died away. A chord that was faded out was heard again.
+- The pan effect no longer clicks in the middle of a note.
 
 ## 0.35.0 — 2026-12-25
 

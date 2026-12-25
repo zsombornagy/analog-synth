@@ -299,6 +299,7 @@ class Store extends Emitter<Events> {
       if (instrument === null) this.held.delete(key);
       else playing.instrument = instrument;
     }
+    this.emit('notes');
   }
 
   /** Deletes an instrument that no note uses. The ones after it move up. */
@@ -396,7 +397,7 @@ class Store extends Emitter<Events> {
     // Another song may start to play at once, and nobody has asked to write into it.
     this.editing = this.editingLater = false;
     this.stop();
-    this.moved = {};
+    this.moved = { another: true };
     const back = id !== null && id === this.workingOn?.id ? this.workingOn : null;
     if (back) this.workingOn = null;
     this.workingHere = back !== null;
