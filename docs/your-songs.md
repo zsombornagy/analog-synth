@@ -34,7 +34,7 @@ Cassettes are folders for songs.
 | Move a song | **•••** next to the song, then **On cassette** |
 | Remove one | **Remove** while it is selected. Its songs move to **My songs** |
 
-**My songs** always exists and can also be renamed. **Demo tape** and **Classics** hold the songs that come with Afterglow. Changing one of them creates a copy on another cassette. **From friends** appears when the first song is opened from a link.
+**My songs** always exists and can also be renamed. **Demo tape**, **Classics** and **Disco Classics** hold the songs that come with Afterglow. Changing one of them creates a copy on another cassette. **From friends** appears when the first song is opened from a link.
 
 ## Copying and deleting
 

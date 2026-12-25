@@ -3,6 +3,15 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.42.0 — 2026-12-25
+
+- A third cassette, **Disco Classics**, has old pieces as dance music: Für Elise
+  by Beethoven as disco, the Rondo alla Turca by Mozart as electro, the Toccata
+  in D minor by Bach as space disco, and the storm from Vivaldi's Summer as
+  techno. The tunes follow the scores, and the drums and basses are new.
+- The length of a song in the **Songs** window was sometimes a minute too short,
+  such as 1:00 for a song of nearly two minutes.
+
 ## 0.41.1 — 2026-12-25
 
 - **Non-stop** switches itself off when a song from the demo tape or the classics

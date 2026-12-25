@@ -8,18 +8,20 @@ import { melody, off, type Phrase } from '../compose';
 /**
  * Reads a line of notes that follow each other: "G-4/4 A-4 ./2 B-4/8 | C-5".
  * The number after the slash is the length in rows, and it stays until there is another one.
- * A dot is a rest. A note with ~ in front starts a quarter of a row late, if a row has 8 ticks. The bar lines are only for the eye.
+ * A dot is a rest, and G-3*4 is the same note four times. A note with ~ in front starts a quarter of a row late, if a row has 8 ticks. The bar lines are only for the eye.
  */
 export function read(text: string, at = 0): Phrase {
   const phrase: Phrase = [];
   let length = 1;
   for (const word of text.split(/\s+/)) {
     if (!word || word === '|') continue;
-    const [name, rows] = word.split('/');
+    const [what, times = '1'] = word.split('*');
+    const [name, rows] = what.split('/');
     if (rows) length = Number(rows);
-    if (name.startsWith('~')) phrase.push([at, name.slice(1), length, 'D', 2]);
-    else if (name !== '.') phrase.push([at, name, length]);
-    at += length;
+    for (let i = 0; i < Number(times); i++, at += length) {
+      if (name.startsWith('~')) phrase.push([at, name.slice(1), length, 'D', 2]);
+      else if (name !== '.') phrase.push([at, name, length]);
+    }
   }
   return phrase;
 }

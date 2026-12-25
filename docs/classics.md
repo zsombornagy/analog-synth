@@ -1,6 +1,6 @@
 # The classical pieces
 
-The cassette **Classics**, under **Songs**, has five old pieces that are played by the synths of Afterglow. This page explains what was kept, what was changed, and what to listen for.
+The cassette **Classics**, under **Songs**, has five old pieces that are played by the synths of Afterglow, and **Disco Classics** has four more as dance music. This page explains what was kept, what was changed, and what to listen for.
 
 - [Why these can be included](#why-these-can-be-included)
 - [What an arrangement changes](#what-an-arrangement-changes)
@@ -9,6 +9,7 @@ The cassette **Classics**, under **Songs**, has five old pieces that are played 
 - [Canon in D](#canon-in-d)
 - [In the Hall of the Mountain King](#in-the-hall-of-the-mountain-king)
 - [Moonlight Sonata](#moonlight-sonata)
+- [Disco Classics](#disco-classics)
 - [How the notes were checked](#how-the-notes-were-checked)
 
 ## Why these can be included
@@ -85,6 +86,41 @@ Three quiet notes on every beat go through the whole piece. Below them are slow 
 - From bar 42 the first part returns, and a choir joins the tune an octave higher.
 - In the last ten bars the tune moves into the bass.
 
+## Disco Classics
+
+These four keep the tune and most of the chords, and get a new beat and a new bass. Disco has a kick drum on every beat, a clap on every second one, and an open hi-hat between the kicks. The bass often jumps between a note and the same note an octave higher.
+
+### Für Elise (Disco)
+
+*Ludwig van Beethoven, 1810. 74 bars, two and a half minutes.*
+
+- The piece has six short notes in each bar, but disco needs groups of eight. So the first note of each group is held longer. The quick notes that lead into the tune are eight already, and stay as they are.
+- In the dark part, Beethoven repeats one low A in even notes. That is close to a disco bass, so only the sound had to change.
+- The run before the last part goes up a chord and down over every key, as in the original, but is an octave shorter.
+
+### Rondo alla Turca (Electro)
+
+*Wolfgang Amadeus Mozart, around 1783. All parts without the repeats, 2 minutes.*
+
+- The right hand is complete, except for the smallest ornaments. The left hand became a bass and short chords.
+- "Alla Turca" means in the Turkish way. Military bands from Turkey, with their drums and cymbals, were in fashion in Vienna. The march has the most drums here for this reason.
+
+### Toccata in D Minor (Space Disco)
+
+*Johann Sebastian Bach, perhaps around 1705. About a third of the piece, a little over 2 minutes.*
+
+- The start is free and has no beat, as on an organ. The notes of one chord come in one after another.
+- The fast groups of three notes run over a beat that is counted in four, so each group starts on another part of the beat.
+- The tune of the fugue returns to the same A after every note. Many sequencer lines are made this way. The chords below it move in fifths, which is also common in disco.
+
+### Summer Storm (Techno)
+
+*Antonio Vivaldi, around 1720. 85 of the 129 bars of the last movement of Summer, 2 minutes.*
+
+- The violin plays the notes of the score, four on nearly every beat.
+- The bars have three beats, which is rare in dance music. The kick is on every beat and the clap on every second one, so the clap falls on another place in each bar.
+- The drums stop where the orchestra stops, and in the two quiet parts.
+
 ## How the notes were checked
 
 The notes were taken from and compared with editions of the [Mutopia Project](https://www.mutopiaproject.org), which publishes old music for free. [A script](../scripts/compare-score.ts), `npm run compare-score`, looked for every note of the score in the song, at the same moment and with the same pitch. This found a rest that was missing in the Moonlight Sonata, which had moved a part of the tune.
@@ -98,5 +134,9 @@ A note that is written is not always heard. Some synths play only one note at a 
 | Canon in D | Every note is there, three of them in another octave |
 | Moonlight Sonata | Three notes that double another one are left out, and five are in another octave |
 | In the Hall of the Mountain King | The tune is complete. The accompaniment is simplified |
+| Rondo alla Turca (Electro) | Every note of the tune is there, apart from two in an ornament |
+| Toccata in D Minor (Space Disco) | Every note of the fugue's tune is there in the parts that were used. The start is written more freely |
+| Summer Storm (Techno) | Every note of the solo violin is there in the bars that were used |
+| Für Elise (Disco) | The notes were taken from the score, but have another rhythm, so they cannot be compared by a script |
 
-The songs are written in [`src/songs/classics`](../src/songs/classics). A line of notes looks like `G-4/4 A-4 ./2 B-4/8`: the number is the length in rows, and a dot is a rest.
+The songs are written in [`src/songs/classics`](../src/songs/classics) and [`src/songs/disco`](../src/songs/disco). A line of notes looks like `G-4/4 A-4 ./2 B-4/8`: the number is the length in rows, and a dot is a rest. `G-3*4` is the same note four times.

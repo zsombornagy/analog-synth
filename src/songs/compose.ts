@@ -18,6 +18,7 @@ export const OPEN_HAT = drum(DRUM.OPEN_HAT);
 export const TOM_M = drum(DRUM.TOM_M);
 export const SHAKER = drum(DRUM.SHAKER);
 export const TOM_H = drum(DRUM.TOM_H);
+export const COWBELL = drum(DRUM.COWBELL);
 export const CYMBAL = drum(DRUM.CYMBAL);
 
 /** A preset as an instrument of a song, with some of its settings changed. */

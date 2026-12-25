@@ -12,10 +12,14 @@ import { backUpSongs, openSongFile, saveSongFile } from '../song-files';
 import { openDialog } from './dialog';
 
 const TRASH = 'trash';
-const BUILT_IN_COLOURS = ['var(--red)', '#c79a3a'];
+const BUILT_IN_COLOURS = ['var(--red)', '#c79a3a', '#8d6bff'];
 const TAPE_COLOURS = ['var(--cyan)', 'var(--yellow)', 'var(--pink)', 'var(--green)', '#ff7a00'];
 
-const minutes = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.round(seconds) % 60).padStart(2, '0')}`;
+function minutes(seconds: number): string {
+  // Rounded first: 119.6 seconds are 2:00, and not 1:00.
+  const whole = Math.round(seconds);
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
+}
 const facts = (song: Song) => `${minutes(songSeconds(song))} · ${song.bpm} BPM · ${song.instruments.length} instruments`;
 const count = (n: number) => `${n} ${n === 1 ? 'song' : 'songs'}`;
 

@@ -3,7 +3,7 @@ import { parseNote } from '../src/song/notes';
 import { NOTE_OFF, emptyPattern, type Song } from '../src/song/types';
 import { PolySynth } from '../src/engine/instruments/synth/poly-synth';
 import { Sequencer } from '../src/engine/sequencer';
-import { CLASSICS } from '../src/songs';
+import { CLASSICS, DISCO } from '../src/songs';
 import { canonInD, gymnopedie, moonlight } from '../src/songs/classics';
 import { cut, play, read } from '../src/songs/classics/score';
 
@@ -24,6 +24,10 @@ function struck(song: Song, track: string): [row: number, note: number][] {
 describe('the classical pieces', () => {
   it('read a line of notes', () => {
     expect(read('G-4/4 A-4 ./2 B-4/8 | ~C-5/1', 10)).toEqual([[10, 'G-4', 4], [14, 'A-4', 4], [20, 'B-4', 8], [28, 'C-5', 1, 'D', 2]]);
+  });
+
+  it('read a note that is repeated', () => {
+    expect(read('D-5/1 G-4*3 .*2 C-4/2')).toEqual([[0, 'D-5', 1], [1, 'G-4', 1], [2, 'G-4', 1], [3, 'G-4', 1], [6, 'C-4', 2]]);
   });
 
   it('do not strike a long note again where one pattern ends and the next begins', () => {
@@ -53,7 +57,7 @@ describe('the classical pieces', () => {
     expect([at(5, 9), at(10, 9), at(16, 0), at(42, 9), at(52, 0)]).toEqual(['G#4', 'G-4', 'C-5', 'G#4', 'D-5'].map(parseNote));
   });
 
-  it.each(CLASSICS)('play every note that is written in "$title"', ({ make }) => {
+  it.each([...CLASSICS, ...DISCO])('play every note that is written in "$title"', ({ make }) => {
     // What the synths really do, since a synth that plays one note at a time leaves out the others.
     const song = make();
     const synths = song.instruments.map(({ kind, patch }) => (kind === 'synth' ? new PolySynth(48000, patch) : null));
