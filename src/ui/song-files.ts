@@ -77,7 +77,7 @@ export async function openSharedSong() {
     const song = await decodeSong(link[1]);
     const opened = store.openNew(song, () => store.library.friendsTape(), `Opened "${song.title}" from the link. It is in Songs, on the tape From friends.`);
     // If the open song could not be left, the link stays, to try again.
-    if (opened) history.replaceState(null, '', location.pathname);
+    if (opened) history.replaceState(null, '', location.pathname + location.search);
   } catch {
     store.status('That link does not hold a song that can be opened');
   }

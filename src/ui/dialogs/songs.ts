@@ -7,6 +7,7 @@ import { ARROW_DOWN, ARROW_UP, button, h, textField } from '../dom';
 import { DragList } from '../drag-list';
 import { listenNonStop, listenToTape } from '../listening';
 import { player } from '../player';
+import { SHELF } from '../shelf';
 import { backUpSongs, openSongFile, saveSongFile } from '../song-files';
 import { tapeColour } from '../tape-look';
 import { openDialog } from './dialog';
@@ -146,9 +147,9 @@ export function openSongs() {
     const songs = library.songs();
     const trashed = library.trashed();
     const on = (id: string) => songs.filter((s) => library.tapeOf(s, tapes) === id).length;
-    if (chosen === TRASH ? !trashed.length : ![...tapes, ...TAPES].some((t) => t.id === chosen)) chosen = MY_SONGS.id;
+    if (chosen === TRASH ? !trashed.length : ![...tapes, ...SHELF].some((t) => t.id === chosen)) chosen = MY_SONGS.id;
     const tape = tapes.find((t) => t.id === chosen);
-    const ours = TAPES.find((t) => t.id === chosen);
+    const ours = SHELF.find((t) => t.id === chosen);
 
     const nameField: HTMLInputElement | undefined = tape && textField(tape.name, () => renameTape(tape, nameField!), { class: 'tape-name', title: 'The cassette’s name. Click to change it.', attrs: { 'aria-label': 'Cassette name' } });
     const saved = tape ? library.songsOn(tape.id) : [];
@@ -174,7 +175,7 @@ export function openSongs() {
     content.replaceChildren(
       h('div', { class: 'shelf' },
         ...tapes.map((t) => cassette(t.id, t.name, on(t.id))),
-        ...TAPES.map((t) => cassette(t.id, t.name, t.songs.length)),
+        ...SHELF.map((t) => cassette(t.id, t.name, t.songs.length)),
         h('button', { class: 'cassette blank', type: 'button', on: { click: addTape } }, '+ New cassette'),
       ),
       heading,

@@ -1,6 +1,6 @@
 # The classical pieces
 
-The cassette **Classics**, under **Songs**, has five old pieces that are played by the synths of Afterglow, and **Club Classics** has four more as electronic dance music. This page explains what was kept, what was changed, and what to listen for.
+The cassette **Classics**, under **Songs**, has five old pieces that are played by the synths of Afterglow, and **Club Classics**, which is [hidden](#club-classics), has four more as electronic dance music. This page explains what was kept, what was changed, and what to listen for.
 
 - [Why these can be included](#why-these-can-be-included)
 - [What an arrangement changes](#what-an-arrangement-changes)
@@ -87,6 +87,8 @@ Three quiet notes on every beat go through the whole piece. Below them are slow 
 - In the last ten bars the tune moves into the bass.
 
 ## Club Classics
+
+This cassette is not shown, because Afterglow does not have the right drum sounds and effects for club music yet. It appears under **Songs** when `?club` is added to the address: [zsombornagy.github.io/analog-synth/?club](https://zsombornagy.github.io/analog-synth/?club).
 
 These four keep the tune and most of the chords, and get new drums and a new bass. They follow three kinds of club music, which differ most in their drums:
 

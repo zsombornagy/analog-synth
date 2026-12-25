@@ -9,6 +9,7 @@ What was decided while Afterglow was made, and why. It is meant for whoever work
 - **The drums are good enough for now.** The sounds and kits of 0.10.0 and the choice for the songs in 0.11.0 were listened to and kept. The older ones are at commit `26da28c`.
 - **Listening decides, not a score.** Programs that rate how music sounds, such as Audiobox Aesthetics, could not tell the drum kits apart in a mix. Loudness, peaks and clashing notes are measured, and the rest is heard.
 - **The dice change a part in the whole song.** Rolling a single pattern was considered and left out for now.
+- **Club Classics is hidden.** The pieces are fun, but the drum sounds and effects do not suit club music yet. The cassette is shown only with `?club` in the address.
 - **Tunes by others are not included,** neither in the app nor as notes in the documentation. The exception is music so old that it belongs to everybody, on the cassettes [Classics and Club Classics](classics.md). The pages about [the originals](originals/README.md) name well-known songs and describe the settings of their sounds.
 
 ## Names

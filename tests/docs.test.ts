@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { PRESETS } from '../src/presets/factory';
 import { MODELS } from '../src/song/params';
 import { EFFECTS } from '../src/song/types';
-import { ALL_SONGS } from '../src/songs';
+import { TAPES } from '../src/songs';
 import { MOODS } from '../src/songs/generate/harmony';
 import { GENERATOR, makePlan, newRecipe } from '../src/songs/generate/plan';
 
@@ -27,10 +27,10 @@ describe('documentation', () => {
     }
   });
 
-  it('counts the presets and names every song', () => {
+  it('counts the presets and names every song that is shown', () => {
     const readme = read('README.md');
     expect(readme).toContain(`${PRESETS.length} presets`);
-    for (const { title } of ALL_SONGS) expect(readme).toContain(title);
+    for (const { hidden, songs } of TAPES) for (const { title } of songs) expect(readme.includes(title), title).toBe(!hidden);
   });
 
   it('explains every sound that follows a record, on the page of its original', () => {

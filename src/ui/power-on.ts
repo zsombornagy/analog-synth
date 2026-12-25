@@ -5,9 +5,9 @@ import headphones from '../assets/print/headphones.webp';
 import synth from '../assets/print/synth.webp';
 import { PRESETS } from '../presets/factory';
 import { MACHINES } from '../song/machines';
-import { ALL_SONGS, TAPES } from '../songs';
 import { VERSION } from '../version';
 import { h } from './dom';
+import { SHELF } from './shelf';
 
 const TURN_MS = 650;
 
@@ -33,7 +33,7 @@ export function showPowerOn(onStart: () => void, onNonStop: () => void) {
       photo('cassette', cassette),
       coverLine('one', `${MACHINES.length} machines in one`),
       coverLine('two', `${PRESETS.length} sounds to try`),
-      coverLine('three', `${ALL_SONGS.length} songs on ${TAPES.length} tapes`),
+      coverLine('three', `${SHELF.flatMap((tape) => tape.songs).length} songs on ${SHELF.length} tapes`),
       h('button', { class: 'power-btn', type: 'button' }, 'Power on'),
       nonStop,
     ),

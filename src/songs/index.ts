@@ -40,6 +40,8 @@ export interface BuiltInTape {
   name: string;
   /** Shown above the songs. */
   about: string;
+  /** Not shown, unless the address of the page asks for it by its id. */
+  hidden?: boolean;
   songs: BuiltInSong[];
 }
 
@@ -47,7 +49,7 @@ export interface BuiltInTape {
 export const TAPES: BuiltInTape[] = [
   { id: 'demos', name: 'Demo tape', about: 'Songs that come with Afterglow.', songs: SONGS },
   { id: 'classics', name: 'Classics', about: 'Classical pieces, arranged for the synths.', songs: CLASSICS },
-  { id: 'club', name: 'Club Classics', about: 'Classical pieces as electronic dance music. The tunes are old, and the beats are new.', songs: CLUB },
+  { id: 'club', name: 'Club Classics', about: 'Classical pieces as electronic dance music. The tunes are old, and the beats are new.', hidden: true, songs: CLUB },
 ];
 
 export const ALL_SONGS = TAPES.flatMap((tape) => tape.songs);

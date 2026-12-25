@@ -3,6 +3,15 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.46.3 — 2026-12-25
+
+- When another song was opened, the echoes of the one before could bend up or
+  down in pitch, which sounded a little like birds. What still rings now keeps
+  its own sound and echo, and fades out in about half a second.
+- The cassette **Club Classics** is no longer shown. The drum sounds and effects
+  do not suit that kind of music well enough yet. Copies on your own cassettes
+  stay.
+
 ## 0.46.2 — 2026-12-25
 
 - On an iPhone, the buttons for the next and the previous song on the lock
