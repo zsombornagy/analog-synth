@@ -45,16 +45,21 @@ function listenToButtons() {
 function showProgress() {
   if (!navigator.mediaSession.setPositionState) return;
   let shown = '';
+  let last = 0;
   const show = () => {
     const { song, playsPattern, transport: { playing, order, row } } = store;
-    const now = JSON.stringify([playing, order, playsPattern, song.title]);
-    if (now === shown) return;
+    const now = JSON.stringify([playing, order, playsPattern, song.title, song.bpm, song.order]);
+    // A song of one part starts again without going to another one.
+    const isBack = row < last;
+    last = row;
+    if (now === shown && !isBack) return;
     shown = now;
     const duration = playsPattern ? Infinity : songSeconds(song);
     const position = playsPattern ? 0 : Math.min(songSeconds(song, { order, row }), duration);
     navigator.mediaSession.setPositionState({ duration, position });
   };
   store.on('transport', show);
+  store.on('song', (scope) => scope === 'all' && show());
 }
 
 /** Tells the phone, the car or the keyboard what is playing. Without it they show the address of the page. */

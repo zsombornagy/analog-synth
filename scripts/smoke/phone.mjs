@@ -1,7 +1,7 @@
 // On a phone or tablet, by touch.
 import assert from 'node:assert/strict';
 import { loadSong } from '../browser.mjs';
-import { rename } from './helpers.mjs';
+import { rename, until } from './helpers.mjs';
 
 /** As in Safari, where a context keeps the sample rate that the speakers had when it was made. */
 async function likeSafari(page) {
@@ -106,10 +106,10 @@ export const checks = {
     await speakers(44100);
     await tapAside();
     await page.waitForFunction(() => window.first.state === 'closed');
-    await page.waitForFunction(`import('/src/state/store.ts').then(({ store }) => store.audio.running)`);
+    await until(page, (s) => s.audio.running);
     assert.deepEqual(await live(), [44100]);
     const row = await audio('(s) => s.transport.row');
-    await page.waitForFunction((row) => import('/src/state/store.ts').then(({ store }) => store.transport.playing && store.transport.row > row), row);
+    await until(page, (s, row) => s.transport.playing && s.transport.row > row, row);
     assert.equal(await audio('(s) => s.transport.order'), 2);
     // The stop button stops it, also when the tap on it is the one that finds the change.
     await speakers(48000);
@@ -122,7 +122,7 @@ export const checks = {
     const voices = () => audio("(s) => new Promise((done) => { const off = s.on('meters', (m) => { done(m.voices); off?.(); }); })");
     assert.ok(await voices() > 0, 'the held note is gone');
     await audio('(s) => s.noteOff(60)');
-    await page.waitForFunction(`import('/src/state/store.ts').then(({ store }) => store.held.size === 0)`);
+    await until(page, (s) => s.held.size === 0);
   },
 
   async 'stops playing if the sound cannot be opened again'(page) {

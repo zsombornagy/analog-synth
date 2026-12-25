@@ -24,6 +24,10 @@ const CHECK_MS = 3000;
 
 /** After a pause, the sound is switched off once it has faded and the scope is empty. */
 const REST_MS = 300;
+/** The longest echoes are over by then. */
+const UNUSED_MS = 12000;
+/** A phone may refuse to switch the sound on again, for example during a call. */
+const SWITCH_ON_MS = 2000;
 
 /** More than any speakers are behind, in seconds. */
 const MAX_BEHIND = 1;
@@ -43,6 +47,10 @@ export class AudioHost {
   private playing: Playing | null = null;
   private readonly track = new SilentTrack();
   private resting = 0;
+  /** The context has started since the silent track did, and so would get the buttons in Safari. */
+  private isBehind = false;
+  /** Switched off by us. The context itself says so only a little later. */
+  private isOff = false;
   /** The song stands still. */
   paused = false;
   /** Live notes that are held, by key. */
@@ -66,7 +74,7 @@ export class AudioHost {
   /** Brings back a sound that the phone has stopped, unless the song is paused. */
   wake() {
     if (this.paused) return;
-    if (this.ctx && this.ctx.state !== 'running') void this.ctx.resume().catch(() => {});
+    if (this.ctx && !this.running) void this.switchOn();
     this.followSong();
   }
 
@@ -76,12 +84,30 @@ export class AudioHost {
    */
   private followSong() {
     clearTimeout(this.resting);
-    if (this.playing && !this.paused) return this.track.play();
+    if (this.playing && !this.paused) {
+      // After a call, the phone may have brought back only the other sound.
+      this.track.play();
+      if (this.isBehind) this.track.comeFirst();
+      this.isBehind = false;
+      return;
+    }
     this.resting = window.setTimeout(() => {
       this.track.pause();
-      const unused = !!session() && document.hidden && !this.held.size;
-      if (this.paused || unused) void this.ctx?.suspend().catch(() => {});
+      if (this.paused) this.switchOff();
+      else if (session()) this.resting = window.setTimeout(() => document.hidden && !this.held.size && this.switchOff(), UNUSED_MS);
     }, REST_MS);
+  }
+
+  private switchOff() {
+    this.isOff = true;
+    void this.ctx?.suspend().catch(() => {});
+  }
+
+  /** Waits until the sound is on, or will not be. */
+  private async switchOn() {
+    clearTimeout(this.resting);
+    this.isOff = false;
+    await Promise.race([this.ctx?.resume().catch(() => {}), new Promise((done) => setTimeout(done, SWITCH_ON_MS))]);
   }
 
   /**
@@ -118,7 +144,7 @@ export class AudioHost {
   }
 
   get running() {
-    return this.ctx?.state === 'running' && !!this.node;
+    return this.ctx?.state === 'running' && !this.isOff && !!this.node;
   }
 
   /** The moment that is coming out of the speakers now, on the clock of the sound. They are behind the engine, wireless ones by a lot. */
@@ -135,10 +161,9 @@ export class AudioHost {
   start(): Promise<void> {
     // Now, as this is during a click. If no song follows, it stops again.
     this.track.play();
-    this.followSong();
     if (this.starting) {
-      void this.ctx?.resume();
-      return this.starting;
+      const on = this.switchOn();
+      return this.starting.then(() => on).then(() => this.followSong());
     }
     const starting = this.open().catch((err) => {
       // An older one that was closed is of no interest any more.
@@ -157,7 +182,12 @@ export class AudioHost {
     // Phones get a little more time per block, so that a busy song does not crackle. Safari ignores this.
     const ctx = new AudioContext({ latencyHint: matchMedia('(pointer: coarse)').matches ? 'balanced' : 'interactive' });
     this.ctx = ctx;
-    ctx.addEventListener('statechange', () => ctx === this.ctx && ctx.state === 'running' && this.track.comeFirst());
+    this.isOff = false;
+    ctx.addEventListener('statechange', () => {
+      if (ctx !== this.ctx || ctx.state !== 'running') return;
+      this.isBehind = true;
+      if (this.playing && !this.paused) this.followSong();
+    });
     await ctx.audioWorklet.addModule(workletUrl);
     const node = new AudioWorkletNode(ctx, 'afterglow', { numberOfInputs: 0, outputChannelCount: [2] });
     this.stopping = 0;
@@ -179,6 +209,7 @@ export class AudioHost {
       if (this.pendingSong?.instruments[inst]?.kind === 'synth') this.post({ type: 'noteOn', inst, key, note, vel });
     }
     await ctx.resume();
+    this.followSong();
   }
 
   /** Leaves out what was sent before a stop arrived there: it is about a song that may no longer be open. */
@@ -236,7 +267,7 @@ export class AudioHost {
     if (paused === this.paused) return;
     this.paused = paused;
     this.post({ type: 'pause', paused });
-    if (!paused) void this.ctx?.resume().catch(() => {});
+    if (!paused && !this.running) void this.switchOn();
     this.followSong();
   }
 

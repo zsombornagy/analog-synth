@@ -722,6 +722,11 @@ class Store extends Emitter<Events> {
     // Who was recording goes on doing so. Otherwise it is as when a song starts.
     if (!this.pausedRecording) this.pauseEditing();
     if (!(await this.ensureAudio()) || !this.paused) return;
+    if (!this.audio.running) {
+      this.resumeEditing();
+      this.status('The sound cannot start at the moment. The song is still paused.');
+      return;
+    }
     this.audio.setPaused(false);
     // The song may have been changed in the meantime.
     const { order, pattern } = this.transport;

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { loadSong, powerOn } from '../browser.mjs';
-import { rename, fillStorage, songLink } from './helpers.mjs';
+import { rename, fillStorage, songLink, until } from './helpers.mjs';
 
 /** Plays the last two rows of the open song. The last notes then ring for some seconds. */
 const playTheEnd = (page) => page.evaluate(async () => {
@@ -230,7 +230,7 @@ export const checks = {
     await page.keyboard.press('Space');
     await plays();
     assert.equal(await title(), first);
-    await page.waitForFunction((row) => import('/src/state/store.ts').then(({ store: { transport: t } }) => t.order * 128 + t.row > row && t.order * 128 + t.row < row + 16), before.row);
+    await until(page, ({ transport: t }, row) => t.order * 128 + t.row > row && t.order * 128 + t.row < row + 16, before.row);
     // Another one, and back.
     await page.click('.listen-btn[title="Next song"]');
     const second = await title();
@@ -332,7 +332,7 @@ export const checks = {
     await page.click('.tbtn.play');
     await page.waitForSelector('.tbtn.play.on');
     assert.equal(await isEditing(), 'false');
-    await page.waitForFunction(([o, r]) => import('/src/state/store.ts').then(({ store: { transport: t } }) => t.order === o && t.row > r && t.row < r + 12), [order, row]);
+    await until(page, ({ transport: t }, [o, r]) => t.order === o && t.row > r && t.row < r + 12, [order, row]);
     // In a pause edit mode is back, and a note is written at the cursor.
     await pause();
     assert.equal(await isEditing(), 'true');
@@ -352,14 +352,14 @@ export const checks = {
     // The phone may stop the sound by itself, and its play button brings it back.
     await store('(s) => s.audio.ctx.suspend()');
     await store('(s) => s.resume()');
-    await page.waitForFunction(() => import('/src/state/store.ts').then(({ store }) => store.audio.running));
+    await until(page, (s) => s.audio.running);
     // A part that is opened in a pause is where it goes on, and what a loop repeats.
     await page.keyboard.press('Escape');
     await pause();
     await page.click('.order-slot[data-pos="5"]');
     assert.equal(await store('(s) => s.paused'), false);
     await page.click('.tbtn.play');
-    await page.waitForFunction(() => import('/src/state/store.ts').then(({ store: { transport: t, song } }) => t.playing && t.pattern === song.order[5]));
+    await until(page, ({ transport: t, song }) => t.playing && t.pattern === song.order[5]);
   },
 
   async 'keeps the tempo of a paused song when a loop is switched on or off'(page) {
@@ -382,6 +382,18 @@ export const checks = {
     await page.addInitScript(() => {
       window.pressed = {};
       navigator.mediaSession.setActionHandler = (action, run) => (window.pressed[action] = run);
+      // What started last, which is what Safari gives the buttons to.
+      window.AudioContext = class extends AudioContext {
+        constructor(options) {
+          super(options);
+          this.addEventListener('statechange', () => this.state === 'running' && (window.first = 'context'));
+        }
+      };
+      const { play } = HTMLMediaElement.prototype;
+      HTMLMediaElement.prototype.play = function () {
+        window.first = 'track';
+        return play.call(this);
+      };
     });
     await page.reload();
     await powerOn(page);
@@ -394,12 +406,49 @@ export const checks = {
     await page.waitForSelector('.tbtn.play.on');
     assert.equal(await state(), 'playing');
     // Safari gives the buttons to the silent track, if that plays with the song and the other sound is off in a pause.
-    const sound = (track, context) => page.waitForFunction(([track, context]) => import('/src/state/store.ts')
-      .then(({ store: { audio } }) => audio.track.playing === track && audio.ctx.state === context), [track, context]);
+    const sound = (track, context) => until(page, ({ audio }, [track, context]) => audio.track.playing === track && audio.ctx.state === context && (!track || window.first === 'track'), [track, context]);
     await sound(true, 'running');
     await press('pause');
     await page.waitForSelector('.tbtn.play:not(.on)');
     assert.equal(await state(), 'paused');
+    await sound(false, 'suspended');
+    await press('play');
+    await sound(true, 'running');
+    // A phone may refuse the sound, for example during a call. The song then stays paused.
+    await press('pause');
+    await sound(false, 'suspended');
+    await page.evaluate(() => {
+      window.resume = AudioContext.prototype.resume;
+      AudioContext.prototype.resume = () => new Promise(() => {});
+    });
+    await press('play');
+    await page.waitForFunction(() => document.querySelector('.status-text').textContent.includes('still paused'));
+    assert.equal(await state(), 'paused');
+    await page.evaluate(() => {
+      AudioContext.prototype.resume = window.resume;
+    });
+    await press('play');
+    await sound(true, 'running');
+    // After a call only one of the two may come back.
+    await page.evaluate(() => import('/src/state/store.ts').then(async ({ store: { audio } }) => {
+      audio.track.pause();
+      await audio.ctx.suspend();
+      await audio.ctx.resume();
+    }));
+    await sound(true, 'running');
+    // Opening the sound afresh, as for a car that is plugged in, does not end a pause.
+    await press('pause');
+    await sound(false, 'suspended');
+    await page.evaluate(() => import('/src/state/store.ts').then(({ store: { audio } }) => {
+      const load = AudioWorklet.prototype.addModule;
+      AudioWorklet.prototype.addModule = async function (url) {
+        AudioWorklet.prototype.addModule = load;
+        await new Promise((done) => setTimeout(done, 600));
+        return load.call(this, url);
+      };
+      audio.reopen();
+    }));
+    await page.waitForTimeout(1300);
     await sound(false, 'suspended');
     await press('play');
     await sound(true, 'running');
@@ -416,7 +465,7 @@ export const checks = {
     // A key that is played sounds, also in a pause.
     await press('pause');
     await page.keyboard.press('KeyZ');
-    await page.waitForFunction(() => import('/src/state/store.ts').then(({ store }) => !store.paused && !store.transport.playing));
+    await until(page, (s) => !s.paused && !s.transport.playing);
     await sound(false, 'running');
     await page.click('.menu >> text=Songs');
     await page.click('.songs-actions >> text=Surprise me');
@@ -428,6 +477,20 @@ export const checks = {
     await page.waitForSelector('.tbtn.play.on');
     await press('previoustrack');
     assert.equal(await title(), first);
+  },
+
+  async 'tells the lock screen when a song starts again'(page) {
+    await page.evaluate(() => {
+      window.places = [];
+      navigator.mediaSession.setPositionState = (at) => window.places.push(at);
+    });
+    await page.evaluate(() => import('/src/state/store.ts').then(({ store }) => store.change((s) => Object.assign(s, { order: [s.order[0]], bpm: 300 }))));
+    await page.click('.tbtn.play');
+    await page.waitForFunction(() => window.places.length > 1);
+    const { length } = await page.evaluate(() => window.places);
+    await page.waitForFunction((n) => window.places.length > n, length, { timeout: 20000 });
+    const { position, duration } = await page.evaluate(() => window.places.at(-1));
+    assert.ok(position < 0.5 && duration > 3, `${position} of ${duration}`);
   },
 
   async 'writes songs by chance, and keeps only the ones you want'(page) {
