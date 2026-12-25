@@ -6,7 +6,8 @@ import { openHelp } from './dialogs/help';
 import { newSong, openSongs } from './dialogs/songs';
 import { openThemes } from './dialogs/theme';
 import { versionButton } from './dialogs/whats-new';
-import { button, h, numberField, svg } from './dom';
+import { button, h, numberField } from './dom';
+import { marked } from './marks';
 import { createScopeButton } from './scope';
 import { saveSongFile, shareLink } from './song-files';
 
@@ -33,23 +34,7 @@ export function createHeader(): HTMLElement {
   );
 }
 
-/** The marks on the buttons, drawn so that they are all the same size in every browser. */
-const MARKS = {
-  play: 'M3 1.5v13L14.5 8z',
-  stop: 'M2.5 2.5h11v11h-11z',
-  loop: 'M1 2v6h6L4.8 5.8A4.4 4.4 0 1 1 3.9 10H1.7A6.5 6.5 0 1 0 3.2 4.2z',
-  edit: 'M8 2a6 6 0 1 0 .01 0z',
-  ring: 'M8 1.5a6.5 6.5 0 1 0 .01 0zM8 4a4 4 0 1 1-.01 0z',
-};
-
-function marked(marks: (keyof typeof MARKS)[], title: string, run: (e: MouseEvent) => void, className: string) {
-  const el = button('', title, run, className);
-  el.append(...marks.map((mark) => svg('svg', { class: `tmark ${mark}-mark`, viewBox: '0 0 16 16', 'aria-hidden': 'true' }, svg('path', { d: MARKS[mark] }))));
-  return el;
-}
-
 function transport() {
-  // Both marks are there, and the stylesheet shows one. Safari forgets a click if what is under it is replaced meanwhile.
   const play = marked(['play', 'stop'], 'Play / stop (Space)', () => store.togglePlay(), 'tbtn play');
   const loop = marked(['loop'], 'Loop the current pattern instead of playing the song', () => store.setLoopPattern(!store.loopPattern), 'tbtn loop');
   const edit = marked(['ring', 'edit'], 'Edit mode: keys write notes into the pattern, or record them while it plays (Esc). With Shift, it starts the song and records', (e) => (e.shiftKey ? void store.record() : store.setEditing(!store.editing)), 'tbtn rec wide-only');
@@ -61,7 +46,7 @@ function transport() {
     const { playing, order, pattern, row } = store.transport;
     const at = playing ? [order, pattern, row] : [store.orderPos, store.patternIndex, store.cursor.row];
     position.textContent = at.map(hex2).join(' · ');
-    play.classList.toggle('on', playing);
+    play.classList.toggle('on', playing && !store.paused);
     loop.classList.toggle('on', store.loopPattern);
     edit.classList.toggle('on', store.editing);
     edit.classList.toggle('live', store.recording);

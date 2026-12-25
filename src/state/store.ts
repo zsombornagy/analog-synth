@@ -529,7 +529,7 @@ class Store extends Emitter<Events> {
 
   /** Notes that are played are written where the song is, and not at the cursor. */
   get recording() {
-    return this.editing && this.transport.playing && this.follow && this.view === 'tracker';
+    return this.editing && this.transport.playing && !this.paused && this.follow && this.view === 'tracker';
   }
 
   setEditing(on: boolean) {
@@ -674,8 +674,31 @@ class Store extends Emitter<Events> {
     if (!this.transport.playing) this.resumeEditing();
   }
 
+  /** Whether the song stands still in the middle, and would go on from there. */
+  get paused() {
+    return this.audio.paused;
+  }
+
+  pause() {
+    if (!this.transport.playing || this.paused) return;
+    this.audio.setPaused(true);
+    this.emit('transport');
+  }
+
+  /** Goes on after a pause, or starts the song. */
+  async resume() {
+    if (!this.paused) {
+      if (!this.transport.playing) await this.play();
+      return;
+    }
+    await this.ensureAudio();
+    this.audio.setPaused(false);
+    this.emit('transport');
+  }
+
   togglePlay() {
-    if (this.transport.playing) this.stop();
+    if (this.paused) void this.resume();
+    else if (this.transport.playing) this.stop();
     else void this.play();
   }
 
@@ -692,6 +715,8 @@ class Store extends Emitter<Events> {
 
   /** Plays a note live until noteOff, on the selected instrument unless told otherwise. */
   async noteOn(note: number, velocity = 0.8, { key = note, instrument = this.instrumentIndex } = {}) {
+    // While the song stands still, nothing sounds, and so the key would not either.
+    if (this.paused) this.stop();
     this.noteOff(key);
     const playing = { instrument, note };
     this.held.set(key, playing);

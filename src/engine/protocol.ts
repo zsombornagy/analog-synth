@@ -12,6 +12,8 @@ export type ToWorklet =
   | { type: 'patch'; inst: number; patch: Patch }
   | { type: 'play'; mode: PlayMode; order: number; pattern: number; row: number; settings?: Settings }
   | { type: 'stop' }
+  /** Everything stands still, also what rings, and later goes on from there. */
+  | { type: 'pause'; paused: boolean }
   /** Whether a song stops at its end, and says so, or starts again. */
   | { type: 'once'; once: boolean }
   /** `key` tells the live notes apart: two people can play the same note. Below LIVE_KEYS. */

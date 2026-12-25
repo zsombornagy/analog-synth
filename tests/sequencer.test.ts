@@ -355,3 +355,53 @@ describe('engine timing', () => {
     expect(peak(R)).toBeLessThanOrEqual(1);
   });
 });
+
+describe('a pause', () => {
+  const N = 128;
+  const run = (e: Engine, seconds: number) => {
+    const out: number[] = [];
+    const [l, r] = [new Float32Array(N), new Float32Array(N)];
+    for (let i = 0; i < Math.round((seconds * SR) / N); i++) {
+      e.render(l, r, N);
+      out.push(...l);
+    }
+    return out;
+  };
+  const loudest = (x: number[]) => x.reduce((max, v) => Math.max(max, Math.abs(v)), 0);
+
+  it('is silent, and the song then goes on from the same moment', () => {
+    const [through, paused] = [0, 1].map(() => {
+      const e = new Engine(SR, SONGS[0].make());
+      e.play('song', 3, 0);
+      return e;
+    });
+    expect(run(paused, 2)).toEqual(run(through, 2));
+    paused.paused = true;
+    const fading = run(paused, 0.1);
+    expect(loudest(fading.slice(0, 400))).toBeGreaterThan(0.01);
+    const at = [paused.seq.order, paused.seq.row];
+    expect(loudest(run(paused, 3))).toBe(0);
+    expect(paused.peaks.every((p) => p === 0)).toBe(true);
+    expect(paused.masterPeak).toEqual([0, 0, 0]);
+    expect([paused.seq.order, paused.seq.row]).toEqual(at);
+    paused.paused = false;
+    // The fade took a little of the song. From there on, and once it is open again, it is as if nothing had been.
+    const faded = Math.ceil((0.02 * SR) / N) * N;
+    const skipped = run(through, faded / SR);
+    expect(skipped.length).toBe(faded);
+    const [after, straight] = [run(paused, 1), run(through, 1)];
+    expect(after.slice(faded)).toEqual(straight.slice(faded));
+    expect(loudest(after)).toBeGreaterThan(0.01);
+  });
+
+  it('does not click', () => {
+    const e = new Engine(SR, SONGS[0].make());
+    e.play('song', 3, 0);
+    const steepest = (x: number[]) => x.reduce((max, v, i) => (i ? Math.max(max, Math.abs(v - x[i - 1])) : 0), 0);
+    const usual = steepest(run(e, 2));
+    e.paused = true;
+    const down = run(e, 0.1);
+    e.paused = false;
+    expect(steepest([...down, ...run(e, 0.1)])).toBeLessThan(usual * 1.05);
+  });
+});

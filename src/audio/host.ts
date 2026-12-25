@@ -37,6 +37,8 @@ export class AudioHost {
   private pendingSong: Song | null = null;
   private once = false;
   private playing: Playing | null = null;
+  /** The song stands still. The context goes on in silence: without it, a phone or a car would forget the app. */
+  paused = false;
   /** Live notes that are held, by key. */
   private held = new Map<number, { inst: number; note: number; vel: number }>();
   private lastCheck = -Infinity;
@@ -80,6 +82,7 @@ export class AudioHost {
     void old?.close().catch(() => {});
     this.start().catch(() => {
       this.playing = null;
+      this.paused = false;
       this.onLost();
     });
   }
@@ -136,6 +139,7 @@ export class AudioHost {
     if (this.pendingSong) this.post({ type: 'song', song: this.pendingSong });
     this.setOnce(this.once);
     if (this.playing) this.post({ type: 'play', ...this.playing });
+    if (this.paused) this.post({ type: 'pause', paused: true });
     for (const [key, { inst, note, vel }] of this.held) {
       // A drum has sounded already.
       if (this.pendingSong?.instruments[inst]?.kind === 'synth') this.post({ type: 'noteOn', inst, key, note, vel });
@@ -191,13 +195,21 @@ export class AudioHost {
     this.post({ type: 'patch', inst, patch });
   }
 
+  setPaused(paused: boolean) {
+    if (paused === this.paused) return;
+    this.paused = paused;
+    this.post({ type: 'pause', paused });
+  }
+
   play(mode: PlayMode, order: number, pattern: number, row = 0) {
+    this.setPaused(false);
     this.post({ type: 'play', mode, order, pattern, row });
     // Without any sound the request is over. It should not come true at some later click.
     this.playing = this.starting && { mode, order, pattern, row };
   }
 
   stop() {
+    this.setPaused(false);
     this.playing = null;
     if (this.node) this.stopping++;
     this.post({ type: 'stop' });

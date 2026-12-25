@@ -19,7 +19,7 @@ When another song is opened, a yellow strip appears with a **Back to** button. I
 - Playing, muting and soloing do not count as changes, so a demo stays a demo.
 - Any other change to a demo creates a copy of it. The copy is then the current song, and the strip disappears. The earlier song is still in **Songs**.
 - For a generated song the strip has more buttons. **Another one** generates the next song. **Keep it** saves the current one on the cassette that was selected. **Last one** goes back to the song before, until the page is closed.
-- **Non-stop** starts another generated song each time one ends, also after a song was kept. It switches itself off when a song is changed or another one is opened.
+- **Non-stop** starts another generated song each time one ends, also after a song was kept. It opens a screen with big buttons for pause, the next song and **Keep it**. The play, pause and skip buttons of a car, headphones or the lock screen do the same, if the browser passes them on. It switches itself off when a song is changed or another one is opened.
 - Undo works within one song. It does not switch between songs.
 
 ## Cassettes

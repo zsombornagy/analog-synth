@@ -115,9 +115,11 @@ There are five styles: a band with drums, slow brass, interlocking sequences, st
 Songs also differ in mood, tempo, form and instruments. Most of them also have one to three less usual turns, such as a key change, a chord from outside the key, a sudden stop or an ending that slows down.
 
 - **Another one** generates the next song, and **Keep it** saves the current one. Songs that are not kept are discarded.
-- **Non-stop** starts a new song whenever one ends.
+- **Non-stop** starts a new song whenever one ends. It has a screen with a few big buttons, made for listening on a phone or in a car. **Play non-stop** on the first page opens it with one tap.
 - The **die** next to an instrument generates only its part again. The new part fits the chords of the song.
 - **New band** keeps the notes and changes the instruments.
+
+![The screen for listening, on a phone upright and on its side: the title and style of the song, and big buttons for pause, the next song and Keep it](docs/images/listening.jpg)
 
 A generated song can be edited like any other. The guide has [more about this](docs/writing-music.md#generated-songs).
 

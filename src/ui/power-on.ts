@@ -16,9 +16,10 @@ const coverLine = (place: string, text: string) => h('div', { class: `cover-line
 
 /**
  * The opening screen: the magazine's front cover. Browsers only allow sound after a click or key press, so this asks
- * for one, then calls onStart from inside it.
+ * for one, then calls onStart from inside it, or onNonStop for its second button.
  */
-export function showPowerOn(onStart: () => void) {
+export function showPowerOn(onStart: () => void, onNonStop: () => void) {
+  const nonStop = h('button', { class: 'power-non-stop', type: 'button', title: 'Play generated songs one after another', on: { click: (e) => { e.stopPropagation(); start(onNonStop); } } }, 'Play non-stop');
   const screen = h('div', { class: 'power' },
     h('div', { class: 'power-inner' },
       h('div', { class: 'power-sun' }),
@@ -34,22 +35,24 @@ export function showPowerOn(onStart: () => void) {
       coverLine('two', `${PRESETS.length} sounds to try`),
       coverLine('three', `${SONGS.length} songs on the tape`),
       h('button', { class: 'power-btn', type: 'button' }, 'Power on'),
+      nonStop,
     ),
   );
-  const start = () => {
+  const start = (then: () => void) => {
+    if (screen.classList.contains('gone')) return;
     window.removeEventListener('keydown', onKey, true);
     screen.classList.add('gone');
     setTimeout(() => screen.remove(), TURN_MS);
-    onStart();
+    then();
   };
   // Until it starts, every key belongs to this screen.
   const onKey = (e: KeyboardEvent) => {
     e.stopImmediatePropagation();
     if (e.code !== 'Space' && e.code !== 'Enter') return;
     e.preventDefault();
-    start();
+    start(document.activeElement === nonStop ? onNonStop : onStart);
   };
-  screen.addEventListener('click', start, { once: true });
+  screen.addEventListener('click', () => start(onStart));
   window.addEventListener('keydown', onKey, true);
   document.body.append(screen);
 }

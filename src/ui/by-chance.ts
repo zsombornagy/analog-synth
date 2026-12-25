@@ -2,7 +2,7 @@
 
 import type { Song } from '../song/types';
 import { generateSong, newSeed } from '../songs/generate';
-import { styleFor } from '../songs/generate/plan';
+import { GENERATOR, styleFor } from '../songs/generate/plan';
 import { STYLES, hasKick, type Style } from '../songs/generate/styles';
 import { canRollBand, partOf, rollBand, rollPart } from '../songs/generate/reroll';
 import { MY_SONGS } from '../state/song-library';
@@ -45,14 +45,25 @@ const CHOICES = [
 /** The kind of songs to generate, which the browser remembers. */
 let wanted = CHOICES.find((c) => c.id === allowed('localStorage')?.getItem(STYLE_KEY))?.id ?? ANY;
 
+const isWanted = (style: Style) => wanted === ANY || (wanted === NO_KICK ? !hasKick(style) : style.id === wanted);
+
 /** Whether the next song may be in this style. With a choice of several, the same one never comes twice in a row. */
 function suits(style: Style): boolean {
-  if (wanted !== ANY && wanted !== NO_KICK) return style.id === wanted;
-  if (wanted === NO_KICK && hasKick(style)) return false;
-  return !heard.length || style !== styleFor(heard[heard.length - 1]);
+  const several = wanted === ANY || wanted === NO_KICK;
+  return isWanted(style) && !(several && heard.length && style === styleFor(heard[heard.length - 1]));
 }
 
-export function styleSelect(): HTMLElement {
+/** The name of the style that a generated song is in. */
+export const styleName = ({ recipe }: Song): string | null => (recipe?.version === GENERATOR ? styleFor(recipe.seed).name : null);
+
+/** Goes on to the next song at once, if the one that is open is not in the style that was just chosen. */
+export function chooseStyle() {
+  const { recipe } = store.song;
+  if (!recipe || !isWanted(styleFor(recipe.seed))) playNonStop();
+}
+
+/** A list of the styles. `onChoice` is called after another one is chosen. */
+export function styleSelect(onChoice = () => {}): HTMLElement {
   const el = h('select', { title: 'The style of the songs from Surprise me and Non-stop', 'aria-label': 'Style of generated songs' },
     ...CHOICES.map(({ id, name, about }) => h('option', { value: id, title: about }, name)));
   el.value = wanted;
@@ -63,6 +74,7 @@ export function styleSelect(): HTMLElement {
     } catch {
       // Without room for it, the choice lasts until the page is closed.
     }
+    onChoice();
   });
   return el;
 }
@@ -73,12 +85,15 @@ let nonStop = false;
 let kept: string | null = null;
 let keeping = false;
 
+/** What the message about a new song ends with. */
+export const ABOUT_PASSING = 'It is discarded when the next one starts, unless it is kept.';
+
 function listenTo(seed: number): boolean {
   const song = generateSong(seed);
   titles.push(song.title);
   const style = `style: ${styleFor(seed).name.toLowerCase()}`;
   const message = nonStop
-    ? `Now playing "${song.title}", ${style}. It is discarded when the next one starts, unless it is kept.`
+    ? `Now playing "${song.title}", ${style}. ${ABOUT_PASSING}`
     : `"${song.title}", a generated song, ${style}. It is discarded when another one is opened, unless it is kept.`;
   if (!store.visit(song, message, tape)) return false;
   void store.playSlot(0);
@@ -124,9 +139,11 @@ function switchTo(on: boolean) {
   store.emit('library');
 }
 
-/** Writes and plays one song after the other. */
-export function playNonStop(on = tape) {
-  if (surprise(on)) setNonStop(true);
+/** Writes and plays one song after the other. Returns false if the open song could not be left. */
+export function playNonStop(on = tape): boolean {
+  const opened = surprise(on);
+  if (opened) setNonStop(true);
+  return opened;
 }
 
 /** Keeps the open song. If they play non-stop, another one still follows. */

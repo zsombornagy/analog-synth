@@ -49,6 +49,9 @@ class AfterglowProcessor extends AudioWorkletProcessor {
         e.stop();
         this.port.postMessage({ type: 'pos', order: e.seq.order, pattern: e.seq.pattern, row: e.seq.row, playing: false, time: currentTime } satisfies FromWorklet);
         break;
+      case 'pause':
+        e.paused = m.paused;
+        break;
       case 'once':
         e.seq.once = m.once;
         break;

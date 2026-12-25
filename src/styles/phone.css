@@ -381,48 +381,48 @@
 /* The front cover of a tall issue. */
 @media (max-aspect-ratio: 4/5) {
   .power {
-    --u: min(1vw, 0.62vh);
+    --u: min(1vw, 0.58vh);
   }
   .power-inner {
-    height: calc(150 * var(--u));
+    height: calc(162 * var(--u));
   }
   .power-title {
     top: 2%;
   }
   .power-sub,
   .power-version {
-    top: 12%;
+    top: 11%;
     font-size: calc(3.2 * var(--u));
   }
   .power-sun {
     left: 10%;
-    top: 24%;
+    top: 22%;
     width: 80%;
   }
   .cover-crt {
     width: 40%;
     left: 4%;
-    top: 21%;
+    top: 19.5%;
   }
   .cover-headphones {
     width: 32%;
     right: 5%;
-    top: 20%;
+    top: 18.5%;
   }
   .cover-synth {
     width: 98%;
     left: 1%;
-    top: 36%;
+    top: 33.3%;
   }
   .cover-cassette {
     width: 38%;
     right: 2%;
-    bottom: 5%;
+    bottom: 12%;
   }
   .cover-floppy {
     width: 24%;
     left: 3%;
-    bottom: 3%;
+    bottom: 10%;
   }
   .cover-line.one,
   .cover-line.two {
@@ -430,22 +430,30 @@
   }
   .cover-line.three {
     right: 1%;
-    bottom: 28.5%;
+    bottom: 33.8%;
     font-size: calc(3.6 * var(--u));
   }
   .cover-line.one {
     left: 3%;
-    bottom: 31%;
+    bottom: 36%;
   }
   .cover-line.two {
     left: 3%;
-    bottom: 25%;
+    bottom: 30.5%;
   }
   .power-btn {
     left: 33%;
-    bottom: 1%;
+    bottom: 8.5%;
     width: calc(34 * var(--u));
     height: calc(34 * var(--u));
     font-size: calc(6 * var(--u));
+  }
+  .power-non-stop {
+    right: auto;
+    left: 50%;
+    bottom: 0;
+    font-size: calc(5.4 * var(--u));
+    white-space: nowrap;
+    transform: translateX(-50%) rotate(-2deg);
   }
 }

@@ -91,7 +91,7 @@ const parts = {
   async cover(open) {
     // The picture shown with a shared link, twice as wide as high. It has no version, so that it stays true.
     const cover = await open({ viewport: { width: 1280, height: 640 } });
-    await cover.addStyleTag({ content: '.power-version { display: none; } .power-inner { scale: 0.93; translate: -3.5% -3.5%; }' });
+    await cover.addStyleTag({ content: '.power-version, .power-non-stop { display: none; } .power-inner { scale: 0.93; translate: -3.5% -3.5%; }' });
     await cover.waitForTimeout(400);
     await cover.screenshot({ path: 'public/social.jpg', type: 'jpeg', quality: 86 });
   },
@@ -113,6 +113,21 @@ const parts = {
     const sheet = await (await open()).context().browser().newPage({ viewport: { width: 1840, height: 1160 } });
     await sheet.setContent(`<body style="margin:0;display:grid;grid-template-columns:1fr 1fr;gap:16px;background:#fff">${screens.map((s) => `<img style="width:100%" src="data:image/png;base64,${s}">`).join('')}`);
     await sheet.screenshot({ path: `${out}/themes.jpg`, type: 'jpeg', quality: 86, fullPage: true });
+  },
+
+  async listening(open) {
+    // The screen for listening, on a phone upright and one on its side.
+    const screens = await Promise.all([[390, 700], [844, 390]].map(async ([width, height]) => {
+      const page = await open({ viewport: { width, height }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+      await page.tap('.power-non-stop');
+      await page.tap('.listen-btn[title="Next song"]');
+      await page.evaluate(() => import('/src/state/store.ts').then(({ store }) => store.playSlot(2)));
+      await page.waitForTimeout(1500);
+      return [width, (await page.screenshot()).toString('base64')];
+    }));
+    const sheet = await (await open()).context().browser().newPage({ viewport: { width: 1294, height: 740 } });
+    await sheet.setContent(`<body style="margin:20px;display:flex;gap:20px;align-items:center;background:#ece5d0">${screens.map(([width, s]) => `<img width="${width}" src="data:image/png;base64,${s}">`).join('')}`);
+    await sheet.screenshot({ path: `${out}/listening.jpg`, type: 'jpeg', quality: 86 });
   },
 
   async phones(open) {

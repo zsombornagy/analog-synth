@@ -250,3 +250,25 @@ for (const [width, height] of [[320, 568], [360, 640], [430, 800], [820, 1106], 
     }
   };
 }
+
+for (const [width, height] of [[320, 520], [393, 660], [820, 1106], [844, 340]]) {
+  checks[`has every button for listening in reach at ${width} by ${height}`] = async (page) => {
+    await page.setViewportSize({ width, height });
+    await page.reload();
+    for (const theme of ['magazine', 'amber', 'nineties', 'biomech', 'plain']) {
+      await page.evaluate((id) => import('/src/ui/themes.ts').then(({ setTheme }) => setTheme(id)), theme);
+      const cover = await page.locator('.power-non-stop').boundingBox();
+      assert.ok(cover.x >= 0 && cover.y >= 0 && cover.x + cover.width <= width && cover.y + cover.height <= height, `${theme}: the button on the cover is cut off`);
+    }
+    await page.tap('.power-non-stop');
+    await page.tap('.listen-btn[title="Next song"]');
+    for (const theme of ['magazine', 'amber', 'nineties', 'biomech', 'plain']) {
+      await page.evaluate((id) => import('/src/ui/themes.ts').then(({ setTheme }) => setTheme(id)), theme);
+      const lost = await page.evaluate(() => [...document.querySelectorAll('.listening :is(button, select)')]
+        .map((b) => [b.title || b.textContent, b.getBoundingClientRect()])
+        .filter(([, box]) => box.left < 0 || box.right > innerWidth || box.bottom > innerHeight || box.height < 44)
+        .map(([name]) => name));
+      assert.deepEqual(lost, [], theme);
+    }
+  };
+}

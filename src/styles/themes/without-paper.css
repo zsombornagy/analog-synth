@@ -14,7 +14,7 @@ html[data-theme] :is(.btn, .tbtn, .th-btn, .version, .rack-btn, .drum-pad, .scop
 }
 
 /* Headlines in the letters of the theme. */
-html[data-theme] :is(.logo-word, .tab, .side-head h2, .picker-cat, .song-headline, .fx-help h4, .brand-model, .rack-name, .psec h3, .more-title, .modal h3, .rel-version, .cassette-name, .tape-name, .song b, .power-title, .power-btn) {
+html[data-theme] :is(.logo-word, .tab, .side-head h2, .picker-cat, .song-headline, .fx-help h4, .brand-model, .rack-name, .psec h3, .more-title, .modal h3, .rel-version, .cassette-name, .tape-name, .song b, .power-title, .power-btn, .listen-title) {
   font-weight: var(--head-weight);
   letter-spacing: var(--head-space);
 }
@@ -349,4 +349,28 @@ html[data-theme] .power-btn {
   padding: 16px 34px;
   font: 24px/1 var(--head);
   border-radius: var(--radius);
+}
+@media (max-height: 420px) {
+  html[data-theme] .power-inner {
+    gap: 10px;
+  }
+  html[data-theme] .power-title {
+    font-size: min(15vw, 24vh);
+  }
+  html[data-theme] .power-btn {
+    margin-top: 6px;
+  }
+}
+html[data-theme] .power-non-stop {
+  padding: 13px 26px;
+  font: 600 20px/1 var(--ui);
+  border-radius: var(--radius);
+  background: var(--solid);
+  color: var(--on-solid);
+}
+
+/* ── Listening ── */
+html[data-theme] .listen-btn.play {
+  background: var(--chosen);
+  color: var(--on-chosen);
 }

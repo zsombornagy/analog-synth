@@ -3,6 +3,19 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.38.0 — 2026-12-25
+
+- The first page has a second button, Play non-stop, which starts generated
+  songs with one tap.
+- Non-stop has a screen of its own for listening. It shows the title and the
+  style in large letters, with big buttons for pause, the next song and keeping
+  the song. A list chooses the style, and Tracker shows the song in the tracker.
+- Songs can be paused. The sound stands still and goes on from the same moment,
+  also in the middle of a note.
+- The app now answers the play, pause and skip buttons of a car, headphones or
+  the lock screen, if the browser passes them on. Skipping works among generated
+  songs.
+
 ## 0.37.0 — 2026-12-25
 
 - Generated songs come in five styles. Besides the band there are slow brass

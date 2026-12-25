@@ -152,6 +152,25 @@
 .power-btn:focus-visible {
   background: var(--ink);
 }
+/* For those who only want to listen. */
+.power-non-stop {
+  right: 3%;
+  bottom: 0;
+  z-index: 1;
+  padding: 0.55em 0.8em 0.5em;
+  border: 0;
+  font: calc(2.4 * var(--u)) / 1 var(--head);
+  background: var(--yellow);
+  color: var(--ink);
+  cursor: pointer;
+  clip-path: var(--snip-b);
+  transform: rotate(-3deg);
+}
+.power-non-stop:hover,
+.power-non-stop:focus-visible {
+  background: var(--ink);
+  color: var(--paper);
+}
 @media (prefers-reduced-motion: reduce) {
   .power {
     transition: none;

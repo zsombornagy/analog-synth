@@ -38,7 +38,7 @@ Browsers calculate sound on a thread of its own, in a small program called an Au
 | Web Worker | [`export-worker.ts`](../src/engine/export-worker.ts) | WAV export, without freezing the page |
 | Node | [`offline.ts`](../src/engine/offline.ts) | Tests and the scripts |
 
-The page talks to the worklet only through the messages in [`protocol.ts`](../src/engine/protocol.ts). It sends a copy of the song after each edit, which is simple and always right, since songs are small. A turning knob sends only its instrument's patch, as that happens many times a second. The worklet reports its position on each row, and when the row began, and 30 times a second the meter levels and the keys the song is playing. A note that came and went in between is in the report too, so the piano misses nothing.
+The page talks to the worklet only through the messages in [`protocol.ts`](../src/engine/protocol.ts). It sends a copy of the song after each edit, which is simple and always right, since songs are small. A turning knob sends only its instrument's patch, as that happens many times a second. The worklet reports its position on each row, and when the row began, and 30 times a second the meter levels and the keys the song is playing. A note that came and went in between is in the report too, so the piano misses nothing. In a pause the worklet keeps running and gives out silence, while the engine stands still. If the sound were switched off instead, a phone could forget the app, and its play button would no longer reach it.
 
 ## The store
 

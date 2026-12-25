@@ -21,6 +21,9 @@ export interface Settings {
   mods: StripSettings[];
 }
 
+/** The time in which everything fades when it is paused, and comes back, in seconds. A cut would click. */
+const PAUSE_TIME = 0.02;
+
 /**
  * Everything that makes sound: instruments, the tracker, effects and the master bus.
  * Pure TypeScript with no Web Audio, so it runs the same in the AudioWorklet, in a
@@ -41,6 +44,10 @@ export class Engine {
   private wet = new StereoBus();
   /** Skips the master bus, for measuring levels in tests and scripts. */
   bypassMaster = false;
+  /** While this is on, everything stands still, also the echoes. */
+  paused = false;
+  /** From 1, when it plays, to 0. */
+  private open = 1;
 
   constructor(
     readonly sr: number,
@@ -145,8 +152,12 @@ export class Engine {
     this.seq.onRow = fn;
   }
 
+  private get still() {
+    return this.paused && this.open === 0;
+  }
+
   get peaks(): number[] {
-    return this.strips.map((s) => s.peak);
+    return this.strips.map((s) => (this.still ? 0 : s.peak));
   }
 
   /** The keys that the song plays on each instrument, since this was last asked. None if nobody can hear it. */
@@ -158,6 +169,7 @@ export class Engine {
   }
 
   get masterPeak(): [number, number, number] {
+    if (this.still) return [0, 0, 0];
     return [this.master.peakL, this.master.peakR, this.master.reduction];
   }
 
@@ -169,11 +181,23 @@ export class Engine {
   render(L: Float32Array, R: Float32Array, n: number) {
     L.fill(0, 0, n);
     R.fill(0, 0, n);
+    if (this.still) return;
     this.toDelay.clear(n);
     this.toReverb.clear(n);
     for (const s of this.strips) s.peak *= 0.9;
     this.renderPlayback(L, R, n);
     this.renderEffects(L, R, n);
+    if (this.paused || this.open < 1) this.fade(L, R, n);
+  }
+
+  /** Towards silence or back from it. */
+  private fade(L: Float32Array, R: Float32Array, n: number) {
+    const step = (this.paused ? -1 : 1) / (PAUSE_TIME * this.sr);
+    for (let i = 0; i < n; i++) {
+      this.open = Math.max(0, Math.min(1, this.open + step));
+      L[i] *= this.open;
+      R[i] *= this.open;
+    }
   }
 
   /** Instruments and tracker, split at the tracker's ticks so notes start on the exact sample. */

@@ -5,7 +5,8 @@ import { blankSong } from '../../songs/blank';
 import { MY_SONGS, type SavedSong, type Tape } from '../../state/song-library';
 import { store } from '../../state/store';
 import { button, h, textField } from '../dom';
-import { playNonStop, styleSelect, surprise } from '../by-chance';
+import { styleSelect, surprise } from '../by-chance';
+import { openListening } from '../listening';
 import { backUpSongs, openSongFile, saveSongFile } from '../song-files';
 import { openDialog } from './dialog';
 
@@ -177,7 +178,7 @@ export function openSongs() {
         }),
         button('Non-stop', 'Generate random songs and play them one after another', () => {
           close();
-          playNonStop(target);
+          openListening(target);
         }),
         styleSelect(),
         button('Open file', 'Open a song file or a backup', () => openSongFile(target, () => close())),

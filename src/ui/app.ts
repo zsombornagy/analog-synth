@@ -1,6 +1,7 @@
 import { store } from '../state/store';
 import { h } from './dom';
 import { createHeader } from './header';
+import { openListening } from './listening';
 import { createMidiStrip, startMidi } from './midi-strip';
 import { MixerView } from './mixer-view';
 import { announceSong } from './now-playing';
@@ -40,9 +41,13 @@ export function startApp(root: HTMLElement) {
   installShortcuts();
   preparePhotos();
   announceSong();
-  showPowerOn(() => {
+  const start = () => {
     void store.ensureAudio();
     void startMidi();
+  };
+  showPowerOn(start, () => {
+    start();
+    openListening();
   });
   void openSharedSong();
   // A link pasted over the address of the open page does not load it again.

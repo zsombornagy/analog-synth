@@ -144,6 +144,7 @@ export const checks = {
     await page.click('.menu >> text=Songs');
     await page.click('.songs-actions >> text=Non-stop');
     await page.waitForFunction(() => document.querySelector('.tbtn.play.on'));
+    await page.click('.listening >> text=Tracker');
     assert.equal(await nonStop(), 'true');
     // A pattern that loops would never end.
     assert.equal(await page.locator('.tbtn.loop.on').count(), 0);
@@ -175,6 +176,7 @@ export const checks = {
       await page.click('.menu >> text=Songs');
       await page.click('.songs-actions >> text=Non-stop');
       await page.waitForFunction(() => document.querySelector('.tbtn.play.on'));
+      await page.click('.listening >> text=Tracker');
       assert.equal(await isOn(), true);
     };
     // One pattern over and over has no end.
@@ -205,6 +207,96 @@ export const checks = {
     assert.equal(await title(), 'My Tune');
     assert.equal(await page.evaluate(async () => JSON.stringify((await import('/src/state/store.ts')).store.song.patterns)), notes);
   },
+  async 'plays without end from the front cover, on a screen for listening'(page) {
+    const title = () => page.locator('.listen-title').textContent();
+    const at = () => page.evaluate(() => import('/src/state/store.ts').then(({ store: { transport: t, paused } }) => ({ row: t.order * 128 + t.row, paused })));
+    const plays = () => page.waitForSelector('.listen-btn.play.on');
+    await rename(page, 'Zebra Crossing');
+    await page.reload();
+    await page.click('.power-non-stop');
+    await plays();
+    const first = await title();
+    // A pause stands still, and the space bar works as elsewhere.
+    await page.waitForTimeout(400);
+    await page.click('.listen-btn.play');
+    await page.waitForSelector('.listen-btn.play:not(.on)');
+    await page.waitForTimeout(150);
+    const before = await at();
+    await page.waitForTimeout(500);
+    assert.deepEqual(await at(), before);
+    assert.equal(before.paused, true);
+    await page.keyboard.press('Space');
+    await plays();
+    await page.waitForFunction((row) => import('/src/state/store.ts').then(({ store: { transport: t } }) => t.order * 128 + t.row > row && t.order * 128 + t.row < row + 16), before.row);
+    // Another one, and back.
+    await page.click('.listen-btn[title="Next song"]');
+    const second = await title();
+    assert.notEqual(second, first);
+    await page.click('.listening >> text=Last one');
+    assert.equal(await title(), first);
+    // One that is kept stays when the next one starts by itself.
+    await page.click('.listen-btn.keep');
+    assert.equal(await page.locator('.listen-btn.keep').textContent(), 'Kept');
+    await plays();
+    await playTheEnd(page);
+    await page.waitForFunction((than) => document.querySelector('.listen-title').textContent !== than, first);
+    assert.equal(await page.locator('.listen-btn.keep').isEnabled(), true);
+    // Choosing a style goes to a song in it at once, but not if this one is in it.
+    await page.selectOption('.listening select', { label: 'No beat' });
+    assert.equal(await page.locator('.listen-style').textContent(), 'No beat');
+    const quiet = await title();
+    await page.selectOption('.listening select', { label: 'Without a kick drum' });
+    assert.equal(await title(), quiet);
+    // The tracker shows the same song, which plays on. Non-stop leads back to it.
+    await plays();
+    await page.click('.listening >> text=Tracker');
+    assert.equal(await page.inputValue('.song-headline'), quiet);
+    await page.waitForSelector('.tbtn.play.on');
+    await page.click('.menu >> text=Songs');
+    await page.click('.cassette:has-text("My songs")');
+    assert.deepEqual((await page.locator('.song b').allTextContents()).sort(), [first, 'Zebra Crossing'].sort());
+    await page.click('.songs-actions >> text=Non-stop');
+    assert.equal(await title(), quiet);
+  },
+
+  async 'listens to the buttons of a car or headphones'(page) {
+    // The browser gives no way to press them, so this remembers what the app would do.
+    await page.addInitScript(() => {
+      window.pressed = {};
+      navigator.mediaSession.setActionHandler = (action, run) => (window.pressed[action] = run);
+    });
+    await page.reload();
+    await powerOn(page);
+    const press = (action) => page.evaluate((action) => window.pressed[action](), action);
+    const state = () => page.evaluate(() => navigator.mediaSession.playbackState);
+    const title = () => page.inputValue('.song-headline');
+    // A song of your own has no next one, but it can be started and paused.
+    assert.equal(await page.evaluate(() => window.pressed.nexttrack), null);
+    await press('play');
+    await page.waitForSelector('.tbtn.play.on');
+    assert.equal(await state(), 'playing');
+    await press('pause');
+    await page.waitForSelector('.tbtn.play:not(.on)');
+    assert.equal(await state(), 'paused');
+    // The button on the screen goes on too.
+    await page.click('.tbtn.play');
+    await page.waitForSelector('.tbtn.play.on');
+    // A key that is played sounds, also in a pause.
+    await press('pause');
+    await page.keyboard.press('KeyZ');
+    await page.waitForFunction(() => import('/src/state/store.ts').then(({ store }) => !store.paused && !store.transport.playing));
+    await page.click('.menu >> text=Songs');
+    await page.click('.songs-actions >> text=Surprise me');
+    const first = await title();
+    assert.equal(await page.evaluate(() => window.pressed.previoustrack), null);
+    await press('pause');
+    await press('nexttrack');
+    assert.notEqual(await title(), first);
+    await page.waitForSelector('.tbtn.play.on');
+    await press('previoustrack');
+    assert.equal(await title(), first);
+  },
+
   async 'writes songs by chance, and keeps only the ones you want'(page) {
     const title = () => page.inputValue('.song-headline');
     const strip = (text) => page.click(`.way-back >> text=${text}`);

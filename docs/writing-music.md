@@ -214,7 +214,7 @@ The demo songs under **Songs** show how a finished song is built. Single tracks 
 
 ## Generated songs
 
-**Songs → Surprise me** generates a complete song. **Keep it** saves it, and it can then be edited like any other song. **Non-stop** plays generated songs one after another. It switches itself off when a song is changed. [How the generated songs are made](generated-songs.md) explains every step in detail.
+**Songs → Surprise me** generates a complete song. **Keep it** saves it, and it can then be edited like any other song. **Non-stop**, also on the first page, plays generated songs one after another on a screen made for listening. **Tracker** on that screen shows the song in the tracker while it plays on. Non-stop switches itself off when a song is changed. [How the generated songs are made](generated-songs.md) explains every step in detail.
 
 There are five styles. The list next to the two buttons chooses one of them, or all that have no kick drum. The browser remembers the choice.
 
