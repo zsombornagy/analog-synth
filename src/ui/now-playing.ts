@@ -24,16 +24,22 @@ function listenToButtons() {
       // The others may still work.
     }
   };
-  set('play', () => void store.resume());
-  set('pause', () => store.pause());
-  // The slider for the time, which an iPhone shows anyway.
-  set('seekto', ({ seekTime }) => seekTime !== undefined && store.seek(seekTime));
-  // Always both, as an iPhone otherwise puts buttons for ten seconds back and forward in their place.
-  set('nexttrack', () => player.skip(1, finishTyping));
-  set('previoustrack', () => player.skip(-1, finishTyping));
+  const claim = () => {
+    set('play', () => void store.resume());
+    set('pause', () => store.pause());
+    // The slider for the time, which an iPhone shows anyway.
+    set('seekto', ({ seekTime }) => seekTime !== undefined && store.seek(seekTime));
+    // Always both, as an iPhone otherwise puts buttons for ten seconds back and forward in their place.
+    set('nexttrack', () => player.skip(1, finishTyping));
+    set('previoustrack', () => player.skip(-1, finishTyping));
+  };
+  claim();
   store.on('transport', () => {
     const state = store.transport.playing ? 'playing' : 'paused';
-    if (mediaSession.playbackState !== state) mediaSession.playbackState = state;
+    if (mediaSession.playbackState === state) return;
+    mediaSession.playbackState = state;
+    // Safari forgets the buttons that it is told about before the page has made its first sound.
+    if (state === 'playing') claim();
   });
 }
 

@@ -3,6 +3,11 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.46.2 — 2026-12-25
+
+- On an iPhone, the buttons for the next and the previous song on the lock
+  screen did not work after the page was opened, only after it was loaded again.
+
 ## 0.46.1 — 2026-12-25
 
 - **Non-stop** went off when a generated song was kept after a mute in it had

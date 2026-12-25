@@ -10,7 +10,12 @@ import { inStore, until } from './helpers.mjs';
 async function withButtons(page) {
   await page.addInitScript(() => {
     window.pressed = {};
-    navigator.mediaSession.setActionHandler = (action, run) => (window.pressed[action] = run);
+    window.claimed = new Set();
+    navigator.mediaSession.setActionHandler = (action, run) => {
+      window.pressed[action] = run;
+      // Safari forgets it if the page has not made a sound yet.
+      if (window.first) window.claimed.add(action);
+    };
     // What started last, which is what Safari gives the buttons to.
     window.AudioContext = class extends AudioContext {
       constructor(options) {
@@ -152,6 +157,7 @@ export const checks = {
     await press('play');
     await page.waitForSelector('.tbtn.play.on');
     assert.equal(await state(), 'playing');
+    assert.deepEqual(await page.evaluate(() => [...window.claimed].sort()), ['nexttrack', 'pause', 'play', 'previoustrack', 'seekto']);
     await sound(true, 'running');
     await pause();
     await page.waitForSelector('.tbtn.play:not(.on)');
