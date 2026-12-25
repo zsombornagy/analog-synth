@@ -1,7 +1,7 @@
 // The screen for listening: the name of the song and a few big buttons, to use at a glance or from a distance.
 
 import { store } from '../state/store';
-import { ABOUT_PASSING, chooseStyle, earlier, hasEarlier, isNonStop, isPassing, keep, playNonStop, styleName, styleSelect } from './by-chance';
+import { ABOUT_PASSING, chooseStyle, earlier, goOnNonStop, hasEarlier, isPassing, keep, playNonStop, styleName, styleSelect } from './by-chance';
 import { ARROW_LEFT, button, h } from './dom';
 import { marked } from './marks';
 
@@ -9,14 +9,15 @@ let isOpen = false;
 
 /** Shows the screen over the rest of the app, and plays generated songs without end if that is not happening already. */
 export function openListening(tape?: string) {
-  if (isOpen || (!(isNonStop() && store.transport.playing) && !playNonStop(tape))) return;
+  if (isOpen || !(goOnNonStop(tape) || playNonStop(tape))) return;
   isOpen = true;
 
   const title = h('h2', { class: 'listen-title' });
   const style = h('p', { class: 'listen-style' });
   const done = h('div', { class: 'listen-done' });
   const note = h('p', { class: 'listen-note', attrs: { role: 'status' } });
-  const play = marked(['play', 'pause'], 'Pause', () => (store.transport.playing && !store.paused ? store.pause() : void store.resume()), 'listen-btn play');
+  const playOrPause = () => (store.transport.playing ? store.pause() : void store.resume());
+  const play = marked(['play', 'pause'], 'Pause', playOrPause, 'listen-btn play');
   const next = marked(['next'], 'Next song', () => playNonStop(), 'listen-btn');
   const keepIt = button('Keep it', 'Keep this song on your cassette', keep, 'listen-btn keep');
   const last = button(`${ARROW_LEFT} Last one`, 'Back to the song before this one', earlier);
@@ -32,18 +33,18 @@ export function openListening(tape?: string) {
   );
 
   const showSong = () => {
-    const passing = isPassing(store.song);
+    // Without room for it, it is not kept, and may be tried again.
+    const open = isPassing(store.song) || store.isUnsaved;
     title.textContent = store.song.title;
     style.textContent = styleName(store.song) ?? '';
-    keepIt.disabled = !passing;
-    keepIt.textContent = passing ? 'Keep it' : 'Kept';
+    keepIt.disabled = !open;
+    keepIt.textContent = open ? 'Keep it' : 'Kept';
     last.hidden = !hasEarlier();
   };
   const showPlace = () => {
-    const { transport: { playing, order, row }, paused, song } = store;
-    const sounds = playing && !paused;
-    play.classList.toggle('on', sounds);
-    play.title = sounds ? 'Pause' : 'Play';
+    const { transport: { playing, order, row }, song } = store;
+    play.classList.toggle('on', playing);
+    play.title = playing ? 'Pause' : 'Play';
     play.setAttribute('aria-label', play.title);
     const rows = song.order.map((p) => song.patterns[p].rows);
     const before = rows.slice(0, order).reduce((sum, n) => sum + n, 0);
@@ -56,6 +57,14 @@ export function openListening(tape?: string) {
     // The name of the song is there already, in large letters.
     store.on('status', (text) => (note.textContent = text.endsWith(ABOUT_PASSING) ? ABOUT_PASSING : text)),
   ];
+  // The space bar plays and pauses, as elsewhere in the app, and does not press the button that was clicked last.
+  const onSpace = (run: () => void) => (e: KeyboardEvent) => {
+    if (e.code !== 'Space' || e.target instanceof HTMLSelectElement) return;
+    e.preventDefault();
+    if (!e.repeat) run();
+  };
+  dialog.addEventListener('keydown', onSpace(playOrPause));
+  dialog.addEventListener('keyup', onSpace(() => {}));
   dialog.addEventListener('close', () => {
     isOpen = false;
     stopFollowing.forEach((stop) => stop());
@@ -66,6 +75,5 @@ export function openListening(tape?: string) {
   showPlace();
   document.body.append(dialog);
   dialog.showModal();
-  // The space bar then pauses, as elsewhere in the app.
   play.focus();
 }

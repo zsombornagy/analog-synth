@@ -35,7 +35,7 @@ function listenToButtons() {
   store.on('library', showOthers);
   showOthers();
   store.on('transport', () => {
-    const state = store.transport.playing && !store.paused ? 'playing' : 'paused';
+    const state = store.transport.playing ? 'playing' : 'paused';
     if (mediaSession.playbackState !== state) mediaSession.playbackState = state;
   });
 }

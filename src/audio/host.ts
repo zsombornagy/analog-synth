@@ -87,6 +87,11 @@ export class AudioHost {
     });
   }
 
+  /** The clock of the sound, in seconds. */
+  get now() {
+    return this.ctx?.currentTime ?? 0;
+  }
+
   get running() {
     return this.ctx?.state === 'running' && !!this.node;
   }

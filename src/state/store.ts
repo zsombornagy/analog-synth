@@ -131,6 +131,8 @@ class Store extends Emitter<Events> {
   loopPattern = false;
   /** Whether what plays, or played last, is one pattern over and over. */
   playsPattern = false;
+  /** How it was when the song was paused. */
+  private pausedIn = { pattern: false, editing: false };
 
   /**
    * Live notes being held, by the key that plays them, and the instrument each one started on. Notes played on this
@@ -336,12 +338,23 @@ class Store extends Emitter<Events> {
     return true;
   }
 
-  /** Makes the open song one of your own without changing it. */
-  keep() {
+  /** Makes the open song one of your own without changing it. Returns false if there is no room for it. */
+  keep(): boolean {
     this.workHere();
     this.queueSave();
-    this.saveNow();
+    const saved = this.saveNow();
     this.emit('library');
+    return saved;
+  }
+
+  /** The cassette that the open song goes on, if it is kept. */
+  keepOn(tape: string) {
+    if (!this.songId) this.tape = tape;
+  }
+
+  /** Whether the open song has changes that are not saved, or not yet. */
+  get isUnsaved() {
+    return this.unsaved;
   }
 
   /** Keeps a song from a file or a link, next to the others, and opens it. `findTape` may make the cassette for it. */
@@ -529,7 +542,7 @@ class Store extends Emitter<Events> {
 
   /** Notes that are played are written where the song is, and not at the cursor. */
   get recording() {
-    return this.editing && this.transport.playing && !this.paused && this.follow && this.view === 'tracker';
+    return this.editing && this.transport.playing && this.follow && this.view === 'tracker';
   }
 
   setEditing(on: boolean) {
@@ -624,6 +637,10 @@ class Store extends Emitter<Events> {
     this.setFollow(true);
     this.setEditing(true);
     const { song } = this;
+    if (this.paused) {
+      this.pausedIn.editing = true;
+      await this.resume();
+    }
     if (!this.transport.playing && !(await this.start())) return;
     if (this.editing && this.song === song) this.status(RECORDING);
   }
@@ -674,25 +691,35 @@ class Store extends Emitter<Events> {
     if (!this.transport.playing) this.resumeEditing();
   }
 
-  /** Whether the song stands still in the middle, and would go on from there. */
+  /** Whether the song stands still in the middle, and would go on from there. For everything else it is a song that stopped. */
   get paused() {
     return this.audio.paused;
   }
 
   pause() {
-    if (!this.transport.playing || this.paused) return;
+    if (!this.transport.playing) return;
+    this.pausedIn = { pattern: this.playsPattern, editing: this.editing };
     this.audio.setPaused(true);
+    this.transport = { ...this.transport, playing: false };
+    this.resumeEditing();
     this.emit('transport');
   }
 
   /** Goes on after a pause, or starts the song. */
   async resume() {
     if (!this.paused) {
-      if (!this.transport.playing) await this.play();
+      // A call may have silenced a song that still plays, as far as anyone here knows.
+      if (this.transport.playing) await this.ensureAudio();
+      else await this.play();
       return;
     }
-    await this.ensureAudio();
-    this.audio.setPaused(false);
+    // Who was recording goes on doing so. Otherwise it is as when a song starts.
+    if (!this.pausedIn.editing) this.pauseEditing();
+    if (!(await this.ensureAudio()) || !this.paused) return;
+    const { order, pattern, row } = this.transport;
+    if (this.playsPattern === this.pausedIn.pattern) this.audio.setPaused(false);
+    else this.audio.play(this.playsPattern ? 'pattern' : 'song', order, pattern, row);
+    this.transport = { ...this.transport, playing: true, time: this.audio.now };
     this.emit('transport');
   }
 
@@ -797,7 +824,8 @@ class Store extends Emitter<Events> {
   private fromAudio(m: FromWorklet) {
     if (m.type === 'pos') {
       const { playing, order, pattern, row, time } = m;
-      this.transport = { playing, order, pattern, row, time };
+      // The last rows before a pause may still be on their way.
+      this.transport = { playing: playing && !this.paused, order, pattern, row, time };
       if (!playing) this.resumeEditing();
       this.emit('transport');
       return;
@@ -809,9 +837,10 @@ class Store extends Emitter<Events> {
       this.emit('ended');
       return;
     }
-    if (this.transport.playing !== m.playing) {
-      this.transport = { ...this.transport, playing: m.playing };
-      if (!m.playing) this.resumeEditing();
+    const playing = m.playing && !this.paused;
+    if (this.transport.playing !== playing) {
+      this.transport = { ...this.transport, playing };
+      if (!playing) this.resumeEditing();
       this.emit('transport');
     }
     this.emit('meters', m);

@@ -146,6 +146,15 @@ export function playNonStop(on = tape): boolean {
   return opened;
 }
 
+/** Goes on with what plays non-stop, and keeps songs on another cassette from now on. Returns false if nothing does. */
+export function goOnNonStop(on = tape): boolean {
+  if (!nonStop || !(store.transport.playing || store.paused)) return false;
+  tape = on;
+  store.keepOn(on);
+  if (store.paused) void store.resume();
+  return true;
+}
+
 /** Keeps the open song. If they play non-stop, another one still follows. */
 export function keep() {
   keeping = true;

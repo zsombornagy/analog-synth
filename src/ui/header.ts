@@ -44,9 +44,9 @@ function transport() {
 
   const showPosition = () => {
     const { playing, order, pattern, row } = store.transport;
-    const at = playing ? [order, pattern, row] : [store.orderPos, store.patternIndex, store.cursor.row];
+    const at = playing || store.paused ? [order, pattern, row] : [store.orderPos, store.patternIndex, store.cursor.row];
     position.textContent = at.map(hex2).join(' · ');
-    play.classList.toggle('on', playing && !store.paused);
+    play.classList.toggle('on', playing);
     loop.classList.toggle('on', store.loopPattern);
     edit.classList.toggle('on', store.editing);
     edit.classList.toggle('live', store.recording);

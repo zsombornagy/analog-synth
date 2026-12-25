@@ -225,8 +225,11 @@ export const checks = {
     await page.waitForTimeout(500);
     assert.deepEqual(await at(), before);
     assert.equal(before.paused, true);
+    // Not the button that was clicked last.
+    await page.focus('.listen-btn[title="Next song"]');
     await page.keyboard.press('Space');
     await plays();
+    assert.equal(await title(), first);
     await page.waitForFunction((row) => import('/src/state/store.ts').then(({ store: { transport: t } }) => t.order * 128 + t.row > row && t.order * 128 + t.row < row + 16), before.row);
     // Another one, and back.
     await page.click('.listen-btn[title="Next song"]');
@@ -255,8 +258,88 @@ export const checks = {
     await page.click('.menu >> text=Songs');
     await page.click('.cassette:has-text("My songs")');
     assert.deepEqual((await page.locator('.song b').allTextContents()).sort(), [first, 'Zebra Crossing'].sort());
+    // Another cassette is for this song too. If it was paused, it goes on.
+    await page.click('.cassette.blank');
+    await page.fill('.tape-name', 'Car');
+    await page.press('.tape-name', 'Enter');
+    await page.evaluate(() => import('/src/state/store.ts').then(({ store }) => store.pause()));
     await page.click('.songs-actions >> text=Non-stop');
     assert.equal(await title(), quiet);
+    await plays();
+    await page.click('.listen-btn.keep');
+    await page.click('.listening >> text=Tracker');
+    await page.click('.menu >> text=Songs');
+    await page.click('.cassette:has-text("Car")');
+    assert.deepEqual(await page.locator('.song b').allTextContents(), [quiet]);
+  },
+
+  async 'does not say that a song is kept when there is no room for it'(page) {
+    await page.click('.menu >> text=Songs');
+    await page.click('.songs-actions >> text=Non-stop');
+    await page.waitForSelector('.listen-btn.play.on');
+    await page.evaluate(() => {
+      window.setItem = Storage.prototype.setItem;
+    });
+    await fillStorage(page);
+    await page.click('.listen-btn.keep');
+    assert.equal(await page.locator('.listen-btn.keep').textContent(), 'Keep it');
+    assert.match(await page.locator('.listen-note').textContent(), /no room/);
+    await page.evaluate(() => {
+      Storage.prototype.setItem = window.setItem;
+    });
+    await page.click('.listen-btn.keep');
+    assert.equal(await page.locator('.listen-btn.keep').textContent(), 'Kept');
+  },
+
+  async 'treats a paused song like one that stopped, until it goes on'(page) {
+    const store = (fn) => page.evaluate(`import('/src/state/store.ts').then(({ store }) => (${fn})(store))`);
+    const place = () => store('(s) => [s.transport.order, s.transport.row]');
+    const pause = async () => {
+      await page.waitForSelector('.tbtn.play.on');
+      await page.waitForTimeout(500);
+      await store('(s) => s.pause()');
+      await page.waitForSelector('.tbtn.play:not(.on)');
+      await page.waitForTimeout(150);
+      return place();
+    };
+    const isEditing = () => page.locator('.tbtn.rec').getAttribute('aria-pressed');
+    await page.click('.order-slot[data-pos="2"] .order-play');
+    const [order, row] = await pause();
+    // The page can be scrolled, and a loop does not start it.
+    await page.locator('.grid-scroll').evaluate((el) => (el.scrollTop = 700));
+    await page.waitForTimeout(200);
+    assert.equal(await page.locator('.grid-scroll').evaluate((el) => el.scrollTop), 700);
+    await page.click('.tbtn.loop');
+    await page.waitForTimeout(200);
+    assert.deepEqual(await place(), [order, row]);
+    assert.equal(await store('(s) => s.paused'), true);
+    // It goes on in the same place, now as a loop, and edit mode goes off as when a song starts.
+    await page.keyboard.press('Escape');
+    assert.equal(await isEditing(), 'true');
+    await page.click('.tbtn.play');
+    await page.waitForSelector('.tbtn.play.on');
+    assert.equal(await isEditing(), 'false');
+    await page.waitForFunction(([o, r]) => import('/src/state/store.ts').then(({ store: { transport: t } }) => t.order === o && t.row > r && t.row < r + 12), [order, row]);
+    // In a pause edit mode is back, and a note is written at the cursor.
+    await pause();
+    assert.equal(await isEditing(), 'true');
+    const at = await store('(s) => [s.patternIndex, s.cursor.row, s.cursor.track]');
+    await page.keyboard.press('KeyZ');
+    assert.equal(await page.evaluate(([p, r, t]) => import('/src/state/store.ts').then(({ store }) => store.song.patterns[p].cells[r][t].note), at), 60);
+    // Shift and the record button go on from the pause, and record.
+    await page.keyboard.press('Space');
+    const [, stood] = await pause();
+    await page.click('.tbtn.rec', { modifiers: ['Shift'] });
+    await page.waitForSelector('.tbtn.rec.live');
+    assert.ok((await place())[1] - stood < 12);
+    // Who was recording goes on recording.
+    await pause();
+    await page.keyboard.press('Space');
+    await page.waitForSelector('.tbtn.rec.live');
+    // The phone may stop the sound by itself, and its play button brings it back.
+    await store('(s) => s.audio.ctx.suspend()');
+    await store('(s) => s.resume()');
+    await page.waitForFunction(() => import('/src/state/store.ts').then(({ store }) => store.audio.running));
   },
 
   async 'listens to the buttons of a car or headphones'(page) {
