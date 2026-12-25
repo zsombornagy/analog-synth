@@ -61,7 +61,7 @@ export function nightBus(): Song {
 }
 ```
 
-Add it to the list in [`songs/index.ts`](../src/songs/index.ts) and it appears on the demo tape, under **Songs**. Another cassette is one more entry in `TAPES`. The [suite](../src/songs/suite) shows how to go further: [`technique.ts`](../src/songs/suite/technique.ts) has the motif, drifting arpeggios, and small human errors. The [classical pieces](../src/songs/classics) are written as lines of notes from the first bar to the last, and cut into patterns at the end.
+Add it to the list in [`songs/index.ts`](../src/songs/index.ts) and it appears on the demo tape, under **Songs**. Another cassette is one more entry in `TAPES`. The [suite](../src/songs/suite) shows how to go further: [`technique.ts`](../src/songs/suite/technique.ts) has the motif, drifting arpeggios, and small human errors. The [classical pieces](../src/songs/classics) are written as lines of notes from the first bar to the last, and cut into patterns at the end. `npm run compare-score -- "Prelude in C" score.mid` compares a song with a score, given as a MIDI file, and prints the notes that are missing.
 
 ## The song generator
 
@@ -80,7 +80,7 @@ Add it to the list in [`songs/index.ts`](../src/songs/index.ts) and it appears o
 | Bass, arpeggio, bells | [`parts.ts`](../src/songs/generate/parts.ts) |
 | Who can play what | [`sounds.ts`](../src/songs/generate/sounds.ts). After adding a sound, run `npm run balance-sounds` to find its volume. A sound marked `guest` is used only by the styles that name it |
 
-`npm run render-song -- 7 out.wav` renders song number 7. `npm run measure-songs -- 1 12` prints the loudness and the bass of the first twelve, and `npm run song-statistics` counts what a thousand tunes have in common.
+`npm run render-song -- 7 out.wav` renders song number 7. `npm run measure-songs -- 1 12` prints the loudness and the bass of the first twelve, or of a built-in song if it gets a title, and `npm run song-statistics` counts what a thousand tunes have in common.
 
 **Rolling a part again.** A generated song carries its `recipe`: the number, and how often each part was rolled. Each part has dice of its own, and each instrument has tracks of its own. So [`reroll.ts`](../src/songs/generate/reroll.ts) can write the song as it was and as it would be now, and copy over only the tracks that differ. Every instrument also remembers its `role`, and every pattern its `section`, so this works after someone has moved things around.
 

@@ -87,7 +87,7 @@ Three quiet notes on every beat go through the whole piece. Below them are slow 
 
 ## How the notes were checked
 
-The notes were taken from and compared with editions of the [Mutopia Project](https://www.mutopiaproject.org), which publishes old music for free. A script looked for every note of the score in the song, at the same moment and with the same pitch. This found a rest that was missing in the Moonlight Sonata, which had moved a part of the tune.
+The notes were taken from and compared with editions of the [Mutopia Project](https://www.mutopiaproject.org), which publishes old music for free. [A script](../scripts/compare-score.ts), `npm run compare-score`, looked for every note of the score in the song, at the same moment and with the same pitch. This found a rest that was missing in the Moonlight Sonata, which had moved a part of the tune.
 
 A note that is written is not always heard. Some synths play only one note at a time, so when two tracks share one, a note gets lost. In these pieces every synth can play several notes, and [a test](../tests/classics.test.ts) plays each song and checks that every written note sounds.
 
