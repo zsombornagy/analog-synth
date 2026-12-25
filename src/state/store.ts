@@ -49,6 +49,8 @@ interface Events {
   library: void;
   /** The cursor, selection, edit mode, octave or step moved. */
   cursor: void;
+  /** Edit mode was paused or came back by itself. The page stays where it is. */
+  editing: void;
   instrument: void;
   view: void;
   transport: void;
@@ -92,6 +94,8 @@ const clampIndex = (i: number, length: number) => Math.max(0, Math.min(i, length
 /** The numbers of the instruments after one of them is deleted. */
 const without = (deleted: number) => (i: number) => (i === deleted ? null : i > deleted ? i - 1 : i);
 
+const EDITING = 'Edit mode: keys write into the pattern';
+const RECORDING = 'Recording: keys write into the row that plays';
 const NO_SOUND = 'The sound could not start. Check the connection and try again.';
 
 /**
@@ -113,6 +117,8 @@ class Store extends Emitter<Events> {
   cursor: Cursor = { row: 0, track: 0, col: 0 };
   selection: Region | null = null;
   editing = false;
+  /** Edit mode was on when the song started, and comes back when it stops. */
+  private editingLater = false;
   octave = 4;
   step = 1;
 
@@ -165,6 +171,7 @@ class Store extends Emitter<Events> {
     this.audio.onMessage = (m) => this.fromAudio(m);
     this.audio.onLost = () => {
       this.transport = { ...this.transport, playing: false };
+      this.resumeEditing();
       this.emit('transport');
       this.status(NO_SOUND);
     };
@@ -372,6 +379,8 @@ class Store extends Emitter<Events> {
   }
 
   private show(song: Song, id: string | null, message: string) {
+    // Another song may start to play at once, and nobody has asked to write into it.
+    this.editing = this.editingLater = false;
     this.stop();
     this.slots = undefined;
     const back = id !== null && id === this.workingOn?.id ? this.workingOn : null;
@@ -510,7 +519,8 @@ class Store extends Emitter<Events> {
 
   setEditing(on: boolean) {
     this.editing = on;
-    this.status(!on ? 'Edit mode off: keys only play' : this.recording ? 'Recording: keys write into the row that plays' : 'Edit mode: keys write into the pattern');
+    this.editingLater = false;
+    this.status(!on ? 'Edit mode off: keys only play' : this.recording ? RECORDING : EDITING);
     this.emit('cursor');
   }
 
@@ -576,20 +586,56 @@ class Store extends Emitter<Events> {
 
   /** Browsers allow sound only after a click or key press; this waits until it is running. */
   async ensureAudio() {
-    if (this.audio.running) return;
+    if (this.audio.running) return true;
     try {
       await this.audio.start();
     } catch {
+      if (!this.transport.playing) this.resumeEditing();
       this.status(NO_SOUND);
+      return false;
     }
+    return true;
   }
 
   /** Plays from the selected slot of the song order, or loops the pattern if that is switched on. */
-  async play() {
+  play() {
+    this.pauseEditing();
+    return this.start();
+  }
+
+  /** Plays the same way, and writes what is played into the song. */
+  async record() {
+    this.setView('tracker');
+    this.setFollow(true);
+    this.setEditing(true);
+    const { song } = this;
+    if (!this.transport.playing && !(await this.start())) return;
+    if (this.editing && this.song === song) this.status(RECORDING);
+  }
+
+  /** The song that starts is there to be heard. Without this, playing along would write into it by accident. */
+  private pauseEditing() {
+    if (this.transport.playing || !this.editing) return;
+    this.editing = false;
+    this.editingLater = true;
+    this.status('Edit mode is off while the song plays. The record button switches it on');
+    this.emit('editing');
+  }
+
+  private resumeEditing() {
+    if (!this.editingLater) return;
+    this.editing = true;
+    this.editingLater = false;
+    this.status(EDITING);
+    this.emit('editing');
+  }
+
+  private async start() {
     this.playsPattern = this.loopPattern;
     if (this.strayed && !this.transport.playing) this.setFollow(true);
-    await this.ensureAudio();
+    const sounds = await this.ensureAudio();
     this.audio.play(this.loopPattern ? 'pattern' : 'song', this.orderPos, this.patternIndex);
+    return sounds;
   }
 
   /** Plays from a slot of the song order, also in the middle of a song, and follows along. */
@@ -600,6 +646,7 @@ class Store extends Emitter<Events> {
   }
 
   async playFromCursor() {
+    this.pauseEditing();
     this.playsPattern = true;
     this.emit('transport');
     await this.ensureAudio();
@@ -608,6 +655,8 @@ class Store extends Emitter<Events> {
 
   stop() {
     this.audio.stop();
+    // It had not begun yet, so nothing will say that it stopped.
+    if (!this.transport.playing) this.resumeEditing();
   }
 
   togglePlay() {
@@ -709,17 +758,20 @@ class Store extends Emitter<Events> {
     if (m.type === 'pos') {
       const { playing, order, pattern, row, time } = m;
       this.transport = { playing, order, pattern, row, time };
+      if (!playing) this.resumeEditing();
       this.emit('transport');
       return;
     }
     if (m.type === 'ended') {
       this.transport = { ...this.transport, playing: false };
+      this.resumeEditing();
       this.emit('transport');
       this.emit('ended');
       return;
     }
     if (this.transport.playing !== m.playing) {
       this.transport = { ...this.transport, playing: m.playing };
+      if (!m.playing) this.resumeEditing();
       this.emit('transport');
     }
     this.emit('meters', m);

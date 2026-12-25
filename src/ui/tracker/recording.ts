@@ -67,6 +67,7 @@ export function followPlaying() {
   store.on('meters', (m) => (tempo = m.bpm));
   store.on('transport', check);
   store.on('cursor', check);
+  store.on('editing', check);
   store.on('view', check);
   store.on('song', check);
   store.on('notes', () => {

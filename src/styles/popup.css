@@ -1,0 +1,36 @@
+/* What a key has just changed, for a moment in the middle of the screen. The mouse goes through it. */
+.popup {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 100;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 132px;
+  max-width: 80vw;
+  padding: 12px 22px 14px;
+  background: var(--solid);
+  color: var(--on-solid);
+  border: 2px solid var(--on-solid);
+  border-radius: var(--radius);
+  translate: -50% -50%;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 250ms, visibility 250ms;
+}
+.popup.shown {
+  opacity: 1;
+  visibility: visible;
+  transition: none;
+}
+.popup-name {
+  font-size: 15px;
+  font-weight: 600;
+}
+.popup-value {
+  font: var(--head-weight) 34px/1.1 var(--head);
+  letter-spacing: var(--head-space);
+  text-align: center;
+}

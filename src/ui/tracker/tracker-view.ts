@@ -25,8 +25,10 @@ export class TrackerView {
       if (scope === 'all') this.build();
       else if (this.visible) this.grid.refresh();
     });
+    const showEditing = () => this.el.classList.toggle('editing', store.editing);
+    store.on('editing', showEditing);
     store.on('cursor', () => {
-      this.el.classList.toggle('editing', store.editing);
+      showEditing();
       if (!this.visible) return;
       this.grid.drawCursor();
       this.grid.revealCursor();

@@ -7,7 +7,7 @@ import { openDialog } from './dialog';
 const KEYS: [keys: string, action: string][] = [
   ['Space', 'Play / stop (Shift: from the cursor row)'],
   ['Enter', 'Play the pattern from the cursor row'],
-  ['Esc', 'Edit mode on / off (or clear the selection)'],
+  ['Esc', 'Edit mode on / off (or clear the selection). Starting the song switches it off until the song stops'],
   ['Z S X D C … / Q 2 W 3 E …', 'Play notes, two octaves. Edit mode writes them at the cursor, or into the row that plays while Follow is on'],
   ['1 or `', 'Note off (===) in edit mode'],
   ['[ ]', 'Octave down / up'],

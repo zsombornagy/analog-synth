@@ -118,12 +118,10 @@ html[data-theme='biomech'] :is(.btn.on, .tbtn.on, .rack-btn.on, .drum-pad.hit, .
   background: linear-gradient(#2a2616, #6b5c33);
   box-shadow: inset 0 2px 5px #000;
 }
-html[data-theme='biomech'] .tbtn.rec {
-  color: var(--red);
-}
 html[data-theme='biomech'] .tbtn.rec.on {
-  color: #ffd9c9;
-  background: linear-gradient(#3a130c, #8a3322);
+  color: #fff;
+  background: var(--rec);
+  box-shadow: 0 0 10px rgb(226 60 40 / 0.55);
 }
 html[data-theme='biomech'] .side-head {
   border-bottom-color: var(--hair);

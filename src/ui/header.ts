@@ -39,9 +39,10 @@ const MARKS = {
   stop: 'M2.5 2.5h11v11h-11z',
   loop: 'M1 2v6h6L4.8 5.8A4.4 4.4 0 1 1 3.9 10H1.7A6.5 6.5 0 1 0 3.2 4.2z',
   edit: 'M8 2a6 6 0 1 0 .01 0z',
+  ring: 'M8 1.5a6.5 6.5 0 1 0 .01 0zM8 4a4 4 0 1 1-.01 0z',
 };
 
-function marked(marks: (keyof typeof MARKS)[], title: string, run: () => void, className: string) {
+function marked(marks: (keyof typeof MARKS)[], title: string, run: (e: MouseEvent) => void, className: string) {
   const el = button('', title, run, className);
   el.append(...marks.map((mark) => svg('svg', { class: `tmark ${mark}-mark`, viewBox: '0 0 16 16', 'aria-hidden': 'true' }, svg('path', { d: MARKS[mark] }))));
   return el;
@@ -51,7 +52,7 @@ function transport() {
   // Both marks are there, and the stylesheet shows one. Safari forgets a click if what is under it is replaced meanwhile.
   const play = marked(['play', 'stop'], 'Play / stop (Space)', () => store.togglePlay(), 'tbtn play');
   const loop = marked(['loop'], 'Loop the current pattern instead of playing the song', () => store.setLoopPattern(!store.loopPattern), 'tbtn loop');
-  const edit = marked(['edit'], 'Edit mode: keys write notes into the pattern, or record them while it plays (Esc)', () => store.setEditing(!store.editing), 'tbtn rec wide-only');
+  const edit = marked(['ring', 'edit'], 'Edit mode: keys write notes into the pattern, or record them while it plays (Esc). With Shift, it starts the song and records', (e) => (e.shiftKey ? void store.record() : store.setEditing(!store.editing)), 'tbtn rec wide-only');
   const undo = button('Undo', 'Undo', () => store.undo(), 'tbtn undo narrow-only');
   const bpm = numberField(store.song.bpm, 32, 255, (n) => store.change((s) => (s.bpm = n), { merge: 'bpm' }), { class: 'bpm', title: 'Tempo in beats per minute' });
   const position = h('span', { class: 'pos', title: 'Slot · pattern · row' });
@@ -63,12 +64,16 @@ function transport() {
     play.classList.toggle('on', playing);
     loop.classList.toggle('on', store.loopPattern);
     edit.classList.toggle('on', store.editing);
+    edit.classList.toggle('live', store.recording);
+    edit.setAttribute('aria-pressed', String(store.editing));
   };
   const showTempo = (tempo: number) => {
     if (document.activeElement !== bpm) bpm.value = String(tempo);
   };
   store.on('transport', showPosition);
   store.on('cursor', showPosition);
+  store.on('view', showPosition);
+  store.on('editing', showPosition);
   store.on('song', () => {
     showPosition();
     showTempo(store.song.bpm);

@@ -24,6 +24,7 @@ export function createStatusBar(): HTMLElement {
     ].join('  ·  ');
   };
   store.on('cursor', showInfo);
+  store.on('editing', showInfo);
   store.on('instrument', showInfo);
   store.on('song', showInfo);
   showInfo();

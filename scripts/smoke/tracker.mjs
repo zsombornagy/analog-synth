@@ -166,9 +166,9 @@ export const checks = {
     await page.click('.menu >> text=New');
     await page.locator('.row[data-r="30"] [data-t="1"] [data-c="0"]').click();
     await page.click('.tbtn.loop');
-    await page.keyboard.press('Escape');
-    await page.keyboard.press('Space');
+    await page.click('.tbtn.rec', { modifiers: ['Shift'] });
     await page.waitForSelector('.row.play .cell.rec[data-t="1"]');
+    assert.equal(await page.locator('.tbtn.rec.on.live').count(), 1);
     const written = () => page.evaluate(() => import('/src/state/store.ts').then(({ store }) => store.pattern.cells.flatMap((cells, r) => cells.flatMap((c, t) => (c.note === -1 ? [] : [[r, t, c.note]])))));
     const row = () => page.evaluate(() => import('/src/state/store.ts').then(({ store }) => store.transport.row));
     const starts = [];
@@ -195,6 +195,7 @@ export const checks = {
     await page.locator('.row[data-r="30"] [data-t="1"] [data-c="4"]').click();
     await page.keyboard.press('Space');
     await page.waitForSelector('.play.on');
+    await page.keyboard.press('Escape');
     await page.keyboard.press('Digit1');
     assert.deepEqual(await written(), []);
     assert.equal(await page.evaluate(() => import('/src/state/store.ts').then(({ store }) => store.pattern.cells[30][1].vol >= 0)), true);
@@ -206,10 +207,92 @@ export const checks = {
     await page.click('text=Follow');
     await page.keyboard.press('Space');
     await page.waitForSelector('.play.on');
+    await page.keyboard.press('Escape');
     await page.keyboard.press('KeyZ');
     assert.deepEqual(await written(), [[30, 1, 60]]);
     assert.equal(await page.locator('.cell.rec').count(), 0);
     await page.keyboard.press('Space');
+  },
+
+  async 'shows for a moment what a key has changed'(page) {
+    const shown = () => page.locator('.popup.shown').textContent();
+    for (const [key, text] of [['Shift+BracketRight', 'Step2'], ['Shift+BracketRight', 'Step3'], ['BracketLeft', 'Octave3'], ['Alt+ArrowDown', 'Instrument 01Bedrock Bass'], ['Escape', 'Edit modeOn'], ['Escape', 'Edit modeOff']]) {
+      await page.keyboard.press(key);
+      assert.equal(await shown(), text);
+    }
+    // It is not in the way of the mouse, and goes away.
+    assert.ok(await page.evaluate(() => !document.elementFromPoint(innerWidth / 2, innerHeight / 2).closest('.popup')));
+    await page.waitForSelector('.popup', { state: 'hidden' });
+  },
+
+  async 'switches edit mode off while the song plays, and on again after it'(page) {
+    const editing = () => page.locator('.tbtn.rec').getAttribute('aria-pressed');
+    const stopped = () => page.waitForSelector('.tbtn.play:not(.on)');
+    const cells = () => page.evaluate(() => import('/src/state/store.ts').then(({ store }) => JSON.stringify(store.song.patterns)));
+    await page.locator('.row[data-r="9"] [data-t="3"] [data-c="0"]').click();
+    await page.keyboard.press('Escape');
+    assert.equal(await editing(), 'true');
+    const before = await cells();
+    for (const start of [() => page.keyboard.press('Space'), () => page.keyboard.press('Enter'), () => page.click('.play'), () => page.click('.order-slot.on .order-play')]) {
+      await start();
+      await page.waitForSelector('.play.on');
+      assert.equal(await editing(), 'false');
+      await page.keyboard.press('KeyZ');
+      await page.click('.play');
+      await stopped();
+      await page.waitForSelector('.tbtn.rec.on');
+    }
+    assert.equal(await cells(), before);
+    // What is chosen during the song stays after it.
+    await page.keyboard.press('Space');
+    await page.waitForSelector('.play.on');
+    await page.click('.tbtn.rec');
+    await page.waitForSelector('.tbtn.rec.live');
+    await page.click('.tbtn.rec');
+    await page.keyboard.press('Space');
+    await stopped();
+    assert.equal(await editing(), 'false');
+    // It does not follow into another song.
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Space');
+    await page.waitForSelector('.play.on');
+    await page.click('.menu >> text=New');
+    await stopped();
+    await page.waitForTimeout(300);
+    assert.equal(await editing(), 'false');
+  },
+
+  async 'stays where the song stopped, also if edit mode comes back'(page) {
+    await page.locator('.row[data-r="0"] [data-t="0"] [data-c="0"]').click();
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => import('/src/state/store.ts').then(({ store }) => { store.pauseEditing(); store.audio.play('pattern', 0, 0, 44); }));
+    await page.waitForFunction(() => Number(document.querySelector('.row.play')?.dataset.r) > 45);
+    const top = () => page.locator('.grid-scroll').evaluate((el) => el.scrollTop);
+    await page.keyboard.press('Space');
+    await page.waitForSelector('.tbtn.rec.on');
+    await page.waitForTimeout(300);
+    assert.ok((await top()) > 300, `it went back to ${await top()}`);
+  },
+
+  async 'does not write into another song that starts at once'(page) {
+    await page.click('.menu >> text=Songs');
+    await page.click('text=Surprise me');
+    await page.waitForSelector('.tbtn.play.on');
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('.tbtn.rec.live');
+    await page.click('.way-back >> text=Another one');
+    await page.waitForTimeout(400);
+    await page.waitForSelector('.tbtn.play.on');
+    assert.equal(await page.locator('.tbtn.rec').getAttribute('aria-pressed'), 'false');
+  },
+
+  async 'does not say that it records without sound'(page) {
+    await page.evaluate(() => import('/src/state/store.ts').then(({ store }) => {
+      Object.defineProperty(store.audio, 'running', { get: () => false });
+      store.audio.start = () => Promise.reject(new Error('offline'));
+    }));
+    await page.click('.tbtn.rec', { modifiers: ['Shift'] });
+    assert.match(await page.locator('.status-text').textContent(), /^The sound could not start/);
   },
 
   async 'says what undo changed, and goes there'(page) {

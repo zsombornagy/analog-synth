@@ -6,7 +6,7 @@
   --ink: #ffffff;
   --grey: #dde5f0;
   --hair: #7f8fa8;
-  --red: #ffaa9f;
+  --red: #ffb8ae;
   --yellow: #ffe45c;
   --cyan: #7fe0ff;
   --pink: #ff9fe0;
@@ -165,12 +165,9 @@ html[data-theme='nineties'] :is(.btn.on, .tbtn.on, .tab.on, .th-btn.on, .sw-btn.
   background: var(--chosen);
   box-shadow: var(--pressed);
 }
-html[data-theme='nineties'] .tbtn.rec {
-  color: #a01010;
-}
 html[data-theme='nineties'] .tbtn.rec.on {
   color: #ffffff;
-  background: #a01010;
+  background: var(--rec);
 }
 html[data-theme='nineties'] .sw-row {
   border: 0;

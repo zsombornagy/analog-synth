@@ -97,10 +97,10 @@ html[data-theme='amber'] :is(.tbtn.play.on, .power-btn) {
   box-shadow: 0 0 16px rgb(255 170 70 / 0.45);
 }
 html[data-theme='amber'] .tbtn.rec.on {
-  color: #ff5a44;
-  background: linear-gradient(#43241b, #2c1812);
-  border-color: #ff5a44;
-  box-shadow: 0 0 12px rgb(255 80 60 / 0.45);
+  color: #fff;
+  background: var(--rec);
+  border-color: #ff7a66;
+  box-shadow: 0 0 14px rgb(255 80 60 / 0.6);
 }
 html[data-theme='amber'] .led {
   background: var(--c);

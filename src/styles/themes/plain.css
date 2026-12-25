@@ -27,7 +27,7 @@
   --on-page: #1b1e23;
   --on-marker: #1b1e23;
   --on-yellow: #ffffff;
-  --fresh: #1f63c6;
+  --fresh: #1b57b0;
   --solid: #e6e9ed;
   --solid-2: #d5d9df;
   --solid-line: #cbd0d7;
@@ -132,9 +132,6 @@ html[data-theme='plain'] :is(.tbtn.play, .tbtn.play.on, .power-btn) {
 }
 html[data-theme='plain'] :is(.logo-word, .power-title) {
   color: var(--ink);
-}
-html[data-theme='plain'] .tbtn.rec:not(.on) {
-  color: var(--red);
 }
 html[data-theme='plain'] .footer {
   border-top: 1px solid var(--line);

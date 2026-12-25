@@ -105,8 +105,9 @@ export const checks = {
     await page.selectOption(`${right} select`, String(last));
     await page.click('.inst-row >> nth=0');
     await page.click('.row[data-r="0"] [data-t="0"] [data-c="0"]');
-    await page.keyboard.press('Escape');
     await page.keyboard.press('Space');
+    await page.waitForSelector('.play.on');
+    await page.keyboard.press('Escape');
     await page.waitForSelector('.cell.rec');
     await page.keyboard.down('KeyZ');
     await down(page, 72);

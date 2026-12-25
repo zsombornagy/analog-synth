@@ -112,7 +112,7 @@ Many of them count in **ticks**. A row is divided into six, so a tick is a very 
 | `1xx` / `2xx` | Slide up / down | xx/16 of a semitone per tick |
 | `Gxx` | Glide | Slides to this note over xx ticks, without striking it again |
 | `Cxx` | Cutoff | Opens or closes the filter: `80` leaves it alone, `00` is much darker, `FF` much brighter |
-| `Qxx` | Resonance | Makes the filter ring, `00` not at all to `FF` most |
+| `Qxx` | Resonance | Makes the filter ring more than its knob says: `00` leaves it alone, `FF` is the most |
 | `Mxx` | Mod wheel | Adds vibrato, as the wheel beside the keys of a synth does |
 | `Pxx` | Pan | `00` left, `80` centre, `FF` right |
 | `Dxx` | Delay | Starts the note xx ticks late (1 to 5) |
@@ -121,6 +121,10 @@ Many of them count in **ticks**. A row is divided into six, so a tick is a very 
 | `Fxx` | Tempo | Sets the tempo to xx BPM, in hex: `50` is 80, `78` is 120 |
 
 **C, Q, M and P act on the whole instrument** and stay until they are changed or the song stops. The others belong to one note or row.
+
+These four are the only knobs that a song can move by itself, and the drums only follow P. The others, such as the envelopes and the sends to echo and reverb, stay where they are for the whole song. C, Q and M are added to what the knob is set to, so the knob still works while the song plays. P takes the place of the pan knob until the song stops.
+
+A cell has room for one effect. A second one for the same instrument can go in an empty track, in a cell with the number of the instrument and no note.
 
 Some common uses:
 
@@ -151,9 +155,13 @@ The synth plays the notes of the chord one after another, starting with the lowe
 Notes can also be recorded while the song plays, on the computer keyboard or a MIDI keyboard:
 
 1. Put the cursor in the track for the notes.
-2. Switch edit mode on with **Esc** or the red button. **Follow** has to be on too, which it normally is.
-3. Start the song with **Space**. With ⟲ in the top bar, the current pattern plays over and over.
+2. Start the song with **Space**. With ⟲ in the top bar, the current pattern plays over and over.
+3. Switch edit mode on with **Esc** or the round button beside ⟲, which turns red and blinks. **Follow** has to be on too, which it normally is.
 4. Play. A red frame in the row that plays shows where the notes go.
+
+A click on the round button with **Shift** starts the song and records from the first row.
+
+If edit mode is on when a song is started, it goes off, so that playing along does not write into the song by accident. It comes back when the song stops.
 
 Some details:
 
@@ -164,7 +172,7 @@ Some details:
 - A track counts as free when nothing sounds there. If there is none, the note sounds but is not written, and the line at the bottom says so.
 - **⌘/Ctrl + Z** takes back the whole recording, up to when the song was stopped.
 
-Volumes, instrument numbers and effects are not recorded. With the cursor in one of those columns, typing changes the cell at the cursor, also while the song plays.
+Volumes, instrument numbers, effects and the movements of knobs are not recorded. A knob that is turned changes the sound of its instrument in the whole song. Recording only works on the Tracker page, and pauses while another page is open. With the cursor in one of those columns, typing changes the cell at the cursor, also while the song plays.
 
 With **Follow** off, notes are written at the cursor, one step after the other, also while the song plays.
 
@@ -237,7 +245,7 @@ Mixing sets how loud each instrument is and how close or distant it sounds.
 |---|---|
 | Space | Play or stop. With Shift, play from the cursor |
 | Enter | Play the pattern from the cursor |
-| Esc | Edit mode on or off, or drop the selection |
+| Esc | Edit mode on or off, or drop the selection. It goes off by itself while a song plays |
 | `Z S X D C V G B H N J M` | One octave of notes, from C |
 | `Q 2 W 3 E R 5 T 6 Y 7 U` | The next octave |
 | `1` or `` ` `` | Note-off |

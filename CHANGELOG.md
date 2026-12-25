@@ -3,6 +3,21 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.35.0 — 2026-12-25
+
+- The record button is an empty ring when it is off, and red with a white dot
+  when it is on. The dot blinks while notes are recorded.
+- Starting a song switches edit mode off, so that playing along does not write
+  into it by accident. It comes back when the song stops, unless another song
+  was opened. To record, the button
+  or Esc switches it on during the song, and a click with Shift starts the song
+  and records from the first row.
+- When a key changes the step, the octave, the instrument or edit mode, the new
+  value shows for a moment in the middle of the screen.
+- The themes were checked for people with colour blindness. The M of a muted
+  track is easier to see, and so are the red in Nineties and the blue marks in
+  Plain.
+
 ## 0.34.0 — 2026-12-25
 
 - The app has five themes, under Theme in the top bar. Magazine is the look it

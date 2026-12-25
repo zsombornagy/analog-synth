@@ -88,7 +88,9 @@
   pointer-events: none;
 }
 .play:not(.on) .stop-mark,
-.play.on .play-mark {
+.play.on .play-mark,
+.rec:not(.on) .edit-mark,
+.rec.on .ring-mark {
   display: none;
 }
 .tbtn:nth-of-type(2) {
@@ -105,12 +107,23 @@
 .tbtn.loop.on {
   background: var(--cyan);
 }
-.tbtn.rec {
-  color: #ff8d80;
-}
 .tbtn.rec.on {
-  background: var(--red);
+  background: var(--rec);
   color: #fff;
+}
+/* It records. */
+.tbtn.rec.live .edit-mark {
+  animation: rec-live 1s steps(1) infinite;
+}
+@keyframes rec-live {
+  60% {
+    opacity: 0.15;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tbtn.rec.live .edit-mark {
+    animation: none;
+  }
 }
 @media (hover: hover) {
   html:not([data-theme]) .tbtn:hover {

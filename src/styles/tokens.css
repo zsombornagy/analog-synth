@@ -75,3 +75,8 @@
   --scope-glow: #2be06a;
   color-scheme: light;
 }
+
+/* The record button and M while they are on. It is the same in every theme. */
+:root {
+  --rec: #d8201b;
+}
