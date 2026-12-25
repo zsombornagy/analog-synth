@@ -148,12 +148,16 @@ export class Player {
   skip(by: 1 | -1, finish: () => void) {
     const { following, isFromHeard, cassette } = this;
     finish();
-    if (following !== null && this.following === null) {
-      if (cassette) return void this.playTape(cassette.id, cassette.number - 1 + by, by);
+    const isEnded = following !== null && this.following === null;
+    if (isEnded && cassette) this.playTape(cassette.id, cassette.number - 1 + by, by);
+    else if (isEnded) {
       Object.assign(this, { following, isFromHeard });
-      this.store.playOnce(true);
-    }
-    if (by > 0) this.next();
+      if (by > 0 ? this.surprise() : this.hasPrevious && this.listen(this.before)) return;
+      // The song stays open, and it is one of their own now.
+      this.isFromHeard = false;
+      this.follow(null);
+      if (by < 0) void this.store.playSlot(0);
+    } else if (by > 0) this.next();
     else this.previous();
   }
 

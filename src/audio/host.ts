@@ -31,6 +31,8 @@ const SWITCH_ON_MS = 2000;
 
 /** If the phone pauses the silent track, it stops the sound as well, or it does so by mistake. This is how long that takes to show. */
 const RETURN_MS = 700;
+/** The silent track is brought back only once in this time. */
+const AGAIN_MS = 20000;
 
 /** More than any speakers are behind, in seconds. */
 const MAX_BEHIND = 1;
@@ -53,6 +55,7 @@ export class AudioHost {
   private readonly track = new SilentTrack();
   private resting = 0;
   private returning = 0;
+  private returnedAt = -Infinity;
   /** The context has started since the silent track did, and so would get the buttons in Safari. */
   private isBehind = false;
   /** The context has yet to announce a start that is ours. The silent track follows that by itself. */
@@ -77,14 +80,17 @@ export class AudioHost {
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) return this.wake();
       // The lock screen is about to show, and its buttons go to what started last.
-      this.isBehind = true;
+      if (session()) this.isBehind = true;
       this.followSong();
     });
-    // The engine would play on alone and get the buttons, of which it knows only play and pause.
+    // In Safari, the engine would play on alone and get the buttons, of which it knows only play and pause. Elsewhere, and
+    // if it happens again and again, another app has the sound.
     this.track.onStopped = () => {
+      if (!session() || performance.now() - this.returnedAt < AGAIN_MS) return;
       clearTimeout(this.returning);
       this.returning = window.setTimeout(() => {
         if (!this.running || !this.playing || this.paused || this.track.playing) return;
+        this.returnedAt = performance.now();
         this.isBehind = true;
         this.followSong();
       }, RETURN_MS);

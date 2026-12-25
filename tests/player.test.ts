@@ -194,6 +194,15 @@ describe('a cassette', () => {
 
   it('forgets the place of work once someone goes elsewhere in the song, or undoes something', () => {
     const [first, second] = mine();
+    // Another instrument is no other place.
+    store.openSaved(second);
+    store.change((s) => (s.order = [0, 0, 0, 0]));
+    store.selectOrder(2);
+    player.playTape('mine', 1);
+    store.selectInstrument(1);
+    player.next();
+    store.openSaved(second);
+    expect([store.orderPos, store.instrumentIndex]).toEqual([2, Math.min(1, store.song.instruments.length - 1)]);
     for (const goElsewhere of [() => store.openSlot(3), () => store.moveCursor({ row: 5 }), () => store.undo()]) {
       store.openSaved(second);
       store.change((s) => (s.order = [0, 0, 0, 0]));
@@ -222,6 +231,19 @@ describe('a cassette', () => {
     expect(store.songId).toBeNull();
     player.skip(-1, () => {});
     expect(store.song.title).toMatch(/^Written/);
+  });
+
+  it('stays with a song that was just written in, if there is none before it or no room to save it', () => {
+    const write = () => store.change((s) => (s.title = 'Written'));
+    player.playNonStop();
+    player.skip(-1, write);
+    expect(store.song.title).toBe('Written');
+    expect([player.nonStop, repeats]).toEqual([false, true]);
+    player.playNonStop();
+    storage.isFull = true;
+    player.skip(1, write);
+    expect(store.song.title).toMatch(/^Written/);
+    expect([player.nonStop, repeats]).toEqual([false, true]);
   });
 
   it('does not go on once the song was started again while someone was writing', () => {

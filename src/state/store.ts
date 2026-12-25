@@ -588,8 +588,8 @@ export class Store extends Emitter<Events> {
   }
 
   selectInstrument(index: number) {
-    this.workedAt = null;
     this.instrumentIndex = clampIndex(index, this.song.instruments.length);
+    if (this.workedAt) this.workedAt = { ...this.workedAt, instrumentIndex: this.instrumentIndex };
     this.emit('instrument');
   }
 

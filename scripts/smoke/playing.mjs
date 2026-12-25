@@ -159,10 +159,17 @@ export const checks = {
     // If the phone stops only the silent track, that comes back, as the engine alone would get the buttons and ignore most.
     await press('play');
     await sound(true, 'running');
-    await inStore(page, (store) => {
+    const stopTrack = () => inStore(page, (store) => {
       window.first = 'context';
       store.audio.track.el.pause();
     });
+    // Only in Safari, which this pretends to be for a moment. In other browsers it means that another app has the sound.
+    await stopTrack();
+    await page.waitForTimeout(1200);
+    assert.equal(await page.evaluate(() => window.first), 'context');
+    await page.evaluate(() => Object.defineProperty(navigator, 'audioSession', { value: { type: 'playback' }, configurable: true }));
+    await inStore(page, (store) => store.audio.track.play());
+    await stopTrack();
     await page.waitForFunction(() => window.first === 'track');
     await sound(true, 'running');
     // It also comes first when the screen is locked.
@@ -171,6 +178,7 @@ export const checks = {
       Object.defineProperty(document, 'hidden', { value: true, configurable: true });
       document.dispatchEvent(new Event('visibilitychange'));
       delete document.hidden;
+      delete navigator.audioSession;
     });
     assert.equal(await page.evaluate(() => window.first), 'track');
     await sound(true, 'running');
