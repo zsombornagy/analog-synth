@@ -211,6 +211,7 @@ The demo songs under **Songs** show how a finished song is built. Single tracks 
 - In *First Light*, the arpeggio has a `C` command in every bar, which opens its filter step by step. The sound gets brighter over time, and this makes the song build up.
 - In *Nobody's Frequency*, the arpeggio repeats every five notes in a bar of four beats, so it starts at a different place in each bar.
 - In *Something Moves*, the middle part is in double time at the same tempo. The drums and the bass play twice as many notes.
+- The cassette **Classics** has well-known pieces, which makes it easier to compare the tracks with what is heard. [The classical pieces](classics.md) says what to listen for.
 
 ## Generated songs
 

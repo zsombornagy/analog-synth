@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { cloneSong } from '../src/song/song';
 import type { Song } from '../src/song/types';
-import { SONGS } from '../src/songs';
+import { ALL_SONGS, SONGS } from '../src/songs';
 import { blankSong } from '../src/songs/blank';
 import { FROM_FRIENDS, MY_SONGS, SongLibrary, uniqueTitle } from '../src/state/song-library';
 import { MemoryStorage } from '../src/state/storage';
@@ -22,7 +22,7 @@ beforeEach(() => {
 });
 
 describe('saved songs', () => {
-  it.each(SONGS)('keeps "$title" exactly as it is', ({ make }) => {
+  it.each(ALL_SONGS)('keeps "$title" exactly as it is', ({ make }) => {
     library.save('a', make());
     expect(open().load('a')).toEqual(make());
   });

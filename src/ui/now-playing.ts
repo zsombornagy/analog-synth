@@ -1,6 +1,6 @@
 import artwork from '../assets/now-playing.jpg';
 import { songSeconds } from '../song/song';
-import { SONGS } from '../songs';
+import { builtInTape } from '../songs';
 import { MY_SONGS } from '../state/song-library';
 import { store } from '../state/store';
 import { earlier, hasEarlier, isNonStop, isPassing, surprise } from './by-chance';
@@ -10,7 +10,7 @@ function album(): string {
   const { library, song, songId } = store;
   if (isPassing(song)) return 'Generated songs';
   const saved = songId && library.find(songId);
-  if (!saved) return SONGS.some(({ title }) => title === song.title) && !songId ? 'Demo tape' : MY_SONGS.name;
+  if (!saved) return (!songId && builtInTape(song.title)?.name) || MY_SONGS.name;
   const tape = library.tapeOf(saved);
   return library.tapes().find(({ id }) => id === tape)?.name ?? MY_SONGS.name;
 }

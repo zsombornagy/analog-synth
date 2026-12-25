@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { PRESETS } from '../src/presets/factory';
 import { MODELS } from '../src/song/params';
 import { EFFECTS } from '../src/song/types';
-import { SONGS } from '../src/songs';
+import { ALL_SONGS } from '../src/songs';
 import { MOODS } from '../src/songs/generate/harmony';
 import { GENERATOR, makePlan, newRecipe } from '../src/songs/generate/plan';
 
@@ -13,7 +13,7 @@ const pages = ['README.md', ...['docs', 'docs/originals'].flatMap((dir) => readd
 const read = (page: string) => readFileSync(resolve(ROOT, page), 'utf8');
 
 /** The anchor GitHub gives a heading. */
-const anchor = (heading: string) => heading.toLowerCase().replace(/[^\w\- ]/g, '').replace(/ /g, '-');
+const anchor = (heading: string) => heading.toLowerCase().replace(/[^\p{L}\p{N}_\- ]/gu, '').replace(/ /g, '-');
 
 const anchorsOf = (page: string) => [...read(page).matchAll(/^#+ (.+)$/gm)].map((m) => anchor(m[1]));
 
@@ -30,7 +30,7 @@ describe('documentation', () => {
   it('counts the presets and names every song', () => {
     const readme = read('README.md');
     expect(readme).toContain(`${PRESETS.length} presets`);
-    for (const { title } of SONGS) expect(readme).toContain(title);
+    for (const { title } of ALL_SONGS) expect(readme).toContain(title);
   });
 
   it('explains every sound that follows a record, on the page of its original', () => {

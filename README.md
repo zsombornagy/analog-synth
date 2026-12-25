@@ -19,7 +19,7 @@ It is also an experiment in [making things with AI](https://zsombor42.dev/#ai-ex
 3. **F1** shows the tracker, **F2** the synth and **F3** the mixer. Knobs can be turned while the song plays.
 4. A click on an instrument in the list on the left selects it. The piano at the bottom then shows in yellow what the song plays on it.
 5. The computer keyboard works as a piano: `Z` to `M` is one octave, `Q` to `U` the next. A [MIDI keyboard](#a-midi-keyboard) also works.
-6. **Songs** has three more demo songs, and **Surprise me**, which generates a new one.
+6. **Songs** has three more demo songs, five classical pieces, and **Surprise me**, which generates a new one.
 7. **New** starts an empty song.
 
 On a phone, the red button plays the song, and the piano at the bottom plays the selected instrument.
@@ -103,6 +103,20 @@ They are on the demo tape, under **Songs**. **First Light** has a brass lead ove
 | **Nobody's Frequency** | A E D G | The last note is below the first |
 | **Something Moves** | A E♭ D G | The second note is a semitone lower, which sounds tense |
 | **Leave a Light On** | A E D B | The last note goes up instead of down |
+
+### Five classical pieces
+
+They are on the cassette **Classics**, next to the demo tape. Old music belongs to everybody, so these could be arranged for the synths:
+
+| Piece | How it is played |
+|---|---|
+| **Prelude in C**, Bach | One long arpeggio that slowly gets brighter, over a deep bass |
+| **Gymnopédie No. 1**, Satie | Electric piano, a reed and long echoes. Strings and bells join the second time |
+| **Canon in D**, Pachelbel | Three voices with the same tune, which changes its synth every four bars |
+| **In the Hall of the Mountain King**, Grieg | Two sneaking basses at first, brass and full drums at the end |
+| **Moonlight Sonata**, Beethoven | The first movement, slow and dark, with a choir in the second half |
+
+[The classical pieces](docs/classics.md) explains what was kept and what was changed.
 
 ### Generated songs
 

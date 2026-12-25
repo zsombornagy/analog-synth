@@ -292,6 +292,19 @@ export const checks = {
     }
   },
 
+  async 'plays a classical piece from its cassette'(page) {
+    await loadSong(page, 'Canon in D', 'Classics');
+    assert.equal(await page.inputValue('.song-headline'), 'Canon in D');
+    assert.equal(await page.evaluate(() => navigator.mediaSession.metadata.album), 'Classics');
+    await page.click('.play');
+    await page.waitForFunction(() => document.querySelector('.row.play'));
+    // The window opens where the song is from, and none of this keeps a copy.
+    await page.click('.menu >> text=Songs');
+    assert.match(await page.locator('.cassette.on').textContent(), /Classics/);
+    assert.equal(await page.locator('.song-list .song').count(), 5);
+    assert.match(await page.locator('.cassette:has-text("My songs")').textContent(), /0 songs/);
+  },
+
   async 'opens a link pasted into the open page'(page, url) {
     const link = await songLink(page);
     await page.evaluate((song) => (location.hash = `song=${song}`), link);

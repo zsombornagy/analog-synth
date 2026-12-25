@@ -1,6 +1,8 @@
+import { findPreset } from '../presets/factory';
+import { instrumentFromPreset } from '../presets/preset';
 import * as DRUM from '../song/drum-map';
 import { parseNote } from '../song/notes';
-import { NOTE_OFF, type Pattern } from '../song/types';
+import { NOTE_OFF, type Instrument, type Pattern } from '../song/types';
 
 // Small helpers for writing songs in code, shared by the built-in songs.
 
@@ -17,6 +19,12 @@ export const TOM_M = drum(DRUM.TOM_M);
 export const SHAKER = drum(DRUM.SHAKER);
 export const TOM_H = drum(DRUM.TOM_H);
 export const CYMBAL = drum(DRUM.CYMBAL);
+
+/** A preset as an instrument of a song, with some of its settings changed. */
+export function instrument(name: string, volume: number, changes: Partial<Instrument> = {}, patch: Record<string, number> = {}): Instrument {
+  const inst = instrumentFromPreset(findPreset(name));
+  return { ...inst, volume, ...changes, patch: { ...inst.patch, ...patch } };
+}
 
 /** Writes into a cell, leaving alone whatever is not given. */
 export function put(p: Pattern, row: number, track: number, note: string | number | null, inst = -1, vol = -1, fx = '', param = 0) {

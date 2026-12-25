@@ -3,8 +3,8 @@
 import { drumSounds } from '../../song/drum-sounds';
 import { parseNote } from '../../song/notes';
 import { emptyPattern, type Pattern, type Song } from '../../song/types';
-import { KICK, SHAKER, SNARE, TOM_L, melody, off, put, type Phrase } from '../compose';
-import { instrument, suiteSong, T_PAD, T_BASS, T_PIANO, T_LEFT, T_REED, T_METAL, T_ARP, T_KIT, T_HITS, T_AIR, T_HUM, T_ORGAN, TRACKS, PAD, BASS, PIANO, REED, METAL, ARP, KIT, SCRAP, HUM, AIR, ORGAN } from './band';
+import { KICK, SHAKER, SNARE, TOM_L, instrument, melody, off, put, type Phrase } from '../compose';
+import { suiteSong, T_PAD, T_BASS, T_PIANO, T_LEFT, T_REED, T_METAL, T_ARP, T_KIT, T_HITS, T_AIR, T_HUM, T_ORGAN, TRACKS, PAD, BASS, PIANO, REED, METAL, ARP, KIT, SCRAP, HUM, AIR, ORGAN } from './band';
 import { WALK, motif, chords, drift, clear, sweep, human, type Four } from './technique';
 
 /** Dm, F, C, G. The B natural in the last chord is the light. */

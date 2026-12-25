@@ -1,6 +1,6 @@
 import { songSeconds } from '../../song/song';
 import type { Song } from '../../song/types';
-import { SONGS } from '../../songs';
+import { TAPES, builtInTape, type BuiltInTape } from '../../songs';
 import { blankSong } from '../../songs/blank';
 import { MY_SONGS, type SavedSong, type Tape } from '../../state/song-library';
 import { store } from '../../state/store';
@@ -11,8 +11,8 @@ import { openListening } from '../listening';
 import { backUpSongs, openSongFile, saveSongFile } from '../song-files';
 import { openDialog } from './dialog';
 
-const DEMO_TAPE = 'demos';
 const TRASH = 'trash';
+const BUILT_IN_COLOURS = ['var(--red)', '#c79a3a'];
 const TAPE_COLOURS = ['var(--cyan)', 'var(--yellow)', 'var(--pink)', 'var(--green)', '#ff7a00'];
 
 const minutes = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.round(seconds) % 60).padStart(2, '0')}`;
@@ -49,7 +49,7 @@ export function openSongs() {
   const { library } = store;
   store.saveNow();
   const open = store.songId ? library.find(store.songId) : null;
-  let chosen = open ? library.tapeOf(open) : DEMO_TAPE;
+  let chosen = open ? library.tapeOf(open) : (builtInTape(store.song.title) ?? TAPES[0]).id;
   /** Whether someone chose it. */
   let picked = false;
   /** The song whose buttons are showing. */
@@ -105,7 +105,7 @@ export function openSongs() {
       h('span', { class: 'song-more' }, more),
     );
 
-  const demos = () => SONGS.map(({ title, mood, make }) => {
+  const builtIn = ({ songs }: BuiltInTape) => songs.map(({ title, mood, make }) => {
     const song = make();
     return songButton(title, facts(song), mood, false, () => store.visit(song, `Listening to "${title}". Changing it creates a copy.`));
   });
@@ -147,8 +147,9 @@ export function openSongs() {
     const songs = library.songs();
     const trashed = library.trashed();
     const on = (id: string) => songs.filter((s) => library.tapeOf(s, tapes) === id);
-    if (chosen === TRASH ? !trashed.length : chosen !== DEMO_TAPE && !tapes.some((t) => t.id === chosen)) chosen = MY_SONGS.id;
+    if (chosen === TRASH ? !trashed.length : ![...tapes, ...TAPES].some((t) => t.id === chosen)) chosen = MY_SONGS.id;
     const tape = tapes.find((t) => t.id === chosen);
+    const ours = TAPES.find((t) => t.id === chosen);
 
     const nameField: HTMLInputElement | undefined = tape && textField(tape.name, () => renameTape(tape, nameField!), { class: 'tape-name', title: 'The cassette’s name. Click to change it.', attrs: { 'aria-label': 'Cassette name' } });
     const heading = tape
@@ -156,16 +157,16 @@ export function openSongs() {
           nameField,
           tape.id !== MY_SONGS.id && button('Remove', 'Remove this cassette and keep its songs', () => removeTape(tape, on(tape.id).length), 'btn sm'),
         )
-      : h('h3', null, chosen === TRASH ? 'Trash' : 'Demo tape');
-    const list = tape ? on(tape.id).map((s) => savedSong(s, tapes)) : chosen === TRASH ? trashed.map(trashedSong) : demos();
+      : h('h3', null, ours?.name ?? 'Trash');
+    const list = tape ? on(tape.id).map((s) => savedSong(s, tapes)) : ours ? builtIn(ours) : trashed.map(trashedSong);
     const hint = tape ? (list.length ? '' : 'Nothing on this cassette yet.')
-      : chosen === TRASH ? '' : 'Songs that come with Afterglow. Opening one does not change your own song.';
+      : ours ? `${ours.about} Opening one does not change your own song.` : '';
     const target = tape?.id ?? MY_SONGS.id;
 
     content.replaceChildren(
       h('div', { class: 'shelf' },
         ...tapes.map((t, i) => cassette(t.id, t.name, on(t.id).length, TAPE_COLOURS[i % TAPE_COLOURS.length])),
-        cassette(DEMO_TAPE, 'Demo tape', SONGS.length, 'var(--red)'),
+        ...TAPES.map((t, i) => cassette(t.id, t.name, t.songs.length, BUILT_IN_COLOURS[i])),
         h('button', { class: 'cassette blank', type: 'button', on: { click: addTape } }, '+ New cassette'),
       ),
       heading,

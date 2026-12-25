@@ -3,6 +3,14 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.41.0 — 2026-12-25
+
+- A second cassette comes with the app: **Classics**, under **Songs**, with five
+  classical pieces arranged for the synths. They are the Prelude in C by Bach,
+  the Gymnopédie No. 1 by Satie, the Canon in D by Pachelbel, In the Hall of the
+  Mountain King by Grieg, and the first movement of the Moonlight Sonata by
+  Beethoven.
+
 ## 0.40.0 — 2026-12-25
 
 - The themes Amber and Nineties show pictures of the synths too, each in its own

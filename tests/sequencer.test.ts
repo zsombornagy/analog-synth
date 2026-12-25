@@ -4,7 +4,7 @@ import { TapeDelay } from '../src/engine/fx/delay';
 import { renderSeconds, renderSong } from '../src/engine/offline';
 import { Sequencer, type SeqSink } from '../src/engine/sequencer';
 import { emptyCell, NOTE_OFF, type Song } from '../src/song/types';
-import { SONGS } from '../src/songs';
+import { ALL_SONGS, SONGS } from '../src/songs';
 import { blankSong } from '../src/songs/blank';
 import { songSeconds } from '../src/song/song';
 import { SR, allFinite, onset, peak, songWith } from './helpers';
@@ -344,7 +344,7 @@ describe('engine timing', () => {
     for (const side of echo(0, 1, 3)) expect(allFinite(side)).toBe(true);
   });
 
-  it.each(SONGS)('renders "$title" cleanly', ({ make }) => {
+  it.each(ALL_SONGS)('renders "$title" cleanly', ({ make }) => {
     const song = make();
     const e = new Engine(SR, song);
     // Start two thirds in, where each song is at its fullest.

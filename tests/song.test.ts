@@ -7,7 +7,7 @@ import { DRUM_PARAMS, SYNTH_PARAMS, normalisePatch } from '../src/song/params';
 import { songSeconds } from '../src/song/song';
 import { validateSong } from '../src/song/validate';
 import { EMPTY, NOTE_OFF } from '../src/song/types';
-import { SONGS } from '../src/songs';
+import { ALL_SONGS, SONGS } from '../src/songs';
 import { blankSong } from '../src/songs/blank';
 
 describe('notes', () => {
@@ -51,14 +51,14 @@ describe('params', () => {
 
 describe('songs', () => {
   it('every built-in song and a new song survive a save and load unchanged', () => {
-    for (const s of [...SONGS.map((d) => d.make()), blankSong()]) {
+    for (const s of [...ALL_SONGS.map((d) => d.make()), blankSong()]) {
       const back = validateSong(JSON.parse(JSON.stringify(s)));
       expect(back).toEqual(s);
     }
   });
 
   it('the built-in songs are listed by their own titles and come out the same every time', () => {
-    for (const d of SONGS) {
+    for (const d of ALL_SONGS) {
       expect(d.make().title).toBe(d.title);
       expect(d.make()).toEqual(d.make());
     }
@@ -77,7 +77,7 @@ describe('songs', () => {
     expect(line(3, 'Left On', 'Piano').slice(0, 4)).toEqual([A, E, D, B]);
   });
 
-  it.each(SONGS)('every pattern of "$title" starts the sounds it holds, so the song can start anywhere', ({ make }) => {
+  it.each(ALL_SONGS)('every pattern of "$title" starts the sounds it holds, so the song can start anywhere', ({ make }) => {
     const s = make();
     const sustains = (inst: number) => s.instruments[inst].kind === 'synth' && s.instruments[inst].patch.aS > 0.2;
     const held = s.tracks.map(() => -1);
@@ -122,7 +122,7 @@ describe('songs', () => {
     expect(back.fx.delayTime).toBe(0.25);
   });
 
-  it.each(SONGS)('"$title" fits in a share link and comes back unchanged', async ({ make }) => {
+  it.each(ALL_SONGS)('"$title" fits in a share link and comes back unchanged', async ({ make }) => {
     const text = await encodeSong(make());
     expect(text).toMatch(/^[\w-]+$/);
     expect(text.length).toBeLessThan(16_000);

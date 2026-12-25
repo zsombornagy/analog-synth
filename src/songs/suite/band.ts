@@ -1,13 +1,6 @@
 // The tracks and instrument numbers the three pieces share, and how a piece is put together.
 
-import { findPreset } from '../../presets/factory';
-import { instrumentFromPreset } from '../../presets/preset';
 import { defaultFx, type Instrument, type Pattern, type Song } from '../../song/types';
-
-export function instrument(name: string, volume: number, changes: Partial<Instrument> = {}, patch: Record<string, number> = {}): Instrument {
-  const inst = instrumentFromPreset(findPreset(name));
-  return { ...inst, volume, ...changes, patch: { ...inst.patch, ...patch } };
-}
 
 export function suiteSong(title: string, names: string[], instruments: Instrument[], patterns: Pattern[], order: number[], fx: Partial<Song['fx']>): Song {
   return {

@@ -37,8 +37,8 @@ export async function powerOn(page) {
 }
 
 /** Opens a built-in song. */
-export async function loadSong(page, title) {
+export async function loadSong(page, title, tape = 'Demo tape') {
   await page.click('.menu >> text=Songs');
-  await page.click('.cassette:has-text("Demo tape")');
+  await page.click(`.cassette:has-text("${tape}")`);
   await page.click(`.song:has-text("${title}")`);
 }

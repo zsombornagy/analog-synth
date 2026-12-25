@@ -4,7 +4,7 @@
 import { drumSounds } from '../../song/drum-sounds';
 import { normalisePatch } from '../../song/params';
 import type { Instrument } from '../../song/types';
-import { instrument } from '../suite/band';
+import { instrument } from '../compose';
 import type { Dice } from './dice';
 
 interface Sound {
