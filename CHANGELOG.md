@@ -3,6 +3,17 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.30.0 — 2026-12-25
+
+- Undo and redo say what they changed, for example "Undone: Rain City Brass,
+  Filters I: Cutoff 650 Hz → 900 Hz". The arrow shows the change that was taken back.
+- They also go to where it shows: the page, the pattern, the cells or the
+  instrument. While Follow is on and the song plays, the pattern stays.
+- ⌘/Ctrl + A selects the track with the cursor. Pressed again, it selects the
+  whole pattern, as it did before.
+- Shift + Home and Shift + End select up to the first or the last row.
+- A Shift-click in the pattern no longer selects its text as well.
+
 ## 0.29.0 — 2026-12-25
 
 - A MIDI keyboard can play another instrument than the computer keyboard, so

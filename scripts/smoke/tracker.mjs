@@ -12,6 +12,34 @@ export const checks = {
     await page.waitForFunction(() => !document.querySelector('.play.on'));
   },
 
+  async 'selects one track, then the whole pattern'(page) {
+    const selected = () => page.evaluate(() => import('/src/state/store.ts').then(({ store: { selection: s } }) => s && [s.r0, s.t0, s.r1, s.t1]));
+    await page.keyboard.press('Tab');
+    for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ControlOrMeta+KeyA');
+    assert.deepEqual(await selected(), [0, 1, 63, 1]);
+    for (let i = 0; i < 2; i++) {
+      await page.keyboard.press('ControlOrMeta+KeyA');
+      assert.deepEqual(await selected(), [0, 0, 63, 9]);
+    }
+    // The next track is added to one that is selected.
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ControlOrMeta+KeyA');
+    await page.keyboard.press('Shift+ArrowRight');
+    assert.deepEqual(await selected(), [0, 1, 63, 2]);
+    await page.locator('.row[data-r="6"] [data-t="1"]').click();
+    await page.keyboard.press('Shift+End');
+    assert.deepEqual(await selected(), [6, 1, 63, 1]);
+    // From where it began, upwards.
+    await page.keyboard.press('Shift+Home');
+    assert.deepEqual(await selected(), [6, 1, 0, 1]);
+    // Back to front, that is a whole track too.
+    await page.keyboard.press('End');
+    await page.keyboard.press('Shift+Home');
+    await page.keyboard.press('ControlOrMeta+KeyA');
+    assert.deepEqual(await selected(), [0, 0, 63, 9]);
+  },
+
   async 'leaves what is on a button alone while the song plays'(page) {
     // Safari forgets a click if the text under it is replaced between pressing and letting go.
     await page.click('.play');
@@ -134,7 +162,72 @@ export const checks = {
     await page.keyboard.press('Escape');
   },
 
+  async 'says what undo changed, and goes there'(page) {
+    const message = () => page.locator('.status-text').textContent();
+    const undo = () => page.keyboard.press('ControlOrMeta+z');
+    await page.locator('.row[data-r="9"] [data-t="3"] [data-c="0"]').click();
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('KeyZ');
+    await page.keyboard.press('Escape');
+    await page.click('.inst-row >> nth=3');
+    await page.keyboard.press('F2');
+    await page.click('.sw-btn:has-text("Pulse") >> nth=0');
+    await page.click('.inst-row >> nth=0');
+    await page.keyboard.press('F3');
+    await page.click('.order-slot[data-pos="4"]');
+
+    await undo();
+    assert.equal(await message(), 'Undone: Rain City Brass, Tone I: Wave Saw → Pulse');
+    assert.ok(await page.locator('.synth-view').isVisible());
+    assert.match(await page.locator('.inst-row.on').textContent(), /Rain City Brass/);
+    await undo();
+    assert.equal(await message(), 'Undone: Bass in Dawn, row 09: empty → C-4 00');
+    assert.ok(await page.locator('.tracker-view').isVisible());
+    assert.equal(await page.locator('.row.cur-row').getAttribute('data-r'), '9');
+    assert.equal(await page.locator('.cur-cell').getAttribute('data-t'), '3');
+    assert.equal(await page.locator('.pat-name').inputValue(), 'Dawn');
+    await page.keyboard.press('ControlOrMeta+Shift+z');
+    assert.equal(await message(), 'Redone: Bass in Dawn, row 09: empty → C-4 00');
+    assert.match(await page.locator('.row[data-r="9"] [data-t="3"]').textContent(), /^C-4/);
+  },
+
+  async 'undoes a note from the mixer while following the song'(page) {
+    await page.locator('.row[data-r="9"] [data-t="3"] [data-c="0"]').click();
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('KeyZ');
+    await page.keyboard.press('Escape');
+    await page.click('.order-slot[data-pos="1"] .order-play');
+    await page.waitForFunction(() => /^01 · 01/.test(document.querySelector('.pos').textContent));
+    await page.keyboard.press('F3');
+    // The mixer does not turn the pages of the tracker, so the store still has the first one there.
+    await page.evaluate(() => import('/src/state/store.ts').then(({ store }) => (store.patternIndex = 0)));
+    await page.keyboard.press('ControlOrMeta+z');
+    assert.match(await page.locator('.status-text').textContent(), /^Undone: Bass in Dawn, row 09/);
+    assert.ok(await page.locator('.mixer-view').isVisible());
+  },
+
+  async 'forgets a selection that undo cuts off'(page) {
+    const undo = () => page.keyboard.press('ControlOrMeta+z');
+    await page.locator('.pat-rows').fill('80');
+    await page.locator('.pat-rows').blur();
+    await page.keyboard.press('Escape');
+    await page.locator('.row[data-r="0"] [data-t="0"]').click();
+    await page.keyboard.press('Shift+ArrowRight');
+    await page.keyboard.press('ControlOrMeta+c');
+    await page.locator('.row[data-r="70"] [data-t="0"]').click();
+    await page.keyboard.press('ControlOrMeta+v');
+    await undo();
+    assert.equal(await page.locator('.cell.sel').count(), 2);
+    await undo();
+    assert.equal(await page.locator('.cell.sel').count(), 0);
+    await page.keyboard.press('ControlOrMeta+c');
+  },
+
   async 'selects by dragging and with Shift'(page) {
+    await page.locator('.row[data-r="2"] [data-t="1"]').click();
+    await page.locator('.row[data-r="5"] [data-t="1"]').click({ modifiers: ['Shift'] });
+    assert.equal(await page.locator('.cell.sel').count(), 4);
+    assert.equal(await page.evaluate(() => getSelection().toString()), '');
     await page.locator('.row[data-r="2"] [data-t="1"]').hover();
     await page.mouse.down();
     await page.locator('.row[data-r="5"] [data-t="2"]').hover();

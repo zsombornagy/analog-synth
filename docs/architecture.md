@@ -60,7 +60,7 @@ There are two ways to change a song:
 - `store.change(fn)` for one-off edits. It records undo, runs `fn` on the song, and redraws.
 - `store.tweak(fn, gesture)` for drags. The same `gesture` merges into a single undo step, and views are not redrawn, because that would pull the knob out from under the pointer.
 
-Undo keeps whole snapshots of the song. It is less clever than recording each edit's opposite, and it cannot be wrong.
+Undo keeps whole snapshots of the song. It is less clever than recording each edit's opposite, and it cannot be wrong. What a step changed is found by comparing the two snapshots, in [`compare.ts`](../src/song/compare.ts), so no edit has to describe itself.
 
 ## The saved songs
 
@@ -99,7 +99,7 @@ The six synths and the drum machine look like seven instruments, and are two: `k
 
 `switchMachine` puts an instrument on another one. It changes the name and the patch, and nothing else: notes and the mixer strip stay. The sound it had goes on the instrument's `shelf`, under the id of its machine, and comes back from there. The shelf is saved with the song and in files, but left out of share links, which should be short.
 
-The panel for each is a list of sections in [`layout.ts`](../src/ui/synth/layout.ts). What is not on the front goes under **More knobs**, by comparing with the list of everything, so no control can be forgotten. A test checks that each is there exactly once.
+The panel for each is a list of sections in [`panels.ts`](../src/song/panels.ts). What is not on the front goes under **More knobs**, by comparing with the list of everything, so no control can be forgotten. A test checks that each is there exactly once.
 
 ## The preview
 
@@ -181,7 +181,7 @@ Some things are promises to people's saved work, and must not change: the share-
 | [`strip`](../tests/strip.test.ts) | A machine that is switched away fades out by itself |
 | [`keys`](../tests/keys.test.ts) | The piano shows the notes a song plays, however short, and only those |
 | [`sequencer`](../tests/sequencer.test.ts) | Notes on the right sample, each effect, every song without going over the top, exports the right length |
-| [`song`](../tests/song.test.ts), [`edit`](../tests/edit.test.ts), [`history`](../tests/history.test.ts) | Files and links survive a round trip, editing, undo |
+| [`song`](../tests/song.test.ts), [`edit`](../tests/edit.test.ts), [`history`](../tests/history.test.ts), [`compare`](../tests/compare.test.ts) | Files and links survive a round trip, editing, undo, and what undo says |
 | [`machines`](../tests/machines.test.ts) | Switching back and forth loses nothing and does not click, and every panel has every control |
 | [`presets`](../tests/presets.test.ts), [`scope`](../tests/scope.test.ts) | Saved presets do not overwrite each other, the oscilloscope names the right pitch |
 | [`generate`](../tests/generate.test.ts), [`reroll`](../tests/reroll.test.ts) | 150 generated songs are valid, singable and free of sour notes, and rolling one part leaves the others alone |

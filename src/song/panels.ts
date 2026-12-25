@@ -1,5 +1,5 @@
-import type { ParamSpec } from '../../song/param-spec';
-import { DRUM_PARAMS, FILTERS, MODEL_START, SYNTH_PARAMS, type Patch } from '../../song/params';
+import type { ParamSpec } from './param-spec';
+import { DRUM_PARAMS, FILTERS, MODEL_START, SYNTH_PARAMS, type Patch } from './params';
 
 // The front panel of each machine: which controls it has, in order, and how they look. All six synths can do the same
 // things. A panel shows what its machine is known for, and the rest is under "More knobs".
@@ -128,6 +128,12 @@ const ALL: Section[] = [
   { title: 'Arpeggio', ids: ['arpMode', 'arpRate', 'arpRange', 'arpGate'], wide: true },
   { title: 'Chorus', ids: ['chorus', 'chorusMix'] },
 ];
+
+/** A control as a section shows it, where some have another name or other words for their steps. */
+export const specIn = ({ labels, options }: Section, id: string): ParamSpec => ({ ...SPECS[id], label: labels?.[id] ?? SPECS[id].label, options: options?.[id] ?? SPECS[id].options });
+
+/** The section of a machine's panel, or of its "More knobs", that has a control. The sounds of the drums are in none. */
+export const sectionWith = (machine: string, id: string): Section | undefined => [...PANELS[machine], ...ALL].find((s) => s.ids.includes(id));
 
 /** The controls that are not on a synth's own panel. */
 export function moreSections(machine: string): Section[] {

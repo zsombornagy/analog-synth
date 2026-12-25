@@ -3,6 +3,7 @@ import { DRUM_SOUNDS } from '../../song/drum-sounds';
 import { STRIP_PARAMS, type StripParam } from '../../song/mix-params';
 import { noteName, parseNote } from '../../song/notes';
 import { machineOf } from '../../song/machines';
+import { PANELS, SPECS, addedBy, moreSections, specIn, type Section } from '../../song/panels';
 import type { Patch } from '../../song/params';
 import type { Instrument } from '../../song/types';
 import { store } from '../../state/store';
@@ -10,7 +11,6 @@ import { control, knob } from '../controls';
 import { button, h, keepInView } from '../dom';
 import { instrumentLook } from '../instrument-look';
 import { envelopeGraph } from './envelope-graph';
-import { PANELS, SPECS, addedBy, moreSections, type Section } from './layout';
 import { panelHeader } from './panel-header';
 import { rack } from './rack';
 
@@ -70,9 +70,10 @@ export class SynthView {
     return el;
   }
 
-  private section({ title, ids, labels, options, wide, sliders, envelope }: Section) {
+  private section(section: Section) {
+    const { title, ids, wide, sliders, envelope } = section;
     const { patch } = store.instrument;
-    const make = (id: string) => control({ ...SPECS[id], label: labels?.[id] ?? SPECS[id].label, options: options?.[id] ?? SPECS[id].options }, patch[id], (value, gesture) => {
+    const make = (id: string) => control(specIn(section, id), patch[id], (value, gesture) => {
       store.setParam(id, value, gesture);
       this.graphs.forEach((draw) => draw(store.instrument.patch));
     }, sliders);

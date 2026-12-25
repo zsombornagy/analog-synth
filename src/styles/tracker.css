@@ -145,6 +145,9 @@ input.th-name:focus {
 }
 
 .rows {
+  /* Shift-click and dragging select cells here, not the text in them. */
+  -webkit-user-select: none;
+  user-select: none;
   width: max-content;
   min-width: 100%;
   padding-bottom: 50vh;

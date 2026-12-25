@@ -9,7 +9,7 @@ import { validateSong } from '../src/song/validate';
 import type { Song } from '../src/song/types';
 import { SONGS } from '../src/songs';
 import { SongLibrary } from '../src/state/song-library';
-import { PANELS, SPECS, addedBy, moreSections } from '../src/ui/synth/layout';
+import { PANELS, SPECS, addedBy, moreSections } from '../src/song/panels';
 
 const machine = (id: string) => MACHINES.find((m) => m.id === id)!;
 const switchTo = (song: Song, index: number, id: string) => switchMachine(song.instruments[index], machine(id), firstSound(machine(id)));

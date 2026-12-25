@@ -1,6 +1,7 @@
 import { AudioHost } from '../audio/host';
 import type { FromWorklet } from '../engine/protocol';
 import type { Keys } from '../engine/strip';
+import { compareSongs, type Change } from '../song/compare';
 import { deleteInstrument, type Region } from '../song/edit';
 import { cloneSong, isInstrumentAudible } from '../song/song';
 import { MAX_NOTE, MIN_NOTE } from '../song/notes';
@@ -206,24 +207,43 @@ class Store extends Emitter<Events> {
     this.queueSave();
   }
 
+  /** Takes back the last change, says what it was, and goes to where it shows. */
   undo() {
     const step = this.history.undo(this.song);
     // A deleted instrument is back in its place, and the ones after it move down again.
     if (step) this.renumberMidi((i) => (step.deleted !== null && i >= step.deleted ? i + 1 : i));
-    this.restore(step?.state, 'Undone', 'Nothing to undo');
+    if (!step) return this.status('Nothing to undo');
+    this.restore(step.state, 'Undone', compareSongs(step.state, this.song));
   }
 
   redo() {
     const step = this.history.redo(this.song);
     if (step?.deleted != null) this.renumberMidi(without(step.deleted));
-    this.restore(step?.state, 'Redone', 'Nothing to redo');
+    if (!step) return this.status('Nothing to redo');
+    this.restore(step.state, 'Redone', compareSongs(this.song, step.state));
   }
 
-  private restore(song: Song | undefined, done: string, nothing: string) {
-    if (!song) return this.status(nothing);
+  private restore(song: Song, done: string, change: Change) {
     this.song = song;
+    this.clampPosition();
+    this.goTo(change);
     this.songChanged('all');
-    this.status(done);
+    this.status(`${done}: ${change.text}`);
+  }
+
+  /** Shows the place of a change. While following a playing song, its page stays: the song would turn it back at once. */
+  private goTo({ pages, pattern, region, instrument }: Change) {
+    if (instrument !== undefined && instrument !== this.instrumentIndex) this.selectInstrument(instrument);
+    if (pattern !== undefined && this.transport.playing && this.follow && pattern !== this.transport.pattern) return;
+    if (pattern !== undefined && pattern !== this.patternIndex && this.song.patterns[pattern]) {
+      const slot = this.song.order.indexOf(pattern);
+      if (slot >= 0) this.orderPos = slot;
+      this.selectPattern(pattern);
+    }
+    if (pages.length && !pages.includes(this.view)) this.setView(pages[0]);
+    if (!region) return;
+    const { r0, r1, t0, t1 } = region;
+    this.moveCursor({ row: r0, track: t0 }, r0 === r1 && t0 === t1 ? null : region);
   }
 
   /** Deletes an instrument that no note uses. The ones after it move up. */
@@ -384,11 +404,12 @@ class Store extends Emitter<Events> {
 
   /** Keeps everything that points into the song inside it. */
   private clampPosition() {
-    const { song, cursor } = this;
+    const { song, cursor, selection } = this;
     this.instrumentIndex = clampIndex(this.instrumentIndex, song.instruments.length);
     this.patternIndex = clampIndex(this.patternIndex, song.patterns.length);
     this.orderPos = clampIndex(this.orderPos, song.order.length);
     this.cursor = { ...cursor, row: clampIndex(cursor.row, this.pattern.rows), track: clampIndex(cursor.track, song.tracks.length) };
+    if (selection && (Math.max(selection.r0, selection.r1) >= this.pattern.rows || Math.max(selection.t0, selection.t1) >= song.tracks.length)) this.selection = null;
     this.renumberMidi((i) => (i < song.instruments.length ? i : null));
   }
 

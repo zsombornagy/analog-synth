@@ -221,8 +221,9 @@ Mixing sets how loud each instrument is and how close or distant it sounds.
 | `[` `]` | Octave down, up. With Shift, the step size |
 | `0`–`9`, `A`–`F` | Instrument, volume and effect values |
 | Arrows, Tab, Page Up, Page Down, Home, End | Move |
-| Shift + arrows, or drag | Select a block |
-| ⌘/Ctrl + A, C, X, V | Select all, copy, cut, paste |
+| Shift + arrows, Page Up, Page Down, Home or End, or drag | Select a block |
+| ⌘/Ctrl + A | Select the track. Pressed again, it selects the whole pattern |
+| ⌘/Ctrl + C, X, V | Copy, cut, paste |
 | ⌘/Ctrl + ↑ ↓ | Transpose by a semitone. With Shift, an octave |
 | Delete, Backspace | Clear the field. With Shift, the whole cell |
 | Insert | Push the track down one row |

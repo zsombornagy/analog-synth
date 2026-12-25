@@ -24,7 +24,7 @@ It is also an experiment in [making things with AI](https://zsombor42.dev/#ai-ex
 
 On a phone, the red button plays the song, and the piano at the bottom plays the selected instrument.
 
-**⌘/Ctrl + Z** undoes any change, including knob turns. Opening another song does not replace the current one.
+**⌘/Ctrl + Z** undoes any change, including knob turns. The line at the bottom says what it was, and the app goes to where it was made. Opening another song does not replace the current one.
 
 ## What it does
 

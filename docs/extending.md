@@ -94,7 +94,7 @@ Add it to the list in [`songs/index.ts`](../src/songs/index.ts) and it appears o
 1. Describe it in [`params.ts`](../src/song/params.ts): id, label, range, default and curve. Choose a default that changes nothing, so that existing songs keep their sound.
 2. Read it in [`readPatch`](../src/engine/instruments/synth/voice-params.ts), and use it in [`voice.ts`](../src/engine/instruments/synth/voice.ts).
 3. Write its `help`: one plain sentence, shown when someone points at it. A test asks for it.
-4. Put its id in the list `ALL` in [`layout.ts`](../src/ui/synth/layout.ts), and in `PANELS` for the machines that should have it on the front. The others show it under **More knobs**. The panel draws it from the description.
+4. Put its id in the list `ALL` in [`panels.ts`](../src/song/panels.ts), and in `PANELS` for the machines that should have it on the front. The others show it under **More knobs**. The panel draws it from the description.
 
 Saving, sharing, undo and presets need no changes.
 
@@ -111,7 +111,7 @@ One more synth in the row, on the engine that is there:
 
 1. Add its name to the end of `MODELS` in [`params.ts`](../src/song/params.ts), with what makes a plain sound on it in `MODEL_START`, and its hidden character in [`voice-params.ts`](../src/engine/instruments/synth/voice-params.ts). Songs save a machine by its place in the list, so the order must not change.
 2. Describe it in [`machines.ts`](../src/song/machines.ts): mood, colour, what it is good for.
-3. Give it a front panel in [`layout.ts`](../src/ui/synth/layout.ts), a few presets in [`factory.ts`](../src/presets/factory.ts), and choose there which one it starts with.
+3. Give it a front panel in [`panels.ts`](../src/song/panels.ts), a few presets in [`factory.ts`](../src/presets/factory.ts), and choose there which one it starts with.
 4. Build it in [`photograph.py`](../art/photograph.py), print it with [`reproduce.py`](../art/reproduce.py), and add both sizes of the photo to [`rack.ts`](../src/ui/synth/rack.ts).
 
 No names of real makers in the app: a test looks for them. They belong in [the originals](originals/README.md), where a page about its model would be welcome.

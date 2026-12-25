@@ -37,7 +37,17 @@ function paste() {
   store.status('Pasted');
 }
 
-const selectAll = () => store.moveCursor({}, { r0: 0, t0: 0, r1: store.pattern.rows - 1, t1: store.song.tracks.length - 1 });
+/** Selects the track of the cursor, or the whole pattern if that track is selected already. */
+function selectAll() {
+  const { selection, cursor: { track }, pattern, song } = store;
+  const r1 = pattern.rows - 1;
+  const whole = selection
+    && Math.min(selection.r0, selection.r1) === 0 && Math.max(selection.r0, selection.r1) === r1
+    && Math.min(selection.t0, selection.t1) <= track && track <= Math.max(selection.t0, selection.t1);
+  const [t0, t1] = whole ? [0, song.tracks.length - 1] : [track, track];
+  store.moveCursor({}, { r0: 0, t0, r1, t1 });
+  store.status(whole ? 'Selected the whole pattern' : `Selected the track ${song.tracks[track].name}. The same keys again select the whole pattern`);
+}
 
 const transpose = (semitones: number) => editPattern((p) => transposeCells(p, region(), semitones), 'transpose');
 
@@ -64,9 +74,16 @@ function erase(e: KeyboardEvent): boolean {
 
 // ── Moving ───────────────────────────────────────────────────────────────
 
+/** What moves: the corner of the selection that was placed last, if that is being extended, or the cursor. */
+function moving(extend: boolean) {
+  const { cursor, selection } = store;
+  return extend && selection ? { row: selection.r1, track: selection.t1 } : cursor;
+}
+
 /** Moves by rows and tracks. Extending a selection stops at the edges; otherwise the cursor wraps. */
 function move(rows: number, tracks: number, extend: boolean) {
-  const { cursor, selection, pattern, song } = store;
+  const { selection, pattern, song } = store;
+  const cursor = moving(extend);
   const wrap = (v: number, n: number) => (extend ? Math.max(0, Math.min(n - 1, v)) : (v + n) % n);
   const row = wrap(cursor.row + rows, pattern.rows);
   const track = wrap(cursor.track + tracks, song.tracks.length);
@@ -84,7 +101,7 @@ function moveColumn(by: 1 | -1) {
 
 /** Moves by up to a page, stopping at the ends. */
 function movePage(direction: 1 | -1, extend: boolean) {
-  const { row } = store.cursor;
+  const { row } = moving(extend);
   const to = Math.max(0, Math.min(store.pattern.rows - 1, row + direction * PAGE_ROWS));
   move(to - row, 0, extend);
 }
@@ -165,8 +182,8 @@ const ACTIONS: Record<string, (e: KeyboardEvent) => boolean | void> = {
   },
   PageUp: (e) => movePage(-1, e.shiftKey),
   PageDown: (e) => movePage(1, e.shiftKey),
-  Home: () => store.moveCursor({ row: 0 }),
-  End: () => store.moveCursor({ row: store.pattern.rows - 1 }),
+  Home: (e) => move(-moving(e.shiftKey).row, 0, e.shiftKey),
+  End: (e) => move(store.pattern.rows - 1 - moving(e.shiftKey).row, 0, e.shiftKey),
   Escape: () => (store.selection ? store.moveCursor({}) : store.setEditing(!store.editing)),
   Delete: erase,
   Backspace: erase,
