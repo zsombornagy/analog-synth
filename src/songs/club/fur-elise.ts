@@ -108,7 +108,7 @@ export function furElise(): Song {
   at = start('Drop');
   play(sheet, T_TUNE, LEAD, `${HOME} ${ONWARD}`, { at, vol: 0x70 });
   play(sheet, T_SECOND, PLUCK, `${HOME} ${ONWARD}`, { at, vol: 0x64, up: 1 });
-  put(sheet, at, T_TUNE, null, LEAD, -1, 'C', 128);
+  put(sheet, at, T_SECOND, null, PLUCK, -1, 'C', 128);
   drop(at, UNDER_THEME);
 
   at = start('Answer II');
@@ -131,6 +131,7 @@ export function furElise(): Song {
   off(sheet, at, T_SECOND);
   harmony(sheet, CHORDS, 'Am Am Am Am Dm Ds E Am Am Am Am As As As B C', HALF, span(at, 8), { bass: [[{ ...bass, vol: 0x60, hold: 1 }, 'x.o.x.o.'], [{ ...low, vol: 0x58, hold: HALF }, HELD]] });
   play(sheet, T_BASS, BASS, 'E-2/1 . E-2 .', { at: at + 7 * BAR + 12, vol: 0x58 });
+  play(sheet, T_SUB, SUB, 'E-1/4', { at: at + 7 * BAR + 12, vol: 0x58 });
   sweep(sheet, T_BASS, BASS, [at, at + 8 * BAR], 80, 150);
   crash(sheet, KIT, at, 0x50);
   drums(sheet, KIT, span(at + 4 * BAR, 4), { hats: HOUSE.hats, shaker: HOUSE.shaker });

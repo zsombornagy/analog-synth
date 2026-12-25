@@ -25,20 +25,21 @@ interface Line {
 
 /**
  * Plays a drawing over and over: one character per row, and a dot is a rest. `notes` says what is played on a row. More
- * than one note goes on the tracks next to each other.
+ * than one note goes on the tracks next to each other. `left` says how many rows a note may be held at most.
  */
-export function strike(sheet: Pattern, { track, inst, vol, hold = 0 }: Line, drawing: string, [from, to]: Span, notes: (row: number) => (string | number)[]) {
+export function strike(sheet: Pattern, { track, inst, vol, hold = 0 }: Line, drawing: string, [from, to]: Span, notes: (row: number) => (string | number)[], left: (row: number) => number = () => Infinity) {
   for (let row = from; row < to; row++) {
     const c = drawing[(row - from) % drawing.length];
     if (c === '.') continue;
+    const length = Math.min(hold, left(row));
     notes(row).forEach((note, voice) => {
       const pitch = (typeof note === 'number' ? note : parseNote(note)) + (c === 'H' || c === 'h' ? 12 : 0);
       put(sheet, row, track + voice, pitch, inst, Math.round(vol * LOUD[c]), c === 'R' || c === 'r' ? 'R' : '', 3);
-      if (!hold) return;
+      if (!length) return;
       // Whatever comes next on the track ends it anyway.
-      const end = sheet.cells[row + hold]?.[track + voice];
+      const end = sheet.cells[row + length]?.[track + voice];
       if (end && end.note === EMPTY) end.note = NOTE_OFF;
-      for (let r = row + 1; r < Math.min(row + hold, sheet.rows); r++) if (sheet.cells[r][track + voice].note === NOTE_OFF) sheet.cells[r][track + voice].note = EMPTY;
+      for (let r = row + 1; r < Math.min(row + length, sheet.rows); r++) if (sheet.cells[r][track + voice].note === NOTE_OFF) sheet.cells[r][track + voice].note = EMPTY;
     });
   }
 }
@@ -52,11 +53,16 @@ const chordOn = (book: Chords, names: string, each: number, from: number) => {
   return (row: number) => book[list[Math.floor((row - from) / each) % list.length]];
 };
 
-/** Parts that follow the chords: any number of basses, and the chords themselves. */
+/** Parts that follow the chords: any number of basses, and the chords themselves. No note is held into another chord. */
 export function harmony(sheet: Pattern, book: Chords, names: string, each: number, span: Span, parts: { bass?: [Line, string][]; chords?: [Line, string] }) {
   const on = chordOn(book, names, each, span[0]);
-  for (const part of parts.bass ?? []) strike(sheet, ...part, span, (row) => [on(row)[0]]);
-  if (parts.chords) strike(sheet, ...parts.chords, span, (row) => on(row).slice(1));
+  const left = (row: number) => {
+    let rows = 1;
+    while (row + rows < span[1] && on(row + rows) === on(row)) rows++;
+    return rows;
+  };
+  for (const part of parts.bass ?? []) strike(sheet, ...part, span, (row) => [on(row)[0]], left);
+  if (parts.chords) strike(sheet, ...parts.chords, span, (row) => on(row).slice(1), left);
 }
 
 /** A drawing for each drum. */

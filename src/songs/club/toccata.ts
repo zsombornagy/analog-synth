@@ -177,8 +177,8 @@ export function toccata(): Song {
 
   at = start('Fugue II');
   fugue(ARP);
-  drop(at, 8, 'Dm Gm D Cm Bb A Dm A');
-  // Its chords change in the middle of the bars, which the low tone follows.
+  drums(sheet, KIT, span(at, 8), HALF_TIME);
+  crash(sheet, KIT, at);
   harmony(sheet, CHORDS, SUBJECT_CHORDS, HALF, span(at, 8), { bass: [[{ ...low, hold: 7 }, HELD], [wub, 'X...x.x.X.x.xxxx']], chords: [pads, HELD] });
 
   at = start('Round II');

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseNote } from '../src/song/notes';
-import { NOTE_OFF, emptyPattern, type Song } from '../src/song/types';
+import { EMPTY, NOTE_OFF, emptyPattern, type Song } from '../src/song/types';
 import { PolySynth } from '../src/engine/instruments/synth/poly-synth';
 import { Sequencer } from '../src/engine/sequencer';
 import { CLASSICS, CLUB } from '../src/songs';
@@ -72,6 +72,22 @@ describe('the classical pieces', () => {
       return last.cells.findIndex((cells, row) => row > 32 && cells[t].note === NOTE_OFF);
     });
     expect(ends).toEqual([38, 38]);
+  });
+
+  it.each(CLUB)('let both basses of "$title" play the same note', ({ make }) => {
+    const { patterns, order, tracks } = make();
+    const basses = ['Sub', 'Bass'].map((name) => tracks.findIndex((t) => t.name === name));
+    const held = [NOTE_OFF, NOTE_OFF];
+    let together = 0;
+    for (const p of order.map((i) => patterns[i])) {
+      p.cells.forEach((cells, row) => {
+        basses.forEach((t, i) => cells[t].note !== EMPTY && (held[i] = cells[t].note));
+        if (held.includes(NOTE_OFF)) return;
+        together++;
+        expect(held[0] % 12, `${p.name}, row ${row}`).toBe(held[1] % 12);
+      });
+    }
+    expect(together).toBeGreaterThan(200);
   });
 
   it('let the second and third voice of the canon play what the first one did, two and four bars later', () => {
