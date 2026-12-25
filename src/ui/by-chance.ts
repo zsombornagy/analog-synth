@@ -10,9 +10,19 @@ import { store } from '../state/store';
 import { storageKey } from '../version';
 import { afterSong } from './after-song';
 
-/** The numbers of the songs heard since the page was opened, to go back to one that was skipped too soon. */
-const heard: number[] = [];
-/** The titles of all of them, also when someone went back since. */
+interface Heard {
+  /** The number it is generated from. */
+  seed: number;
+  title: string;
+  /** Under which it was saved, if it was kept. */
+  id?: string;
+}
+
+/** The songs generated since the page was opened, to go back to one that was skipped too soon. */
+const heard: Heard[] = [];
+/** Which of them is open, or was the last one. A new song comes after it, so that the way back is always one up. */
+let at = -1;
+/** The titles in the order they were generated. */
 const titles: string[] = [];
 /** A new song has no word in common with this many titles before it. */
 const APART = 20;
@@ -34,7 +44,7 @@ const isWanted = (style: Style) => wanted === ANY || (wanted === NO_KICK ? !hasK
 /** Whether the next song may be in this style. With a choice of several, the same one never comes twice in a row. */
 function suits(style: Style): boolean {
   const several = wanted === ANY || wanted === NO_KICK;
-  return isWanted(style) && !(several && heard.length && style === styleFor(heard[heard.length - 1]));
+  return isWanted(style) && !(several && heard.length && style === styleFor(heard[at].seed));
 }
 
 /** The name of the style that a generated song is in. */
@@ -66,14 +76,22 @@ let keeping = false;
 /** What the message about a new song ends with. */
 export const ABOUT_PASSING = 'It is discarded when the next one starts, unless it is kept.';
 
-function listenTo(seed: number): boolean {
-  const song = generateSong(seed);
-  titles.push(song.title);
+/** Opens and plays one of the songs heard, in the version that was kept if there is one. */
+function listenTo(index: number, song?: Song): boolean {
+  const { seed, title, id } = heard[index];
+  const before = { at, kept };
+  // Set first, as the pages look here as soon as the song opens.
+  at = index;
   const style = `style: ${styleFor(seed).name.toLowerCase()}`;
   const message = nonStop
-    ? `Now playing "${song.title}", ${style}. ${ABOUT_PASSING}`
-    : `"${song.title}", a generated song, ${style}. It is discarded when another one is opened, unless it is kept.`;
-  if (!store.visit(song, message, tape)) return false;
+    ? `Now playing "${title}", ${style}. ${ABOUT_PASSING}`
+    : `"${title}", a generated song, ${style}. It is discarded when another one is opened, unless it is kept.`;
+  const isSaved = id !== undefined && store.library.load(id) !== null;
+  if (isSaved) kept = id;
+  if (!(isSaved ? store.openSaved(id) : store.visit(song ?? generateSong(seed), message, tape))) {
+    ({ at, kept } = before);
+    return false;
+  }
   void store.playSlot(0);
   return true;
 }
@@ -82,22 +100,26 @@ function listenTo(seed: number): boolean {
 export function surprise(on = tape): boolean {
   tape = on;
   const seed = newSeed(titles.slice(-APART), suits);
-  // Before the song opens, as that is when the strip looks whether there is one to go back to.
-  heard.push(seed);
-  const opened = listenTo(seed);
-  if (!opened) heard.pop();
+  const song = generateSong(seed);
+  titles.push(song.title);
+  heard.splice(at + 1, 0, { seed, title: song.title });
+  const opened = listenTo(at + 1, song);
+  if (!opened) heard.splice(at + 1, 1);
   return opened;
 }
 
 /** Whether the open song was written by chance and has not been kept. */
 export const isPassing = (song: Song) => song.recipe !== undefined && store.songId === null;
 
-export const hasEarlier = () => heard.length > 1;
+/** All songs generated since the page was opened, and which one it is now. */
+export const heardSongs = () => ({ titles: heard.map(({ title }) => title), index: at });
+
+export const playHeard = (index: number) => void listenTo(index);
+
+export const hasEarlier = () => at > 0;
 
 export function earlier() {
-  if (!hasEarlier()) return;
-  const skipped = heard.pop()!;
-  if (!listenTo(heard[heard.length - 1])) heard.push(skipped);
+  if (hasEarlier()) listenTo(at - 1);
 }
 
 export const isNonStop = () => nonStop;
@@ -139,6 +161,7 @@ export function keep() {
   store.keep();
   keeping = false;
   kept = store.songId;
+  if (kept && store.song.recipe?.seed === heard[at]?.seed) heard[at].id = kept;
 }
 
 afterSong(() => {

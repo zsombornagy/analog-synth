@@ -3,6 +3,17 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.46.0 — 2026-12-25
+
+- **Play cassette** opens the screen for listening, which was only for
+  **Non-stop** before.
+- On a laptop this screen has a new look: a cassette with turning reels and the
+  title on its label, the list of songs, where a click plays one, and an
+  oscilloscope. During **Non-stop** the list has the generated songs since the
+  page was opened.
+- **Player**, on the yellow strip in the tracker, goes back to this screen.
+- Going back to a generated song that was kept opens it as it was saved.
+
 ## 0.45.0 — 2026-12-25
 
 - **Disco Classics** is now **Club Classics**. The four pieces have the same

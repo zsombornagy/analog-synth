@@ -8,15 +8,12 @@ import { ARROW_DOWN, ARROW_UP, button, h, textField } from '../dom';
 import { DragList } from '../drag-list';
 import { surprise } from '../by-chance';
 import { styleSelect } from '../by-chance-controls';
-import { openListening } from '../listening';
+import { listenNonStop, listenToTape } from '../listening';
+import { tapeColour } from '../tape-look';
 import { backUpSongs, openSongFile, saveSongFile } from '../song-files';
-import { playTape } from '../tape-player';
 import { openDialog } from './dialog';
 
 const TRASH = 'trash';
-const BUILT_IN_COLOURS = ['var(--red)', '#c79a3a', '#8d6bff'];
-const TAPE_COLOURS = ['var(--cyan)', 'var(--yellow)', 'var(--pink)', 'var(--green)', '#ff7a00'];
-
 function minutes(seconds: number): string {
   // Rounded first: 119.6 seconds are 2:00, and not 1:00.
   const whole = Math.round(seconds);
@@ -77,8 +74,8 @@ export function openSongs() {
     render();
   };
 
-  const cassette = (id: string, name: string, songs: number, colour: string) =>
-    h('button', { class: `cassette${id === chosen ? ' on' : ''}`, type: 'button', attrs: { 'aria-pressed': String(id === chosen) }, vars: { '--stripe': colour }, on: { click: () => choose(id) } },
+  const cassette = (id: string, name: string, songs: number) =>
+    h('button', { class: `cassette${id === chosen ? ' on' : ''}`, type: 'button', attrs: { 'aria-pressed': String(id === chosen) }, vars: { '--stripe': tapeColour(id) }, on: { click: () => choose(id) } },
       h('span', { class: 'cassette-name' }, name),
       h('span', { class: 'cassette-reels' }),
       h('span', { class: 'cassette-count' }, count(songs)),
@@ -175,7 +172,7 @@ export function openSongs() {
     sortable = saved.map(({ id }) => id);
     const playAll = button('Play cassette', 'Play all its songs, one after another', () => {
       close();
-      playTape(chosen);
+      listenToTape(chosen);
     });
     const heading = tape
       ? h('div', { class: 'tape-head' },
@@ -193,8 +190,8 @@ export function openSongs() {
     drag.setItems(tape ? list : []);
     content.replaceChildren(
       h('div', { class: 'shelf' },
-        ...tapes.map((t, i) => cassette(t.id, t.name, on(t.id), TAPE_COLOURS[i % TAPE_COLOURS.length])),
-        ...TAPES.map((t, i) => cassette(t.id, t.name, t.songs.length, BUILT_IN_COLOURS[i])),
+        ...tapes.map((t) => cassette(t.id, t.name, on(t.id))),
+        ...TAPES.map((t) => cassette(t.id, t.name, t.songs.length)),
         h('button', { class: 'cassette blank', type: 'button', on: { click: addTape } }, '+ New cassette'),
       ),
       heading,
@@ -211,7 +208,7 @@ export function openSongs() {
         }),
         button('Non-stop', 'Generate random songs and play them one after another', () => {
           close();
-          openListening(target, picked);
+          listenNonStop(target, picked);
         }),
         styleSelect(),
         button('Open file', 'Open a song file or a backup', () => openSongFile(target, () => close())),

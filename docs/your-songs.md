@@ -19,7 +19,7 @@ When another song is opened, a yellow strip appears with a **Back to** button. I
 - Playing, muting and soloing do not count as changes, so a demo stays a demo.
 - Any other change to a demo creates a copy of it. The copy is then the current song, and the strip disappears. The earlier song is still in **Songs**.
 - For a generated song the strip has more buttons. **Another one** generates the next song. **Keep it** saves the current one on the cassette that was selected. **Last one** goes back to the song before, until the page is closed.
-- **Non-stop** starts another generated song each time one ends, also after a song was kept. It opens a screen with big buttons for pause, the next song and **Keep it**. The play, pause and skip buttons of a car, headphones or the lock screen do the same, if the browser passes them on. It switches itself off when a song is changed or another one is opened.
+- **Non-stop** starts another generated song each time one ends, also after a song was kept. It opens the [screen for listening](#the-screen-for-listening), with big buttons for pause, the next song and **Keep it**. The play, pause and skip buttons of a car, headphones or the lock screen do the same, if the browser passes them on. It switches itself off when a song is changed or another one is opened.
 - Undo works within one song. It does not switch between songs.
 
 ## Cassettes
@@ -40,12 +40,22 @@ Cassettes are folders for songs.
 
 The songs on a cassette stay in the order they are put in. A new song comes last. The cassettes that come with Afterglow have an order that cannot be changed.
 
-**Play cassette** starts with the first song and goes on to the next when one ends. After the last one it starts again from the beginning. The yellow strip shows which song it is, with these buttons:
+**Play cassette** starts with the first song and goes on to the next when one ends. After the last one it starts again from the beginning. It opens the [screen for listening](#the-screen-for-listening). In the tracker, the yellow strip shows which song it is, with these buttons:
 
 - **Previous** and **Next** change the song. The skip buttons of a car, headphones or the lock screen do the same, if the browser passes them on. They also work for a song that was opened by itself, and the cassette then plays on from there.
 - **Only this song** ends the cassette. The song then repeats when it ends, as songs normally do.
+- **Player** goes back to the screen for listening.
 
 The cassette also ends when the song is changed or another one is opened, so that the next song does not come in between.
+
+## The screen for listening
+
+**Play cassette** and **Non-stop** open the same screen. **Tracker** closes it, and the song plays on in the tracker. The space bar plays and pauses.
+
+- On a phone it has the title, a bar that shows how far the song is, and a few big buttons.
+- On a laptop there is also a cassette. Its label has the title, and its tape moves from the left reel to the right one until the song ends. Next to it is the list of songs, where a click plays one, and below it the oscilloscope.
+- During **Non-stop** the list has the generated songs since the page was opened. A click plays one of them again. A song that was kept opens as it was saved.
+- **Keep it** and the list of styles are only there for generated songs.
 
 ## Copying and deleting
 

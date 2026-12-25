@@ -130,6 +130,19 @@ const parts = {
     await sheet.screenshot({ path: `${out}/listening.jpg`, type: 'jpeg', quality: 86 });
   },
 
+  async player(open) {
+    // The same screen on a laptop, with a cassette.
+    const page = await open();
+    await powerOn(page);
+    await page.click('.menu >> text=Songs');
+    await page.click('.cassette >> text="Classics"');
+    await page.click('text=Play cassette');
+    await page.click('.listen-item >> text=Canon in D');
+    await page.evaluate(() => import('/src/state/store.ts').then(({ store }) => store.playSlot(5)));
+    await page.waitForTimeout(1500);
+    await shot(page, 'player');
+  },
+
   async phones(open) {
     // Four phones side by side, laid out on a page of their own.
     const phone = await open({ viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });

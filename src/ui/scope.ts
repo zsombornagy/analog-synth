@@ -26,6 +26,12 @@ export function createBigScope(): HTMLElement {
   return h('div', { class: 'big-scope' }, ...createScope(2.4, measure), ...scale(), ...corners);
 }
 
+/** Only the line, for the screen for listening. */
+export function createPlainScope(): HTMLElement {
+  const [canvas] = createScope(3);
+  return h('div', { class: 'listen-scope', attrs: { 'aria-hidden': 'true' } }, canvas);
+}
+
 /** Numbers along the grid: milliseconds from left to right, and the level of the upper line. */
 function scale(): HTMLElement[] {
   const mark = (text: string, side: 'left' | 'top', percent: number) => h('span', { class: `mark ${side}`, style: `${side}: ${percent}%` }, text);

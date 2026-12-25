@@ -266,7 +266,7 @@ for (const [width, height] of [[320, 520], [393, 660], [820, 1106], [844, 340]])
       await page.evaluate((id) => import('/src/ui/themes.ts').then(({ setTheme }) => setTheme(id)), theme);
       const lost = await page.evaluate(() => [...document.querySelectorAll('.listening :is(button, select)')]
         .map((b) => [b.title || b.textContent, b.getBoundingClientRect()])
-        .filter(([, box]) => box.left < 0 || box.right > innerWidth || box.bottom > innerHeight || box.height < 44)
+        .filter(([, box]) => box.width && (box.left < 0 || box.right > innerWidth || box.bottom > innerHeight || box.height < 44))
         .map(([name]) => name));
       assert.deepEqual(lost, [], theme);
     }

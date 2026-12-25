@@ -65,6 +65,7 @@ html:not([data-theme]) .listen-title {
   border: 2px solid currentColor;
 }
 .listen-done {
+  width: calc(100% * var(--done, 0));
   height: 100%;
   background: currentColor;
 }
@@ -111,6 +112,19 @@ html:not([data-theme]) .listen-btn:nth-child(odd) {
 }
 html:not([data-theme]) .listen-btn:nth-child(even) {
   clip-path: var(--snip-b);
+}
+.listening:not(.chance) :is(.keep, .listen-more) {
+  display: none;
+}
+.listening:not(.chance) .listen-buttons {
+  grid-template-columns: 1fr 1.4fr 1fr;
+}
+/* Generated songs have a smaller button for it below. */
+.chance .previous,
+.listen-reels,
+.listen-list,
+.listen-scope {
+  display: none;
 }
 .listen-more {
   flex-wrap: nowrap;
@@ -166,5 +180,226 @@ html:not([data-theme]) .listen-btn:nth-child(even) {
   }
   .listen-note {
     font-size: 15px;
+  }
+}
+
+/* A laptop, or a bigger tablet: the cassette that plays, the songs next to it, and the sound across the page. */
+@media (min-width: 900px) and (min-height: 600px) {
+  .listening[open] {
+    --tape: min(100%, calc((100vh - 416px) * 1.58));
+    grid-template:
+      'top top' auto
+      'song list' minmax(0, 1fr)
+      'scope scope' auto
+      'buttons more' auto / minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 20px 40px;
+    padding-inline: max(var(--side), calc((100vw - 1240px) / 2));
+  }
+  .listen-top {
+    grid-area: top;
+  }
+  .listen-song {
+    grid-area: song;
+    width: var(--tape);
+    justify-self: center;
+  }
+  .listen-tape {
+    --hub: #f3ecdc;
+    position: relative;
+    box-sizing: border-box;
+    aspect-ratio: 1.58;
+    padding: 4.6% 9% 0;
+    container-type: size;
+    border-radius: 18px;
+    color: var(--ink);
+    background: #2f2b33;
+  }
+  .listen-tape::before {
+    content: '';
+    position: absolute;
+    inset: 5% 5% 21%;
+    border-radius: 8px;
+    background: linear-gradient(var(--paper) 72%, var(--stripe) 72% 82%, var(--ink) 82% 84%, var(--stripe) 84%);
+  }
+  /* The thicker part at the foot, where the tape comes out. */
+  .listen-tape::after {
+    content: '';
+    position: absolute;
+    inset: 83% 17% 0;
+    clip-path: polygon(5% 0, 95% 0, 100% 100%, 0 100%);
+    background:
+      radial-gradient(circle at 22% 55%, #0008 0 1.6cqw, transparent 1.7cqw),
+      radial-gradient(circle at 78% 55%, #0008 0 1.6cqw, transparent 1.7cqw),
+      #423d47;
+  }
+  .listen-title,
+  html:not([data-theme]) .listen-title {
+    position: relative;
+    max-height: 2.08em;
+    overflow: hidden;
+    font-size: 6.2cqw;
+    line-height: 1.04;
+    color: var(--ink);
+    text-shadow: none;
+  }
+  /* Their letters are narrower. */
+  html[data-theme] .listen-title {
+    font-size: 7.4cqw;
+  }
+  .listen-style {
+    position: relative;
+    margin: 1.2cqw 0 0;
+    font-size: max(15px, 3.2cqw);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .listen-reels {
+    display: block;
+    position: absolute;
+    inset: 40% 20% 31%;
+    overflow: hidden;
+    border-radius: 1.6cqw;
+    background: #17141a;
+  }
+  .listen-reels i {
+    position: absolute;
+    top: 50%;
+    width: var(--size);
+    aspect-ratio: 1;
+    margin: calc(var(--size) / -2);
+    border-radius: 50%;
+  }
+  .listen-reels .left {
+    left: 20%;
+  }
+  .listen-reels .right {
+    left: 80%;
+  }
+  /* The tape goes from the left reel to the right one while the song plays. */
+  .pack {
+    --size: 36cqw;
+    background: repeating-radial-gradient(#51382c 0 0.5cqw, #5d4234 0.5cqw 1cqw);
+  }
+  .pack.left {
+    transform: scale(calc(1 - 0.55 * var(--done, 0)));
+  }
+  .pack.right {
+    transform: scale(calc(0.45 + 0.55 * var(--done, 0)));
+  }
+  .reel {
+    --size: 13cqw;
+    background:
+      radial-gradient(#17141a 0 34%, transparent 35%),
+      repeating-conic-gradient(#17141a 0 14deg, transparent 14deg 60deg),
+      var(--hub);
+    box-shadow: 0 0 0 0.9cqw var(--hub);
+    animation: turn 5s linear infinite paused;
+  }
+  .turning .reel {
+    animation-play-state: running;
+  }
+  .listen-bar {
+    margin: 16px 0 8px;
+  }
+  .listen-note {
+    min-height: 1.3em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .listen-list {
+    grid-area: list;
+    display: block;
+    align-self: center;
+    max-height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+    counter-reset: song;
+  }
+  .listen-list li {
+    counter-increment: song;
+    border-bottom: 2px solid color-mix(in srgb, currentColor 35%, transparent);
+  }
+  .listen-item {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 600 21px/1.15 var(--ui);
+    text-align: left;
+    cursor: pointer;
+  }
+  .listen-item::before {
+    content: counter(song);
+    min-width: 1.4em;
+    font: 500 15px/1 var(--mono);
+  }
+  .listen-item:hover {
+    background: color-mix(in srgb, currentColor 14%, transparent);
+  }
+  .listen-item:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: -3px;
+  }
+  .listen-list .on .listen-item {
+    background: var(--marker);
+    color: var(--on-marker);
+  }
+
+  .listen-scope {
+    grid-area: scope;
+    display: block;
+    height: clamp(70px, 13vh, 130px);
+  }
+  .listen-scope .scope {
+    width: 100%;
+    height: 100%;
+  }
+
+  .listen-buttons,
+  .listening:not(.chance) .listen-buttons {
+    grid-area: buttons;
+    grid-template-columns: 1fr 1.4fr 1fr;
+  }
+  .chance .listen-buttons {
+    grid-template-columns: 1fr 1.4fr 1fr 1.4fr;
+  }
+  .listen-btn,
+  .listen-btn.keep {
+    height: 64px;
+    grid-column: auto;
+    font-size: 21px;
+  }
+  .listen-btn .tmark {
+    width: 30px;
+  }
+  .chance .previous {
+    display: block;
+  }
+  .listen-more {
+    grid-area: more;
+    justify-content: flex-end;
+  }
+  .listen-more .last {
+    display: none;
+  }
+}
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reel {
+    animation: none;
   }
 }

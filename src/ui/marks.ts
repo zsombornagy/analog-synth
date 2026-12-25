@@ -6,6 +6,7 @@ const MARKS = {
   stop: 'M2.5 2.5h11v11h-11z',
   pause: 'M2.5 1.5h4v13h-4zM9.5 1.5h4v13h-4z',
   next: 'M1.5 1.5v13L10.5 8zM11 1.5h3v13h-3z',
+  previous: 'M14.5 1.5v13L5.5 8zM2 1.5h3v13H2z',
   loop: 'M1 2v6h6L4.8 5.8A4.4 4.4 0 1 1 3.9 10H1.7A6.5 6.5 0 1 0 3.2 4.2z',
   edit: 'M8 2a6 6 0 1 0 .01 0z',
   ring: 'M8 1.5a6.5 6.5 0 1 0 .01 0zM8 4a4 4 0 1 1-.01 0z',

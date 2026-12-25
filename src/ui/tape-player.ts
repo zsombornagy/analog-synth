@@ -9,6 +9,7 @@ import { setNonStop } from './by-chance';
 interface Track {
   /** The id of a saved song, or the title of one that comes with the app. */
   key: string;
+  title: string;
   open(message: string): boolean;
 }
 
@@ -23,19 +24,18 @@ let changing = false;
 
 function tracksOn(tape: string): Track[] {
   const ours = TAPES.find((t) => t.id === tape);
-  if (ours) return ours.songs.map(({ title, make }) => ({ key: title, open: (message) => store.visit(make(), message) }));
-  return store.library.songsOn(tape).map(({ id }) => ({ key: id, open: (message) => store.openSaved(id, message) }));
+  if (ours) return ours.songs.map(({ title, make }) => ({ key: title, title, open: (message) => store.visit(make(), message) }));
+  return store.library.songsOn(tape).map(({ id, song }) => ({ key: id, title: song.title, open: (message) => store.openSaved(id, message) }));
 }
 
 const nameOf = (tape: string) => [...TAPES, ...store.library.tapes()].find((t) => t.id === tape)?.name ?? '';
 
-
 /** What is playing, for showing it. Null if it is no cassette. */
-export function playingTape(): { name: string; number: number; count: number } | null {
+export function playingTape(): { id: string; name: string; number: number; titles: string[] } | null {
   if (!playing) return null;
   const { tape, key } = playing;
   const tracks = tracksOn(tape);
-  return { name: nameOf(tape), number: tracks.findIndex((track) => track.key === key) + 1, count: tracks.length };
+  return { id: tape, name: nameOf(tape), number: tracks.findIndex((track) => track.key === key) + 1, titles: tracks.map(({ title }) => title) };
 }
 
 /** Opens and plays the first song that can be opened, from `index` on, in steps of 1 or -1. */

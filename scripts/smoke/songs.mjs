@@ -161,6 +161,24 @@ export const checks = {
     // A cassette plays from its first song, and after the last it starts again.
     await page.click('text=Play cassette');
     await playing('Three');
+    // On the screen for listening, a click in the list plays that song. The strip leads back to the screen.
+    const label = () => page.locator('.listen-style').textContent();
+    assert.equal(await label(), 'My songs, song 1 of 3');
+    assert.deepEqual(await page.locator('.listen-item').allTextContents(), ['Three', 'Two', 'One']);
+    await page.click('.listen-item >> text=One');
+    await playing('One');
+    assert.equal(await page.locator('.listen-list .on').textContent(), 'One');
+    await page.click('.listen-btn[title="Next song"]');
+    await playing('Three');
+    await page.click('.listen-btn[title="Previous song"]');
+    await playing('One');
+    assert.equal(await page.locator('.listen-btn.keep').isVisible(), false);
+    await page.click('.listening >> text=Tracker');
+    await page.click('.way-back >> text=Player');
+    assert.equal(await label(), 'My songs, song 3 of 3');
+    await page.click('.listen-item >> text=Three');
+    await page.click('.listening >> text=Tracker');
+    await playing('Three');
     assert.equal(await note(), 'My songs, song 1 of 3.');
     await playTheEnd(page);
     await playing('Two');
@@ -181,6 +199,7 @@ export const checks = {
     await page.click('.cassette >> text="Classics"');
     await page.click('text=Play cassette');
     await playing('Prelude in C');
+    await page.click('.listening >> text=Tracker');
     await page.click('.way-back >> text=Next');
     await playing('Gymnopédie No. 1');
     assert.equal(await note(), 'Classics, song 2 of 5.');
@@ -194,6 +213,7 @@ export const checks = {
       await page.click('.menu >> text=Songs');
       await page.click('.cassette >> text="My songs"');
       await page.click('text=Play cassette');
+      await page.click('.listening >> text=Tracker');
       await page.waitForSelector('.way-back:has-text("song 1 of")');
     };
     await rename(page, 'One');

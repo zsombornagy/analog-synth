@@ -124,8 +124,14 @@ export const checks = {
     await page.click('.listen-btn[title="Next song"]');
     const second = await title();
     assert.notEqual(second, first);
-    await page.click('.listening >> text=Last one');
+    await page.click('.listen-btn[title="Previous song"]');
     assert.equal(await title(), first);
+    // The list has both, and the one that is open is marked. Going back does not take the other one away.
+    assert.deepEqual(await page.locator('.listen-item').allTextContents(), [first, second]);
+    await page.click(`.listen-item >> text="${second}"`);
+    assert.equal(await title(), second);
+    await page.click(`.listen-item >> text="${first}"`);
+    assert.equal(await page.locator('.listen-list .on').textContent(), first);
     // One that is kept stays when the next one starts by itself.
     await page.click('.listen-btn.keep');
     assert.equal(await page.locator('.listen-btn.keep').textContent(), 'Kept');
@@ -133,6 +139,13 @@ export const checks = {
     await playTheEnd(page);
     await page.waitForFunction((than) => document.querySelector('.listen-title').textContent !== than, first);
     assert.equal(await page.locator('.listen-btn.keep').isEnabled(), true);
+    // Going back to it opens the one that was saved, and another song still follows.
+    const third = await title();
+    await page.click(`.listen-item >> text="${first}"`);
+    assert.equal(await page.locator('.listen-btn.keep').textContent(), 'Kept');
+    await plays();
+    await playTheEnd(page);
+    await page.waitForFunction((not) => !not.includes(document.querySelector('.listen-title').textContent), [first, second, third]);
     // Choosing a style goes to a song in it at once, but not if this one is in it.
     await page.selectOption('.listening select', { label: 'No beat' });
     assert.equal(await page.locator('.listen-style').textContent(), 'No beat');

@@ -1,6 +1,7 @@
 import { store } from '../state/store';
 import { earlier, hasEarlier, isNonStop, isPassing, keep, setNonStop, surprise } from './by-chance';
 import { ARROW_LEFT, button, h } from './dom';
+import { openListening } from './listening';
 import { changeTrack, playingTape, stopTape } from './tape-player';
 
 /** A strip above every page, while another song is open than the one being worked on, or one that was written by chance. */
@@ -22,7 +23,8 @@ export function createWayBack(): HTMLElement {
     button('Next', 'The next song on the cassette', () => changeTrack(1)),
     button('Only this song', 'Stay with this song. It repeats when it ends.', stopTape),
   );
-  const el = h('div', { class: 'way-back' }, note, chance, tape, go);
+  const player = button('Player', 'Show this on the screen for listening', openListening);
+  const el = h('div', { class: 'way-back' }, note, chance, tape, player, go);
   let pressed = false;
   const show = () => {
     // The first turn of a fader ends the listening. If the page moved up under the finger then, the fader would jump.
@@ -33,13 +35,14 @@ export function createWayBack(): HTMLElement {
     const cassette = playingTape();
     el.hidden = !song && !passing && !nonStop && !cassette;
     tape.hidden = !cassette;
+    player.hidden = !cassette && !nonStop;
     go.hidden = !song;
     chance.hidden = !passing && !nonStop;
     keepIt.hidden = !passing;
     onAndOn.classList.toggle('on', nonStop);
     onAndOn.setAttribute('aria-pressed', String(nonStop));
     last.hidden = !hasEarlier();
-    note.textContent = cassette ? `${cassette.name}, song ${cassette.number} of ${cassette.count}.` : passing ? 'Generated song.' : nonStop ? 'Kept.' : 'Your song is safe.';
+    note.textContent = cassette ? `${cassette.name}, song ${cassette.number} of ${cassette.titles.length}.` : passing ? 'Generated song.' : nonStop ? 'Kept.' : 'Your song is safe.';
     title.textContent = song?.title ?? '';
   };
   const press = (down: boolean) => () => {

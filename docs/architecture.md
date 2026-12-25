@@ -143,7 +143,7 @@ Plain DOM, with a small helper in [`dom.ts`](../src/ui/dom.ts): `h('div', { clas
 - [`grid.ts`](../src/ui/tracker/grid.ts) writes rows as HTML text, since a pattern can hold thousands of cells and this is much faster than building each element.
 - [`playhead.ts`](../src/ui/tracker/playhead.ts) works out where the song is between two rows, so the pattern can scroll smoothly although the audio thread only reports whole rows.
 - [`controls/`](../src/ui/controls) draws a knob or a switch from a parameter's description, so panels are lists of names rather than code.
-- [`by-chance.ts`](../src/ui/by-chance.ts) plays generated songs without end, and [`tape-player.ts`](../src/ui/tape-player.ts) the songs of a cassette. Only one of them is on at a time.
+- [`by-chance.ts`](../src/ui/by-chance.ts) plays generated songs without end, and [`tape-player.ts`](../src/ui/tape-player.ts) the songs of a cassette. Only one of them is on at a time. [`listening.ts`](../src/ui/listening.ts) is the screen that shows either.
 - [`drag-list.ts`](../src/ui/drag-list.ts) moves the items of a list with the mouse, for the song order and for cassettes.
 - Dialogs are the browser's own `<dialog>`, which handles focus and Esc.
 - Colours, fonts and the scissor-cut outlines are variables in [`tokens.css`](../src/styles/tokens.css).

@@ -3,7 +3,7 @@ import { store } from '../state/store';
 import { createBackupStrip, suggestBackup } from './backup-strip';
 import { h } from './dom';
 import { createHeader } from './header';
-import { openListening } from './listening';
+import { listenNonStop } from './listening';
 import { createMidiStrip, startMidi } from './midi-strip';
 import { MixerView } from './mixer-view';
 import { announceSong } from './now-playing';
@@ -53,7 +53,7 @@ export function startApp(root: HTMLElement) {
     suggestBackup();
   }, () => {
     start();
-    openListening();
+    listenNonStop();
   });
   void openSharedSong();
   // A link pasted over the address of the open page does not load it again.
