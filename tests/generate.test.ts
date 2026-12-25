@@ -8,7 +8,8 @@ import type { Song } from '../src/song/types';
 import { generateSong, newSeed } from '../src/songs/generate';
 import { chooseGroove } from '../src/songs/generate/drums';
 import { Dice } from '../src/songs/generate/dice';
-import { alike } from '../src/songs/generate/names';
+import { MOODS } from '../src/songs/generate/harmony';
+import { alike, title } from '../src/songs/generate/names';
 import { GENERATOR, ROWS, makePlan, newRecipe } from '../src/songs/generate/plan';
 import { T_AIR, T_ARP, T_BASS, T_KICK, TRACKS } from '../src/songs/generate/tracks';
 import { SR, allFinite, peak } from './helpers';
@@ -54,14 +55,24 @@ describe('generated songs', () => {
   });
 
   it('do not get titles like the ones just before', () => {
-    expect(alike('Quiet Harbour', 'The Harbour After Rain')).toBe(true);
-    expect(alike('The Pier After Rain', 'The Library After Dark')).toBe(false);
+    expect(alike('Mare Nubium', 'Mare Imbrium')).toBe(true);
+    expect(alike('Channel 7', 'Channel 12')).toBe(true);
+    expect(alike('Before the Others Wake', 'The Long Way Round')).toBe(false);
     const titles: string[] = [];
     for (let i = 0; i < 100; i++) {
       const { title } = generateSong(newSeed(titles.slice(-20)));
       expect(titles.slice(-20).filter((other) => alike(other, title)), title).toEqual([]);
       titles.push(title);
     }
+  });
+
+  it('get titles of many kinds, in letters that the headline font has', () => {
+    const titles = Array.from({ length: 2000 }, (_, seed) => title(new Dice(seed, 'title'), 66 + (seed % 60), MOODS[seed % MOODS.length].name));
+    expect(titles.filter((t) => !/^[\u0020-\u00ff]{2,28}$/.test(t))).toEqual([]);
+    expect(new Set(titles).size).toBeGreaterThan(500);
+    const share = (pattern: RegExp) => titles.filter((t) => pattern.test(t)).length / titles.length;
+    expect(share(/^\S+$/)).toBeGreaterThan(0.5);
+    expect(share(/\d/)).toBeLessThan(0.15);
   });
 
   it('are valid as they are', () => {

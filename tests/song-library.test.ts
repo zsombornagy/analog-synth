@@ -46,6 +46,9 @@ describe('saved songs', () => {
     expect(uniqueTitle('Rain', ['Sun'])).toBe('Rain');
     expect(uniqueTitle('Rain', ['Rain', 'Rain 2'])).toBe('Rain 3');
     expect(uniqueTitle('Rain 2', ['Rain', 'Rain 2'])).toBe('Rain 3');
+    // This number is part of the title.
+    expect(uniqueTitle('Channel 7', ['Channel 7'])).toBe('Channel 7 (2)');
+    expect(uniqueTitle('Channel 7 (2)', ['Channel 7', 'Channel 7 (2)'])).toBe('Channel 7 (3)');
   });
 
   it('passes over damaged entries and leaves them where they are', () => {

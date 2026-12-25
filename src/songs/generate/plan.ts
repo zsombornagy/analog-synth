@@ -168,7 +168,7 @@ export function makePlan(recipe: Recipe): Plan {
   return {
     recipe,
     dice: diceFor,
-    title: title(new Dice(seed, 'title'), bpm),
+    title: title(new Dice(seed, 'title'), bpm, mood.name),
     mood,
     tonic,
     bpm,

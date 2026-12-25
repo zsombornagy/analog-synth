@@ -3,6 +3,18 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.33.0 — 2026-12-25
+
+- Generated songs have other titles, of several kinds: single words, invented
+  words, Latin, words from about twenty languages, stars and places, and terms
+  from the studio. The mood and the tempo make some of them more likely. Songs
+  that were kept earlier keep their title.
+- Recording keeps a melody on one track on wireless speakers too. On a synth with
+  one voice, a key that is still held comes back in the recording when the one
+  after it is let go, as it does in the sound.
+- File names keep letters with accents, and a copy of "Channel 7" is called
+  "Channel 7 (2)".
+
 ## 0.32.0 — 2026-12-25
 
 - When edit mode is on and the song plays with Follow, notes are recorded into

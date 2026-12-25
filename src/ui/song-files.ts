@@ -5,7 +5,7 @@ import { isBackup } from '../state/song-library';
 import { store } from '../state/store';
 import { h } from './dom';
 
-const fileName = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'song';
+const fileName = (title: string) => title.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'song';
 
 export function download(title: string, data: BlobPart, extension: string, type: string) {
   const url = URL.createObjectURL(new Blob([data], { type }));

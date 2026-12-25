@@ -26,32 +26,42 @@ const recorder = new Recorder({
   noRoom: () => store.status('There is no free track for this note, so it sounds but is not written'),
 });
 
+/** Whether the open song is another state of this one, as after undo, with everything in the same place. */
+const isLike = (song: Song) => {
+  const [a, b] = [song, store.song].map(({ title, tracks, instruments, patterns }) => [title, tracks.length, instruments.length, ...patterns.map((p) => p.rows)]);
+  return String(a) === String(b);
+};
+
 /** Keeps the recorder at the place where the song is, for as long as something is being recorded. */
 export function followPlaying() {
   let song = store.song;
   let parts: unknown[][] = [];
   const check = () => {
-    // Another song was opened, or undo brought back an earlier state: what was played does not belong there. The same
-    // goes for a deleted pattern, instrument or track, as the ones after it have other numbers now.
+    // What was played does not belong in another song. The same goes for a song where a pattern, instrument or track was
+    // deleted, as the ones after it have other numbers now.
     const { patterns, instruments, tracks } = store.song;
     const now = [patterns, instruments, tracks].map((list) => [...list]);
-    if (store.song !== song || parts.some((list, i) => list.some((part, n) => part !== now[i][n]))) recorder.forget();
+    if (store.song !== song && isLike(song)) recorder.restored();
+    else if (parts.some((list, i) => list.some((part, n) => part !== now[i][n]))) recorder.reset();
     song = store.song;
     parts = now;
     if (running && !store.recording) {
       running = false;
-      recorder.finish();
+      recorder.finish(store.audio.heardTime);
     }
-    if (!store.recording) return;
-    if (!running) {
+    const { playing, pattern, row, time } = store.transport;
+    if (!playing) {
+      reported = -1;
+      return recorder.reset();
+    }
+    if (store.recording && !running) {
       running = true;
       take++;
-      reported = -1;
     }
-    const { pattern, row, time } = store.transport;
+    // Also when nothing is recorded, to know later what was still sounding.
     if (time === reported) return;
     reported = time;
-    recorder.rowStarted(pattern, row, time, 60 / (tempo * store.song.lpb));
+    recorder.rowStarted(pattern, row, time, 60 / (tempo * store.song.lpb), store.audio.heardTime);
   };
   // The F effect can change the tempo while playing.
   store.on('meters', (m) => (tempo = m.bpm));

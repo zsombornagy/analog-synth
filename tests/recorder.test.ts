@@ -2,12 +2,14 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { Recorder } from '../src/state/recorder';
 import { NOTE_OFF, emptyPattern, type Song } from '../src/song/types';
 import { blankSong } from '../src/songs/blank';
+import { Dice } from '../src/songs/generate/dice';
 
 /** Seconds from one row to the next. */
 const ROW = 0.1;
 
 let song: Song;
 let full: number;
+let cursor: number;
 let recorder: Recorder;
 let row: number;
 beforeEach(() => {
@@ -17,11 +19,14 @@ beforeEach(() => {
   for (const inst of song.instruments) inst.patch.voiceMode = 0;
   song.instruments[2].kind = 'drums';
   full = row = 0;
+  cursor = 1;
   recorder = new Recorder({
     get song() {
       return song;
     },
-    cursorTrack: 1,
+    get cursorTrack() {
+      return cursor;
+    },
     instrumentIndex: 0,
     change: (fn) => fn(song),
     noRoom: () => full++,
@@ -98,7 +103,8 @@ describe('recording', () => {
     release(64, 9);
     release(60, 10);
     playTo(12);
-    expect(track(1)).toBe('2:60 5:64 9:X');
+    // When the upper key is let go, the synth goes back to the lower one.
+    expect(track(1)).toBe('2:60 5:64 9:60 10:X');
   });
 
   it('keeps another instrument apart, on a track that it has already', () => {
@@ -146,7 +152,7 @@ describe('recording', () => {
 
   it('writes what still waits when it is over', () => {
     press(60, 3.9);
-    recorder.finish();
+    recorder.finish(3.95 * ROW);
     expect(track(1)).toBe('3:60 4:X');
   });
 
@@ -154,7 +160,7 @@ describe('recording', () => {
     press(60, 2);
     release(60, 5.6);
     press(64, 7);
-    recorder.finish();
+    recorder.finish(7.1 * ROW);
     expect(track(1)).toBe('2:60 6:X 7:64 8:X');
   });
 
@@ -238,6 +244,74 @@ describe('recording', () => {
     expect([track(1), track(2)]).toEqual(['2:62 4:X', '']);
   });
 
+  it('keeps a melody together on speakers that are behind', () => {
+    let heard = 0;
+    const until = (rows: number) => {
+      for (; heard < rows; heard += 0.1) if (heard + 2 >= row) recorder.rowStarted(0, row % 16, row++ * ROW, ROW, heard * ROW);
+    };
+    recorder.rowStarted(0, 0, 0, ROW, -2 * ROW);
+    recorder.rowStarted(0, 1, ROW, ROW, -ROW);
+    row = 2;
+    [60, 62, 64, 65].forEach((key, i) => {
+      until(2 + i * 2);
+      recorder.press(key, key, 0, undefined, heard * ROW);
+      until(2.3 + i * 2);
+      if (i) recorder.release([60, 62, 64][i - 1], heard * ROW);
+    });
+    recorder.finish(heard * ROW);
+    expect([track(1), track(2)]).toEqual(['2:60 4:62 6:64 8:65 9:X', '']);
+  });
+
+  it('puts notes where the cursor was when they were played', () => {
+    press(60, 2.7);
+    cursor = 4;
+    playTo(5);
+    expect([track(1), track(4)]).toEqual(['3:60', '']);
+  });
+
+  it('forgets the volume of a note with the note', () => {
+    playTo(9);
+    recorder.press(60, 60, 0, 0.3, 8 * ROW);
+    recorder.release(60, 8.4 * ROW);
+    playTo(25);
+    recorder.cut(24 * ROW);
+    press(62, 36);
+    release(62, 44);
+    playTo(48);
+    expect(track(1)).toBe('4:62 12:X');
+    expect(song.patterns[0].cells[8][1].vol).toBe(-1);
+  });
+
+  it('keeps a note that a note-off follows at once, in every order', () => {
+    press(60, 2.6);
+    recorder.cut(2.9 * ROW);
+    playTo(6);
+    expect(track(1)).toBe('3:60 4:X');
+    press(62, 8);
+    recorder.cut(8.3 * ROW);
+    recorder.finish(8.4 * ROW);
+    expect(track(1)).toBe('3:60 4:X 8:62 9:X');
+  });
+
+  it('goes on after undo, with the keys that are held and what it knows of the song', () => {
+    Object.assign(song.patterns[0].cells[12][2], { note: 50, inst: 0 });
+    playTo(16);
+    press(60, 18);
+    song = structuredClone(song);
+    recorder.restored();
+    release(60, 20);
+    press(62, 22);
+    press(64, 22);
+    expect([1, 2, 3].map(track)).toEqual(['2:60 4:X 6:62', '12:50', '6:64']);
+  });
+
+  it('stays in place when the clock starts again', () => {
+    playTo(60);
+    recorder.press(60, 60, 0, undefined, 0);
+    recorder.rowStarted(0, 12, 0.01, ROW);
+    expect(track(1)).toBe('11:60 12:X');
+  });
+
   it('puts a note-off in the nearest row too', () => {
     press(60, 2);
     playTo(6);
@@ -245,5 +319,47 @@ describe('recording', () => {
     release(60, 8);
     playTo(10);
     expect(track(1)).toBe('2:60 5:X');
+  });
+
+  it.each([0, 0.2, 1.3, 2.5])('writes what plays back as it was played, on speakers %s rows behind', (delay) => {
+    for (let seed = 0; seed < 100; seed++) {
+      const dice = new Dice(seed, 'performance');
+      const mono = dice.chance(0.3);
+      song = blankSong();
+      song.tracks = Array.from({ length: 12 }, () => ({ ...song.tracks[0] }));
+      song.patterns = [emptyPattern(12, 80)];
+      song.instruments[0].patch.voiceMode = mono ? 2 : 0;
+      const played: { key: number; from: number; to: number }[] = [];
+      for (let i = 0; i < 25; i++) {
+        const [key, from] = [dice.whole(60, 65), dice.whole(1, 60)];
+        const note = { key, from, to: from + dice.whole(2, 9) };
+        // A key can only be pressed again after it was let go. With one voice, what happens in the same row has no one right answer.
+        const clashes = played.some((p) => (p.key === key ? from <= p.to && note.to >= p.from : mono && [p.from, p.to].some((row) => row === from || row === note.to)));
+        if (!clashes) played.push(note);
+      }
+      let next = 0;
+      const until = (heard: number) => {
+        for (; next <= heard + delay; next++) recorder.rowStarted(0, next, next * ROW, ROW, (next - delay) * ROW);
+      };
+      recorder.reset();
+      for (const { row, key, on } of played.flatMap(({ key, from, to }) => [{ row: from, key, on: true }, { row: to, key, on: false }]).sort((a, b) => a.row - b.row)) {
+        until(row + 0.1);
+        if (on) recorder.press(key, key, 0, undefined, (row + 0.1) * ROW);
+        else recorder.release(key, (row + 0.1) * ROW);
+      }
+      until(72);
+      recorder.finish(72 * ROW);
+
+      const sounding = song.tracks.map(() => -1);
+      song.patterns[0].cells.slice(0, 72).forEach((cells, row) => {
+        cells.forEach(({ note }, t) => note !== -1 && (sounding[t] = note));
+        const heard = sounding.filter((note) => note >= 0);
+        const held = played.filter(({ from, to }) => from <= row && row < to).sort((a, b) => b.from - a.from);
+        if (mono) return expect(heard, `performance ${seed}, row ${row}`).toEqual(held.slice(0, 1).map((p) => p.key));
+        // The last row of a note can be missing: fingers overlap a little in a melody.
+        for (const { key, to } of held) if (row < to - 1) expect(heard, `performance ${seed}, row ${row}`).toContain(key);
+        for (const key of heard) expect(held.map((p) => p.key), `performance ${seed}, row ${row}`).toContain(key);
+      });
+    }
   });
 });

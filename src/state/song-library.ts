@@ -50,12 +50,15 @@ const BACKUP_KEY = storageKey('lastBackup.v1');
 const OLD_KEY = storageKey('song.v1');
 const BACKUP_FORMAT = 1;
 
-/** `title`, or `title 2`, `title 3`… whichever is free. */
+/** `title`, or `title 2`, `title 3`… whichever is free. A number that belongs to the title stays: `Channel 7 (2)`. */
 export function uniqueTitle(title: string, taken: Iterable<string>): string {
   const titles = new Set(taken);
   if (!titles.has(title)) return title;
-  const stem = title.replace(/ \d+$/, '');
-  for (let n = 2; ; n++) if (!titles.has(`${stem} ${n}`)) return `${stem} ${n}`;
+  const plain = title.replace(/ \(\d+\)$/, '');
+  const stem = plain.replace(/ \d+$/, '');
+  const ownNumber = plain !== title || (stem !== title && !titles.has(stem));
+  const copy = (n: number) => (ownNumber ? `${plain} (${n})` : `${stem} ${n}`);
+  for (let n = 2; ; n++) if (!titles.has(copy(n))) return copy(n);
 }
 
 export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
