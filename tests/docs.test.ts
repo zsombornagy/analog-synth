@@ -5,6 +5,7 @@ import { PRESETS } from '../src/presets/factory';
 import { MODELS } from '../src/song/params';
 import { EFFECTS } from '../src/song/types';
 import { SONGS } from '../src/songs';
+import { GENERATOR, makePlan, newRecipe } from '../src/songs/generate/plan';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const pages = ['README.md', ...['docs', 'docs/originals'].flatMap((dir) => readdirSync(resolve(ROOT, dir)).filter((f) => f.endsWith('.md')).map((f) => `${dir}/${f}`))];
@@ -51,6 +52,16 @@ describe('documentation', () => {
       const [page] = caption!.match(/https:\/\/commons\.wikimedia\.org\/wiki\/[^\s]+?(?=\))/)!;
       expect(read('docs/originals/README.md'), photo).toContain(page);
     }
+  });
+
+  it('describes the example of a generated song as it is written now', () => {
+    const page = read('docs/generated-songs.md');
+    const plan = makePlan(newRecipe(25));
+    expect(page).toContain(`version ${GENERATOR} of the generator`);
+    expect(page).toContain(`${plan.title}, an invented word`);
+    expect(page).toContain(`${plan.style.name}, *${plan.mood.name}*`);
+    expect(page).toContain(`${plan.bpm} BPM, no swing`);
+    expect(page).toContain(plan.sections.map((s) => s.name).join(', '));
   });
 
   it('explains every effect', () => {

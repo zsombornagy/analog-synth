@@ -63,7 +63,7 @@ Add it to the list in [`songs/index.ts`](../src/songs/index.ts) and it appears o
 
 ## The song generator
 
-[`songs/generate/`](../src/songs/generate) writes a whole song from a number, for **Surprise me**. The same number always gives the same song.
+[`songs/generate/`](../src/songs/generate) writes a whole song from a number, for **Surprise me**. The same number always gives the same song. [How the generated songs are made](generated-songs.md) explains the rules. This section is about changing them.
 
 [`plan.ts`](../src/songs/generate/plan.ts) decides first what the song will be: its style, mood, key, chords, sections and sounds. Every part then reads that plan, which is why they fit together.
 

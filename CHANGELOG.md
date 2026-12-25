@@ -14,6 +14,8 @@ the app. Each change bumps it, and each heading carries the day it came out.
   comes twice in a row.
 - The kick of generated songs is quieter, and in some parts it waits for four
   bars.
+- A new page in the documentation explains in detail how the generated songs
+  are made.
 - Generated songs that were kept before this version stay as they are, but
   their parts can no longer be generated again.
 

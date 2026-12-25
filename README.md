@@ -106,7 +106,7 @@ They are on the demo tape, under **Songs**. **First Light** has a brass lead ove
 
 ### Generated songs
 
-**Surprise me**, in the **Songs** window, generates a complete song with chords, a melody, a bass line and several sections. This takes a few milliseconds and does not use AI. The choices are random, but limited by musical rules, which are described in [the code guide](docs/extending.md#the-song-generator).
+**Surprise me**, in the **Songs** window, generates a complete song with chords, a melody, a bass line and several sections. This takes a few milliseconds and does not use AI. The choices are random, but limited by musical rules, which are explained in [How the generated songs are made](docs/generated-songs.md).
 
 ![A song written by chance, playing in the tracker. The strip above it offers another one or to keep it, and there is a die next to most instruments](docs/images/chance.jpg)
 
