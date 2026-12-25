@@ -68,11 +68,16 @@ interface Kit {
  */
 export function disco(sheet: Pattern, { inst, kick, clap, hats, bell }: Kit, span: Span, size: number, { claps = '....X...', bells = '..o..o....o..o..' } = {}) {
   const hit = (track: number, drum: number, drawing: string, vol: number) => strike(sheet, { track, inst, vol }, drawing, span, () => [drum]);
+  // The cymbal at the end of a fill stays.
+  const first = sheet.cells[span[0]];
+  const cymbal = first[hats].note === CYMBAL ? first[hats] : null;
+  if (cymbal) first[hats] = { ...cymbal };
   hit(kick, KICK, 'X...', 0x6a);
   hit(hats, HAT, size > 2 ? 'xgog' : 'g.x.', 0x40);
+  if (size > 1) hit(hats, OPEN_HAT, '..X.', 0x44);
+  if (cymbal) first[hats] = cymbal;
   if (size < 2) return;
   hit(clap, CLAP, claps, 0x60);
-  hit(hats, OPEN_HAT, '..X.', 0x44);
   hit(bell, SHAKER, 'gogo', 0x34);
   if (size > 2) hit(bell, COWBELL, bells, 0x38);
 }
@@ -97,6 +102,9 @@ export function sweep(sheet: Pattern, track: number, inst: number, [from, to]: S
   for (let row = from; row <= to; row += every) {
     const cell = sheet.cells[row]?.[track];
     if (!cell || cell.fx) continue;
-    if (cell.note === EMPTY || cell.inst === inst) put(sheet, row, track, null, inst, -1, 'C', Math.round(start + ((end - start) * (row - from)) / (to - from)));
+    const value = Math.round(start + ((end - start) * (row - from)) / (to - from));
+    // The end of a note is on the same track, and has no instrument of its own.
+    if (cell.note === NOTE_OFF) put(sheet, row, track, null, -1, -1, 'C', value);
+    else if (cell.note === EMPTY || cell.inst === inst) put(sheet, row, track, null, inst, -1, 'C', value);
   }
 }

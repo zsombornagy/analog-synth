@@ -11,6 +11,8 @@ the app. Each change bumps it, and each heading carries the day it came out.
   techno. The tunes follow the scores, and the drums and basses are new.
 - The length of a song in the **Songs** window was sometimes a minute too short,
   such as 1:00 for a song of nearly two minutes.
+- In the Canon and the Mountain King, drums were struck an extra time at the
+  start of many patterns.
 
 ## 0.41.1 — 2026-12-25
 

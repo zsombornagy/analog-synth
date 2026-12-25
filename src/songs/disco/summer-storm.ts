@@ -108,7 +108,7 @@ export function summerStorm(): Song {
     if (name === 'Far away') {
       strike(sheet, { track: T_KICK, inst: KIT, vol: 0x6a }, 'X...', span, () => [KICK]);
       harmony(sheet, CHORDS, chords, BAR, [at + 2 * BAR, end], { bass: [bass, PUMP] });
-      sweep(sheet, T_BASS, BASS, [at + 2 * BAR, end], 72, 120);
+      sweep(sheet, T_BASS, BASS, [at + 2 * BAR, end - 4], 72, 120);
     } else if (name === 'Thunder') {
       // The orchestra stops twice, and so do the drums.
       for (const [from, to] of [[0, 4], [5, 9]]) {

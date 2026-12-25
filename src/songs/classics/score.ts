@@ -2,7 +2,7 @@
 // which is cut into patterns at the end.
 
 import { noteName, parseNote } from '../../song/notes';
-import { EMPTY, defaultFx, emptyPattern, type Instrument, type Pattern, type Song } from '../../song/types';
+import { EMPTY, NOTE_OFF, defaultFx, emptyPattern, type Instrument, type Pattern, type Song } from '../../song/types';
 import { melody, off, type Phrase } from '../compose';
 
 /**
@@ -40,6 +40,8 @@ interface Playing {
 export function play(sheet: Pattern, track: number, inst: number, text: string, { at = 0, vol = 0x60, up = 0, hold = 1 }: Playing = {}) {
   const phrase = read(text, at).map(([row, note, length, ...fx]) =>
     [row, noteName(parseNote(note) + up * 12), Math.max(1, Math.round(length * hold)), ...fx]) as Phrase;
+  // The end of a note that was here before would also end a new one.
+  for (const [row, , length] of phrase) for (const cells of sheet.cells.slice(row + 1, row + length)) if (cells[track].note === NOTE_OFF) cells[track].note = EMPTY;
   melody(sheet, phrase, inst, track, vol);
 }
 
@@ -54,14 +56,17 @@ export function shape(sheet: Pattern, tracks: number[], points: [row: number, am
   });
 }
 
-/** Cuts the sheet into patterns. A note that goes on across a cut is written again, as a glide to itself, which is not struck again. */
-export function cut(sheet: Pattern, parts: [name: string, rows: number][]): Pattern[] {
+/**
+ * Cuts the sheet into patterns. A note that goes on across a cut is written again, as a glide to itself, which is not struck again.
+ * Drums are left out: they ring by themselves, and cannot glide.
+ */
+export function cut(sheet: Pattern, parts: [name: string, rows: number][], instruments: Instrument[] = []): Pattern[] {
   const held = sheet.cells[0].map(() => ({ note: EMPTY, inst: EMPTY, vol: EMPTY }));
   let row = 0;
   return parts.map(([name, rows]) => {
     const pattern = emptyPattern(held.length, rows, name);
     pattern.cells = sheet.cells.slice(row, row + rows).map((cells, r) => cells.map((cell, t) => {
-      if (r === 0 && cell.note === EMPTY && held[t].note >= 0 && !cell.fx) return { ...held[t], fx: 'G', param: 1 };
+      if (r === 0 && cell.note === EMPTY && held[t].note >= 0 && instruments[held[t].inst]?.kind !== 'drums' && !cell.fx) return { ...held[t], fx: 'G', param: 1 };
       if (cell.note !== EMPTY) held[t] = { note: cell.note, inst: cell.inst, vol: cell.vol };
       return cell;
     }));
@@ -87,7 +92,7 @@ interface Piece {
 }
 
 export function piece({ title, bpm, lpb, tpr = 6, tracks, instruments, sheet, parts, fx }: Piece): Song {
-  const patterns = cut(sheet, parts);
+  const patterns = cut(sheet, parts, instruments);
   return {
     version: 1,
     title,

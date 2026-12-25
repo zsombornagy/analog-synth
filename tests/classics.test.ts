@@ -5,6 +5,8 @@ import { PolySynth } from '../src/engine/instruments/synth/poly-synth';
 import { Sequencer } from '../src/engine/sequencer';
 import { CLASSICS, DISCO } from '../src/songs';
 import { canonInD, gymnopedie, moonlight } from '../src/songs/classics';
+import { CYMBAL } from '../src/songs/compose';
+import { furElise, summerStorm } from '../src/songs/disco';
 import { cut, play, read } from '../src/songs/classics/score';
 
 /** The notes that a track strikes, with the row in the whole song. */
@@ -37,6 +39,39 @@ describe('the classical pieces', () => {
     expect(first.cells[0][0]).toMatchObject({ note: 60, fx: '' });
     expect(second.cells[0][0]).toEqual({ note: 60, inst: 3, vol: 80, fx: 'G', param: 1 });
     expect(second.cells[2][0].note).toBe(NOTE_OFF);
+  });
+
+  it.each([...CLASSICS, ...DISCO])('strike no drum again where a pattern of "$title" begins', ({ make }) => {
+    const song = make();
+    const again = song.patterns.flatMap((p) => p.cells.flatMap((cells) => cells.filter((c) => c.fx === 'G' && song.instruments[c.inst].kind === 'drums')));
+    expect(again).toEqual([]);
+  });
+
+  it('start most parts of the dance versions with a cymbal', () => {
+    for (const { make } of DISCO) {
+      const { patterns, tracks } = make();
+      const hats = tracks.findIndex((t) => t.name === 'Hats');
+      expect(patterns.filter((p) => p.cells[0][hats].note === CYMBAL).length).toBeGreaterThanOrEqual(6);
+    }
+  });
+
+  it('open the filter of the storm\'s bass before the violins come in', () => {
+    const { patterns, tracks } = summerStorm();
+    const bass = tracks.findIndex((t) => t.name === 'Bass');
+    const cutoff = patterns[0].cells.flatMap((cells) => (cells[bass].fx === 'C' ? [cells[bass].param] : []));
+    expect(cutoff.length).toBeGreaterThan(5);
+    expect(cutoff).toEqual([...cutoff].sort((a, b) => a - b));
+    expect(cutoff.at(-1)).toBe(120);
+  });
+
+  it('hold the last bass note of Für Elise as long as the chord above it', () => {
+    const { patterns, tracks } = furElise();
+    const last = patterns.at(-1)!;
+    const ends = ['Bass', 'Chord 1'].map((name) => {
+      const t = tracks.findIndex((x) => x.name === name);
+      return last.cells.findIndex((cells, row) => row > 32 && cells[t].note === NOTE_OFF);
+    });
+    expect(ends).toEqual([38, 38]);
   });
 
   it('let the second and third voice of the canon play what the first one did, two and four bars later', () => {
