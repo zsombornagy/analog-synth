@@ -3,6 +3,12 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.41.1 — 2026-12-25
+
+- **Non-stop** switches itself off when a song from the demo tape or the classics
+  is opened. It stayed on before, with "Kept." above the page, and another song
+  started after that one.
+
 ## 0.41.0 — 2026-12-25
 
 - A second cassette comes with the app: **Classics**, under **Songs**, with five

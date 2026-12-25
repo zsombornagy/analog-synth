@@ -1,6 +1,6 @@
 // Generated songs: one by one, without end, in the style someone chose, and one part of a song again.
 import assert from 'node:assert/strict';
-import { powerOn } from '../browser.mjs';
+import { loadSong, powerOn } from '../browser.mjs';
 import { inStore, rename, until } from './helpers.mjs';
 
 /** Plays the last two rows of the open song. The last notes then ring for some seconds. */
@@ -11,6 +11,22 @@ const playTheEnd = (page) => page.evaluate(async () => {
 });
 
 export const checks = {
+  async 'stops writing songs when one that comes with the app is opened'(page) {
+    for (const [title, tape] of [['Canon in D', 'Classics'], ['First Light', 'Demo tape']]) {
+      await page.click('.menu >> text=Songs');
+      await page.click('.songs-actions >> text=Non-stop');
+      await page.waitForFunction(() => document.querySelector('.tbtn.play.on'));
+      await page.click('.listening >> text=Tracker');
+      await loadSong(page, title, tape);
+      // Nothing was being worked on, so there is nothing to show above the page.
+      assert.equal(await page.locator('.way-back').isVisible(), false, title);
+    }
+    await page.click('.play');
+    await playTheEnd(page);
+    await page.waitForTimeout(5500);
+    assert.equal(await page.inputValue('.song-headline'), 'First Light');
+  },
+
   async 'plays songs by chance without end, until you work on one'(page) {
     const title = () => page.inputValue('.song-headline');
     const nonStop = () => page.locator('.way-back .toggle').getAttribute('aria-pressed');

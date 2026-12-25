@@ -159,5 +159,9 @@ function goOn() {
 store.on('ended', goOn);
 // Someone who changes a song, or opens one of their own, would not want another to take its place.
 store.on('work', () => !keeping && setNonStop(false));
-store.on('library', () => !keeping && !isPassing(store.song) && store.songId !== kept && setNonStop(false));
+store.on('library', () => {
+  // A song that comes with the app has no id, like one that nobody has kept.
+  const isKept = store.songId !== null && store.songId === kept;
+  if (!keeping && !isPassing(store.song) && !isKept) setNonStop(false);
+});
 store.on('transport', () => store.playsPattern && setNonStop(false));
