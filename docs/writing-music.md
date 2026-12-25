@@ -159,6 +159,7 @@ Before                     After
 - This works for the effects that stay: C, Q, M, P, F and the four own knobs. Both ends need the same effect.
 - Notes and other effects are not changed. A row that has another effect already is left out.
 - A selection can have more than two values, for example up and down again. Every gap is filled by itself.
+- Two effects that change over the same rows need a track each, because a cell has room for one. The second can go in an empty track, with the number of the instrument in its first and last row.
 - With the cursor in the volume column, the volumes are filled instead. A held note gets louder or quieter this way, if its sound follows the volume. On drums only the strokes get a volume, for example for a roll that gets louder.
 - Only free rows are written, so filling again does not change anything. A click on **Fill** with **Shift** replaces the values between the first and the last with even steps, for example after one of the two was changed.
 - More rows between two values make smaller steps, which sound smoother.

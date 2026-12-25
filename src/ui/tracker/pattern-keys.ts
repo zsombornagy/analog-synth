@@ -63,7 +63,7 @@ const transpose = (semitones: number) => editPattern((p) => transposeCells(p, re
 export function fill(straight = false) {
   const { pattern, cursor: { col } } = store;
   const what = col >= COLUMN.vol && col < COLUMN.fx ? 'volumes' : 'effects';
-  const { cells, hasEnds } = fillBetween(store.song, pattern, region(), what, straight);
+  const { cells, hasEnds, isCrowded } = fillBetween(store.song, pattern, region(), what, straight);
   const changes = cells.filter(({ row, track, cell }) => Object.entries(cell).some(([field, value]) => pattern.cells[row][track][field as keyof Cell] !== value));
   if (changes.length === 0) {
     popup('Fill', 'Nothing to fill');
@@ -78,7 +78,7 @@ export function fill(straight = false) {
   const count = new Set(changes.map(({ row }) => row)).size;
   const rows = count === 1 ? '1 row' : `${count} rows`;
   popup('Filled', rows);
-  store.status(`Filled the ${what} of ${rows}`);
+  store.status(`Filled the ${what} of ${rows}${isCrowded ? '. Another effect had no room in the same rows. It can go in an empty track, with the number of the instrument' : ''}`);
 }
 
 function clearField() {

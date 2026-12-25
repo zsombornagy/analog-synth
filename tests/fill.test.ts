@@ -52,7 +52,18 @@ describe('filling between effects', () => {
     set(4, 0, { fx: 'Q', param: 40 });
     set(0, 1, { fx: 'R', param: 1 });
     set(4, 1, { fx: 'R', param: 6 });
-    expect(fill('effects', { ...TRACK, t1: 1 })).toEqual({ cells: [], hasEnds: false });
+    expect(fill('effects', { ...TRACK, t1: 1 })).toEqual({ cells: [], hasEnds: false, isCrowded: false });
+  });
+
+  it('says when two effects need the same rows', () => {
+    set(0, 0, { fx: 'C', param: 0 });
+    set(1, 0, { fx: 'Q', param: 0 });
+    set(4, 0, { fx: 'C', param: 40 });
+    expect(fill().isCrowded).toBe(false);
+    set(5, 0, { fx: 'Q', param: 40 });
+    p.cells[2][0].fx = p.cells[3][0].fx = '';
+    expect(fill().isCrowded).toBe(true);
+    expect(p.cells.slice(0, 6).map((row) => row[0].fx).join('')).toBe('CQCCCQ');
   });
 
   it('fills each track by itself', () => {
@@ -90,7 +101,7 @@ describe('filling again', () => {
     type(...typed);
     fill();
     filledTo(...shape);
-    expect(fill()).toEqual({ cells: [], hasEnds: true });
+    expect(fill()).toEqual({ cells: [], hasEnds: true, isCrowded: false });
   });
 
   it('never changes values that are there', () => {

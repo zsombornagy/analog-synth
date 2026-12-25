@@ -15,6 +15,8 @@ export interface Fill {
   cells: { row: number; track: number; cell: Partial<Cell> }[];
   /** There are two values to fill between. */
   hasEnds: boolean;
+  /** Two effects needed the same rows, and a cell has room for one. The one that begins first got them. */
+  isCrowded: boolean;
 }
 
 /** What a track is doing when a row begins. */
@@ -102,7 +104,7 @@ const between = (a: Point, b: Point, row: number) => Math.round(a.value + ((b.va
 export function fillBetween(song: Song, pattern: Pattern, region: Region, what: Filled, straight = false): Fill {
   const { r0, r1, t0, t1 } = orderRegion(region);
   const isDrums = (inst: number) => song.instruments[inst]?.kind === 'drums';
-  const filled: Fill = { cells: [], hasEnds: false };
+  const filled: Fill = { cells: [], hasEnds: false, isCrowded: false };
   for (let track = t0; track <= t1; track++) {
     const cells = pattern.cells.map((row) => row[track]);
     const taken = new Set<number>();
@@ -114,9 +116,13 @@ export function fillBetween(song: Song, pattern: Pattern, region: Region, what: 
       ends.slice(1).forEach((b, i) => {
         const a = ends[i];
         for (let row = a.row + 1; row < b.row; row++) {
-          if (taken.has(row) || !(isFree(cells[row]) || own.has(row))) continue;
+          if (!(isFree(cells[row]) || own.has(row))) continue;
           const cell = write(row, between(a, b, row));
           if (!cell) continue;
+          if (taken.has(row)) {
+            filled.isCrowded = true;
+            continue;
+          }
           taken.add(row);
           filled.cells.push({ row, track, cell });
         }
