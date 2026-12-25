@@ -11,7 +11,7 @@ const TEMPO = 'F';
 export interface Fill {
   /** What to write, and where. */
   cells: { row: number; track: number; cell: Partial<Cell> }[];
-  /** No row was free, so the values between the first and the last are written again. */
+  /** No row was free, so the steps of an earlier fill are written again. */
   again: boolean;
   /** There are two values to fill between, also if nothing is left to write. */
   hasEnds: boolean;
@@ -95,9 +95,13 @@ type Point = Line['points'][number];
 
 const between = (a: Point, b: Point, row: number) => Math.round(a.value + ((b.value - a.value) * (row - a.row)) / (b.row - a.row));
 
+/** Whether values look like the steps of one fill. A curve or accents do not, and too few of them may have been typed. */
+const isEven = (points: Point[]) =>
+  points.length > 2 && points.every((p) => Math.abs(p.value - between(points[0], points[points.length - 1], p.row)) <= 1);
+
 /**
  * Even steps between the values of a selection, for its effects or its volumes. Notes and other effects stay.
- * If every row has a value already, the ones between the first and the last are replaced, as after changing an end.
+ * If no row is free, the steps of an earlier fill are replaced, for when one of its ends has changed.
  */
 export function fillBetween(song: Song, pattern: Pattern, region: Region, what: 'effects' | 'volumes'): Fill {
   const { r0, r1, t0, t1 } = orderRegion(region);
@@ -122,7 +126,9 @@ export function fillBetween(song: Song, pattern: Pattern, region: Region, what: 
           free.push({ row, track, cell });
         }
       });
-      for (const { row, value } of points.slice(1, -1)) {
+      const steps = points.slice(1, -1);
+      if (!isEven(steps)) continue;
+      for (const { row, value } of steps) {
         const even = between(points[0], last, row);
         if (even !== value) again.push({ row, track, cell: what === 'effects' ? { param: even } : { vol: even } });
       }

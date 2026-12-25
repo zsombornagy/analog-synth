@@ -88,6 +88,26 @@ describe('filling between effects', () => {
   });
 });
 
+describe('filling again', () => {
+  it('leaves a shape alone that goes up and down', () => {
+    set(0, 0, { note: 48, inst: bass, fx: 'C', param: 0 });
+    set(4, 0, { fx: 'C', param: 200 });
+    set(8, 0, { fx: 'C', param: 0 });
+    fill();
+    const shape = params();
+    expect(shape.slice(0, 9)).toEqual([0, 50, 100, 150, 200, 150, 100, 50, 0]);
+    expect(fill()).toEqual({ cells: [], again: false, hasEnds: true });
+    expect(params()).toEqual(shape);
+  });
+
+  it('leaves accents alone, and a few values that were typed one by one', () => {
+    [100, 60, 80, 60, 100].forEach((vol, row) => set(row, 0, { note: 60, inst: drums, vol }));
+    [0, 255, 0].forEach((param, row) => set(row, 1, { fx: 'C', param }));
+    expect(fill('volumes').cells).toEqual([]);
+    expect(fill('effects', { ...TRACK, t0: 1, t1: 1 }).cells).toEqual([]);
+  });
+});
+
 describe('filling between volumes', () => {
   it('fades a note that is held, up to where it ends', () => {
     set(0, 0, { note: 48, inst: bass, vol: 80 });

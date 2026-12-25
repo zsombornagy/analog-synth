@@ -63,7 +63,7 @@ export function fill() {
   const { cells, again, hasEnds } = fillBetween(store.song, store.pattern, region(), what);
   if (cells.length === 0) {
     popup('Fill', 'Nothing to fill');
-    if (hasEnds) return store.status(`The rows between the ${what} have even steps already, or no room for them`);
+    if (hasEnds) return store.status(`No row between the ${what} is free. Rows with a value or another effect are not changed`);
     return store.status(what === 'volumes'
       ? 'Fill needs a selection with a volume in its first and last row'
       : 'Fill needs a selection with the same effect in its first and last row, such as C40 and CFF. For volumes, the cursor has to be in their column');
@@ -72,7 +72,7 @@ export function fill() {
   const rows = new Set(cells.map(({ row }) => row)).size;
   popup(again ? 'Filled again' : 'Filled', rows === 1 ? '1 row' : `${rows} rows`);
   store.status(again
-    ? `No row was free, so the ${what} between the first and the last were written again. Undo brings the old ones back`
+    ? `No row was free, so the steps between the first and the last value were written again. Undo brings the old ones back`
     : `Filled the ${what} of ${rows === 1 ? '1 row' : `${rows} rows`}`);
 }
 
