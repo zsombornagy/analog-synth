@@ -131,9 +131,17 @@ export const checks = {
     const chosen = () => page.locator(`${right} select option:checked`).textContent();
     await page.selectOption(`${right} select`, String(last));
     const name = (await chosen()).slice(3);
+    // A key that is down meanwhile ends the note where it is by then.
+    await down(page, 60);
+    assert.deepEqual(await held(page), [[last, 60]]);
     await page.hover(`.inst-row >> nth=${last - 1}`);
     await page.click(`.inst-row >> nth=${last - 1} >> .icon-btn >> nth=1`);
     assert.match(await chosen(), new RegExp(`^0${last - 1} ${name}$`));
+    assert.deepEqual(await held(page), [[last - 1, 60]]);
+    const sounding = (some) => page.waitForFunction((some) => /[1-9]/.test(document.querySelector('.voices').textContent) === some, some, { timeout: 15000 });
+    await sounding(true);
+    await up(page, 60);
+    await sounding(false);
     await page.keyboard.press('ControlOrMeta+KeyZ');
     assert.match(await chosen(), new RegExp(`^0${last} ${name}$`));
     await page.keyboard.press('ControlOrMeta+Shift+KeyZ');

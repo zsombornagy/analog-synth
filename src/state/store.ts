@@ -289,10 +289,16 @@ class Store extends Emitter<Events> {
     this.transport = { ...this.transport, order: newPlace(this.transport.order) };
   }
 
-  /** Keeps the sound and the MIDI keyboard on the same instruments when those get other numbers. */
+  /** Keeps the sound, the keys that are down and the MIDI keyboard on the same instruments when those get other numbers. */
   private followInstruments(newNumber: (instrument: number) => number | null) {
     this.moved.instruments = (this.moved.instruments ?? Array.from({ length: MAX_INSTRUMENTS }, (_, i) => i)).map((i) => (i === null ? null : newNumber(i)));
     this.renumberMidi(newNumber);
+    // A key that is down has to let go of the same instrument later.
+    for (const [key, playing] of this.held) {
+      const instrument = newNumber(playing.instrument);
+      if (instrument === null) this.held.delete(key);
+      else playing.instrument = instrument;
+    }
   }
 
   /** Deletes an instrument that no note uses. The ones after it move up. */
@@ -692,7 +698,7 @@ class Store extends Emitter<Events> {
     this.emit('notes');
     await this.ensureAudio();
     // The key may have come up while the audio was starting.
-    if (this.held.get(key) === playing) this.audio.noteOn(instrument, key, note, velocity);
+    if (this.held.get(key) === playing) this.audio.noteOn(playing.instrument, key, note, velocity);
   }
 
   noteOff(key: number) {

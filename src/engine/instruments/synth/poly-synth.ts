@@ -3,13 +3,16 @@ import { Lfo } from '../../dsp/envelope';
 import { Rng, clamp } from '../../dsp/util';
 import { Chorus } from '../../fx/chorus';
 import { Ring } from '../../fx/ring';
-import type { InstrumentEngine, Mods } from '../instrument';
+import { isLive, type InstrumentEngine, type Mods } from '../instrument';
 import type { Voice } from './voice';
 import { CHARACTER, POLY, UNISON, playsOneNote, readPatch, sharesVoices, type VoiceParams } from './voice-params';
 import { VoicePool } from './voice-pool';
 
 /** Control values (pitch, cutoff, LFO) are updated every CTRL samples. */
 const CTRL = 16;
+
+/** Held down by someone who plays along. */
+const byHand = (v: Voice) => v.gated && isLive(v.channel);
 
 /**
  * The polyphonic instrument: hands notes to voices and adds the ring modulator and chorus. There are three ways to play:
@@ -192,6 +195,16 @@ export class PolySynth implements InstrumentEngine {
       v.release();
       if (hard) v.stop();
     }
+  }
+
+  get ringing() {
+    return this.voices.all.some((v) => v.active && !byHand(v));
+  }
+
+  cut() {
+    this.queue = this.queue.filter((e) => isLive(e.ch));
+    for (const v of this.voices.all) if (!byHand(v)) v.stop();
+    this.chorus.clear();
   }
 
   get held() {

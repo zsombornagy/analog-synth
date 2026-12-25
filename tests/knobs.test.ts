@@ -169,6 +169,121 @@ describe('effect commands for knobs of your choice', () => {
     expect(engine.voiceCount).toBe(0);
   });
 
+  it('leave the keys alone that someone holds down', () => {
+    const song = held((s) => {
+      s.instruments[1].knobs = { E: 'volume' };
+      s.instruments[1].patch = defaultPatch('synth');
+      put(s, 1, 1, { inst: 1, fx: 'E', param: 0 });
+      put(s, 40, 0, { note: 45, inst: 1, vol: 100 });
+    });
+    const engine = new Engine(SR, song);
+    engine.play('pattern', 0, 0);
+    engine.liveNoteOn(1, 0, 60, 0.8);
+    play(engine, 1);
+    // Heard again when the song starts over and nothing new covers it.
+    engine.play('pattern', 0, 0, 40);
+    play(engine, 0.1);
+    expect(engine.voiceCount).toBeGreaterThan(1);
+    engine.stop();
+    play(engine, 6);
+    expect(loudest(play(engine, 0.3))).toBeGreaterThan(0.02);
+    engine.liveNoteOff(1, 0);
+    play(engine, 5);
+    expect(engine.voiceCount).toBe(0);
+  });
+
+  it('give way to the hand once the song has stopped', () => {
+    const song = held((s) => {
+      s.instruments[1].knobs = { E: 'volume', X: 'cutoff' };
+      s.instruments[1].patch.aR = 8;
+      put(s, 0, 1, { inst: 1, fx: 'E', param: 0 });
+      put(s, 0, 2, { inst: 1, fx: 'X', param: 0 });
+    });
+    const engine = new Engine(SR, song);
+    engine.play('pattern', 0, 0);
+    play(engine, 0.5);
+    engine.stop();
+    expect(loudest(play(engine, 0.2))).toBeLessThan(0.01);
+    const louder = structuredClone(song);
+    louder.instruments[1].volume = 0.9;
+    engine.setSong(louder);
+    engine.setPatch(1, { ...louder.instruments[1].patch, cutoff: 9000 });
+    expect(loudest(play(engine, 0.3))).toBeGreaterThan(0.05);
+  });
+
+  it('do not bring back the room of the drums either', () => {
+    const song = songWith(blankSong(), (s) => {
+      s.instruments[3].knobs = { E: 'volume' };
+      s.instruments[3].patch.drumRoom = 1;
+      s.instruments[3].reverbSend = s.instruments[3].delaySend = 0;
+      put(s, 0, 0, { note: 62, inst: 3, vol: 127 });
+      put(s, 1, 0, { inst: 3, fx: 'E', param: 0 });
+      // Starts the instrument over, with next to nothing to hear.
+      put(s, 8, 0, { inst: 3, fx: 'P', param: 128 });
+    });
+    const engine = new Engine(SR, song);
+    engine.bypassMaster = true;
+    engine.play('pattern', 0, 0);
+    play(engine, 0.2);
+    engine.play('pattern', 0, 0, 8);
+    expect(loudest(play(engine, 0.2))).toBeLessThan(0.001);
+  });
+
+  it('are heard by the arpeggio on the same row', () => {
+    const length = (param: number) => {
+      const song = held((s) => {
+        s.instruments[1].knobs = { E: 'arpGate' };
+        Object.assign(s.instruments[1].patch, { arpMode: 1, arpGate: 0.5 });
+        put(s, 4, 1, { inst: 1, fx: 'E', param });
+      });
+      return sound(song, 2);
+    };
+    // The sound splits where the shorter note ends, well before the next step.
+    const [short, long] = [length(0), length(0xc0)];
+    const beat = (60 / blankSong().bpm) * SR;
+    const row = Math.round((beat / blankSong().lpb) * 4);
+    const parted = short.findIndex((v, i) => Math.abs(v - long[i]) > 1e-4);
+    expect(parted - row).toBeGreaterThan(0);
+    expect(parted - row).toBeLessThan(beat / 16);
+  });
+
+  it('move gently on an instrument that came during the song', () => {
+    const song = held((s) => {
+      s.instruments[1].knobs = { E: 'sine1' };
+      s.instruments[1].patch = { ...defaultPatch('synth'), osc1Wave: 3, osc2Level: 0, cutoff: 2000, vintage: 0, lfoPitch: 0, aA: 0.05 };
+      put(s, 1, 0, { note: 40, inst: 1, vol: 100 });
+      put(s, 3, 1, { inst: 1, fx: 'E', param: 0xb3 });
+    });
+    const fewer = songWith(song, (s) => (s.instruments.length = 1));
+    const engine = new Engine(SR, fewer);
+    engine.bypassMaster = true;
+    engine.play('pattern', 0, 0);
+    play(engine, 0.02);
+    engine.setSong(song);
+    const heard = play(engine, 1);
+    expect(clicks(heard)).toBeLessThan(loudest(heard) * 0.005);
+  });
+
+  it('fades an instrument that is deleted while it sounds', () => {
+    const song = held((s) => {
+      s.instruments[0].patch = { ...defaultPatch('synth'), osc1Wave: 3, osc2Level: 0, cutoff: 2000, vintage: 0, lfoPitch: 0 };
+      s.instruments[0].reverbSend = s.instruments[0].delaySend = 0;
+      Object.assign(s.patterns[0].cells[0][0], { note: -1, inst: -1 });
+    });
+    const engine = new Engine(SR, song);
+    engine.bypassMaster = true;
+    engine.liveNoteOn(0, 0, 50, 0.8);
+    // A whole number of blocks, so that the rest follows on it.
+    const first = play(engine, (190 * 128) / SR);
+    const fewer = structuredClone(song);
+    deleteInstrument(fewer, 0);
+    engine.setSong(fewer, { instruments: [null, 0, 1, 2] });
+    const rest = play(engine, 0.1);
+    const heard = new Float32Array([...first.slice(-4800), ...rest]);
+    expect(clicks(heard)).toBeLessThan(loudest(heard) * 0.01);
+    expect(loudest(rest.slice(1000))).toBe(0);
+  });
+
   /** How much there is above 4 kHz, which a low sine has nothing of. */
   const clicks = (x: Float32Array) => {
     const a = Math.exp((-2 * Math.PI * 4000) / SR);

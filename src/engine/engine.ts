@@ -29,6 +29,8 @@ export interface Settings {
 export class Engine {
   readonly seq: Sequencer;
   private strips: Strip[] = [];
+  /** Those of instruments that are gone, for the moment in which they fade out. */
+  private going: { strip: Strip; inst: Instrument }[] = [];
   private delay: TapeDelay;
   private reverb: Reverb;
   private master: Master;
@@ -81,10 +83,12 @@ export class Engine {
    * `moved` says where the slots of the song order and the instruments are now, if they have other numbers.
    */
   setSong(song: Song, moved: Moved = {}) {
+    const before = this.strips.map((strip, i) => ({ strip, inst: this.song.instruments[i] }));
     this.song = song;
     if (moved.instruments) this.strips = inNewPlaces(this.strips, moved.instruments);
+    const { strips } = this;
     this.strips = song.instruments.map((inst, i) => {
-      const old: Strip | undefined = this.strips[i];
+      const old: Strip | undefined = strips[i];
       const machine = machineOf(inst).id;
       if (old?.machine === machine) {
         old.set(inst);
@@ -92,12 +96,13 @@ export class Engine {
       }
       const strip = new Strip(this.sr, machine, this.makeEngine(inst, i), isInstrumentAudible(song, i) ? 1 : 0);
       // Held notes go on, but a drum machine would strike them all at once.
-      if (old) {
-        strip.takeOver(old, inst.kind === 'synth');
-        strip.set(inst);
-      }
+      if (old) strip.takeOver(old, inst.kind === 'synth');
+      strip.set(inst);
       return strip;
     });
+    // One that another machine took over from fades out there.
+    const stay = new Set(strips.slice(0, song.instruments.length));
+    this.going.push(...before.filter(({ strip }) => !stay.has(strip)));
     this.seq.setSong(song, moved);
   }
 
@@ -186,6 +191,8 @@ export class Engine {
       const clock = { playing: seq.playing, part: seq.part, beat: seq.beat, perSample: seq.bpm / 60 / this.sr };
       for (const s of this.strips) s.engine.follow?.(clock);
       this.strips.forEach((s, i) => s.render(this.song.instruments[i], isInstrumentAudible(this.song, i), this.dry, to, pos, k));
+      for (const { strip, inst } of this.going) strip.render(inst, false, this.dry, to, pos, k);
+      if (this.going.length > 0) this.going = this.going.filter(({ strip }) => !strip.closed);
       if (seq.playing) seq.counter -= k;
       pos += k;
     }

@@ -168,6 +168,13 @@ export class AudioHost {
     if (playing?.settings && moved.instruments) {
       playing.settings = { ...playing.settings, mods: inNewPlaces(playing.settings.mods, moved.instruments) };
     }
+    if (moved.instruments) {
+      for (const [key, note] of this.held) {
+        const inst = moved.instruments[note.inst];
+        if (inst == null) this.held.delete(key);
+        else note.inst = inst;
+      }
+    }
     if (this.node) this.post({ type: 'song', song, moved });
   }
 

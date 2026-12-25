@@ -22,7 +22,7 @@ const canTurn = (s: ParamSpec) => !s.options && s.curve !== 'int';
 const ALL_KNOBS = new Set<string>([...[...SYNTH_PARAMS, ...DRUM_PARAMS].filter(canTurn).map(({ id }) => id), ...STRIP_IDS]);
 
 /** Read only when a note starts, or a time: a jump of these does not click, and a note on the same row needs them at once. */
-const AT_ONCE = ['spread', 'vintage'];
+const AT_ONCE = ['spread', 'vintage', 'arpGate'];
 
 /** The knobs of the machines that have to move without a jump, since it would click in the notes that sound. */
 export const GLIDING = new Map<string, ParamSpec>(
@@ -58,6 +58,13 @@ export function knobFor(inst: Instrument, command: KnobCommand): { title: string
     if (spec) return { title, spec };
   }
   return null;
+}
+
+/** Where the knob for a command was set by hand. */
+export function setByHand(inst: Instrument, command: KnobCommand): number | undefined {
+  const id = inst.knobs?.[command];
+  if (!id) return undefined;
+  return id in STRIP_PARAMS ? inst[id as keyof TurnedStrip] : inst.patch[id];
 }
 
 /** How far each command has turned its knob, from 0 to 1. The one that came last is at the end. */

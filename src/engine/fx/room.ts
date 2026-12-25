@@ -7,6 +7,14 @@ export class Room {
     for (const m of ms) this.combs.push({ buf: new Float32Array(Math.round((m * sr) / 1000)), i: 0, lp: 0 });
     for (const m of [5.1, 6.7]) this.ap.push({ buf: new Float32Array(Math.round((m * sr) / 1000)), i: 0 });
   }
+  /** Forgets what it has heard. */
+  clear() {
+    for (const c of this.combs) {
+      c.buf.fill(0);
+      c.lp = 0;
+    }
+    for (const a of this.ap) a.buf.fill(0);
+  }
   process(L: Float32Array, R: Float32Array, off: number, n: number, amount: number) {
     if (amount <= 0.001) return;
     const fb = 0.72;

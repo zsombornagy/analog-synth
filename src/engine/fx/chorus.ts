@@ -33,6 +33,12 @@ export class Chorus {
     this.mode = m;
   }
 
+  /** Forgets what it has heard. */
+  clear() {
+    this.buf.fill(0);
+    this.tail = 0;
+  }
+
   process(L: Float32Array, R: Float32Array, off: number, n: number, mix: number, input: boolean) {
     const m = MODES[this.mode] ?? MODES[1];
     const sr = this.sr;

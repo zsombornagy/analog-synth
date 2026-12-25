@@ -79,6 +79,15 @@ export class DrumMachine implements InstrumentEngine {
     if (hard) for (const v of this.voices) v.done = true;
   }
 
+  get ringing() {
+    return this.activeVoices > 0;
+  }
+
+  cut() {
+    this.allOff(true);
+    this.room.clear();
+  }
+
   /** Drums ring out on their own, so there is nothing to hand on. */
   readonly held = [];
 

@@ -160,6 +160,15 @@ export class Arpeggiator implements InstrumentEngine {
     if (ch === this.soundingFrom) this.inner.setVelocity(CHANNEL, vel);
   }
 
+  /** With the song stopped, the notes it still has are live ones. */
+  get ringing() {
+    return this.notes.size === 0 && this.inner.ringing;
+  }
+
+  cut() {
+    this.inner.cut();
+  }
+
   allOff(hard?: boolean) {
     this.notes.clear();
     this.soundingFrom = -1;

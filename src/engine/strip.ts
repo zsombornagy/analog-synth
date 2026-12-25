@@ -1,5 +1,5 @@
-import type { Instrument, KnobCommand } from '../song/types';
-import { GLIDING, turnKnobs, type Turned, type TurnedStrip } from '../song/knobs';
+import { KNOB_COMMANDS, type Instrument, type KnobCommand } from '../song/types';
+import { GLIDING, setByHand, turnKnobs, type Turned, type TurnedStrip } from '../song/knobs';
 import { fromNorm, toNorm } from '../song/param-spec';
 import type { Patch } from '../song/params';
 import { StereoBus } from './bus';
@@ -59,6 +59,10 @@ export class Strip {
   turned: Turned = {};
   /** The song has stopped or jumped, and what it has set goes when the notes that still ring are gone. */
   private lettingGo = false;
+  /** Where the knobs with a command were set by hand. */
+  private byHand: Partial<Record<KnobCommand, number>> = {};
+  /** It was heard in the last block, or something may have been. */
+  private sounds = false;
   /** What the machine is set to in the end, and the knobs that are on the way there, from 0 to 1. */
   private goal: Patch | null = null;
   private readonly moving = new Map<string, number>();
@@ -88,14 +92,21 @@ export class Strip {
    * With `gently`, the knobs move there, so that notes that sound do not click.
    */
   set(inst: Instrument, gently = false) {
+    // After the song, a knob that is turned by hand follows the hand at once.
+    const before = this.byHand;
+    this.byHand = Object.fromEntries(KNOB_COMMANDS.map((c) => [c, setByHand(inst, c)]));
+    if (this.lettingGo) {
+      const kept = Object.entries(this.turned).filter(([c]) => before[c as KnobCommand] === this.byHand[c as KnobCommand]);
+      this.turned = Object.fromEntries(kept);
+    }
     const any = Object.keys(this.turned).length > 0;
     const { patch, strip } = any ? turnKnobs(inst, this.turned) : { patch: inst.patch, strip: {} };
     this.over = strip;
-    const before = this.goal;
+    const from = this.goal;
     this.goal = patch;
-    if (gently && before && this.engine.activeVoices > 0) {
+    if (gently && from && (this.sounds || this.engine.activeVoices > 0)) {
       for (const [id, spec] of GLIDING) {
-        if (patch[id] !== before[id] && !this.moving.has(id)) this.moving.set(id, toNorm(spec, before[id]));
+        if (patch[id] !== from[id] && !this.moving.has(id)) this.moving.set(id, toNorm(spec, from[id]));
       }
     }
     this.moveKnobs(0);
@@ -156,6 +167,7 @@ export class Strip {
     this.panMod = old.panMod;
     this.turned = old.turned;
     this.lettingGo = old.lettingGo;
+    this.byHand = old.byHand;
     this.now = old.now;
     Object.assign(this.engine.mods, old.engine.mods);
     if (holds) takeNotes(this.engine, old.engine.held);
@@ -185,8 +197,13 @@ export class Strip {
   startAfresh(inst: Instrument) {
     if (!this.lettingGo) return;
     // Nobody hears these notes, and nobody should when the volume is back.
-    if ((this.now?.volume ?? 1) < CLOSED && inst.volume >= CLOSED) this.engine.allOff(true);
+    if ((this.now?.volume ?? 1) < CLOSED && inst.volume >= CLOSED) this.engine.cut();
     this.goOnWith(inst, NOTHING_SET, true);
+  }
+
+  /** Nothing gets through any more. */
+  get closed() {
+    return this.gate === 0;
   }
 
   /** Adds n samples to the outputs, from `off`. `open` is whether the mixer lets it through, and `dry` a bus to work in. */
@@ -199,7 +216,8 @@ export class Strip {
       pos += k;
     }
     if (this.leaving) this.addLeaving(dry, n);
-    if (this.lettingGo && this.engine.activeVoices === 0 && isSilent(dry, n)) this.startAfresh(inst);
+    this.sounds = this.engine.activeVoices > 0 || !isSilent(dry, n);
+    if (this.lettingGo && !this.engine.ringing && (this.engine.activeVoices > 0 || !this.sounds)) this.startAfresh(inst);
     const { L: dryL, R: dryR } = dry;
     const { L: delayL, R: delayR } = delay;
     const { L: reverbL, R: reverbR } = reverb;
