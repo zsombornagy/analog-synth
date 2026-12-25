@@ -4,7 +4,7 @@ import { TAPES, builtInTape } from '../songs';
 import { MY_SONGS } from '../state/song-library';
 import { store } from '../state/store';
 import { afterSong } from './after-song';
-import { setNonStop } from './by-chance';
+import { endByChance, isHeard, isNonStop } from './by-chance';
 
 interface Track {
   /** The id of a saved song, or the title of one that comes with the app. */
@@ -38,6 +38,9 @@ export function playingTape(): { id: string; name: string; number: number; title
   return { id: tape, name: nameOf(tape), number: tracks.findIndex((track) => track.key === key) + 1, titles: tracks.map(({ title }) => title) };
 }
 
+/** Whether what plays is one of the generated songs, and next and previous go through those instead of a cassette. */
+export const isByChance = () => !playing && (isNonStop() || isHeard());
+
 /** Opens and plays the first song that can be opened, from `index` on, in steps of 1 or -1. */
 function playFrom(tape: string, index: number, by: 1 | -1): boolean {
   const tracks = tracksOn(tape);
@@ -64,7 +67,7 @@ function playFrom(tape: string, index: number, by: 1 | -1): boolean {
 
 /** Plays a cassette from its first song on, or from another one. */
 export function playTape(tape: string, index = 0, by: 1 | -1 = 1): boolean {
-  setNonStop(false);
+  endByChance();
   if (store.playsPattern) store.setLoopPattern(false);
   const plays = playFrom(tape, index, by);
   if (plays) store.playOnce(true);

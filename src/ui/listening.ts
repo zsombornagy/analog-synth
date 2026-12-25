@@ -2,13 +2,13 @@
 // generated songs without end. On a big window there are also a cassette that turns, the list of songs and an oscilloscope.
 
 import { store } from '../state/store';
-import { ABOUT_PASSING, chooseStyle, earlier, goOnNonStop, hasEarlier, heardSongs, isHeard, isNonStop, isPassing, keep, playHeard, playNonStop, styleName } from './by-chance';
+import { ABOUT_PASSING, chooseStyle, earlier, goOnNonStop, hasEarlier, heardSongs, isPassing, keep, playHeard, playNonStop, styleName } from './by-chance';
 import { styleSelect } from './by-chance-controls';
 import { ARROW_LEFT, button, h } from './dom';
 import { marked } from './marks';
 import { createPlainScope } from './scope';
 import { tapeColour } from './tape-look';
-import { changeTrack, playTape, playingTape } from './tape-player';
+import { changeTrack, isByChance, playTape, playingTape } from './tape-player';
 
 let isOpen = false;
 /** Made once: it keeps listening to the sound. */
@@ -26,9 +26,6 @@ export function listenToTape(tape: string) {
 export function listenNonStop(tape?: string, picked = false) {
   if (!isOpen && (goOnNonStop(picked ? tape : undefined) || playNonStop(tape))) openListening();
 }
-
-/** Whether it is one of the generated songs without end. If a cassette was ended from elsewhere, it is only a song. */
-const isByChance = () => !playingTape() && (isNonStop() || isHeard());
 
 /** What stands on the label under the title: the cassette and the number of the song, or the style of a generated one. */
 function whereFrom(): string {

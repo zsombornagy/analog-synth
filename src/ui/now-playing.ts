@@ -3,8 +3,8 @@ import { songSeconds } from '../song/song';
 import { builtInTape } from '../songs';
 import { MY_SONGS } from '../state/song-library';
 import { store } from '../state/store';
-import { earlier, hasEarlier, isNonStop, isPassing, surprise } from './by-chance';
-import { changeTrack, playingTape } from './tape-player';
+import { earlier, hasEarlier, isPassing, surprise } from './by-chance';
+import { changeTrack, isByChance } from './tape-player';
 
 /** Where the open song is from, in the place of an album. */
 function album(): string {
@@ -31,10 +31,9 @@ function listenToButtons() {
   // The slider for the time, which an iPhone shows anyway.
   set('seekto', ({ seekTime }) => seekTime !== undefined && store.seek(seekTime));
   // Always both, as an iPhone otherwise puts buttons for ten seconds back and forward in their place.
-  const isGenerated = () => !playingTape() && (isPassing(store.song) || isNonStop());
-  set('nexttrack', () => (isGenerated() ? void surprise() : changeTrack(1)));
+  set('nexttrack', () => (isByChance() ? void surprise() : changeTrack(1)));
   set('previoustrack', () => {
-    if (!isGenerated()) changeTrack(-1);
+    if (!isByChance()) changeTrack(-1);
     else if (hasEarlier()) earlier();
     else void store.playSlot(0);
   });

@@ -233,13 +233,28 @@ export const checks = {
     // One in the trash is generated again, with the title it had.
     await rename(page, 'Mine Now');
     await inStore(page, (store) => {
-      for (const { id } of store.library.songs()) if (id !== store.songId) store.trashSong(id);
+      window.trashed = store.songId;
       store.trashSong(store.songId);
     });
     await nonStop();
     assert.equal((await items())[0], first);
     await page.click(`.listen-item >> text="${first}"`);
     assert.equal(await title(), first);
+    // Kept again, it is a new song, also if the other one has come back.
+    await inStore(page, (store) => store.library.restore(window.trashed));
+    await page.click('.listen-btn.keep');
+    assert.equal((await items())[0], await title());
+    // A cassette can go on with the same song. Once that ends, it is only a song, and next goes on with the cassette.
+    await page.evaluate(async () => {
+      const { playTape, stopTape } = await import('/src/ui/tape-player.ts');
+      const { store } = await import('/src/state/store.ts');
+      playTape('mine', store.library.songsOn('mine').findIndex((s) => s.id === store.songId));
+      stopTape();
+    });
+    assert.equal(await page.locator('.listen-more').isVisible(), false);
+    assert.equal(await page.locator('.listen-item').count(), 0);
+    await page.click('.listening >> text=Tracker');
+    await nonStop();
     // The list was hidden on the small screen, and shows the song that plays when there is room again.
     for (let i = 0; i < 16; i++) await page.click('.listen-btn[title="Next song"]');
     await page.setViewportSize({ width: 800, height: 700 });

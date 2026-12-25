@@ -69,8 +69,9 @@ export function wantStyle(id: string) {
 
 /** Whether another song follows when one ends. */
 let nonStop = false;
-/** The song that was kept while it played, until another opens. */
-let kept: string | null = null;
+/** The song that was opened from the list, until another opens. It is the same one after it was kept. */
+let listened: Song | null = null;
+let opening = false;
 let keeping = false;
 
 /** What the message about a new song ends with. */
@@ -79,20 +80,24 @@ export const ABOUT_PASSING = 'It is discarded when the next one starts, unless i
 /** Opens and plays one of the songs heard, in the version that was kept if there is one. */
 function listenTo(index: number, song?: Song): boolean {
   const { seed, title, id } = heard[index];
-  const before = { at, kept };
+  const before = at;
   // Set first, as the pages look here as soon as the song opens.
   at = index;
   const style = `style: ${styleFor(seed).name.toLowerCase()}`;
   const message = nonStop
     ? `Now playing "${title}", ${style}. ${ABOUT_PASSING}`
     : `"${title}", a generated song, ${style}. It is discarded when another one is opened, unless it is kept.`;
+  opening = true;
   const isSaved = id !== undefined && store.library.load(id) !== null;
-  if (isSaved) kept = id;
-  if (!(isSaved ? store.openSaved(id) : store.visit(song ?? generateSong(seed), message, tape))) {
-    ({ at, kept } = before);
+  const opened = isSaved ? store.openSaved(id) : store.visit(song ?? generateSong(seed), message, tape);
+  opening = false;
+  if (!opened) {
+    at = before;
     return false;
   }
+  listened = store.song;
   void store.playSlot(0);
+  store.emit('library');
   return true;
 }
 
@@ -117,8 +122,14 @@ function savedTitle(id?: string): string | null {
   return saved && !saved.deleted ? saved.song.title : null;
 }
 
-/** Whether the open song is the one that the list has got to, kept or not. */
-export const isHeard = () => (store.songId ? store.songId === heard[at]?.id : isPassing(store.song));
+/** Whether the open song is one that was not kept, or was opened from the list of songs heard. */
+export const isHeard = () => isPassing(store.song) || store.song === listened;
+
+/** Ends this for a cassette, which may go on with the same song. */
+export function endByChance() {
+  listened = null;
+  setNonStop(false);
+}
 
 /** All songs generated since the page was opened, and which one it is now. */
 export const heardSongs = () => ({ titles: heard.map(({ title, id }) => savedTitle(id) ?? title), index: at });
@@ -169,7 +180,6 @@ export function keep() {
   keeping = true;
   store.keep();
   keeping = false;
-  kept = store.songId;
 }
 
 afterSong(() => {
@@ -179,11 +189,9 @@ afterSong(() => {
 // Someone who changes a song, or opens one of their own, would not want another to take its place.
 store.on('work', () => !keeping && setNonStop(false));
 store.on('library', () => {
-  // It has been kept, or changed, which keeps it too. A copy of it has the same recipe, and does not take its place.
-  const { songId, song } = store;
-  if (songId && song.recipe && song.recipe.seed === heard[at]?.seed && savedTitle(heard[at].id) === null) heard[at].id = songId;
-  // A song that comes with the app has no id, like one that nobody has kept.
-  const isKept = store.songId !== null && store.songId === kept;
-  if (!keeping && !isPassing(store.song) && !isKept) setNonStop(false);
+  if (opening) return;
+  // It has been kept, or changed, which keeps it too.
+  if (store.songId && store.song === listened) heard[at].id = store.songId;
+  if (!isHeard()) setNonStop(false);
 });
 store.on('transport', () => store.playsPattern && setNonStop(false));
