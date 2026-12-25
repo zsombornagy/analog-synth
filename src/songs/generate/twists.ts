@@ -5,9 +5,7 @@ import { EMPTY, emptyCell, type Pattern } from '../../song/types';
 import { CYMBAL, KICK, off, put } from '../compose';
 import type { Dice } from './dice';
 import type { Plan, Section } from './plan';
-import { BAR, BEAT, ROWS, T_AIR, T_ARP, T_BASS, T_HATS, T_KICK, T_PERC, T_SNARE, TRACKS } from './tracks';
-
-const DRUMS = [T_KICK, T_SNARE, T_HATS, T_PERC];
+import { BAR, BEAT, DRUMS, ROWS, T_AIR, T_ARP, T_BASS, T_KICK, T_PERC } from './tracks';
 
 export type Twist =
   /** The last part and the ending are higher, by `Twists.lift` semitones. */
@@ -37,8 +35,8 @@ const KINDS: Twist[][] = [
   ['stutter', 'worn', 'echoes'],
 ];
 
-export function chooseTwists(dice: Dice): Set<Twist> {
-  const kinds = [...KINDS];
+export function chooseTwists(dice: Dice, without: Twist[] = []): Set<Twist> {
+  const kinds = KINDS.map((kind) => kind.filter((t) => !without.includes(t))).filter((kind) => kind.length > 0);
   const twists = new Set<Twist>();
   for (let left = dice.pick([0, 1, 1, 2, 2, 3]); left > 0; left--) {
     const [kind] = kinds.splice(dice.whole(0, kinds.length - 1), 1);
@@ -72,11 +70,13 @@ function slowDown(p: Pattern, bpm: number) {
   }
 }
 
+/** Where the song opens up. */
+export const opensAt = (sections: Section[]) => sections.findIndex((s) => s.pad === 3);
+
 export function applyTwists(patterns: Pattern[], plan: Plan, kit: number) {
   const { sections, twists } = plan;
-  /** Where the song opens up. */
-  const open = sections.findIndex((s) => s.drums === 3);
-  if (twists.has('stop')) silence(patterns[open - 1], TRACKS.map((_, t) => t), ROWS - 2 * BEAT, ROWS);
+  const open = opensAt(sections);
+  if (twists.has('stop')) silence(patterns[open - 1], patterns[0].cells[0].map((_, t) => t), ROWS - 2 * BEAT, ROWS);
   if (twists.has('late drums')) {
     const p = patterns[open];
     silence(p, [T_BASS, ...DRUMS], 0, 2 * BAR);
@@ -93,7 +93,7 @@ export function applyTwists(patterns: Pattern[], plan: Plan, kit: number) {
     });
   }
   if (twists.has('lift')) {
-    const from = sections.map((s) => s.lead).lastIndexOf('double');
+    const from = sections.map((s) => s.pad).lastIndexOf(3);
     patterns.slice(from).forEach((p) => transpose(p, plan.lift));
   }
   if (twists.has('slowing')) slowDown(patterns[patterns.length - 1], plan.bpm);

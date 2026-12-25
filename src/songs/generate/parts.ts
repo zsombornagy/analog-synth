@@ -3,10 +3,10 @@
 import { EMPTY, type Pattern } from '../../song/types';
 import { off, put } from '../compose';
 import type { Dice } from './dice';
-import { above, chordAt, changes, nearest, type Harmony } from './harmony';
+import { above, chordAt, changes, nearest, rubs, type Harmony } from './harmony';
 import { gaps, type Note } from './melody';
-import { BAR, ROWS, type Level, type Plan, type Section } from './plan';
-import { T_ARP, T_BASS, T_BELLS, T_DRONE, T_KEYS, T_LEFT, T_PAD } from './tracks';
+import type { Level, Plan, Section } from './plan';
+import { BAR, ROWS, T_ARP, T_BASS, T_BELLS, T_DRONE, T_KEYS, T_LEFT, T_PAD } from './tracks';
 
 /** Opens or closes an instrument's filter in even steps over the pattern, from one of its own tracks. */
 export function sweep(p: Pattern, track: number, inst: number, [from, to]: [number, number]) {
@@ -25,8 +25,10 @@ export function pad(p: Pattern, h: Harmony, level: Level, inst: number) {
   }
 }
 
-export type BassStyle = 'long' | 'with the kick' | 'octaves' | 'walking' | 'off the beat' | 'three three two' | 'steady';
-export const BASS_STYLES: BassStyle[] = ['long', 'with the kick', 'with the kick', 'octaves', 'walking', 'off the beat', 'three three two', 'steady'];
+export type BassStyle = 'long' | 'with the kick' | 'octaves' | 'walking' | 'off the beat' | 'three three two' | 'steady' | 'sequence' | 'root and fifth' | 'dotted';
+
+/** Two beats of a bass sequence: the root, r, the fifth, f, and the root an octave up, o. */
+const SEQUENCES = ['rrorfrof', 'rorrorfr', 'r.rof.ro', 'rrrofrro', 'rfororfo'];
 
 export function bass(p: Pattern, plan: Plan, section: Section, style: BassStyle, kicks: (bar: number) => number[], inst: number, dice: Dice) {
   const level = section.bass ?? 0;
@@ -36,9 +38,20 @@ export function bass(p: Pattern, plan: Plan, section: Section, style: BassStyle,
     put(p, row, T_BASS, note, inst, vol);
     if (row + len < ROWS && p.cells[row + len][T_BASS].note === EMPTY) off(p, row + len, T_BASS);
   };
+  // The same in every part of the song, so that it can be recognised.
+  const sequence = plan.dice('bass', 'sequence').pick(SEQUENCES);
   for (const { row, chord, next } of changes(h, ROWS)) {
     if (row < first) continue;
     const root = chord.bass;
+    const fifth = above(root, chord.tones[2]);
+    if (style === 'sequence') {
+      const pitch: Record<string, number> = { r: root, f: fifth, o: root + 12 };
+      for (let r = row; r < row + h.rows; r += level === 1 ? 2 : 1) {
+        const step = sequence[r % 8];
+        if (step in pitch) hit(r, pitch[step], 1, 0x50 + level * 3 + (r % 8 ? (r % 2 ? -8 : 0) : 14));
+      }
+      continue;
+    }
     if (level === 1 || style === 'long') {
       hit(row, root, h.rows - 2, 0x58 + level * 4);
       if (level > 1 && h.rows > BAR) hit(row + BAR + 8, root, 6, 0x4c);
@@ -46,6 +59,12 @@ export function bass(p: Pattern, plan: Plan, section: Section, style: BassStyle,
     }
     for (let at = row; at < row + h.rows; at += BAR) {
       const bar = at / BAR;
+      if (style === 'root and fifth' || style === 'dotted') {
+        const second = style === 'dotted' ? 6 : 8;
+        hit(at, root, second - 1, 0x68);
+        hit(at + second, fifth, BAR - second - 2, 0x54);
+        continue;
+      }
       const lastBar = at + BAR >= row + h.rows;
       if (style === 'with the kick') {
         // Bass and kick as one instrument, which is what makes a rhythm section sound tight.
@@ -67,7 +86,7 @@ export function bass(p: Pattern, plan: Plan, section: Section, style: BassStyle,
       } else {
         hit(at, root, 7, 0x6c);
         hit(at + 8, root, 3, 0x58);
-        hit(at + 12, above(root, chord.tones[2]), 2, 0x50);
+        hit(at + 12, fifth, 2, 0x50);
       }
       // A step on the way to the next root.
       if (lastBar && next.root !== chord.root && dice.chance(level === 3 ? 0.8 : 0.5)) {
@@ -101,20 +120,23 @@ export interface ArpStyle {
   rates: [number, number, number];
   /** The place in the figure that is left out, if any. */
   rest: number;
+  /** Which rows of two beats it plays on, if not all. */
+  grid?: string;
 }
 
 const RATES: ArpStyle['rates'][] = [[2, 1, 1], [2, 1, 1], [2, 2, 1], [2, 2, 2], [1, 1, 1], [3, 3, 1], [3, 3, 3], [4, 2, 1]];
 
-export function chooseArp(dice: Dice): ArpStyle {
+export function chooseArp(dice: Dice, from: Pick<ArpStyle, 'rates' | 'grid'>[] = RATES.map((rates) => ({ rates }))): ArpStyle {
   const figure = dice.pick(FIGURES);
-  return { figure, rates: dice.pick(RATES), rest: figure.length > 4 && dice.chance(0.5) ? dice.whole(1, figure.length - 1) : -1 };
+  return { figure, ...dice.pick(from), rest: figure.length > 4 && dice.chance(0.5) ? dice.whole(1, figure.length - 1) : -1 };
 }
 
 export function arp(p: Pattern, h: Harmony, level: Level, style: ArpStyle, late: boolean, inst: number) {
   const every = style.rates[(level || 1) - 1];
   let i = 0;
-  for (let row = late ? ROWS / 2 : 0; row < ROWS; row += every, i++) {
-    const k = i % style.figure.length;
+  for (let row = late ? ROWS / 2 : 0; row < ROWS; row += every) {
+    if (style.grid && style.grid[row % 8] !== 'x') continue;
+    const k = i++ % style.figure.length;
     if (k === style.rest) continue;
     const { tones, root } = chordAt(h, row);
     // The chord spread upwards: root, fifth, then the rest an octave up.
@@ -134,6 +156,33 @@ export function tune(p: Pattern, notes: Note[], track: number, inst: number, vol
   for (const { row, note, len } of notes) {
     put(p, row, track, note + octave * 12, inst, Math.round(vol + Math.max(-8, Math.min(8, note - middle))));
     if (row + len < ROWS && p.cells[row + len][track].note === EMPTY) off(p, row + len, track);
+  }
+}
+
+/** A second voice under a tune, on the nearest notes of the chord that go with it. It leaves out the short ones. */
+export function voiceBelow(h: Harmony, notes: Note[]): Note[] {
+  return notes.flatMap(({ row, note, len }) => {
+    if (len < 4) return [];
+    const at = chordAt(h, row);
+    const below = [3, 4, 5, 6, 7, 8, 9].map((down) => note - down).find((n) => at.stable.includes(n % 12) && !rubs(n, note));
+    if (below === undefined) return [];
+    let end = row + len;
+    for (let r = row + 1; r < end; r++) if (chordAt(h, r) !== at && !chordAt(h, r).stable.includes(below % 12)) end = r;
+    return [{ row, note: below, len: end - row }];
+  });
+}
+
+const COUNTERS = [[0, 2, 1], [2, 0, 1, 0], [0, 1, 2, 1, 0], [2, 1, 0], [0, 2]];
+
+/** A second sequence, higher and slower than the arpeggio. Its steps do not divide the bar, so the two keep shifting. */
+export function counter(p: Pattern, h: Harmony, inst: number, dice: Dice) {
+  const figure = dice.pick(COUNTERS);
+  const every = dice.pick([3, 3, 5, 6]);
+  for (let row = 0, i = 0; row < ROWS; row += every, i++) {
+    const { stable } = chordAt(h, row);
+    const high = Array.from({ length: 13 }, (_, k) => 72 + k).filter((n) => stable.includes(n % 12));
+    put(p, row, T_BELLS, high[figure[i % figure.length] % high.length], inst, i % figure.length ? 0x3c : 0x4a);
+    if (row + 2 < ROWS) off(p, row + 2, T_BELLS);
   }
 }
 

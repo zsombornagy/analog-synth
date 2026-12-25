@@ -106,11 +106,13 @@ They are on the demo tape, under **Songs**. **First Light** has a brass lead ove
 
 ### Generated songs
 
-**Surprise me**, in the **Songs** window, generates a complete song with chords, a melody, a bass line, drums and several sections. This takes a few milliseconds and does not use AI. The choices are random, but limited by musical rules, which are described in [the code guide](docs/extending.md#the-song-generator).
+**Surprise me**, in the **Songs** window, generates a complete song with chords, a melody, a bass line and several sections. This takes a few milliseconds and does not use AI. The choices are random, but limited by musical rules, which are described in [the code guide](docs/extending.md#the-song-generator).
 
 ![A song written by chance, playing in the tracker. The strip above it offers another one or to keep it, and there is a die next to most instruments](docs/images/chance.jpg)
 
-Songs differ in mood, tempo, form and instruments. Most of them also have one to three less usual turns, such as a key change, a chord from outside the key, a sudden stop or an ending that slows down.
+There are five styles: a band with drums, slow brass, interlocking sequences, strings and voices, and slow songs without a beat. Only the band has a kick drum. A list next to the button chooses the style. [The guide](docs/writing-music.md#generated-songs) describes them.
+
+Songs also differ in mood, tempo, form and instruments. Most of them also have one to three less usual turns, such as a key change, a chord from outside the key, a sudden stop or an ending that slows down.
 
 - **Another one** generates the next song, and **Keep it** saves the current one. Songs that are not kept are discarded.
 - **Non-stop** starts a new song whenever one ends.

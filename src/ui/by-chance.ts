@@ -2,10 +2,14 @@
 
 import type { Song } from '../song/types';
 import { generateSong, newSeed } from '../songs/generate';
+import { styleFor } from '../songs/generate/plan';
+import { STYLES, hasKick, type Style } from '../songs/generate/styles';
 import { canRollBand, partOf, rollBand, rollPart } from '../songs/generate/reroll';
 import { MY_SONGS } from '../state/song-library';
+import { allowed } from '../state/storage';
 import { store } from '../state/store';
-import { button, svg } from './dom';
+import { storageKey } from '../version';
+import { button, h, svg } from './dom';
 
 const PIPS = [[4, 4], [12, 4], [8, 8], [4, 12], [12, 12]];
 
@@ -29,6 +33,40 @@ const titles: string[] = [];
 /** A new song has no word in common with this many titles before it. */
 const APART = 20;
 let tape = MY_SONGS.id;
+
+const STYLE_KEY = storageKey('style');
+const ANY = 'any';
+const NO_KICK = 'no-kick';
+const CHOICES = [
+  { id: ANY, name: 'Any style', about: 'All styles in turn' },
+  ...STYLES,
+  { id: NO_KICK, name: 'Without a kick drum', about: 'Every style but the band' },
+];
+/** The kind of songs to generate, which the browser remembers. */
+let wanted = CHOICES.find((c) => c.id === allowed('localStorage')?.getItem(STYLE_KEY))?.id ?? ANY;
+
+/** Whether the next song may be in this style. With a choice of several, the same one never comes twice in a row. */
+function suits(style: Style): boolean {
+  if (wanted !== ANY && wanted !== NO_KICK) return style.id === wanted;
+  if (wanted === NO_KICK && hasKick(style)) return false;
+  return !heard.length || style !== styleFor(heard[heard.length - 1]);
+}
+
+export function styleSelect(): HTMLElement {
+  const el = h('select', { title: 'The style of the songs from Surprise me and Non-stop', 'aria-label': 'Style of generated songs' },
+    ...CHOICES.map(({ id, name, about }) => h('option', { value: id, title: about }, name)));
+  el.value = wanted;
+  el.addEventListener('change', () => {
+    wanted = el.value;
+    try {
+      allowed('localStorage')?.setItem(STYLE_KEY, wanted);
+    } catch {
+      // Without room for it, the choice lasts until the page is closed.
+    }
+  });
+  return el;
+}
+
 /** Whether another song follows when one ends. */
 let nonStop = false;
 /** The song that was kept while it played, until another opens. */
@@ -38,9 +76,10 @@ let keeping = false;
 function listenTo(seed: number): boolean {
   const song = generateSong(seed);
   titles.push(song.title);
+  const style = `style: ${styleFor(seed).name.toLowerCase()}`;
   const message = nonStop
-    ? `Now playing "${song.title}". It is discarded when the next one starts, unless it is kept.`
-    : `"${song.title}", a generated song. It is discarded when another one is opened, unless it is kept.`;
+    ? `Now playing "${song.title}", ${style}. It is discarded when the next one starts, unless it is kept.`
+    : `"${song.title}", a generated song, ${style}. It is discarded when another one is opened, unless it is kept.`;
   if (!store.visit(song, message, tape)) return false;
   void store.playSlot(0);
   return true;
@@ -49,7 +88,7 @@ function listenTo(seed: number): boolean {
 /** Writes a new song and plays it. If it is kept, it goes on the cassette `on`. */
 export function surprise(on = tape): boolean {
   tape = on;
-  const seed = newSeed(titles.slice(-APART));
+  const seed = newSeed(titles.slice(-APART), suits);
   // Before the song opens, as that is when the strip looks whether there is one to go back to.
   heard.push(seed);
   const opened = listenTo(seed);

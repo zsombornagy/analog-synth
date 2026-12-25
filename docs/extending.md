@@ -65,16 +65,18 @@ Add it to the list in [`songs/index.ts`](../src/songs/index.ts) and it appears o
 
 [`songs/generate/`](../src/songs/generate) writes a whole song from a number, for **Surprise me**. The same number always gives the same song.
 
-[`plan.ts`](../src/songs/generate/plan.ts) decides first what the song will be: its mood, key, chords, sections and sounds. Every part then reads that plan, which is why they fit together.
+[`plan.ts`](../src/songs/generate/plan.ts) decides first what the song will be: its style, mood, key, chords, sections and sounds. Every part then reads that plan, which is why they fit together.
 
 | To change | Edit |
 |---|---|
+| Styles | [`styles.ts`](../src/songs/generate/styles.ts): for each one its tempo, its sections, how the bass and the arpeggio may play, and which sounds may be used. A new style is one more entry in the list |
+| Drums without a kick | [`percussion.ts`](../src/songs/generate/percussion.ts) |
 | Grooves and fills | [`drums.ts`](../src/songs/generate/drums.ts). They are drawn as grids of sixteen characters, so a new one can start as a copy of another |
 | Chords and moods | [`harmony.ts`](../src/songs/generate/harmony.ts) |
 | How a tune is made | [`melody.ts`](../src/songs/generate/melody.ts): one short idea, repeated, varied and answered. Of all the ways to fit it to the chords, it takes the one that sings best |
 | Key changes, stops and other surprises | [`twists.ts`](../src/songs/generate/twists.ts). They change patterns that are otherwise finished, so most of them do not affect the other files |
 | Bass, arpeggio, bells | [`parts.ts`](../src/songs/generate/parts.ts) |
-| Who can play what | [`sounds.ts`](../src/songs/generate/sounds.ts). After adding a sound, run `npm run balance-sounds` to find its volume |
+| Who can play what | [`sounds.ts`](../src/songs/generate/sounds.ts). After adding a sound, run `npm run balance-sounds` to find its volume. A sound marked `guest` is used only by the styles that name it |
 
 `npm run render-song -- 7 out.wav` renders song number 7.
 

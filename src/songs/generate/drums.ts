@@ -4,8 +4,8 @@
 import { emptyCell, type Pattern } from '../../song/types';
 import { CLAP, CYMBAL, HAT, KICK, OPEN_HAT, RIM, SHAKER, SNARE, TOM_H, TOM_L, TOM_M, put } from '../compose';
 import type { Dice } from './dice';
-import { BAR, ROWS, type Level, type Section } from './plan';
-import { T_HATS, T_KICK, T_PERC, T_SNARE } from './tracks';
+import type { Level, Section } from './plan';
+import { BAR, ROWS, T_HATS, T_KICK, T_PERC, T_SNARE } from './tracks';
 
 /** How hard each character is played. A dot is a rest. */
 const FORCE: Record<string, number> = { X: 0x78, x: 0x62, o: 0x46, g: 0x26 };
@@ -216,7 +216,7 @@ const BUILDS = ['g.g.g.g.oooooxxx', '....g...o.o.oxxX', 'l..l..l..lm.mmhh'];
 const isSnare = (sound: number) => sound === SNARE;
 
 /** Writes one bar of a grid. */
-function bar(p: Pattern, at: number, track: number, grid: string, sound: number, kit: number, level = 1) {
+export function bar(p: Pattern, at: number, track: number, grid: string, sound: number, kit: number, level = 1) {
   [...grid].forEach((c, i) => {
     if (c === 'O') put(p, at + i, track, OPEN_HAT, kit, Math.round(0x44 * level));
     else if (c in FORCE) put(p, at + i, track, sound, kit, Math.round(FORCE[c] * level));
@@ -262,6 +262,9 @@ export function drums(p: Pattern, section: Section, next: Section | undefined, g
   const ending = section.chords === 'ending';
   const force = [0, 0.78, 0.94, 1][level];
 
+  // Now and then the kick waits, so that the ear gets a rest from it.
+  const waits = level === 2 && section.chords === 'other' && !section.hit && dice.chance(0.6);
+
   for (let b = first; b < (ending ? 6 : 8); b++) {
     const at = b * BAR;
     if (level === 1) {
@@ -272,7 +275,7 @@ export function drums(p: Pattern, section: Section, next: Section | undefined, g
       if (b >= 4 && !ending) bar(p, at, T_SNARE, groove.snare, groove.back, kit, groove.back === RIM ? 0.45 : 0.55);
       continue;
     }
-    bar(p, at, T_KICK, groove.kick[b % 2], KICK, kit, force);
+    if (!waits || b >= 4) bar(p, at, T_KICK, groove.kick[b % 2], KICK, kit, force);
     // Snares carry further than their number says, and rims further still.
     bar(p, at, T_SNARE, groove.snare, groove.back, kit, force * (groove.back === RIM ? 0.62 : 0.94));
     bar(p, at, T_HATS, level === 3 ? groove.wide : groove.hats, HAT, kit, force * 0.8);
@@ -281,7 +284,7 @@ export function drums(p: Pattern, section: Section, next: Section | undefined, g
       bar(p, at, T_PERC, at === 0 ? '.' + groove.perc.slice(1) : groove.perc, groove.percSound, kit, groove.percSound === RIM ? 0.42 : 0.7);
     }
     // Now and then a kick more or a hat less, so that no two bars are quite the same.
-    if (b % 4 === 3 && dice.chance(0.5)) put(p, at + 14, T_KICK, KICK, kit, 0x44);
+    if (b % 4 === 3 && dice.chance(0.5) && !(waits && b < 4)) put(p, at + 14, T_KICK, KICK, kit, 0x44);
     if (b % 4 === 1 && dice.chance(0.4)) p.cells[at + dice.pick([6, 10, 14])][T_HATS] = emptyCell();
     if (b === 3 && level === 3 && dice.chance(0.6)) fill(p, at, '............' + dice.pick(['S.sS', 'HhMm', '..SS', 'sS.L']), kit, 0.85);
   }

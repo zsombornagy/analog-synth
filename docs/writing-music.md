@@ -216,7 +216,17 @@ The demo songs under **Songs** show how a finished song is built. Single tracks 
 
 **Songs → Surprise me** generates a complete song. **Keep it** saves it, and it can then be edited like any other song. **Non-stop** plays generated songs one after another. It switches itself off when a song is changed.
 
-Generated songs are in one of six moods, each with its own scale, chords and range of tempos. Most of them also have one to three less usual turns:
+There are five styles. The list next to the two buttons chooses one of them, or all that have no kick drum. The browser remembers the choice.
+
+| Style | What it is like | Drums |
+|---|---|---|
+| **Band** | A bass line, an arpeggio and a tune over a drummer, in many tempos | A full kit |
+| **Slow brass** | Broad brass tunes over strings, at 60 to 74 beats per minute. Inspired by Vangelis | Timpani and cymbals, no kick |
+| **Sequences** | Short patterns that repeat and interlock. A second one is three, five or six steps long, so it keeps shifting against the first. Inspired by Jean-Michel Jarre | A small rhythm box, no kick |
+| **Strings and voices** | Plucked chords and long bass notes, with a tune that a second voice joins from below. Inspired by Enya | None |
+| **No beat** | Slow pads, a few single notes and a quiet tune | None |
+
+Generated songs are also in one of six moods, each with its own scale, chords and range of tempos. Most of them also have one to three less usual turns:
 
 | Turn | What happens |
 |---|---|
@@ -234,8 +244,8 @@ The die next to an instrument, in the list and in the mixer, generates its part 
 
 | Die on | New part |
 |---|---|
-| **Drums** | Another groove, with its own fills |
-| **Bass** | Another style: long notes, octaves, a walking bass, or the rhythm of the kick |
+| **Drums** | Another groove, with its own fills. Songs without drums do not have this die |
+| **Bass** | Another way of playing that fits the style, such as long notes, octaves, a walking bass, or the rhythm of the kick |
 | **Arpeggio** | Another figure, and maybe another speed |
 | **Lead** | Another tune. The keys and bells also play it in places, so they change too |
 | **Keys** | Other answers in the gaps of the tune |

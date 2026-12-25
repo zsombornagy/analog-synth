@@ -3,6 +3,20 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.37.0 — 2026-12-25
+
+- Generated songs come in five styles. Besides the band there are slow brass
+  with timpani, sequences that interlock over a small rhythm box, strings and
+  voices, and slow songs without a beat. Only the band has a kick drum, and the
+  last two have no drums at all.
+- A list next to Surprise me and Non-stop chooses the style, or every style
+  without a kick drum. With more than one to choose from, the same style never
+  comes twice in a row.
+- The kick of generated songs is quieter, and in some parts it waits for four
+  bars.
+- Generated songs that were kept before this version stay as they are, but
+  their parts can no longer be generated again.
+
 ## 0.36.0 — 2026-12-25
 
 - There are four new effects, E, X, Y and Z, that turn a knob of your choice.

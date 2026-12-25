@@ -5,7 +5,7 @@ import { blankSong } from '../../songs/blank';
 import { MY_SONGS, type SavedSong, type Tape } from '../../state/song-library';
 import { store } from '../../state/store';
 import { button, h, textField } from '../dom';
-import { playNonStop, surprise } from '../by-chance';
+import { playNonStop, styleSelect, surprise } from '../by-chance';
 import { backUpSongs, openSongFile, saveSongFile } from '../song-files';
 import { openDialog } from './dialog';
 
@@ -179,6 +179,7 @@ export function openSongs() {
           close();
           playNonStop(target);
         }),
+        styleSelect(),
         button('Open file', 'Open a song file or a backup', () => openSongFile(target, () => close())),
         songs.length + trashed.length > 0 && button('Back up all', 'Save all your songs in one file', backUpSongs),
         trashed.length > 0 && button(`Trash (${trashed.length})`, 'See deleted songs', () => choose(TRASH), 'btn'),

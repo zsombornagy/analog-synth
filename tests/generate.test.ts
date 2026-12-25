@@ -10,8 +10,10 @@ import { chooseGroove } from '../src/songs/generate/drums';
 import { Dice } from '../src/songs/generate/dice';
 import { MOODS } from '../src/songs/generate/harmony';
 import { alike, title } from '../src/songs/generate/names';
-import { GENERATOR, ROWS, makePlan, newRecipe } from '../src/songs/generate/plan';
-import { T_AIR, T_ARP, T_BASS, T_KICK, TRACKS } from '../src/songs/generate/tracks';
+import { GENERATOR, ROWS, makePlan, newRecipe, styleFor } from '../src/songs/generate/plan';
+import { STYLES, hasKick, type StyleId } from '../src/songs/generate/styles';
+import { T_AIR, T_ARP, T_BASS, T_KICK } from '../src/songs/generate/tracks';
+import { opensAt } from '../src/songs/generate/twists';
 import { SR, allFinite, peak } from './helpers';
 
 const songs = Array.from({ length: 150 }, (_, i) => ({ seed: i + 1, song: generateSong(i + 1) }));
@@ -51,7 +53,7 @@ describe('generated songs', () => {
     // If this fails, songs people kept would get parts that do not fit when they roll the dice. Raise GENERATOR, then put
     // the new fingerprint here.
     const notes = songs.map(({ song }) => [song.bpm, song.instruments.map((i) => i.name), song.patterns.map((p) => p.cells)]);
-    expect([GENERATOR, createHash('sha256').update(JSON.stringify(notes)).digest('hex').slice(0, 16)]).toEqual([2, '43398cd35142d85e']);
+    expect([GENERATOR, createHash('sha256').update(JSON.stringify(notes)).digest('hex').slice(0, 16)]).toEqual([3, 'f4e115358a827ea1']);
   });
 
   it('do not get titles like the ones just before', () => {
@@ -104,8 +106,8 @@ describe('generated songs', () => {
     const used = new Set<string>();
     for (const { seed, song } of songs) {
       const { twists, sections } = makePlan(newRecipe(seed));
-      const open = sections.findIndex((s) => s.drums === 3);
-      const notes = (pattern: number, from: number, to: number, tracks = TRACKS.map((_, t) => t)) =>
+      const open = opensAt(sections);
+      const notes = (pattern: number, from: number, to: number, tracks = song.tracks.map((_, t) => t)) =>
         song.patterns[pattern].cells.slice(from, to).flatMap((row) => tracks.filter((t) => row[t].note >= 0)).length;
       if (twists.has('stop')) expect(notes(open - 1, ROWS - 8, ROWS), `song ${seed}`).toBe(0);
       if (twists.has('late drums')) {
@@ -129,12 +131,34 @@ describe('generated songs', () => {
     }
   });
 
+  it('come in every style, about as often as planned', () => {
+    const count = new Map<StyleId, number>();
+    for (let seed = 0; seed < 4000; seed++) count.set(styleFor(seed).id, (count.get(styleFor(seed).id) ?? 0) + 1);
+    const shares = STYLES.reduce((sum, s) => sum + s.share, 0);
+    for (const { id, share } of STYLES) expect(count.get(id)! / 4000, id).toBeCloseTo(share / shares, 1);
+    expect(new Set(songs.map(({ seed }) => styleFor(seed).id)).size).toBe(STYLES.length);
+  });
+
+  it('have a kick only in a band, and no drums where the style has none', () => {
+    for (const { seed, song } of songs) {
+      const style = styleFor(seed);
+      const struck = (name: number) => song.patterns.some((p) => p.cells.some((row) => row.some((c) => c.note % 12 === name && c.note >= 0 && song.instruments[c.inst]?.role === 'kit')));
+      expect(struck(0), `song ${seed}`).toBe(hasKick(style));
+      expect(song.instruments.some((i) => i.kind === 'drums'), `song ${seed}`).toBe(style.drumTracks.length > 0);
+    }
+  });
+
+  it('are found in the style that was asked for', () => {
+    for (const style of STYLES) for (let i = 0; i < 10; i++) expect(styleFor(newSeed([], (s) => s === style)).id).toBe(style.id);
+  });
+
   it('do not play a kick on every beat when it would drag', () => {
     const slow = Array.from({ length: 200 }, (_, i) => chooseGroove(76, new Dice(i, 'groove')).name);
     expect(slow).not.toContain('Night drive');
   });
 
-  it.each([3, 21, 28])('play cleanly at their loudest (song %i)', (seed) => {
+  it.each(STYLES.map((s) => s.id))('play cleanly at their loudest (%s)', (id) => {
+    const seed = songs.find((s) => styleFor(s.seed).id === id)!.seed;
     const song = generateSong(seed);
     const e = new Engine(SR, song);
     e.play('song', song.patterns.findIndex((p) => p.name === 'Open'), 0);

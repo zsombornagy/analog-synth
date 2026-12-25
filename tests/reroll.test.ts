@@ -6,22 +6,27 @@ import { NOTE_OFF, emptyPattern, type Song } from '../src/song/types';
 import { SONGS } from '../src/songs';
 import { generateSong } from '../src/songs/generate';
 import { canRollBand, partOf, rollBand, rollPart } from '../src/songs/generate/reroll';
-import { TRACKS, TRACKS_OF } from '../src/songs/generate/tracks';
+import { DRUMS, TRACKS, TRACKS_OF } from '../src/songs/generate/tracks';
+import { styleFor } from '../src/songs/generate/plan';
 import type { Role } from '../src/songs/generate/sounds';
 
 const indexOf = (song: Song, role: Role) => song.instruments.findIndex((i) => i.role === role);
-const cellsOf = (song: Song, role: Role) => song.patterns.map((p) => p.cells.map((row) => TRACKS_OF[role].map((t) => row[t])));
+const cellsOf = (song: Song, role: Role) => song.patterns.map((p) => p.cells.map((row) => TRACKS_OF[role].flatMap((t) => row[t] ?? [])));
 /** What a role plays, as text: much quicker to compare than thousands of cells. */
 const written = (song: Song, role: Role) => JSON.stringify(cellsOf(song, role));
-const ALL = Object.keys(TRACKS_OF) as Role[];
 const SEEDS = Array.from({ length: 40 }, (_, i) => i + 1);
+const ALL = Object.keys(TRACKS_OF) as Role[];
+/** Some styles have no drums. */
+const playing = (song: Song) => ALL.filter((role) => indexOf(song, role) >= 0);
+/** A song by a band. */
+const BAND = SEEDS.find((seed) => styleFor(seed).id === 'band')!;
 
 describe('rolling a part again', () => {
   it('gives every instrument tracks of its own', () => {
-    expect(Object.values(TRACKS_OF).flat().sort((a, b) => a - b)).toEqual(TRACKS.map((_, i) => i));
+    expect(Object.values(TRACKS_OF).flat().sort((a, b) => a - b)).toEqual([...TRACKS.keys(), ...DRUMS]);
     for (const seed of SEEDS) {
       const song = generateSong(seed);
-      for (const role of ALL) {
+      for (const role of playing(song)) {
         const players = new Set(cellsOf(song, role).flat(2).map((c) => c.inst).filter((i) => i >= 0));
         expect([...players], `${role} in song ${seed}`).toEqual([indexOf(song, role)]);
       }
@@ -31,6 +36,7 @@ describe('rolling a part again', () => {
   it.each([['kit', ['kit']], ['bass', ['bass']], ['arp', ['arp']], ['lead', ['lead', 'keys', 'bells']], ['keys', ['keys']], ['bells', ['bells']]] as [Role, Role[]][])('changes the %s and leaves the others', (role, may) => {
     for (const seed of SEEDS) {
       const song = generateSong(seed);
+      if (indexOf(song, role) < 0) continue;
       const before = cloneSong(song);
       const names = rollPart(song, indexOf(song, role));
       expect(names, `song ${seed}`).not.toBeNull();
@@ -42,7 +48,7 @@ describe('rolling a part again', () => {
   });
 
   it('leaves what someone changed in the other parts, and what they wrote in the same tracks', () => {
-    const song = generateSong(5);
+    const song = generateSong(BAND);
     const [bass, kit] = [indexOf(song, 'bass'), indexOf(song, 'kit')];
     const p = song.patterns[2];
     const [bassTrack] = TRACKS_OF.bass;
@@ -57,7 +63,7 @@ describe('rolling a part again', () => {
   });
 
   it('copes with a song that has been taken apart', () => {
-    const song = generateSong(9);
+    const song = generateSong(BAND);
     song.patterns.splice(1, 1);
     song.patterns.push(structuredClone(song.patterns[2]), emptyPattern(song.tracks.length, 32));
     song.patterns[0].cells.length = song.patterns[0].rows = 20;
@@ -73,7 +79,7 @@ describe('rolling a part again', () => {
   });
 
   it('still works after a song has been saved, or sent as a link', async () => {
-    const song = generateSong(12);
+    const song = generateSong(BAND);
     const sent = await decodeSong(await encodeSong(song));
     expect(sent).toEqual(song);
     rollPart(song, indexOf(song, 'kit'));
@@ -87,7 +93,7 @@ describe('rolling a part again', () => {
       expect(canRollBand(song)).toBe(false);
       song.instruments.forEach((_, i) => expect(partOf(song, i)).toBeNull());
     }
-    const song = generateSong(1);
+    const song = generateSong(BAND);
     expect(partOf(song, indexOf(song, 'pad'))).toBeNull();
     song.recipe!.version++;
     expect(partOf(song, indexOf(song, 'kit'))).toBeNull();
@@ -102,7 +108,7 @@ describe('rolling a part again', () => {
     expect(validateSong({ ...song, recipe: { version: 1, seed: 3, rolls: { drums: -1, bass: 'x', arp: 2 } } }).recipe).toEqual({ version: 1, seed: 3, rolls: { arp: 2 } });
     const endless = validateSong({ ...song, recipe: { version: 1, seed: 3, rolls: { band: 9e15 } } });
     rollBand(endless);
-    expect(endless.instruments).toHaveLength(9);
+    expect(endless.instruments).toHaveLength(song.instruments.length);
   });
 });
 
@@ -113,7 +119,7 @@ describe('a new band', () => {
       song.instruments[0].mute = true;
       const before = cloneSong(song);
       rollBand(song);
-      for (const role of ALL) {
+      for (const role of playing(song)) {
         const i = indexOf(song, role);
         // Only one sound is made of static.
         if (role !== 'air') expect(song.instruments[i].name, `${role} in song ${seed}`).not.toBe(before.instruments[i].name);

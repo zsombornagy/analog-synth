@@ -48,8 +48,9 @@ const sameCell = (a: Cell, b: Cell) => a.note === b.note && a.inst === b.inst &&
 function difference(a: Song, b: Song, role: Role): number {
   let notes = 0;
   let changed = 0;
+  const tracks = TRACKS_OF[role].filter((t) => t < a.tracks.length);
   a.patterns.forEach((p, i) => {
-    const pairs = p.cells.flatMap((row, r) => TRACKS_OF[role].map((t) => [row[t].note, b.patterns[i].cells[r][t].note]))
+    const pairs = p.cells.flatMap((row, r) => tracks.map((t) => [row[t].note, b.patterns[i].cells[r][t].note]))
       .filter(([x, y]) => x >= 0 || y >= 0);
     const here = pairs.filter(([x, y]) => x !== y).length;
     if (!here) return;
@@ -61,7 +62,7 @@ function difference(a: Song, b: Song, role: Role): number {
 
 /** Puts a role's new notes in place of the old ones. Notes that someone wrote there for another instrument stay. */
 function rewrite(p: Pattern, from: Pattern, role: Role, inst: number) {
-  for (const t of TRACKS_OF[role]) from.cells.forEach((row, r) => {
+  for (const t of TRACKS_OF[role].filter((t) => t < from.cells[0].length)) from.cells.forEach((row, r) => {
     const cells = p.cells[r];
     if (!cells?.[t] || (cells[t].inst !== EMPTY && cells[t].inst !== inst)) return;
     cells[t] = row[t].inst === EMPTY ? { ...emptyCell(), note: row[t].note } : { ...row[t], inst };
@@ -83,7 +84,7 @@ export function rollPart(song: Song, index: number): string[] | null {
     for (const player of PLAYERS[part]) {
       const inst = song.instruments.findIndex((i) => i.role === player);
       if (inst < 0) continue;
-      const different = after.patterns.map((p, i) => TRACKS_OF[player].some((t) => p.cells.some((row, r) => !sameCell(row[t], before.patterns[i].cells[r][t]))));
+      const different = after.patterns.map((p, i) => TRACKS_OF[player].some((t) => t < after.tracks.length && p.cells.some((row, r) => !sameCell(row[t], before.patterns[i].cells[r][t]))));
       for (const p of song.patterns) {
         if (p.section !== undefined && different[p.section]) rewrite(p, after.patterns[p.section], player, inst);
       }
@@ -101,7 +102,7 @@ export function rollBand(song: Song) {
   if (!recipe) return;
   const before = makePlan(recipe);
   const after = makePlan(rolled(recipe, 'band'));
-  const players = instruments(after.band, after.dice('band', 'knobs'));
+  const players = instruments(after.band, after.style.drumTracks.length > 0, after.dice('band', 'knobs'));
   // Some leads are at home an octave lower than others.
   const lift = 12 * ((after.band.lead.octave ?? 0) - (before.band.lead.octave ?? 0));
   const lead = song.instruments.findIndex((i) => i.role === 'lead');

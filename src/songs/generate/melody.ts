@@ -3,7 +3,7 @@
 
 import type { Dice } from './dice';
 import { chordAt, rubs, type Chord, type Harmony } from './harmony';
-import { BAR, ROWS } from './plan';
+import { BAR, ROWS } from './tracks';
 
 export interface Note {
   row: number;

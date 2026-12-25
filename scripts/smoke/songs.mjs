@@ -253,10 +253,39 @@ export const checks = {
     assert.equal(await title(), kept);
   },
 
+  async 'writes songs in the style you choose, and remembers it'(page) {
+    const kinds = () => page.evaluate(() => import('/src/state/store.ts').then(({ store }) => store.song.instruments.map((i) => i.kind)));
+    const message = () => page.locator('.status-text').textContent();
+    await page.click('.menu >> text=Songs');
+    await page.selectOption('.songs-actions select', { label: 'Strings and voices' });
+    await page.click('.songs-actions >> text=Surprise me');
+    for (let i = 0; i < 3; i++) {
+      assert.match(await message(), /style: strings and voices/);
+      assert.equal((await kinds()).includes('drums'), false);
+      await page.click('.way-back >> text=Another one');
+    }
+    await page.reload();
+    await powerOn(page);
+    await page.click('.menu >> text=Songs');
+    assert.equal(await page.locator('.songs-actions select').inputValue(), 'strings');
+    // With several to choose from, one never follows itself.
+    await page.selectOption('.songs-actions select', { label: 'Without a kick drum' });
+    await page.click('.songs-actions >> text=Surprise me');
+    let before = '';
+    for (let i = 0; i < 8; i++) {
+      const [, style] = (await message()).match(/style: ([^.]+)\./);
+      assert.notEqual(style, 'band');
+      assert.notEqual(style, before);
+      before = style;
+      await page.click('.way-back >> text=Another one');
+    }
+  },
+
   async 'rolls one part of a song again, or its band'(page) {
     const names = () => page.locator('.inst-label').allTextContents();
     assert.equal(await page.locator('.die').count(), 0);
     await page.click('.menu >> text=Songs');
+    await page.selectOption('.songs-actions select', { label: 'Band' });
     await page.click('.songs-actions >> text=Surprise me');
     await page.keyboard.press('Space');
     assert.equal(await page.locator('.inst-row .die').count(), 6);
