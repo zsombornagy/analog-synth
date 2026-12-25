@@ -181,7 +181,7 @@ export const checks = {
     await page.click('.listening >> text=Tracker');
     await page.click('.way-back >> text=Player');
     // If the cassette ends, as when another tab removes the song from it, this is still not a generated song.
-    await page.evaluate(() => import('/src/ui/tape-player.ts').then(({ stopTape }) => stopTape()));
+    await page.evaluate(() => import('/src/ui/player.ts').then(({ player }) => player.onlyThis()));
     assert.equal(await page.locator('.listen-more').isVisible(), false);
     assert.equal(await page.locator('.listen-item').count(), 0);
     await page.click('.listen-btn[title="Next song"]');

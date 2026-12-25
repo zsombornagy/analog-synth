@@ -33,11 +33,26 @@ export async function until(page, fn, arg) {
   }
 }
 
-/** Plays the last two rows of the open song. The last notes then ring for some seconds. */
+/**
+ * Plays the last two rows of the open song, and waits until it has rung out or starts again. That takes some seconds, and
+ * more when the computer is busy, as the sound then falls behind.
+ */
 export const playTheEnd = (page) => page.evaluate(async () => {
   const { store } = await import('/src/state/store.ts');
   // A song that was only just opened starts a moment later, and would go back to its first row.
   while (!store.audio.place) await new Promise((done) => setTimeout(done, 20));
   const { order, patterns } = store.song;
-  store.audio.play('song', order.length - 1, 0, patterns[order.at(-1)].rows - 2);
+  const last = { order: order.length - 1, row: patterns[order.at(-1)].rows - 2 };
+  await new Promise((done, fail) => {
+    setTimeout(() => fail(new Error('The song did not end')), 40000);
+    store.on('ended', done);
+    let isThere = false;
+    store.on('transport', () => {
+      const { playing, order: slot, row } = store.transport;
+      const isLast = playing && slot === last.order && row >= last.row;
+      if (isThere && playing && !isLast) done();
+      isThere ||= isLast;
+    });
+    store.audio.play('song', last.order, 0, last.row);
+  });
 });

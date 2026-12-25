@@ -3,13 +3,12 @@ import { songSeconds } from '../song/song';
 import { builtInTape } from '../songs';
 import { MY_SONGS } from '../state/song-library';
 import { store } from '../state/store';
-import { earlier, hasEarlier, isPassing, surprise } from './by-chance';
-import { changeTrack, isByChance } from './tape-player';
+import { player } from './player';
 
 /** Where the open song is from, in the place of an album. */
 function album(): string {
   const { library, song, songId } = store;
-  if (isPassing(song)) return 'Generated songs';
+  if (player.isPassing) return 'Generated songs';
   const saved = songId && library.find(songId);
   if (!saved) return (!songId && builtInTape(song.title)?.name) || MY_SONGS.name;
   const tape = library.tapeOf(saved);
@@ -31,12 +30,8 @@ function listenToButtons() {
   // The slider for the time, which an iPhone shows anyway.
   set('seekto', ({ seekTime }) => seekTime !== undefined && store.seek(seekTime));
   // Always both, as an iPhone otherwise puts buttons for ten seconds back and forward in their place.
-  set('nexttrack', () => (isByChance() ? void surprise() : changeTrack(1)));
-  set('previoustrack', () => {
-    if (!isByChance()) changeTrack(-1);
-    else if (hasEarlier()) earlier();
-    else void store.playSlot(0);
-  });
+  set('nexttrack', () => player.next());
+  set('previoustrack', () => player.previous());
   store.on('transport', () => {
     const state = store.transport.playing ? 'playing' : 'paused';
     if (mediaSession.playbackState !== state) mediaSession.playbackState = state;

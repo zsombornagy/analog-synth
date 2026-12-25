@@ -6,7 +6,7 @@ import { MY_SONGS, type SavedSong, type Tape } from '../../state/song-library';
 import { store } from '../../state/store';
 import { ARROW_DOWN, ARROW_UP, button, h, textField } from '../dom';
 import { DragList } from '../drag-list';
-import { surprise } from '../by-chance';
+import { player } from '../player';
 import { styleSelect } from '../by-chance-controls';
 import { listenNonStop, listenToTape } from '../listening';
 import { tapeColour } from '../tape-look';
@@ -204,7 +204,7 @@ export function openSongs() {
         }),
         button('Surprise me', 'Generate a random song and play it', () => {
           close();
-          surprise(target);
+          player.surprise(target);
         }),
         button('Non-stop', 'Generate random songs and play them one after another', () => {
           close();

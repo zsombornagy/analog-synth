@@ -134,6 +134,22 @@ sequenceDiagram
 
 While the song plays, the note goes through [`recorder.ts`](../src/state/recorder.ts) instead. It compares the moment of the key press with what is coming out of the speakers at that time, which is a little behind the engine, and picks the nearest row. It writes only into rows that have begun already. The engine would otherwise play the note a second time, while its key is still down.
 
+## What plays next
+
+[`player.ts`](../src/state/player.ts) knows what follows when a song ends: the next one on a cassette, another generated song, or nothing, in which case the song repeats. It is the only place that decides this. Next and previous, a click in the list of songs and the end of a song all go through it, and everything on the page that shows what is playing asks it.
+
+It does not work out from the open song how that came to be open. When the player opens a song, it remembers where that is from. For the rest, the store says what happened:
+
+| Event of the store | What the player does |
+| --- | --- |
+| `opened`, and it was not the player | Someone chose this song, so nothing follows it |
+| `work` with `changed` | It is a song of their own now, so nothing follows it |
+| `work` with `kept` | Remembers under which id a generated song was saved, and goes on |
+| `library` | If the song is no longer on the cassette, the cassette ends |
+| `ended` | Opens what follows |
+
+`library` only says that something is different. An earlier version had the state in several files, which each guessed from such events and from ids what had happened. Copying, undoing or a second tab could make them disagree.
+
 ## The interface
 
 Plain DOM, with a small helper in [`dom.ts`](../src/ui/dom.ts): `h('div', { class: 'x' }, ...children)`. A view is a class or a function that builds its elements, subscribes to the store, and redraws itself.
@@ -143,7 +159,7 @@ Plain DOM, with a small helper in [`dom.ts`](../src/ui/dom.ts): `h('div', { clas
 - [`grid.ts`](../src/ui/tracker/grid.ts) writes rows as HTML text, since a pattern can hold thousands of cells and this is much faster than building each element.
 - [`playhead.ts`](../src/ui/tracker/playhead.ts) works out where the song is between two rows, so the pattern can scroll smoothly although the audio thread only reports whole rows.
 - [`controls/`](../src/ui/controls) draws a knob or a switch from a parameter's description, so panels are lists of names rather than code.
-- [`by-chance.ts`](../src/ui/by-chance.ts) plays generated songs without end, and [`tape-player.ts`](../src/ui/tape-player.ts) the songs of a cassette. Only one of them is on at a time. [`listening.ts`](../src/ui/listening.ts) is the screen that shows either.
+- [`listening.ts`](../src/ui/listening.ts) is the screen for listening. Like the strip above the pages and the buttons of the lock screen in [`now-playing.ts`](../src/ui/now-playing.ts), it shows what the [player](#what-plays-next) says and passes clicks on to it.
 - [`drag-list.ts`](../src/ui/drag-list.ts) moves the items of a list with the mouse, for the song order and for cassettes.
 - Dialogs are the browser's own `<dialog>`, which handles focus and Esc.
 - Colours, fonts and the scissor-cut outlines are variables in [`tokens.css`](../src/styles/tokens.css).
@@ -195,6 +211,7 @@ Some things are promises to people's saved work, and must not change: the share-
 | [`presets`](../tests/presets.test.ts), [`scope`](../tests/scope.test.ts) | Saved presets do not overwrite each other, the oscilloscope names the right pitch |
 | [`generate`](../tests/generate.test.ts), [`reroll`](../tests/reroll.test.ts) | 150 generated songs are valid, singable and free of sour notes, and rolling one part leaves the others alone |
 | [`recorder`](../tests/recorder.test.ts), [`recorder-chance`](../tests/recorder-chance.test.ts) | What is played is written into the right rows, also in 600 performances made by dice |
+| [`player`](../tests/player.test.ts) | What follows a song, also after hundreds of actions in a random order |
 | [`live-notes`](../tests/live-notes.test.ts) | Keys let go of the instrument they started on, and a MIDI keyboard can be split |
 | [`playhead`](../tests/playhead.test.ts) | The pattern scrolls evenly and stays with the song |
 | [`architecture`](../tests/architecture.test.ts), [`changelog`](../tests/changelog.test.ts), [`docs`](../tests/docs.test.ts), [`names`](../tests/names.test.ts) | Layers, versions, that these pages match the code, and that the app names no other makers |

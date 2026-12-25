@@ -206,7 +206,7 @@ export const checks = {
     };
     await nonStop();
     const first = await title();
-    // There is no room to keep it, and so none to go on. Once there is, it is kept, and the screen stays as it is.
+    // There is no room to keep it, and so it does not go on. Once there is, it is kept, and the screen stays as it is.
     await page.evaluate(() => {
       window.setItem = Storage.prototype.setItem;
       Storage.prototype.setItem = () => {
@@ -214,7 +214,8 @@ export const checks = {
       };
     });
     await page.click('.listen-btn.keep');
-    await page.evaluate(() => import('/src/ui/by-chance.ts').then(({ setNonStop }) => setNonStop(false)));
+    await playTheEnd(page);
+    assert.equal(await title(), first);
     await page.evaluate(() => (Storage.prototype.setItem = window.setItem));
     await page.click('.listen-btn.keep');
     assert.equal(await page.locator('.listen-btn.keep').textContent(), 'Kept');
@@ -246,10 +247,10 @@ export const checks = {
     assert.equal((await items())[0], await title());
     // A cassette can go on with the same song. Once that ends, it is only a song, and next goes on with the cassette.
     await page.evaluate(async () => {
-      const { playTape, stopTape } = await import('/src/ui/tape-player.ts');
+      const { player } = await import('/src/ui/player.ts');
       const { store } = await import('/src/state/store.ts');
-      playTape('mine', store.library.songsOn('mine').findIndex((s) => s.id === store.songId));
-      stopTape();
+      player.playTape('mine', store.library.songsOn('mine').findIndex((s) => s.id === store.songId));
+      player.onlyThis();
     });
     assert.equal(await page.locator('.listen-more').isVisible(), false);
     assert.equal(await page.locator('.listen-item').count(), 0);

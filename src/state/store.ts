@@ -55,8 +55,10 @@ interface Events {
   instrument: void;
   view: void;
   transport: void;
-  /** Someone changes the open song, more than by listening to it, or keeps it. */
-  work: void;
+  /** Another song was opened. */
+  opened: void;
+  /** Someone changed the open song, more than by listening to it, or kept it as it is. It has an id by then. */
+  work: 'changed' | 'kept';
   /** The song has played to its end, which happens only after `playOnce`. */
   ended: void;
   meters: Meters;
@@ -101,7 +103,7 @@ const NO_SOUND = 'The sound could not start. Check the connection and try again.
  * The app's state, and the only place that changes it. Views read from here, call its
  * methods, and redraw on its events. It keeps the audio engine and autosave up to date.
  */
-class Store extends Emitter<Events> {
+export class Store extends Emitter<Events> {
   song: Song = SONGS[0].make();
   /** Which saved song this is. Null for a built-in or new one that has not been changed yet, and is not kept. */
   songId: string | null = null;
@@ -229,7 +231,7 @@ class Store extends Emitter<Events> {
   }
 
   private restore({ state: song, lasting, listening }: Step<Song>, done: string, change: Change) {
-    if (!listening) this.emit('work');
+    if (!listening) this.emit('work', 'changed');
     const before = this.song.order;
     this.followSlots((slot) => followSlot(before, song.order, slot));
     this.song = song;
@@ -325,7 +327,7 @@ class Store extends Emitter<Events> {
   /** Makes the open song one of your own without changing it. Returns false if there is no room for it. */
   keep(): boolean {
     const again = this.songId !== null;
-    this.workHere();
+    this.workHere('kept');
     this.queueSave();
     const saved = this.saveNow();
     if (saved && again) this.status(`"${this.song.title}" is saved now`);
@@ -419,6 +421,7 @@ class Store extends Emitter<Events> {
     if (id) this.library.rememberOpen(id);
     this.clampPosition();
     this.queueSync();
+    this.emit('opened');
     this.emit('library');
     this.emit('song', 'all');
     this.emit('instrument');
@@ -427,17 +430,18 @@ class Store extends Emitter<Events> {
   }
 
   /** The open song is being changed: it is the one being worked on now, and is kept from here on. */
-  private workHere() {
-    this.emit('work');
-    if (this.workingHere) return;
+  private workHere(how: Events['work'] = 'changed') {
+    const { workingHere, songId } = this;
     this.workingHere = true;
-    this.workingOn = null;
-    if (!this.songId) {
+    if (!songId) {
       this.songId = newId();
       this.song.title = this.library.freeTitle(this.song.title);
       this.library.rememberOpen(this.songId);
-      this.status(`"${this.song.title}" is now one of your songs, and is saved automatically`);
     }
+    this.emit('work', how);
+    if (workingHere) return;
+    this.workingOn = null;
+    if (!songId) this.status(`"${this.song.title}" is now one of your songs, and is saved automatically`);
     this.emit('library');
   }
 

@@ -2,7 +2,7 @@
 
 import { canRollBand, partOf, rollBand, rollPart } from '../songs/generate/reroll';
 import { store } from '../state/store';
-import { STYLE_CHOICES, wantStyle, wantedStyle } from './by-chance';
+import { STYLE_CHOICES, wantStyle, wantedStyle } from '../state/style-choice';
 import { button, h, svg } from './dom';
 
 const PIPS = [[4, 4], [12, 4], [8, 8], [4, 12], [12, 12]];
