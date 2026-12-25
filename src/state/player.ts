@@ -47,6 +47,8 @@ export class Player {
   private keepingOn = MY_SONGS.id;
   /** While this opens a song. If one is opened otherwise, someone has chosen it, and nothing follows it. */
   private isOpening = false;
+  /** Goes up when a song plays. What waited for the end of one is then of no interest any more. */
+  private starts = 0;
 
   /** `whenFree` runs something once nobody is writing in a field, as what they write is about the open song. */
   constructor(private readonly store: Store, whenFree: (run: () => void) => void) {
@@ -66,11 +68,15 @@ export class Player {
     // The song that plays may have been taken off its cassette, also in another tab.
     store.on('library', () => !this.isOpening && this.cassette?.number === 0 && this.onlyThis());
     // One pattern that goes round and round has no end for another song to follow.
-    store.on('transport', () => !this.isOpening && store.playsPattern && this.onlyThis());
-    store.on('ended', () => whenFree(() => {
+    store.on('transport', () => {
+      if (!this.isOpening && store.playsPattern) this.onlyThis();
+      if (store.transport.playing || store.paused) this.starts++;
+    });
+    store.on('ended', () => {
+      const { starts } = this;
       // If there is no room to save the open song, it stays, and the store has said so.
-      if (this.following && !store.transport.playing) this.next();
-    }));
+      whenFree(() => this.following && starts === this.starts && this.next());
+    });
   }
 
   // ── What plays ─────────────────────────────────────────────────────────
@@ -156,8 +162,8 @@ export class Player {
       const at = (((index + tried * by) % tracks.length) + tracks.length) % tracks.length;
       const message = `${this.store.library.tapeName(tape)}, song ${at + 1} of ${tracks.length}`;
       if (this.open({ tape }, false, () => tracks[at].open(message))) return true;
-      // The open song could not be left, so no other would open either. The store has said so.
-      if (this.store.isUnsaved) break;
+      // The store has said why not.
+      if (!this.store.canLeave()) break;
     }
     return false;
   }
@@ -274,8 +280,9 @@ export class Player {
       Object.assign(this, before);
       return false;
     }
+    this.starts++;
     this.follow(following);
-    void this.store.playSlot(0);
+    void this.store.playFromStart();
     return true;
   }
 

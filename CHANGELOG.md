@@ -13,6 +13,13 @@ the app. Each change bumps it, and each heading carries the day it came out.
 - What plays next is now decided in one place. Before, the list of songs, the
   yellow strip and the buttons on headphones could disagree after a song was
   copied, deleted or changed in another tab.
+- A title or tempo that was being typed when a button on headphones or the lock
+  screen changed the song went to the next song.
+- **Back to**, on the yellow strip, returns to the place where you were working,
+  also after a cassette has played that song.
+- A damaged song on a cassette is always left out.
+- After a song had ended while a field was being written in, starting and
+  pausing it again could open another song.
 
 ## 0.46.0 — 2026-12-25
 

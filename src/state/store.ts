@@ -80,8 +80,10 @@ interface ChangeOptions {
   listening?: boolean;
 }
 
+type Where = Pick<Store, 'instrumentIndex' | 'patternIndex' | 'orderPos' | 'cursor'>;
+
 /** Where someone was in a song they left. */
-interface Place extends Pick<Store, 'instrumentIndex' | 'patternIndex' | 'orderPos' | 'cursor'> {
+interface Place extends Where {
   id: string;
   midi: MidiSetup;
   history: History<Song>;
@@ -149,6 +151,8 @@ export class Store extends Emitter<Events> {
   private workingHere = false;
   /** The song being worked on, while another is open. */
   private workingOn: Place | null = null;
+  /** Where someone worked in the open song, before it was played from its start. */
+  private workedAt: Where | null = null;
 
   constructor() {
     super();
@@ -386,17 +390,22 @@ export class Store extends Emitter<Events> {
     this.emit('library');
   }
 
+  /** Whether another song can be opened without losing changes of this one, which are saved now. */
+  canLeave(): boolean {
+    return this.saveNow() || this.inFile;
+  }
+
   /** Saves the open song and remembers the place in it. Returns false if it would be lost. */
   private leave(): boolean {
-    if (!this.saveNow()) {
-      if (!this.inFile) return false;
+    if (!this.canLeave()) return false;
+    if (this.unsaved) {
       // The file has the changes. What is stored here is older, and not a place to return to.
       this.settled();
       this.workingOn = null;
       return true;
     }
-    const { songId: id, history, instrumentIndex, patternIndex, orderPos, cursor, live: { midi } } = this;
-    if (id && this.workingHere) this.workingOn = { id, history, instrumentIndex, patternIndex, orderPos, cursor, midi };
+    const { songId: id, history, live: { midi } } = this;
+    if (id && this.workingHere) this.workingOn = { id, history, midi, ...(this.workedAt ?? this.whereWeAre) };
     return true;
   }
 
@@ -408,6 +417,7 @@ export class Store extends Emitter<Events> {
     const back = id !== null && id === this.workingOn?.id ? this.workingOn : null;
     if (back) this.workingOn = null;
     this.workingHere = back !== null;
+    this.workedAt = null;
     this.song = song;
     this.songId = id;
     this.history = back?.history ?? new History();
@@ -433,6 +443,7 @@ export class Store extends Emitter<Events> {
   private workHere(how: Events['work'] = 'changed') {
     const { workingHere, songId } = this;
     this.workingHere = true;
+    this.workedAt = null;
     if (!songId) {
       this.songId = newId();
       this.song.title = this.library.freeTitle(this.song.title);
@@ -671,6 +682,17 @@ export class Store extends Emitter<Events> {
     this.playsPattern = this.loopPattern;
     this.audio.play(this.loopPattern ? 'pattern' : 'song', this.orderPos, this.patternIndex);
     return sounds;
+  }
+
+  /** Plays the open song from its start, to listen to it. If it is the one being worked on, the place in it is kept for the way back. */
+  playFromStart() {
+    if (this.workingHere) this.workedAt ??= this.whereWeAre;
+    return this.playSlot(0);
+  }
+
+  private get whereWeAre(): Where {
+    const { instrumentIndex, patternIndex, orderPos, cursor } = this;
+    return { instrumentIndex, patternIndex, orderPos, cursor };
   }
 
   /** Plays from a slot of the song order, also in the middle of a song, and follows along. */

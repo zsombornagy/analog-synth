@@ -28,6 +28,8 @@ let storage: SmallStorage;
 let store: InstanceType<typeof Store>;
 let player: Player;
 let repeats: boolean;
+/** What waits until nobody writes in a field any more, while someone does. */
+let waiting: (() => void)[] | null;
 
 const mine = () => store.library.songsOn('mine').map((s) => s.id);
 const change = () => store.change((s) => (s.bpm = 90 + ((s.bpm + 1) % 60)));
@@ -42,9 +44,10 @@ beforeEach(() => {
   page.sessionStorage = new MemoryStorage();
   store = new Store();
   repeats = true;
-  vi.spyOn(store, 'playSlot').mockResolvedValue(true);
+  vi.spyOn(store, 'play').mockResolvedValue(true);
   vi.spyOn(store.audio, 'setOnce').mockImplementation((once) => void (repeats = !once));
-  player = new Player(store, (run) => run());
+  waiting = null;
+  player = new Player(store, (run) => (waiting ? void waiting.push(run) : run()));
   // The same music would be kept only once.
   ['One', 'Two', 'Three'].forEach((title, i) => store.library.add({ ...blankSong(), title, bpm: 100 + i }));
 });
@@ -159,6 +162,51 @@ describe('a cassette', () => {
       expect(repeats).toBe(true);
       store.setLoopPattern(false);
     }
+  });
+
+  it('leaves out a damaged song, also when the open one is not saved yet', () => {
+    player.playTape('mine');
+    const [, damaged, after] = mine();
+    const key = [...Array(storage.length).keys()].map((i) => storage.key(i)!).find((k) => k.endsWith(damaged))!;
+    const saved = JSON.parse(storage.getItem(key)!);
+    storage.setItem(key, JSON.stringify({ ...saved, song: { ...saved.song, patterns: ['?'] } }));
+    expect(store.library.load(damaged)).toBeNull();
+    mute();
+    expect(store.isUnsaved).toBe(true);
+    player.next();
+    expect(store.songId).toBe(after);
+  });
+
+  it('leads back to the place in the song that someone worked on, also after it was played', () => {
+    const [first, second] = mine();
+    store.openSaved(second);
+    store.change((s) => (s.order = [0, 0, 0, 0]));
+    store.selectOrder(2);
+    player.playTape('mine');
+    expect(store.songId).toBe(first);
+    player.next();
+    expect(store.songId).toBe(second);
+    player.next();
+    expect(store.songToReturnTo?.id).toBe(second);
+    store.openSaved(second);
+    expect(store.orderPos).toBe(2);
+  });
+
+  it('does not go on once the song was started again while someone was writing', () => {
+    player.playTape('mine');
+    const { songId } = store;
+    waiting = [];
+    end();
+    store.transport = { ...store.transport, playing: true };
+    store.emit('transport');
+    store.transport = { ...store.transport, playing: false };
+    store.emit('transport');
+    waiting.forEach((run) => run());
+    expect(store.songId).toBe(songId);
+    // At the next end it does, and only by one song.
+    end();
+    waiting.forEach((run) => run());
+    expect(player.cassette?.number).toBe(2);
   });
 
   it('goes on after a mute was undone', () => {

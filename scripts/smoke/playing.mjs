@@ -251,6 +251,11 @@ export const checks = {
     await press('previoustrack');
     assert.equal(await title(), 'Gymnopédie No. 1');
     await until(page, (s) => s.transport.playing);
+    // What someone is writing is about the song that was open.
+    await page.fill('.song-headline', 'My Gymnopédie');
+    await press('nexttrack');
+    assert.notEqual(await title(), 'My Gymnopédie');
+    assert.deepEqual(await inStore(page, (store) => store.library.songs().map((s) => s.song.title)), ['My Gymnopédie']);
   },
 
   async 'keeps a song paused while the phone refuses the sound'(page) {
