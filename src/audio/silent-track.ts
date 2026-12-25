@@ -1,6 +1,8 @@
 const RATE = 8000;
-/** Browsers show no buttons for a sound shorter than five seconds. */
-const SECONDS = 10;
+/** Longer than nearly every song, so that it can be at the same place. It is one second, many times. */
+const SECONDS = 600;
+/** It is only moved when it is further off than this. */
+const CLOSE = 1.5;
 
 /** A WAV file with nothing to hear. */
 function silence(): Blob {
@@ -19,7 +21,8 @@ function silence(): Blob {
   head.setUint16(34, 8, true); // and 8 bits, where the middle is 128.
   word(36, 'data');
   head.setUint32(40, size, true);
-  return new Blob([head, new Uint8Array(size).fill(128)], { type: 'audio/wav' });
+  const second = new Uint8Array(RATE).fill(128);
+  return new Blob([head, ...Array<Uint8Array<ArrayBuffer>>(SECONDS).fill(second)], { type: 'audio/wav' });
 }
 
 /**
@@ -29,29 +32,36 @@ function silence(): Blob {
  */
 export class SilentTrack {
   private el: HTMLAudioElement | null = null;
+  private place = 0;
 
   get playing() {
     return !!this.el && !this.el.paused;
   }
 
   /** The first time, this has to be during a click or key press. */
-  play() {
+  async play() {
     if (!this.el) {
       this.el = new Audio(URL.createObjectURL(silence()));
       this.el.loop = true;
+      this.el.currentTime = this.place;
     }
     // Without it, only the buttons are missing.
-    if (this.el.paused) void this.el.play().catch(() => {});
+    if (this.el.paused) await this.el.play().catch(() => {});
   }
 
   pause() {
     this.el?.pause();
   }
 
-  /** Safari gives the buttons to what began to play last. */
+  /** Goes to where the song is, as some versions of Safari show the time of this one on the lock screen. */
+  moveTo(seconds: number) {
+    this.place = seconds % SECONDS;
+    if (this.el && Math.abs(this.el.currentTime - this.place) > CLOSE) this.el.currentTime = this.place;
+  }
+
+  /** Starts afresh, as Safari gives the buttons to what began to play last. */
   comeFirst() {
-    if (!this.playing) return;
     this.pause();
-    this.play();
+    return this.play();
   }
 }

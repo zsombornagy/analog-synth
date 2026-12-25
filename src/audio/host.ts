@@ -49,6 +49,8 @@ export class AudioHost {
   private resting = 0;
   /** The context has started since the silent track did, and so would get the buttons in Safari. */
   private isBehind = false;
+  /** The context has yet to announce a start that is ours. The silent track follows that by itself. */
+  private isStarting = false;
   /** Switched off by us. The context itself says so only a little later. */
   private isOff = false;
   /** The song stands still. */
@@ -86,8 +88,7 @@ export class AudioHost {
     clearTimeout(this.resting);
     if (this.playing && !this.paused) {
       // After a call, the phone may have brought back only the other sound.
-      this.track.play();
-      if (this.isBehind) this.track.comeFirst();
+      void (this.isBehind ? this.track.comeFirst() : this.track.play());
       this.isBehind = false;
       return;
     }
@@ -107,7 +108,16 @@ export class AudioHost {
   private async switchOn() {
     clearTimeout(this.resting);
     this.isOff = false;
-    await Promise.race([this.ctx?.resume().catch(() => {}), new Promise((done) => setTimeout(done, SWITCH_ON_MS))]);
+    this.isStarting = this.ctx?.state !== 'running';
+    await soon(this.ctx?.resume());
+    // Before the song goes on, as starting this can interrupt what already sounds.
+    if (this.running) await this.startTrack();
+    else this.isStarting = false;
+  }
+
+  private async startTrack() {
+    this.isBehind = false;
+    await soon(this.track.comeFirst());
   }
 
   /**
@@ -138,6 +148,11 @@ export class AudioHost {
     });
   }
 
+  /** Where the song is, in seconds, for the lock screen. */
+  showPlace(seconds: number) {
+    this.track.moveTo(seconds);
+  }
+
   /** The clock of the sound, in seconds. */
   get now() {
     return this.ctx?.currentTime ?? 0;
@@ -159,12 +174,12 @@ export class AudioHost {
   }
 
   start(): Promise<void> {
-    // Now, as this is during a click. If no song follows, it stops again.
-    this.track.play();
     if (this.starting) {
       const on = this.switchOn();
       return this.starting.then(() => on).then(() => this.followSong());
     }
+    // Now, as this is during a click. If no song follows, it stops again.
+    void this.track.play();
     const starting = this.open().catch((err) => {
       // An older one that was closed is of no interest any more.
       if (this.starting !== starting) return;
@@ -183,8 +198,12 @@ export class AudioHost {
     const ctx = new AudioContext({ latencyHint: matchMedia('(pointer: coarse)').matches ? 'balanced' : 'interactive' });
     this.ctx = ctx;
     this.isOff = false;
+    this.isStarting = true;
     ctx.addEventListener('statechange', () => {
       if (ctx !== this.ctx || ctx.state !== 'running') return;
+      const isOurs = this.isStarting;
+      this.isStarting = false;
+      if (isOurs) return;
       this.isBehind = true;
       if (this.playing && !this.paused) this.followSong();
     });
@@ -209,6 +228,8 @@ export class AudioHost {
       if (this.pendingSong?.instruments[inst]?.kind === 'synth') this.post({ type: 'noteOn', inst, key, note, vel });
     }
     await ctx.resume();
+    if (ctx !== this.ctx) return;
+    await this.startTrack();
     this.followSong();
   }
 
@@ -303,6 +324,9 @@ export class AudioHost {
     this.post({ type: 'noteOff', inst, key });
   }
 }
+
+/** Waits for something that a phone may never do. */
+const soon = (it?: Promise<unknown>) => Promise.race([it?.catch(() => {}), new Promise((done) => setTimeout(done, SWITCH_ON_MS))]);
 
 /** Without this, an iPhone with its silent switch on plays nothing. */
 function playWhenSilenced() {

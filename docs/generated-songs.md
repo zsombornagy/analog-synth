@@ -1,6 +1,6 @@
 # How the generated songs are made
 
-This page follows one song from **Surprise me** through all the steps between the click and the finished patterns. [Writing music](writing-music.md#generated-songs) explains how to use the buttons, and [the code guide](extending.md#the-song-generator) which file to edit.
+This page follows one song from **Surprise me** through all the steps between the click and the finished patterns. [Writing music](writing-music.md#generated-songs) explains how to use the buttons, and [the code guide](extending.md#the-song-generator) which file to edit. The chords and the tune have [a page of their own](chords-and-melodies.md) with all lists, all rules and a tune calculated step by step.
 
 - [In short](#in-short)
 - [A song is a number](#a-song-is-a-number)
@@ -120,7 +120,7 @@ The third step is what a pianist does without thinking: the hand moves to the ne
 
 **The ending** uses the first two chords of the main progression, then one that leads back, and then the home chord. Each lasts two bars.
 
-Code: [`harmony.ts`](../src/songs/generate/harmony.ts)
+More: [How the chords and melodies are made](chords-and-melodies.md#chords). Code: [`harmony.ts`](../src/songs/generate/harmony.ts)
 
 ## Sections
 
@@ -181,7 +181,7 @@ If a note is still sounding when the chord changes and it would clash with the n
 
 The quiet sections and the ending use the same tune. An opening may hint at it by playing only the idea, twice, without the ending. The last section leaves out the third phrase, so that the ending falls on the last chord.
 
-Code: [`melody.ts`](../src/songs/generate/melody.ts)
+More: [How the chords and melodies are made](chords-and-melodies.md#melodies). Code: [`melody.ts`](../src/songs/generate/melody.ts)
 
 ## Bass
 

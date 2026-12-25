@@ -43,7 +43,6 @@ function listenToButtons() {
 
 /** Shows how far the song is. The browser counts on from there, so it is told only when something else happens. */
 function showProgress() {
-  if (!navigator.mediaSession.setPositionState) return;
   let shown = '';
   let last = 0;
   const show = () => {
@@ -56,7 +55,8 @@ function showProgress() {
     shown = now;
     const duration = playsPattern ? Infinity : songSeconds(song);
     const position = playsPattern ? 0 : Math.min(songSeconds(song, { order, row }), duration);
-    navigator.mediaSession.setPositionState({ duration, position });
+    navigator.mediaSession.setPositionState?.({ duration, position });
+    if (!playsPattern) store.audio.showPlace(position);
   };
   store.on('transport', show);
   store.on('song', (scope) => scope === 'all' && show());

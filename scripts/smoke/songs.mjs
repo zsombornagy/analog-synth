@@ -285,6 +285,32 @@ export const checks = {
     assert.deepEqual(await page.locator('.song b').allTextContents(), [quiet]);
   },
 
+  async 'suggests a backup now and then'(page) {
+    const strip = page.locator('.backup-strip');
+    assert.equal(await strip.isVisible(), false);
+    await rename(page, 'Zebra Crossing');
+    await page.waitForTimeout(700);
+    // Two days later.
+    await page.clock.install({ time: Date.now() + 2 * 24 * 3600 * 1000 });
+    const start = async (how) => {
+      await page.reload();
+      await page.click(how);
+      await page.waitForSelector('.power', { state: 'detached' });
+    };
+    // Not to someone who only listens.
+    await start('.power-non-stop');
+    await page.click('.listening >> text=Tracker');
+    await page.click('.way-back >> text=Non-stop');
+    assert.equal(await strip.isVisible(), false);
+    await start('.power-btn');
+    assert.match(await strip.textContent(), /^1 song is not in a backup yet/);
+    const [file] = await Promise.all([page.waitForEvent('download'), strip.locator('text=Back up all').click()]);
+    assert.match(file.suggestedFilename(), /^afterglow-songs/);
+    await strip.waitFor({ state: 'hidden' });
+    await start('.power-btn');
+    assert.equal(await strip.isVisible(), false);
+  },
+
   async 'does not say that a song is kept when there is no room for it'(page) {
     await page.click('.menu >> text=Songs');
     await page.click('.songs-actions >> text=Non-stop');
@@ -386,7 +412,12 @@ export const checks = {
       window.AudioContext = class extends AudioContext {
         constructor(options) {
           super(options);
-          this.addEventListener('statechange', () => this.state === 'running' && (window.first = 'context'));
+          window.first = 'context';
+        }
+        async resume() {
+          const { state } = this;
+          await super.resume();
+          if (state !== 'running') window.first = 'context';
         }
       };
       const { play } = HTMLMediaElement.prototype;
@@ -412,8 +443,20 @@ export const checks = {
     await page.waitForSelector('.tbtn.play:not(.on)');
     assert.equal(await state(), 'paused');
     await sound(false, 'suspended');
+    // The silent track starts before the song goes on, as a start may interrupt what sounds.
+    await page.evaluate(() => import('/src/state/store.ts').then(({ store }) => {
+      window.late = 0;
+      const { play } = HTMLMediaElement.prototype;
+      HTMLMediaElement.prototype.play = function () {
+        if (!store.paused) window.late++;
+        return play.call(this);
+      };
+    }));
     await press('play');
     await sound(true, 'running');
+    await until(page, (s) => s.transport.playing);
+    await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(() => window.late), 0);
     // A phone may refuse the sound, for example during a call. The song then stays paused.
     await press('pause');
     await sound(false, 'suspended');
@@ -491,6 +534,21 @@ export const checks = {
     await page.waitForFunction((n) => window.places.length > n, length, { timeout: 20000 });
     const { position, duration } = await page.evaluate(() => window.places.at(-1));
     assert.ok(position < 0.5 && duration > 3, `${position} of ${duration}`);
+    // Some versions of Safari show the time of the silent track, so that has to be at the same place.
+    const track = () => page.evaluate(() => import('/src/state/store.ts').then(async ({ store }) => {
+      const { songSeconds } = await import('/src/song/song.ts');
+      return [store.audio.track.el.currentTime, songSeconds(store.song, store.transport), store.audio.track.el.duration];
+    }));
+    await loadSong(page, 'First Light');
+    await page.click('.order-slot[data-pos="3"] .order-play');
+    await page.waitForTimeout(1500);
+    const [shown, is, whole] = await track();
+    assert.ok(is > 30 && Math.abs(shown - is) < 1.7, `the track is at ${shown}, the song at ${is}`);
+    assert.equal(whole, 600);
+    await page.click('.order-slot[data-pos="1"] .order-play');
+    await page.waitForTimeout(700);
+    const [back, now] = await track();
+    assert.ok(now < is && Math.abs(back - now) < 1.7, `the track is at ${back}, the song at ${now}`);
   },
 
   async 'writes songs by chance, and keeps only the ones you want'(page) {

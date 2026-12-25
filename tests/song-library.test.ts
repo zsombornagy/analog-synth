@@ -151,6 +151,45 @@ describe('the song to start with', () => {
   });
 });
 
+describe('the suggestion to make a backup', () => {
+  const DAY = 24 * 3600 * 1000;
+
+  it('comes when a song has been there for a day, and then rests for two weeks', () => {
+    time = 100 * DAY;
+    expect(library.needsBackup()).toBe(0);
+    library.save('a', song('One'));
+    expect(library.needsBackup()).toBe(0);
+    time += 2 * DAY;
+    library.save('b', song('Two'));
+    expect(library.needsBackup()).toBe(2);
+    library.backupSuggested();
+    time += 13 * DAY;
+    expect(library.needsBackup()).toBe(0);
+    time += 2 * DAY;
+    expect(library.needsBackup()).toBe(2);
+  });
+
+  it('is only about songs that changed since the last backup', () => {
+    time = 100 * DAY;
+    library.save('a', song('One'));
+    library.save('b', song('Two'));
+    time += DAY;
+    library.backupMade();
+    time += 30 * DAY;
+    expect(library.needsBackup()).toBe(0);
+    library.save('b', song('Two, changed'));
+    expect(library.needsBackup()).toBe(1);
+    library.trash('b');
+    expect(library.needsBackup()).toBe(0);
+  });
+
+  it('does not come where nothing can be kept', () => {
+    const nowhere = new SongLibrary(null, null, () => (time += DAY));
+    nowhere.save('a', song('One'));
+    expect(nowhere.needsBackup()).toBe(0);
+  });
+});
+
 describe('a backup', () => {
   /** As it comes back from a file. */
   const file = () => JSON.parse(JSON.stringify(library.backup()));

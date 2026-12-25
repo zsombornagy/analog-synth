@@ -5,6 +5,7 @@ import { PRESETS } from '../src/presets/factory';
 import { MODELS } from '../src/song/params';
 import { EFFECTS } from '../src/song/types';
 import { SONGS } from '../src/songs';
+import { MOODS } from '../src/songs/generate/harmony';
 import { GENERATOR, makePlan, newRecipe } from '../src/songs/generate/plan';
 
 const ROOT = resolve(import.meta.dirname, '..');
@@ -62,6 +63,25 @@ describe('documentation', () => {
     expect(page).toContain(`${plan.style.name}, *${plan.mood.name}*`);
     expect(page).toContain(`${plan.bpm} BPM, no swing`);
     expect(page).toContain(plan.sections.map((s) => s.name).join(', '));
+  });
+
+  it('lists the chords and rhythms that the generator has', () => {
+    const page = read('docs/chords-and-melodies.md');
+    expect(page).toContain(`version ${GENERATOR} of the generator`);
+    const names = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+    for (const { name, scale, main, other } of MOODS) {
+      // All of them in A or C.
+      const home = scale[2] === 3 ? 9 : 0;
+      const chord = (step: number) => {
+        const [root, third] = [step - 1, step + 1].map((i) => scale[i % 7] + 12 * Math.floor(i / 7));
+        return names[(home + root) % 12] + (third - root === 3 ? 'm' : '');
+      };
+      const cell = (list: number[][]) => list.map((steps) => steps.map(chord).join(' ')).join('<br>');
+      expect(page).toContain(`| **${name}** | ${cell(main)} | ${cell(other)} |`);
+    }
+    const drawn = [...page.matchAll(/^ ?\d+  ([X.-]{16}) \| ([X.-]{16})$/gm)].map((m) => [...(m[1] + m[2]).matchAll(/X-*/g)].map((n) => `[${n.index}, ${n[0].length}]`).join(', '));
+    const listed = read('src/songs/generate/melody.ts').match(/RHYTHMS[^;]*;/)![0].match(/^ {2}\[.*\],$/gm)!.map((line) => line.trim().slice(1, -2));
+    expect(drawn).toEqual(listed);
   });
 
   it('explains every effect', () => {

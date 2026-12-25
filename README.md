@@ -106,7 +106,7 @@ They are on the demo tape, under **Songs**. **First Light** has a brass lead ove
 
 ### Generated songs
 
-**Surprise me**, in the **Songs** window, generates a complete song with chords, a melody, a bass line and several sections. This takes a few milliseconds and does not use AI. The choices are random, but limited by musical rules, which are explained in [How the generated songs are made](docs/generated-songs.md).
+**Surprise me**, in the **Songs** window, generates a complete song with chords, a melody, a bass line and several sections. This takes a few milliseconds and does not use AI. The choices are random, but limited by musical rules, which are explained in [How the generated songs are made](docs/generated-songs.md) and, in more detail, in [How the chords and melodies are made](docs/chords-and-melodies.md).
 
 ![A song written by chance, playing in the tracker. The strip above it offers another one or to keep it, and there is a die next to most instruments](docs/images/chance.jpg)
 
@@ -139,14 +139,13 @@ A song can also be saved as a file, exported as a **WAV**, or shared with **Shar
 
 **Theme**, in the top bar, changes how the app looks. It has no effect on the sound, and the browser remembers the choice.
 
-![Four of the themes: Amber with wooden sides, Nineties with grey buttons and pixel letters, Biomech in front of a dark picture of ribs and pipes, and Plain in white and blue](docs/images/themes.jpg)
+![The four themes: Magazine with a printed photo of a synth, Amber with wooden sides, Nineties with grey buttons and pixel letters, and Plain in white and blue](docs/images/themes.jpg)
 
 | Theme | |
 |---|---|
 | **Magazine** | The normal one, described below |
 | **Amber** | Dark, with warm lights and wooden sides. The app looked like this at first |
 | **Nineties** | Inspired by FastTracker 2, a tracker for DOS from 1994 |
-| **Biomech** | Inspired by the paintings of H. R. Giger. The picture is a 3D model, made by [`art/biomech.py`](art/biomech.py) |
 | **Plain** | Without decoration. It is light or dark, as the computer is set |
 
 ### The magazine

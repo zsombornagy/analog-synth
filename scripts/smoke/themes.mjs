@@ -55,7 +55,31 @@ const contrast = (page, selector) => page.locator(selector).first().evaluate((el
   }
 });
 
-for (const id of ['amber', 'nineties', 'biomech', 'plain']) {
+checks['opens the window with the themes at its full size'] = async (page) => {
+  await page.route(/\.woff2?/, async (route) => {
+    await new Promise((done) => setTimeout(done, 150));
+    await route.continue();
+  });
+  await page.reload();
+  await page.click('.power-btn');
+  await page.waitForSelector('.power', { state: 'detached' });
+  await page.evaluate(() => {
+    window.heights = new Set();
+    const look = () => {
+      const panel = document.querySelector('dialog.themes .modal');
+      if (panel) window.heights.add(Math.round(panel.getBoundingClientRect().height));
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await page.click('.menu >> text=Theme');
+  await page.waitForSelector('dialog.themes');
+  await page.waitForTimeout(800);
+  const heights = await page.evaluate(() => [...window.heights]);
+  assert.equal(heights.length, 1, `its height went from ${heights.join(' to ')}`);
+};
+
+for (const id of ['amber', 'nineties', 'plain']) {
   checks[`shows what is on, and under the mouse, in ${id}`] = async (page) => {
     await choose(page, id);
     const readable = async (what, selector, least = 3) => {

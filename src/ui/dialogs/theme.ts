@@ -1,6 +1,6 @@
 import { h } from '../dom';
-import { THEMES, currentTheme, setTheme, type Theme } from '../themes';
-import { openDialog } from './dialog';
+import { THEMES, currentTheme, fontsReady, setTheme, type Theme } from '../themes';
+import { isDialogOpen, openDialog } from './dialog';
 
 const CELLS = [['C-4', '00'], ['===', ''], ['G-3', '02'], ['D#5', '03']];
 
@@ -24,7 +24,10 @@ function light() {
   for (const el of document.querySelectorAll<HTMLElement>('.theme-card')) el.setAttribute('aria-pressed', String(el.dataset.theme === currentTheme().id));
 }
 
-export function openThemes() {
+export async function openThemes() {
+  await fontsReady();
+  // After a second click.
+  if (isDialogOpen()) return;
   openDialog('themes', 'Theme', [h('div', { class: 'theme-cards' }, ...THEMES.map(card))]);
   light();
 }

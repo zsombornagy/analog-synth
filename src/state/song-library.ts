@@ -46,6 +46,10 @@ const SONG_KEY = storageKey('songs.v1.');
 const TAPE_KEY = storageKey('tapes.v1.');
 const OPEN_KEY = storageKey('open.v1');
 const BACKUP_KEY = storageKey('lastBackup.v1');
+const SUGGESTED_KEY = storageKey('backupSuggested.v1');
+const DAY = 24 * 3600 * 1000;
+/** Between two suggestions to make a backup. */
+const REST_DAYS = 14;
 /** The only song that versions before 0.14 kept. */
 const OLD_KEY = storageKey('song.v1');
 const BACKUP_FORMAT = 1;
@@ -280,6 +284,27 @@ export class SongLibrary {
 
   backupMade() {
     this.storage.setItem(BACKUP_KEY, String(this.now()));
+  }
+
+  /**
+   * How many songs are not in the last backup as they are now, if it is time to say so. It is not in the first two weeks
+   * after a backup or after the last time, and not before one of the songs is a day old.
+   */
+  needsBackup(restDays = REST_DAYS): number {
+    if (!this.durable) return 0;
+    const now = this.now();
+    const last = Math.max(this.lastBackup, Number(this.storage.getItem(SUGGESTED_KEY)) || 0);
+    if (now - last < restDays * DAY) return 0;
+    const missing = this.songs().filter((s) => s.updated > this.lastBackup);
+    return missing.some((s) => now - s.created > DAY) ? missing.length : 0;
+  }
+
+  backupSuggested() {
+    try {
+      this.storage.setItem(SUGGESTED_KEY, String(this.now()));
+    } catch {
+      // Without room for it, it is suggested again next time, when a backup is needed all the more.
+    }
   }
 
   /**

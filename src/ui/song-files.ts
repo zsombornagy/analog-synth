@@ -32,7 +32,7 @@ export function backUpSongs() {
   store.status('Saved all your songs in one file.');
 }
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 /** Asks for a file: a song, which goes on the cassette `tape`, or a backup of many. Calls onSong once a song is open. */
 export function openSongFile(tape: string, onSong: () => void) {

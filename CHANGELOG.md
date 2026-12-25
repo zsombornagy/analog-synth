@@ -3,6 +3,17 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.39.0 — 2026-12-25
+
+- If there are songs that are not in a backup, a strip above the page suggests
+  to make one, at most every two weeks.
+- The Biomech theme is gone. Where it was chosen, the app shows Magazine.
+- The window with the themes no longer changes its size while it opens.
+- On the lock screen of an iPhone, the time shows where the song is, and after
+  a pause the song goes on without a gap.
+- New recordings of the app in the README, and a page about how the chords and
+  melodies of generated songs are made.
+
 ## 0.38.1 — 2026-12-25
 
 - On an iPhone, the buttons for the next and the last song on the lock screen

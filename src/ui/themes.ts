@@ -11,7 +11,6 @@ export const THEMES: Theme[] = [
   { id: 'magazine', name: 'Magazine', text: 'A computer music magazine of the 80s, cut up and pasted down' },
   { id: 'amber', name: 'Amber', text: 'Dark, with warm lights and wooden sides. The first look of this app' },
   { id: 'nineties', name: 'Nineties', text: 'Grey bevelled buttons and pixel letters, like the trackers for DOS' },
-  { id: 'biomech', name: 'Biomech', text: 'Bones, tubes and dark metal' },
   { id: 'plain', name: 'Plain', text: 'No decoration. Light or dark, as the computer is set' },
 ];
 
@@ -47,6 +46,21 @@ export function setTheme(id: string) {
     // It is full. The theme stays until the page is closed.
   }
 }
+
+/** What the themes write with. */
+const FONTS = ['400 16px "Barlow Condensed"', '600 16px "Barlow Condensed"', '700 16px "Barlow Condensed"', '500 16px Besley', '16px "Bowlby One"', '400 16px "IBM Plex Mono"', '600 16px "IBM Plex Mono"', '16px VT323'];
+const FONTS_MS = 600;
+let fonts: Promise<unknown> | null = null;
+
+/** Loads them all. The window with the themes shows every one, and would change its size as they come in. */
+export function prepareFonts() {
+  const load = () => (fonts ??= Promise.all(FONTS.map((font) => document.fonts.load(font))).catch(() => {}));
+  if (document.readyState === 'complete') load();
+  else window.addEventListener('load', load, { once: true });
+}
+
+/** Waits for them, but not for long. */
+export const fontsReady = () => Promise.race([fonts, new Promise((done) => setTimeout(done, FONTS_MS))]);
 
 export function startThemes() {
   // The one that was kept can be from another version.
