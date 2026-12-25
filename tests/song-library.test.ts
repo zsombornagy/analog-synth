@@ -154,7 +154,7 @@ describe('the song to start with', () => {
 describe('the suggestion to make a backup', () => {
   const DAY = 24 * 3600 * 1000;
 
-  it('comes when a song has been there for a day, and then rests for two weeks', () => {
+  it('comes when a song has been there for a day, and then rests for three days', () => {
     time = 100 * DAY;
     expect(library.needsBackup()).toBe(0);
     library.save('a', song('One'));
@@ -163,7 +163,7 @@ describe('the suggestion to make a backup', () => {
     library.save('b', song('Two'));
     expect(library.needsBackup()).toBe(2);
     library.backupSuggested();
-    time += 13 * DAY;
+    time += 2 * DAY;
     expect(library.needsBackup()).toBe(0);
     time += 2 * DAY;
     expect(library.needsBackup()).toBe(2);
@@ -181,6 +181,35 @@ describe('the suggestion to make a backup', () => {
     expect(library.needsBackup()).toBe(1);
     library.trash('b');
     expect(library.needsBackup()).toBe(0);
+  });
+
+  it('does not come for songs that were just restored from a backup, until they change', () => {
+    time = 100 * DAY;
+    library.save('a', song('One'));
+    library.save('b', song('Two'));
+    const file = JSON.parse(JSON.stringify(library.backup()));
+    time += 40 * DAY;
+    // Here they were found in it, and elsewhere they came from it.
+    library.restoreBackup(file);
+    const elsewhere = new SongLibrary(new MemoryStorage(), null, () => ++time);
+    elsewhere.restoreBackup(file);
+    for (const one of [library, elsewhere]) {
+      expect(one.songs().length).toBe(2);
+      expect(one.needsBackup()).toBe(0);
+      one.save('b', song('Two, changed'));
+      expect(one.needsBackup()).toBe(1);
+    }
+  });
+
+  it('knows about a backup that there was no room to remember', () => {
+    time = 100 * DAY;
+    library.save('a', song('One'));
+    time += 2 * DAY;
+    storage.setItem = () => {
+      throw new Error('full');
+    };
+    expect(() => library.backupMade()).toThrow();
+    expect(library.needsBackup(0)).toBe(0);
   });
 
   it('does not come where nothing can be kept', () => {

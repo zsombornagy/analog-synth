@@ -12,12 +12,12 @@
   grid-template-rows: auto minmax(0, 1fr);
   grid-template-columns: minmax(0, 1fr);
 }
-.main > :not(.way-back) {
+.main > :not(.way-back, .backup-strip) {
   grid-row: 2;
 }
 
-/* Shown while someone listens to another song than the one they are working on. */
-.way-back {
+/* Shown while someone listens to another song than the one they are working on, and to suggest a backup. */
+:is(.way-back, .backup-strip) {
   grid-row: 1;
   display: flex;
   flex-wrap: wrap;
@@ -28,7 +28,7 @@
   color: var(--on-marker);
   border-bottom: 2px solid var(--line);
 }
-.way-back .btn {
+:is(.way-back, .backup-strip) .btn {
   overflow: hidden;
   text-overflow: ellipsis;
 }

@@ -114,7 +114,7 @@ html[data-theme] :is(.main, .power)::before,
 html[data-theme] :is(.main, .power-sun)::after {
   display: none;
 }
-html[data-theme] .way-back {
+html[data-theme] :is(.way-back, .backup-strip) {
   padding-top: 8px;
   border-width: 0 0 1px;
 }

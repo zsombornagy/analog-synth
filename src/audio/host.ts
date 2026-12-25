@@ -113,6 +113,8 @@ export class AudioHost {
     // Before the song goes on, as starting this can interrupt what already sounds.
     if (this.running) await this.startTrack();
     else this.isStarting = false;
+    // It stops again if no song does go on.
+    this.followSong();
   }
 
   private async startTrack() {
@@ -176,7 +178,7 @@ export class AudioHost {
   start(): Promise<void> {
     if (this.starting) {
       const on = this.switchOn();
-      return this.starting.then(() => on).then(() => this.followSong());
+      return this.starting.then(() => on);
     }
     // Now, as this is during a click. If no song follows, it stops again.
     void this.track.play();

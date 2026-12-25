@@ -23,6 +23,8 @@ export interface SavedSong {
   updated: number;
   /** When it went to the trash. */
   deleted?: number;
+  /** The `updated` it had when it came from a backup or was found in one. Until it changes, it is safe there. */
+  inBackup?: number;
   song: PackedSong;
 }
 
@@ -49,7 +51,7 @@ const BACKUP_KEY = storageKey('lastBackup.v1');
 const SUGGESTED_KEY = storageKey('backupSuggested.v1');
 const DAY = 24 * 3600 * 1000;
 /** Between two suggestions to make a backup. */
-const REST_DAYS = 14;
+const REST_DAYS = 3;
 /** The only song that versions before 0.14 kept. */
 const OLD_KEY = storageKey('song.v1');
 const BACKUP_FORMAT = 1;
@@ -102,6 +104,8 @@ export class SongLibrary {
   /** False when nothing is left after the page closes. */
   readonly durable: boolean;
   private readonly storage: Store;
+  /** The last backup, for when there was no room to remember it. */
+  private madeAt = 0;
 
   constructor(
     storage: Store | null = allowed('localStorage'),
@@ -279,15 +283,16 @@ export class SongLibrary {
 
   /** When the last backup was made, or 0. */
   get lastBackup(): number {
-    return Number(this.storage.getItem(BACKUP_KEY)) || 0;
+    return Math.max(this.madeAt, Number(this.storage.getItem(BACKUP_KEY)) || 0);
   }
 
   backupMade() {
-    this.storage.setItem(BACKUP_KEY, String(this.now()));
+    this.madeAt = this.now();
+    this.storage.setItem(BACKUP_KEY, String(this.madeAt));
   }
 
   /**
-   * How many songs are not in the last backup as they are now, if it is time to say so. It is not in the first two weeks
+   * How many songs are not in the last backup as they are now, if it is time to say so. It is not in the first days
    * after a backup or after the last time, and not before one of the songs is a day old.
    */
   needsBackup(restDays = REST_DAYS): number {
@@ -295,7 +300,7 @@ export class SongLibrary {
     const now = this.now();
     const last = Math.max(this.lastBackup, Number(this.storage.getItem(SUGGESTED_KEY)) || 0);
     if (now - last < restDays * DAY) return 0;
-    const missing = this.songs().filter((s) => s.updated > this.lastBackup);
+    const missing = this.songs().filter((s) => s.updated > this.lastBackup && s.updated !== s.inBackup);
     return missing.some((s) => now - s.created > DAY) ? missing.length : 0;
   }
 
@@ -347,15 +352,27 @@ export class SongLibrary {
     // It may have come in next to a changed one before, under an id of its own.
     const isSame = sameMusicAs(song);
     const same = sameId && [sameId, ...this.songs(), ...this.trashed()].find((other) => isSame(other.song));
-    if (same && (!same.deleted || s.deleted)) return 'already';
+    if (same && (!same.deleted || s.deleted)) {
+      try {
+        if (same.inBackup !== same.updated) this.write({ ...same, inBackup: same.updated });
+      } catch {
+        // Then a backup may be suggested without need.
+      }
+      return 'already';
+    }
     const time = (t: unknown) => (typeof t === 'number' && Number.isFinite(t) ? t : this.now());
+    const updated = time(s.updated);
     try {
-      if (same) this.restore(same.id);
+      if (same) {
+        this.restore(same.id);
+        this.write({ ...this.find(same.id)!, inBackup: this.find(same.id)!.updated });
+      }
       else this.write({
         id: sameId ? newId() : s.id,
         tape: String(s.tape),
         created: time(s.created),
-        updated: time(s.updated),
+        updated,
+        inBackup: updated,
         ...(s.deleted ? { deleted: time(s.deleted) } : {}),
         song: s.deleted ? song : { ...song, title: this.freeTitle(song.title) },
       });

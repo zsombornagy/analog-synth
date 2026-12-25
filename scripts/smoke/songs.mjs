@@ -302,6 +302,14 @@ export const checks = {
     await page.click('.listening >> text=Tracker');
     await page.click('.way-back >> text=Non-stop');
     assert.equal(await strip.isVisible(), false);
+    // Nor is it used up while the other strip is in its place.
+    await page.evaluate(async () => {
+      const { SONGS } = await import('/src/songs/index.ts');
+      const { store } = await import('/src/state/store.ts');
+      store.visit(SONGS[1].make(), '');
+      (await import('/src/ui/backup-strip.ts')).suggestBackup();
+    });
+    assert.equal(await strip.isVisible(), false);
     await start('.power-btn');
     assert.match(await strip.textContent(), /^1 song is not in a backup yet/);
     const [file] = await Promise.all([page.waitForEvent('download'), strip.locator('text=Back up all').click()]);
@@ -478,6 +486,22 @@ export const checks = {
       await audio.ctx.suspend();
       await audio.ctx.resume();
     }));
+    await sound(true, 'running');
+    // Without a song the track stops again, also if the phone takes its time to switch on the sound.
+    await press('pause');
+    await sound(false, 'suspended');
+    await page.evaluate(() => {
+      const { resume } = AudioContext.prototype;
+      AudioContext.prototype.resume = async function () {
+        AudioContext.prototype.resume = resume;
+        await new Promise((done) => setTimeout(done, 500));
+        return resume.call(this);
+      };
+    });
+    await page.evaluate(() => import('/src/state/store.ts').then(({ store }) => store.stop()));
+    await page.waitForTimeout(1200);
+    await sound(false, 'running');
+    await press('play');
     await sound(true, 'running');
     // Opening the sound afresh, as for a car that is plugged in, does not end a pause.
     await press('pause');

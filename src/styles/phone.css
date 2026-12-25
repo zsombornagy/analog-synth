@@ -321,7 +321,7 @@
   .song-tools label {
     margin-left: 0;
   }
-  .way-back {
+  :is(.way-back, .backup-strip) {
     padding: 4px 10px;
   }
 }

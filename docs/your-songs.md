@@ -46,7 +46,7 @@ Deleted songs go to the trash. Its button is at the bottom of the window when th
 
 Songs exist only in the browser where they were made. Other browsers and devices do not have them. Browsers can also delete what a site has stored: Safari does this when a site has not been visited for some time, and clearing the browsing data does it in any browser.
 
-If a song is older than a day and not in a backup, a strip above the page suggests one after **Power on**, at most every two weeks. **Later** closes it.
+If a song is older than a day and not in a backup, a strip above the page suggests one after **Power on**, at most every three days. **Later** closes it.
 
 **Back up all** saves one file with all songs and cassettes, including the trash. It is safest in another place, such as a cloud folder. **Open file** reads it in any browser:
 
