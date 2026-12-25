@@ -92,10 +92,15 @@ describe('opening another song', () => {
     expect(peak(play(engine, 0.1))).toBeLessThan(0.001);
   });
 
-  it('lets nothing of the one before be heard after a pause', () => {
+  it.each(['before', 'after'])('lets nothing of the one before be heard, if a pause ends %s it', (when) => {
     const engine = rung(slow);
     engine.paused = true;
     play(engine, 0.1);
+    // The app ends the pause and stops the song first.
+    if (when === 'before') {
+      engine.paused = false;
+      engine.stop();
+    }
     engine.setSong(fast, { another: true });
     engine.paused = false;
     expect(peak(play(engine, 0.5))).toBeLessThan(0.0001);
