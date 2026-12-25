@@ -18,11 +18,14 @@ export function suggestBackup() {
       backUpSongs();
       strip.hidden = true;
     }),
-    button('Later', 'Close this. It comes back in three days at the earliest.', () => (strip.hidden = true)),
+    button('Later', 'Close this. It comes back in three days at the earliest.', () => {
+      strip.hidden = true;
+      library.backupSuggested();
+    }),
   );
   strip.hidden = false;
   // The other strip can be in its place. Then it was not seen.
-  if (strip.checkVisibility()) library.backupSuggested();
+  if (strip.getClientRects().length) library.backupSuggested();
   // Also when the backup is made in the Songs window.
   const stop = store.on('library', () => {
     if (library.needsBackup(0)) return;

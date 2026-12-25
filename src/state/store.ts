@@ -643,7 +643,7 @@ class Store extends Emitter<Events> {
     const { song } = this;
     if (this.paused) {
       this.pausedRecording = true;
-      await this.resume();
+      if (!(await this.resume())) return;
     }
     if (!this.transport.playing && !(await this.start())) return;
     if (this.editing && this.song === song) this.status(RECORDING);
@@ -671,10 +671,10 @@ class Store extends Emitter<Events> {
 
   private async start() {
     const wish = ++this.wish;
-    this.playsPattern = this.loopPattern;
     if (this.strayed && !this.transport.playing) this.setFollow(true);
     const sounds = await this.ensureAudio();
     if (wish !== this.wish) return false;
+    this.playsPattern = this.loopPattern;
     this.audio.play(this.loopPattern ? 'pattern' : 'song', this.orderPos, this.patternIndex);
     return sounds;
   }
@@ -688,11 +688,11 @@ class Store extends Emitter<Events> {
 
   async playFromCursor() {
     this.pauseEditing();
-    this.playsPattern = true;
-    this.emit('transport');
     const wish = ++this.wish;
     await this.ensureAudio();
     if (wish !== this.wish) return;
+    this.playsPattern = true;
+    this.emit('transport');
     this.audio.play('pattern', this.orderPos, this.patternIndex, this.cursor.row);
   }
 
@@ -715,42 +715,46 @@ class Store extends Emitter<Events> {
       this.resumeEditing();
       return;
     }
-    if (!this.audio.hasSong) {
+    const { place } = this.audio;
+    if (!place) {
       // It may have been waiting for the sound.
       this.stop();
       return;
     }
     this.pausedRecording = this.editing;
     this.audio.setPaused(true);
-    this.transport = { ...this.transport, playing: false };
+    // Right after the start, only the sound knows where that was.
+    const { order, pattern, row } = this.transport.playing ? this.transport : place;
+    this.transport = { ...this.transport, order, pattern, row, playing: false };
     this.resumeEditing();
     this.emit('transport');
   }
 
-  /** Goes on after a pause, or starts the song. */
-  async resume() {
+  /** Goes on after a pause, or starts the song. Returns whether it does. */
+  async resume(): Promise<boolean> {
     if (!this.paused) {
       // A call may have silenced a song that still plays, as far as anyone here knows.
       if (this.transport.playing) {
         this.audio.wake();
-        await this.ensureAudio();
-      } else await this.play();
-      return;
+        return this.ensureAudio();
+      }
+      return this.play();
     }
     // Who was recording goes on doing so. Otherwise it is as when a song starts.
     if (!this.pausedRecording) this.pauseEditing();
     const wish = ++this.wish;
-    if (!(await this.ensureAudio()) || !this.paused || wish !== this.wish) return;
+    if (!(await this.ensureAudio()) || !this.paused || wish !== this.wish) return false;
     if (!this.audio.running) {
       this.resumeEditing();
       this.status('The sound cannot start at the moment. The song is still paused.');
-      return;
+      return false;
     }
     this.audio.setPaused(false);
     // The song may have been changed in the meantime.
     const { order, pattern } = this.transport;
     this.transport = { ...this.transport, playing: true, pattern: this.playsPattern ? pattern : (this.song.order[order] ?? pattern), time: this.audio.now };
     this.emit('transport');
+    return true;
   }
 
   togglePlay() {

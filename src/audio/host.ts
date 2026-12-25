@@ -53,6 +53,8 @@ export class AudioHost {
   private isStarting = false;
   /** Switched off by us. The context itself says so only a little later. */
   private isOff = false;
+  /** The sound is being opened, and looks after itself until it is. */
+  private isOpening = false;
   /** The song stands still. */
   paused = false;
   /** Live notes that are held, by key. */
@@ -94,6 +96,7 @@ export class AudioHost {
     }
     this.resting = window.setTimeout(() => {
       this.track.pause();
+      if (this.isOpening) return;
       if (this.paused) this.switchOff();
       else if (session()) this.resting = window.setTimeout(() => document.hidden && !this.held.size && this.switchOff(), UNUSED_MS);
     }, REST_MS);
@@ -186,6 +189,7 @@ export class AudioHost {
       // An older one that was closed is of no interest any more.
       if (this.starting !== starting) return;
       // Forget the attempt, so that the next click or key makes a new one.
+      this.isOpening = false;
       void this.ctx?.close().catch(() => {});
       this.ctx = this.node = this.analyser = this.starting = null;
       throw err;
@@ -200,7 +204,7 @@ export class AudioHost {
     const ctx = new AudioContext({ latencyHint: matchMedia('(pointer: coarse)').matches ? 'balanced' : 'interactive' });
     this.ctx = ctx;
     this.isOff = false;
-    this.isStarting = true;
+    this.isOpening = this.isStarting = true;
     ctx.addEventListener('statechange', () => {
       if (ctx !== this.ctx || ctx.state !== 'running') return;
       const isOurs = this.isStarting;
@@ -232,6 +236,8 @@ export class AudioHost {
     await ctx.resume();
     if (ctx !== this.ctx) return;
     await this.startTrack();
+    if (ctx !== this.ctx) return;
+    this.isOpening = false;
     this.followSong();
   }
 
@@ -294,9 +300,9 @@ export class AudioHost {
     this.followSong();
   }
 
-  /** Whether a song plays, stands still, or was just told to start. */
-  get hasSong() {
-    return !!this.playing;
+  /** Where the song is that plays, stands still, or was just told to start. */
+  get place(): Readonly<Pick<Playing, 'order' | 'pattern' | 'row'>> | null {
+    return this.playing;
   }
 
   /** Whether the song or only the pattern goes on, without starting afresh. */

@@ -286,6 +286,8 @@ export const checks = {
   },
 
   async 'suggests a backup now and then'(page) {
+    // Older versions of Safari do not have this.
+    await page.addInitScript(() => delete Element.prototype.checkVisibility);
     const strip = page.locator('.backup-strip');
     assert.equal(await strip.isVisible(), false);
     await rename(page, 'Zebra Crossing');
@@ -312,11 +314,55 @@ export const checks = {
     assert.equal(await strip.isVisible(), false);
     await start('.power-btn');
     assert.match(await strip.textContent(), /^1 song is not in a backup yet/);
+    // Later counts, also if the strip only appeared once the other one had gone.
+    const forget = () => page.evaluate(() => Object.keys(localStorage).filter((key) => key.includes('backupSuggested')).forEach((key) => localStorage.removeItem(key)));
+    await page.evaluate(async () => {
+      const { SONGS } = await import('/src/songs/index.ts');
+      const { store } = await import('/src/state/store.ts');
+      store.visit(SONGS[1].make(), '');
+    });
+    assert.equal(await strip.isVisible(), false);
+    await forget();
+    await page.click('.way-back >> text=Back to');
+    await strip.locator('text=Later').click();
+    await start('.power-btn');
+    assert.equal(await strip.isVisible(), false);
+    await forget();
+    await start('.power-btn');
+    assert.equal(await strip.isVisible(), true);
     const [file] = await Promise.all([page.waitForEvent('download'), strip.locator('text=Back up all').click()]);
     assert.match(file.suggestedFilename(), /^afterglow-songs/);
     await strip.waitFor({ state: 'hidden' });
     await start('.power-btn');
     assert.equal(await strip.isVisible(), false);
+  },
+
+  async 'calls off a start that still waits for the sound'(page) {
+    const paused = () => until(page, (s) => s.paused && s.audio.ctx.state === 'suspended');
+    /** Pauses or stops in the same moment, and tells what came of it. */
+    const callOff = (start, end) => page.evaluate(([start, end]) => import('/src/state/store.ts').then(async ({ store }) => {
+      const started = store[start]();
+      store[end]();
+      await started;
+      await new Promise((done) => setTimeout(done, 300));
+      return [store.paused, store.transport.playing, store.playsPattern, store.transport.order];
+    }), [start, end]);
+    await loadSong(page, 'First Light');
+    await page.click('.order-slot[data-pos="2"] .order-play');
+    await until(page, (s) => s.transport.playing && s.transport.order === 2);
+    await page.evaluate(() => import('/src/state/store.ts').then(({ store }) => store.pause()));
+    for (const start of ['record', 'playFromCursor', 'resume']) {
+      await paused();
+      assert.deepEqual(await callOff(start, 'pause'), [true, false, false, 2], start);
+    }
+    await paused();
+    assert.deepEqual((await callOff('record', 'stop')).slice(0, 2), [false, false]);
+    // Before the first row has sounded, the place is the one that was asked for.
+    assert.deepEqual(await page.evaluate(() => import('/src/state/store.ts').then(async ({ store }) => {
+      await store.playSlot(4);
+      store.pause();
+      return [store.paused, store.transport.order, store.transport.pattern === store.song.order[4]];
+    })), [true, 4, true]);
   },
 
   async 'does not say that a song is kept when there is no room for it'(page) {
@@ -531,6 +577,20 @@ export const checks = {
     await sound(false, 'suspended');
     await press('play');
     await sound(true, 'running');
+    // Nor does it get in the way of going on, while the new sound is still loading.
+    await press('pause');
+    await sound(false, 'suspended');
+    await page.evaluate(() => import('/src/state/store.ts').then(async ({ store }) => {
+      const load = AudioWorklet.prototype.addModule;
+      AudioWorklet.prototype.addModule = async function (url) {
+        AudioWorklet.prototype.addModule = load;
+        await new Promise((done) => setTimeout(done, 900));
+        return load.call(this, url);
+      };
+      store.audio.reopen();
+      await store.resume();
+    }));
+    await until(page, (s) => s.transport.playing && s.audio.running);
     // So quickly that the sound was not off yet.
     await press('pause');
     await press('play');

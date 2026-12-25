@@ -6,6 +6,10 @@ the app. Each change bumps it, and each heading carries the day it came out.
 ## 0.39.1 — 2026-12-25
 
 - A pause right after a song was started is no longer lost.
+- A paused song goes on at the first press of play, also when the sound has just
+  moved to other speakers.
+- After **Later**, the suggestion to make a backup stays away for three days in
+  every case, also in older versions of Safari.
 
 ## 0.39.0 — 2026-12-25
 
