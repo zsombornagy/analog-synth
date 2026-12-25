@@ -7,7 +7,7 @@
 import { emptyPattern, type Song } from '../../song/types';
 import { instrument } from '../compose';
 import { human } from '../suite/technique';
-import { byBars, piece, play, shape } from './score';
+import { byBars, piece, play, shape } from '../score';
 
 /** Three rows per beat, one for each of the quiet notes. */
 const BAR = 12;

@@ -11,8 +11,7 @@ function album(): string {
   if (player.isPassing) return 'Generated songs';
   const saved = songId && library.find(songId);
   if (!saved) return (!songId && builtInTape(song.title)?.name) || MY_SONGS.name;
-  const tape = library.tapeOf(saved);
-  return library.tapes().find(({ id }) => id === tape)?.name ?? MY_SONGS.name;
+  return library.tapeName(library.tapeOf(saved));
 }
 
 /** Lets the buttons of the phone, the car, headphones or a keyboard work the song. Not every browser knows all of them. */

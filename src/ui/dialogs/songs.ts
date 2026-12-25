@@ -1,35 +1,18 @@
-import { songSeconds } from '../../song/song';
-import type { Song } from '../../song/types';
 import { TAPES, builtInTape, type BuiltInTape } from '../../songs';
 import { blankSong } from '../../songs/blank';
 import { MY_SONGS, type SavedSong, type Tape } from '../../state/song-library';
 import { store } from '../../state/store';
+import { styleSelect } from '../by-chance-controls';
 import { ARROW_DOWN, ARROW_UP, button, h, textField } from '../dom';
 import { DragList } from '../drag-list';
-import { player } from '../player';
-import { styleSelect } from '../by-chance-controls';
 import { listenNonStop, listenToTape } from '../listening';
-import { tapeColour } from '../tape-look';
+import { player } from '../player';
 import { backUpSongs, openSongFile, saveSongFile } from '../song-files';
+import { tapeColour } from '../tape-look';
 import { openDialog } from './dialog';
+import { count, facts, when } from './song-facts';
 
 const TRASH = 'trash';
-function minutes(seconds: number): string {
-  // Rounded first: 119.6 seconds are 2:00, and not 1:00.
-  const whole = Math.round(seconds);
-  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
-}
-const facts = (song: Song) => `${minutes(songSeconds(song))} · ${song.bpm} BPM · ${song.instruments.length} instruments`;
-const count = (n: number) => `${n} ${n === 1 ? 'song' : 'songs'}`;
-
-/** "today 14:05", "yesterday 9:30" or "3 Dec 2026". */
-function when(at: number): string {
-  const midnight = new Date().setHours(0, 0, 0, 0);
-  const time = new Date(at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
-  if (at >= midnight) return `today ${time}`;
-  if (at >= midnight - 24 * 3600 * 1000) return `yesterday ${time}`;
-  return new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
-}
 
 export function newSong(tape = MY_SONGS.id) {
   const song = blankSong();
@@ -93,12 +76,12 @@ export function openSongs() {
     } catch {
       store.status('There is no room left in the browser to rename it');
     }
-    field.value = library.tapes().find((t) => t.id === tape.id)?.name ?? tape.name;
+    field.value = library.tapeName(tape.id);
     content.querySelector('.cassette.on .cassette-name')!.textContent = field.value;
   };
 
   const removeTape = (tape: Tape, songs: number) => {
-    if (songs && !confirm(`Remove the cassette "${tape.name}"? What is on it moves to ${library.tapes().find((t) => t.id === MY_SONGS.id)!.name}.`)) return;
+    if (songs && !confirm(`Remove the cassette "${tape.name}"? What is on it moves to ${library.tapeName(MY_SONGS.id)}.`)) return;
     chosen = MY_SONGS.id;
     change(() => library.removeTape(tape.id));
   };

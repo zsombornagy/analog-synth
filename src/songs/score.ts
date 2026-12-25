@@ -1,9 +1,9 @@
-// How the classical pieces are written: from the first bar to the last on one long sheet,
+// How the classical and club pieces are written: from the first bar to the last on one long sheet,
 // which is cut into patterns at the end.
 
-import { noteName, parseNote } from '../../song/notes';
-import { EMPTY, NOTE_OFF, defaultFx, emptyPattern, type Instrument, type Pattern, type Song } from '../../song/types';
-import { melody, off, type Phrase } from '../compose';
+import { noteName, parseNote } from '../song/notes';
+import { EMPTY, NOTE_OFF, defaultFx, emptyPattern, type Instrument, type Pattern, type Song } from '../song/types';
+import { melody, off, type Phrase } from './compose';
 
 /**
  * Reads a line of notes that follow each other: "G-4/4 A-4 ./2 B-4/8 | C-5".

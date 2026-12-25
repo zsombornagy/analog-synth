@@ -7,7 +7,7 @@ import { CLASSICS, CLUB } from '../src/songs';
 import { canonInD, gymnopedie, moonlight } from '../src/songs/classics';
 import { CYMBAL } from '../src/songs/compose';
 import { furElise, summerStorm } from '../src/songs/club';
-import { cut, play, read } from '../src/songs/classics/score';
+import { cut, play, read } from '../src/songs/score';
 
 /** The notes that a track strikes, with the row in the whole song. */
 function struck(song: Song, track: string): [row: number, note: number][] {

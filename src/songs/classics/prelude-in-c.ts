@@ -6,7 +6,7 @@
 import { emptyPattern, type Song } from '../../song/types';
 import { instrument, put } from '../compose';
 import { chords, human, sweep } from '../suite/technique';
-import { byBars, piece, play, shape } from './score';
+import { byBars, piece, play, shape } from '../score';
 
 const CHORDS = `
   C-4 E-4 G-4 C-5 E-5 | C-4 D-4 A-4 D-5 F-5 | B-3 D-4 G-4 D-5 F-5 | C-4 E-4 G-4 C-5 E-5

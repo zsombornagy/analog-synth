@@ -96,7 +96,7 @@ export class Player {
     const tracks = this.tracksOn(following.tape);
     return {
       id: following.tape,
-      name: this.nameOf(following.tape),
+      name: this.store.library.tapeName(following.tape),
       number: this.placeIn(tracks) + 1,
       titles: tracks.map(({ title }) => title),
     };
@@ -154,7 +154,7 @@ export class Player {
     const tracks = this.tracksOn(tape);
     for (let tried = 0; tried < tracks.length; tried++) {
       const at = (((index + tried * by) % tracks.length) + tracks.length) % tracks.length;
-      const message = `${this.nameOf(tape)}, song ${at + 1} of ${tracks.length}`;
+      const message = `${this.store.library.tapeName(tape)}, song ${at + 1} of ${tracks.length}`;
       if (this.open({ tape }, false, () => tracks[at].open(message))) return true;
       // The open song could not be left, so no other would open either. The store has said so.
       if (this.store.isUnsaved) break;
@@ -174,10 +174,6 @@ export class Player {
     const { library, song, songId, tapeOfSong } = this.store;
     const ours = songId ? null : builtInTape(song.title);
     return ours?.id ?? [tapeOfSong, MY_SONGS.id].find((id) => library.songsOn(id).length) ?? TAPES[0].id;
-  }
-
-  private nameOf(tape: string): string {
-    return [...TAPES, ...this.store.library.tapes()].find((t) => t.id === tape)?.name ?? '';
   }
 
   private tracksOn(tape: string): Track[] {

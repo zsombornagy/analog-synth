@@ -7,7 +7,7 @@
 import { parseNote } from '../../song/notes';
 import { emptyPattern, type Pattern, type Song } from '../../song/types';
 import { CYMBAL, HAT, KICK, OPEN_HAT, RIM, SHAKER, SNARE, TOM_H, TOM_L, TOM_M, instrument, off, put } from '../compose';
-import { piece, play, shape } from './score';
+import { piece, play, shape } from '../score';
 
 /** Four rows per beat. */
 const BAR = 16;

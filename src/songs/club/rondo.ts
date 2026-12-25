@@ -5,7 +5,7 @@
 
 import { emptyPattern, type Pattern, type Song } from '../../song/types';
 import { KICK, SNARE, instrument, off, put } from '../compose';
-import { piece, play } from '../classics/score';
+import { piece, play } from '../score';
 import { BREAK, TRACKS, T_BASS, T_CHORD, T_KICK, T_SECOND, T_SNARE, T_SUB, T_TUNE, build, crash, drums, harmony, hush, noise, reese, rise, sub, sweep, wide, type Chords, type Groove, type Span } from './beats';
 
 /** Every part has eight bars of two beats, and starts on the second one. */

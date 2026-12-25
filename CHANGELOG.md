@@ -3,6 +3,17 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.46.1 — 2026-12-25
+
+- **Non-stop** went off when a generated song was kept after a mute in it had
+  been undone. It now goes on.
+- When a generated song cannot be saved because the browser is full,
+  **Non-stop** stays on and waits. It goes on at the end of the song once there
+  is room.
+- What plays next is now decided in one place. Before, the list of songs, the
+  yellow strip and the buttons on headphones could disagree after a song was
+  copied, deleted or changed in another tab.
+
 ## 0.46.0 — 2026-12-25
 
 - **Play cassette** opens the screen for listening, which was only for

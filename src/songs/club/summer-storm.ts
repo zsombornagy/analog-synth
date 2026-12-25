@@ -5,7 +5,7 @@
 
 import { emptyPattern, type Song } from '../../song/types';
 import { KICK, instrument, off, put } from '../compose';
-import { piece, play } from '../classics/score';
+import { piece, play } from '../score';
 import { BREAK_IN_THREE, TRACKS, T_BASS, T_CHORD, T_KICK, T_NOISE, T_SECOND, T_SUB, T_TUNE, build, crash, drums, harmony, hush, noise, reese, rise, sub, sweep, wide, type Chords, type Span } from './beats';
 
 const BAR = 12;

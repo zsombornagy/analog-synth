@@ -6,7 +6,7 @@
 import { emptyPattern, type Song } from '../../song/types';
 import { instrument, off } from '../compose';
 import { chords, human } from '../suite/technique';
-import { piece, play, shape } from './score';
+import { piece, play, shape } from '../score';
 
 /** Two rows per beat. */
 const BAR = 6;

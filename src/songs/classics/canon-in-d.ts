@@ -7,7 +7,7 @@
 import { emptyPattern, type Pattern, type Song } from '../../song/types';
 import { CYMBAL, HAT, KICK, OPEN_HAT, RIM, SHAKER, SNARE, TOM_H, TOM_L, TOM_M, instrument, put } from '../compose';
 import { chords } from '../suite/technique';
-import { byBars, piece, play, shape } from './score';
+import { byBars, piece, play, shape } from '../score';
 
 /** Eight rows per beat, because the fastest notes are eight to a beat. */
 const BAR = 32;

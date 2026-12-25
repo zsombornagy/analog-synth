@@ -5,6 +5,7 @@ import { withoutShelves } from '../song/machines';
 import { packSong, unpackSong, type PackedSong } from '../song/pack';
 import { validateSong } from '../song/validate';
 import type { Song } from '../song/types';
+import { TAPES } from '../songs';
 import { storageKey } from '../version';
 import { MemoryStorage, allowed, type Store } from './storage';
 
@@ -218,6 +219,11 @@ export class SongLibrary {
   tapes(): Tape[] {
     const stored = this.all<Tape>(TAPE_KEY).filter(isTape).sort((a, b) => a.created - b.created);
     return stored.some((t) => t.id === MY_SONGS.id) ? stored : [MY_SONGS, ...stored];
+  }
+
+  /** The name of a cassette, also of one that comes with the app. */
+  tapeName(id: string): string {
+    return [...TAPES, ...this.tapes()].find((t) => t.id === id)?.name ?? MY_SONGS.name;
   }
 
   /** The id of the cassette a song is on. */
