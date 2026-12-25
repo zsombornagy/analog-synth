@@ -112,7 +112,7 @@ export function surprise(on = tape): boolean {
 export const isPassing = (song: Song) => song.recipe !== undefined && store.songId === null;
 
 /** All songs generated since the page was opened, and which one it is now. */
-export const heardSongs = () => ({ titles: heard.map(({ title }) => title), index: at });
+export const heardSongs = () => ({ titles: heard.map(({ title, id }) => (id && store.library.find(id)?.song.title) || title), index: at });
 
 export const playHeard = (index: number) => void listenTo(index);
 
@@ -161,7 +161,6 @@ export function keep() {
   store.keep();
   keeping = false;
   kept = store.songId;
-  if (kept && store.song.recipe?.seed === heard[at]?.seed) heard[at].id = kept;
 }
 
 afterSong(() => {
@@ -171,6 +170,9 @@ afterSong(() => {
 // Someone who changes a song, or opens one of their own, would not want another to take its place.
 store.on('work', () => !keeping && setNonStop(false));
 store.on('library', () => {
+  // It has been kept, or changed, which keeps it too.
+  const { songId, song } = store;
+  if (songId && song.recipe && song.recipe.seed === heard[at]?.seed) heard[at].id = songId;
   // A song that comes with the app has no id, like one that nobody has kept.
   const isKept = store.songId !== null && store.songId === kept;
   if (!keeping && !isPassing(store.song) && !isKept) setNonStop(false);

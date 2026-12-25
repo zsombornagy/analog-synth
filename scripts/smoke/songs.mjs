@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { loadSong, powerOn } from '../browser.mjs';
-import { fillStorage, playTheEnd, rename, songLink } from './helpers.mjs';
+import { fillStorage, inStore, playTheEnd, rename, songLink } from './helpers.mjs';
 
 export const checks = {
   async 'opens and closes every dialog'(page) {
@@ -168,6 +168,11 @@ export const checks = {
     await page.click('.listen-item >> text=One');
     await playing('One');
     assert.equal(await page.locator('.listen-list .on').textContent(), 'One');
+    assert.equal(await page.locator('.listen-item[aria-current="true"]').textContent(), 'One');
+    // A long message can be read to its end.
+    const full = 'There is no room left in the browser to save this song. Press Save to keep it as a file, or empty the trash under Songs.';
+    await inStore(page, (store, text) => store.status(text), full);
+    assert.ok(await page.locator('.listen-note').evaluate((el) => el.textContent.length > 100 && el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight));
     await page.click('.listen-btn[title="Next song"]');
     await playing('Three');
     await page.click('.listen-btn[title="Previous song"]');
@@ -175,6 +180,14 @@ export const checks = {
     assert.equal(await page.locator('.listen-btn.keep').isVisible(), false);
     await page.click('.listening >> text=Tracker');
     await page.click('.way-back >> text=Player');
+    // If the cassette ends, as when another tab removes the song from it, this is still not a generated song.
+    await page.evaluate(() => import('/src/ui/tape-player.ts').then(({ stopTape }) => stopTape()));
+    assert.equal(await page.locator('.listen-more').isVisible(), false);
+    assert.equal(await page.locator('.listen-item').count(), 0);
+    await page.click('.listen-btn[title="Next song"]');
+    await playing('Three');
+    await page.click('.listen-btn[title="Previous song"]');
+    await playing('One');
     assert.equal(await label(), 'My songs, song 3 of 3');
     await page.click('.listen-item >> text=Three');
     await page.click('.listening >> text=Tracker');

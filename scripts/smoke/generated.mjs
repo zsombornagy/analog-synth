@@ -185,6 +185,16 @@ export const checks = {
     await page.click('.menu >> text=Songs');
     await page.click('.cassette:has-text("Car")');
     assert.deepEqual(await page.locator('.song b').allTextContents(), [quiet]);
+    // One that was changed in the tracker is kept as well, and opens from the list as it is now.
+    await page.click('.songs-actions >> text=Non-stop');
+    await page.click('.listen-btn[title="Next song"]');
+    await page.click('.listening >> text=Tracker');
+    await rename(page, 'Mine Now');
+    await page.click('.menu >> text=Songs');
+    await page.click('.songs-actions >> text=Non-stop');
+    await page.click('.listen-item >> text=Mine Now');
+    assert.equal(await title(), 'Mine Now');
+    assert.equal(await page.locator('.listen-btn.keep').textContent(), 'Kept');
   },
 
   async 'writes songs by chance, and keeps only the ones you want'(page) {

@@ -302,12 +302,6 @@ html:not([data-theme]) .listen-btn:nth-child(even) {
   .listen-bar {
     margin: 16px 0 8px;
   }
-  .listen-note {
-    min-height: 1.3em;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
 
   .listen-list {
     grid-area: list;
