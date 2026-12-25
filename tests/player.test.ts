@@ -241,6 +241,10 @@ describe('a cassette', () => {
     expect([player.nonStop, repeats]).toEqual([false, true]);
     player.playNonStop();
     storage.isFull = true;
+    const restart = vi.spyOn(store, 'playSlot');
+    player.skip(-1, write);
+    expect(restart).not.toHaveBeenCalled();
+    player.setNonStop(true);
     player.skip(1, write);
     expect(store.song.title).toMatch(/^Written/);
     expect([player.nonStop, repeats]).toEqual([false, true]);

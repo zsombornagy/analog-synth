@@ -83,17 +83,17 @@ export class AudioHost {
       if (session()) this.isBehind = true;
       this.followSong();
     });
-    // In Safari, the engine would play on alone and get the buttons, of which it knows only play and pause. Elsewhere, and
-    // if it happens again and again, another app has the sound.
+    // In Safari, the engine would play on alone and get the buttons, of which it knows only play and pause. Elsewhere,
+    // another app has the sound.
     this.track.onStopped = () => {
-      if (!session() || performance.now() - this.returnedAt < AGAIN_MS) return;
+      if (!session()) return;
       clearTimeout(this.returning);
       this.returning = window.setTimeout(() => {
         if (!this.running || !this.playing || this.paused || this.track.playing) return;
         this.returnedAt = performance.now();
         this.isBehind = true;
         this.followSong();
-      }, RETURN_MS);
+      }, Math.max(RETURN_MS, this.returnedAt + AGAIN_MS - performance.now()));
     };
     document.addEventListener('pointerup', () => {
       if (this.outputChanged()) this.reopen();

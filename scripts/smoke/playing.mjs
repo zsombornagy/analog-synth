@@ -172,6 +172,12 @@ export const checks = {
     await stopTrack();
     await page.waitForFunction(() => window.first === 'track');
     await sound(true, 'running');
+    // A second time soon after, it waits for a while, in case another app has the sound after all.
+    await inStore(page, (store) => (store.audio.returnedAt = performance.now() - 18000));
+    await stopTrack();
+    await page.waitForTimeout(1000);
+    assert.equal(await page.evaluate(() => window.first), 'context');
+    await page.waitForFunction(() => window.first === 'track');
     // It also comes first when the screen is locked.
     await page.evaluate(() => {
       window.first = 'context';
