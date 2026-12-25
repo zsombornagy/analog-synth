@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { parseNote } from '../src/song/notes';
 import { NOTE_OFF, emptyPattern, type Song } from '../src/song/types';
-import { canonInD, moonlight } from '../src/songs/classics';
+import { PolySynth } from '../src/engine/instruments/synth/poly-synth';
+import { Sequencer } from '../src/engine/sequencer';
+import { CLASSICS } from '../src/songs';
+import { canonInD, gymnopedie, moonlight } from '../src/songs/classics';
 import { cut, play, read } from '../src/songs/classics/score';
 
 /** The notes that a track strikes, with the row in the whole song. */
@@ -48,5 +51,57 @@ describe('the classical pieces', () => {
     const tune = new Map(struck(moonlight(), 'Tune'));
     const at = (bar: number, row: number) => tune.get((bar - 1) * 12 + row);
     expect([at(5, 9), at(10, 9), at(16, 0), at(42, 9), at(52, 0)]).toEqual(['G#4', 'G-4', 'C-5', 'G#4', 'D-5'].map(parseNote));
+  });
+
+  it.each(CLASSICS)('play every note that is written in "$title"', ({ make }) => {
+    // What the synths really do, since a synth that plays one note at a time leaves out the others.
+    const song = make();
+    const synths = song.instruments.map(({ kind, patch }) => (kind === 'synth' ? new PolySynth(48000, patch) : null));
+    let now: { inst: number; ch: number; note: number }[] = [];
+    const nothing = () => {};
+    const seq = new Sequencer(48000, song, {
+      noteOn: (inst, ch, note, vel) => {
+        synths[inst]?.noteOn(ch, note, vel);
+        if (synths[inst]) now.push({ inst, ch, note });
+      },
+      noteOff: (inst, ch) => synths[inst]?.noteOff(ch),
+      glideTo: (inst, ch, note, seconds, vel) => synths[inst]?.glideTo(ch, note, seconds, vel),
+      noteComing: nothing, setBend: nothing, setVelocity: nothing, setMod: nothing, turnKnob: nothing,
+    });
+    seq.once = true;
+    seq.start('song', 0, 0);
+    const silent: string[] = [];
+    let played = 0;
+    while (seq.playing) {
+      now = [];
+      const { order, row } = seq;
+      seq.doTick();
+      for (const { inst, ch, note } of now) {
+        played++;
+        if (!synths[inst]!.sounding.some((s) => s.ch === ch && s.note === note)) silent.push(`${order}/${row} ${song.tracks[ch].name} ${note}`);
+      }
+    }
+    expect(played).toBeGreaterThan(400);
+    expect(silent).toEqual([]);
+    // One note at a time would also join two equal notes into a long one.
+    expect(song.instruments.filter((i) => i.kind === 'synth' && i.patch.voiceMode !== 0).map((i) => i.name)).toEqual([]);
+  });
+
+  it('let the strings of the Gymnopédie hold only notes of the chord', () => {
+    const song = gymnopedie();
+    const rows = song.order.flatMap((i) => song.patterns[i].cells);
+    const held: number[] = [];
+    const wrong: string[] = [];
+    rows.forEach((cells, row) => {
+      cells.forEach(({ note }, t) => {
+        if (note >= 0 || note === NOTE_OFF) held[t] = note;
+      });
+      // On the third beat, when the chord is complete.
+      if (row % 6 !== 4) return;
+      const classes = (from: string) => song.tracks.flatMap(({ name }, t) => (name.startsWith(from) && held[t] >= 0 ? [held[t] % 12] : []));
+      const chord = [...classes('Bass'), ...classes('Chord')];
+      if (classes('Strings').some((n) => !chord.includes(n))) wrong.push(`bar ${Math.floor(row / 6) + 1}`);
+    });
+    expect(wrong).toEqual([]);
   });
 });

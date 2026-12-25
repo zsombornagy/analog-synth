@@ -105,7 +105,7 @@ export function moonlight(): Song {
     tracks: TRACKS,
     instruments: [
       instrument('Felt Piano', 0.7, { delaySend: 0.05, reverbSend: 0.5 }, { cutoff: 900, aR: 1.6, fR: 1.2 }),
-      instrument('Low Reed', 0.54, { delaySend: 0.08, reverbSend: 0.55 }, { cutoff: 1000, cutoff2: 850, aA: 0.06, a2A: 0.1, fA: 0.1, glide: 0 }),
+      instrument('Low Reed', 0.54, { delaySend: 0.08, reverbSend: 0.55 }, { cutoff: 1000, cutoff2: 850, aA: 0.06, a2A: 0.1, fA: 0.1 }),
       instrument('Earth Sub', 0.8, { reverbSend: 0.1 }, { osc2Oct: 0, aA: 0.03, aR: 0.6 }),
       instrument('Night Pad', 0.42, { reverbSend: 0.55 }, { aA: 0.5, fA: 1, aR: 1.8, cutoff: 700 }),
       instrument('Dust Choir', 0.55, { reverbSend: 0.65 }, { aA: 0.15, aR: 1 }),

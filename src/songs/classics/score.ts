@@ -93,7 +93,9 @@ export function piece({ title, bpm, lpb, tpr = 6, tracks, instruments, sheet, pa
     lpb,
     tpr,
     tracks: tracks.map((name) => ({ name, mute: false, solo: false })),
-    instruments,
+    // Every track is a voice of its own. A synth that plays one note at a time would leave out notes when two tracks
+    // share it, and join two equal notes into one.
+    instruments: instruments.map((inst) => (inst.kind === 'synth' ? { ...inst, patch: { ...inst.patch, voiceMode: 0, glide: 0 } } : inst)),
     patterns,
     order: patterns.map((_, i) => i),
     fx: { ...defaultFx(), ...fx },

@@ -63,7 +63,8 @@ export function gymnopedie(): Song {
   const bars = through(ONCE, MINOR, TUNE_MINOR, 'F-4');
 
   const second = ONCE * BAR;
-  const held = [...bars.map(([, ...chord]) => chord.slice(-3)), ['B-3', 'D-4', 'G-4'], ['G-3', 'C-4', 'E-4'], ['A-3', 'D-4', 'F-4']];
+  // One chord has only two notes, and gets its lowest one from the bass.
+  const held = [...bars.map(([, ...chord]) => (chord.length < 3 ? ['E-3', ...chord] : chord.slice(-3))), ['B-3', 'D-4', 'G-4'], ['G-3', 'C-4', 'E-4'], ['A-3', 'D-4', 'F-4']];
   chords(sheet, [...Array.from({ length: ONCE }, () => []), ...held], BAR, STRINGS, T_STRINGS, 0x4c);
   play(sheet, T_BELLS, BELLS, `${TUNE} | ${TUNE_MINOR}`, { at: second, vol: 0x38, up: 1 });
 
