@@ -6,6 +6,16 @@ Many of the ideas about the synths come from two reviews that compared them with
 
 ## Next, probably
 
+### Songs as recordings on the screen for listening
+
+In a car with wired CarPlay, there is noise in the sound of Afterglow. Bluetooth is fine in the same car, and so are ordinary sound files over the cable. So the likely cause is how Safari sends live sound to the car, but this has not been proven.
+
+Non-stop and cassettes could calculate each song first and play it as an ordinary recording. The tracker and the synths would stay live. The slider for the time on the lock screen might then work as well.
+
+- **First step:** a test that appears only with `?recording` in the address, to hear in the car whether the noise is gone.
+- **Drawbacks:** the first song starts after a short wait, and three minutes of music need about 35 MB of memory.
+- **Not known:** whether a locked iPhone lets the page calculate the next song in time.
+
 ### Oscillators that move other knobs
 
 Oscillator 2 on Heirloom, or 3 on Bedrock, could run very slowly and ignore the keys. It is then no longer heard as a tone, but can change other settings, for example the pitch or the filter. This was a common use on both originals.
