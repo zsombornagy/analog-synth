@@ -19,12 +19,13 @@ export const isInstrumentAudible = (song: Song, instrument: number) => isHeard(s
 /** Whether a cell changes the tempo. Its parameter is the new one. */
 export const setsTempo = (c: Cell) => c.fx === 'F' && c.param >= MIN_BPM;
 
-/** Length of the song in seconds, playing the order list once and following its tempo changes. */
-export function songSeconds(song: Song): number {
+/** Length of the song in seconds, playing the order list once and following its tempo changes. Or up to a place in it. */
+export function songSeconds(song: Song, until?: { order: number; row: number }): number {
   const heard = song.tracks.map((_, t) => isAudible(song, t));
   let { bpm } = song;
   let seconds = 0;
-  for (const p of song.order) for (const row of song.patterns[p]?.cells ?? []) {
+  for (const [slot, p] of song.order.entries()) for (const [at, row] of (song.patterns[p]?.cells ?? []).entries()) {
+    if (until && slot === until.order && at === until.row) return seconds;
     row.forEach((c, t) => {
       if (heard[t] && setsTempo(c)) bpm = c.param;
     });

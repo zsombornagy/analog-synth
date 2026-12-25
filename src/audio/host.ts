@@ -5,6 +5,7 @@ import { inNewPlaces, type Moved } from '../song/moved';
 import type { Patch } from '../song/params';
 import type { Song } from '../song/types';
 import type { PlayMode } from '../engine/sequencer';
+import { SilentTrack } from './silent-track';
 
 /** Only Safari has this. */
 const session = () => (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
@@ -20,6 +21,9 @@ interface Playing {
 
 /** A tap checks where the sound goes, but not more often than this. */
 const CHECK_MS = 3000;
+
+/** After a pause, the sound is switched off once it has faded and the scope is empty. */
+const REST_MS = 300;
 
 /** More than any speakers are behind, in seconds. */
 const MAX_BEHIND = 1;
@@ -37,7 +41,9 @@ export class AudioHost {
   private pendingSong: Song | null = null;
   private once = false;
   private playing: Playing | null = null;
-  /** The song stands still. The context goes on in silence: without it, a phone or a car would forget the app. */
+  private readonly track = new SilentTrack();
+  private resting = 0;
+  /** The song stands still. */
   paused = false;
   /** Live notes that are held, by key. */
   private held = new Map<number, { inst: number; note: number; vel: number }>();
@@ -50,14 +56,32 @@ export class AudioHost {
 
   constructor() {
     // Phones pause the sound for a call or a locked screen, and leave it paused. Coming back or tapping restarts it.
-    const wake = () => {
-      if (this.ctx && this.ctx.state !== 'running') void this.ctx.resume().catch(() => {});
-    };
-    document.addEventListener('visibilitychange', () => !document.hidden && wake());
+    document.addEventListener('visibilitychange', () => (document.hidden ? this.followSong() : this.wake()));
     document.addEventListener('pointerup', () => {
       if (this.outputChanged()) this.reopen();
-      else wake();
+      else this.wake();
     });
+  }
+
+  /** Brings back a sound that the phone has stopped, unless the song is paused. */
+  wake() {
+    if (this.paused) return;
+    if (this.ctx && this.ctx.state !== 'running') void this.ctx.resume().catch(() => {});
+    this.followSong();
+  }
+
+  /**
+   * Lets the silent track play whenever the song does. In a pause the context is switched off, as Safari would otherwise
+   * give the play button to that. The same goes for a stopped song on a locked phone, where nobody plays the piano.
+   */
+  private followSong() {
+    clearTimeout(this.resting);
+    if (this.playing && !this.paused) return this.track.play();
+    this.resting = window.setTimeout(() => {
+      this.track.pause();
+      const unused = !!session() && document.hidden && !this.held.size;
+      if (this.paused || unused) void this.ctx?.suspend().catch(() => {});
+    }, REST_MS);
   }
 
   /**
@@ -83,6 +107,7 @@ export class AudioHost {
     this.start().catch(() => {
       this.playing = null;
       this.paused = false;
+      this.followSong();
       this.onLost();
     });
   }
@@ -108,6 +133,9 @@ export class AudioHost {
   }
 
   start(): Promise<void> {
+    // Now, as this is during a click. If no song follows, it stops again.
+    this.track.play();
+    this.followSong();
     if (this.starting) {
       void this.ctx?.resume();
       return this.starting;
@@ -129,6 +157,7 @@ export class AudioHost {
     // Phones get a little more time per block, so that a busy song does not crackle. Safari ignores this.
     const ctx = new AudioContext({ latencyHint: matchMedia('(pointer: coarse)').matches ? 'balanced' : 'interactive' });
     this.ctx = ctx;
+    ctx.addEventListener('statechange', () => ctx === this.ctx && ctx.state === 'running' && this.track.comeFirst());
     await ctx.audioWorklet.addModule(workletUrl);
     const node = new AudioWorkletNode(ctx, 'afterglow', { numberOfInputs: 0, outputChannelCount: [2] });
     this.stopping = 0;
@@ -161,7 +190,10 @@ export class AudioHost {
     if (m.type === 'pos' && m.playing && this.playing) {
       Object.assign(this.playing, { order: m.order, pattern: m.pattern, row: m.row, settings: m.settings });
     }
-    if (m.type === 'ended') this.playing = null;
+    if (m.type === 'ended') {
+      this.playing = null;
+      this.followSong();
+    }
     this.onMessage(m);
   }
 
@@ -204,6 +236,8 @@ export class AudioHost {
     if (paused === this.paused) return;
     this.paused = paused;
     this.post({ type: 'pause', paused });
+    if (!paused) void this.ctx?.resume().catch(() => {});
+    this.followSong();
   }
 
   /** Whether the song or only the pattern goes on, without starting afresh. */
@@ -217,6 +251,7 @@ export class AudioHost {
     this.post({ type: 'play', mode, order, pattern, row });
     // Without any sound the request is over. It should not come true at some later click.
     this.playing = this.starting && { mode, order, pattern, row };
+    this.followSong();
   }
 
   stop() {
@@ -224,6 +259,7 @@ export class AudioHost {
     this.playing = null;
     if (this.node) this.stopping++;
     this.post({ type: 'stop' });
+    this.followSong();
   }
 
   noteOn(inst: number, key: number, note: number, vel: number) {

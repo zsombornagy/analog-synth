@@ -713,8 +713,10 @@ class Store extends Emitter<Events> {
   async resume() {
     if (!this.paused) {
       // A call may have silenced a song that still plays, as far as anyone here knows.
-      if (this.transport.playing) await this.ensureAudio();
-      else await this.play();
+      if (this.transport.playing) {
+        this.audio.wake();
+        await this.ensureAudio();
+      } else await this.play();
       return;
     }
     // Who was recording goes on doing so. Otherwise it is as when a song starts.

@@ -3,6 +3,12 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.38.1 — 2026-12-25
+
+- On an iPhone, the buttons for the next and the last song on the lock screen
+  did nothing, and pause only made the app silent. Safari now passes them on.
+- The lock screen shows how far the song is.
+
 ## 0.38.0 — 2026-12-25
 
 - The first page has a second button, Play non-stop, which starts generated

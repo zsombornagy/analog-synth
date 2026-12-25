@@ -393,9 +393,23 @@ export const checks = {
     await press('play');
     await page.waitForSelector('.tbtn.play.on');
     assert.equal(await state(), 'playing');
+    // Safari gives the buttons to the silent track, if that plays with the song and the other sound is off in a pause.
+    const sound = (track, context) => page.waitForFunction(([track, context]) => import('/src/state/store.ts')
+      .then(({ store: { audio } }) => audio.track.playing === track && audio.ctx.state === context), [track, context]);
+    await sound(true, 'running');
     await press('pause');
     await page.waitForSelector('.tbtn.play:not(.on)');
     assert.equal(await state(), 'paused');
+    await sound(false, 'suspended');
+    await press('play');
+    await sound(true, 'running');
+    // So quickly that the sound was not off yet.
+    await press('pause');
+    await press('play');
+    await page.waitForTimeout(500);
+    await sound(true, 'running');
+    await press('pause');
+    await sound(false, 'suspended');
     // The button on the screen goes on too.
     await page.click('.tbtn.play');
     await page.waitForSelector('.tbtn.play.on');
@@ -403,6 +417,7 @@ export const checks = {
     await press('pause');
     await page.keyboard.press('KeyZ');
     await page.waitForFunction(() => import('/src/state/store.ts').then(({ store }) => !store.paused && !store.transport.playing));
+    await sound(false, 'running');
     await page.click('.menu >> text=Songs');
     await page.click('.songs-actions >> text=Surprise me');
     const first = await title();

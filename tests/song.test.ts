@@ -101,6 +101,8 @@ describe('songs', () => {
     Object.assign(s.patterns[0].cells[32][0], { fx: 'F', param: 50 });
     // 32 rows at 100 BPM, and the other 96 at 50: a tempo stays until the next one.
     expect(songSeconds(s)).toBeCloseTo(32 * 0.15 + 96 * 0.3, 6);
+    expect(songSeconds(s, { order: 0, row: 40 })).toBeCloseTo(32 * 0.15 + 8 * 0.3, 6);
+    expect(songSeconds(s, { order: 1, row: 0 })).toBeCloseTo(32 * 0.15 + 32 * 0.3, 6);
     s.tracks[0].mute = true;
     expect(songSeconds(s)).toBeCloseTo(128 * 0.15, 6);
   });

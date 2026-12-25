@@ -1,4 +1,5 @@
 import artwork from '../assets/now-playing.jpg';
+import { songSeconds } from '../song/song';
 import { SONGS } from '../songs';
 import { MY_SONGS } from '../state/song-library';
 import { store } from '../state/store';
@@ -40,10 +41,27 @@ function listenToButtons() {
   });
 }
 
+/** Shows how far the song is. The browser counts on from there, so it is told only when something else happens. */
+function showProgress() {
+  if (!navigator.mediaSession.setPositionState) return;
+  let shown = '';
+  const show = () => {
+    const { song, playsPattern, transport: { playing, order, row } } = store;
+    const now = JSON.stringify([playing, order, playsPattern, song.title]);
+    if (now === shown) return;
+    shown = now;
+    const duration = playsPattern ? Infinity : songSeconds(song);
+    const position = playsPattern ? 0 : Math.min(songSeconds(song, { order, row }), duration);
+    navigator.mediaSession.setPositionState({ duration, position });
+  };
+  store.on('transport', show);
+}
+
 /** Tells the phone, the car or the keyboard what is playing. Without it they show the address of the page. */
 export function announceSong() {
   if (!('mediaSession' in navigator)) return;
   listenToButtons();
+  showProgress();
   let shown = '';
   const announce = () => {
     const about = { title: store.song.title, artist: 'Afterglow', album: album() };
