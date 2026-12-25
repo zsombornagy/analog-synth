@@ -2,7 +2,7 @@
 // generated songs without end. On a big window there are also a cassette that turns, the list of songs and an oscilloscope.
 
 import { store } from '../state/store';
-import { ABOUT_PASSING, chooseStyle, earlier, goOnNonStop, hasEarlier, heardSongs, isNonStop, isPassing, keep, playHeard, playNonStop, styleName } from './by-chance';
+import { ABOUT_PASSING, chooseStyle, earlier, goOnNonStop, hasEarlier, heardSongs, isHeard, isNonStop, isPassing, keep, playHeard, playNonStop, styleName } from './by-chance';
 import { styleSelect } from './by-chance-controls';
 import { ARROW_LEFT, button, h } from './dom';
 import { marked } from './marks';
@@ -28,7 +28,7 @@ export function listenNonStop(tape?: string, picked = false) {
 }
 
 /** Whether it is one of the generated songs without end. If a cassette was ended from elsewhere, it is only a song. */
-const isByChance = () => !playingTape() && (isNonStop() || isPassing(store.song) || store.isUnsaved);
+const isByChance = () => !playingTape() && (isNonStop() || isHeard());
 
 /** What stands on the label under the title: the cassette and the number of the song, or the style of a generated one. */
 function whereFrom(): string {
@@ -86,7 +86,8 @@ export function openListening() {
       item.firstElementChild!.setAttribute('aria-current', String(i === index));
     });
     // Not each time the page is refreshed: someone may be looking for another song.
-    if (shown !== index) list.children[index]?.scrollIntoView({ block: 'nearest' });
+    if (shown === index || !list.offsetParent) return;
+    list.children[index]?.scrollIntoView({ block: 'nearest' });
     shown = index;
   };
   const showSong = () => {

@@ -111,8 +111,17 @@ export function surprise(on = tape): boolean {
 /** Whether the open song was written by chance and has not been kept. */
 export const isPassing = (song: Song) => song.recipe !== undefined && store.songId === null;
 
+/** The title that a song has now, unless it is in the trash. */
+function savedTitle(id?: string): string | null {
+  const saved = id === undefined ? null : store.library.find(id);
+  return saved && !saved.deleted ? saved.song.title : null;
+}
+
+/** Whether the open song is the one that the list has got to, kept or not. */
+export const isHeard = () => (store.songId ? store.songId === heard[at]?.id : isPassing(store.song));
+
 /** All songs generated since the page was opened, and which one it is now. */
-export const heardSongs = () => ({ titles: heard.map(({ title, id }) => (id && store.library.find(id)?.song.title) || title), index: at });
+export const heardSongs = () => ({ titles: heard.map(({ title, id }) => savedTitle(id) ?? title), index: at });
 
 export const playHeard = (index: number) => void listenTo(index);
 
@@ -170,9 +179,9 @@ afterSong(() => {
 // Someone who changes a song, or opens one of their own, would not want another to take its place.
 store.on('work', () => !keeping && setNonStop(false));
 store.on('library', () => {
-  // It has been kept, or changed, which keeps it too.
+  // It has been kept, or changed, which keeps it too. A copy of it has the same recipe, and does not take its place.
   const { songId, song } = store;
-  if (songId && song.recipe && song.recipe.seed === heard[at]?.seed) heard[at].id = songId;
+  if (songId && song.recipe && song.recipe.seed === heard[at]?.seed && savedTitle(heard[at].id) === null) heard[at].id = songId;
   // A song that comes with the app has no id, like one that nobody has kept.
   const isKept = store.songId !== null && store.songId === kept;
   if (!keeping && !isPassing(store.song) && !isKept) setNonStop(false);

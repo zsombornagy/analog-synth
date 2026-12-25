@@ -197,6 +197,59 @@ export const checks = {
     assert.equal(await page.locator('.listen-btn.keep').textContent(), 'Kept');
   },
 
+  async 'lists the songs heard as they are now, also after a full storage and a copy'(page) {
+    const title = () => page.locator('.listen-title').textContent();
+    const items = () => page.locator('.listen-item').allTextContents();
+    const nonStop = async () => {
+      await page.click('.menu >> text=Songs');
+      await page.click('.songs-actions >> text=Non-stop');
+    };
+    await nonStop();
+    const first = await title();
+    // There is no room to keep it, and so none to go on. Once there is, it is kept, and the screen stays as it is.
+    await page.evaluate(() => {
+      window.setItem = Storage.prototype.setItem;
+      Storage.prototype.setItem = () => {
+        throw new DOMException('Full', 'QuotaExceededError');
+      };
+    });
+    await page.click('.listen-btn.keep');
+    await page.evaluate(() => import('/src/ui/by-chance.ts').then(({ setNonStop }) => setNonStop(false)));
+    await page.evaluate(() => (Storage.prototype.setItem = window.setItem));
+    await page.click('.listen-btn.keep');
+    assert.equal(await page.locator('.listen-btn.keep').textContent(), 'Kept');
+    assert.deepEqual(await items(), [first]);
+    // A copy has a title of its own, and does not take the place of the song.
+    await inStore(page, (store) => {
+      const { songId, library } = store;
+      library.copy(songId);
+      store.openSaved(library.songs().find((s) => s.id !== songId).id);
+    });
+    await page.click('.listening >> text=Tracker');
+    await nonStop();
+    assert.equal((await items())[0], first);
+    await page.click(`.listen-item >> text="${first}"`);
+    await page.click('.listening >> text=Tracker');
+    // One in the trash is generated again, with the title it had.
+    await rename(page, 'Mine Now');
+    await inStore(page, (store) => {
+      for (const { id } of store.library.songs()) if (id !== store.songId) store.trashSong(id);
+      store.trashSong(store.songId);
+    });
+    await nonStop();
+    assert.equal((await items())[0], first);
+    await page.click(`.listen-item >> text="${first}"`);
+    assert.equal(await title(), first);
+    // The list was hidden on the small screen, and shows the song that plays when there is room again.
+    for (let i = 0; i < 16; i++) await page.click('.listen-btn[title="Next song"]');
+    await page.setViewportSize({ width: 800, height: 700 });
+    await page.click('.listen-btn[title="Next song"]');
+    await page.setViewportSize({ width: 1000, height: 640 });
+    await inStore(page, (store) => store.emit('library'));
+    const [list, on] = await Promise.all(['.listen-list', '.listen-list .on'].map((name) => page.locator(name).boundingBox()));
+    assert.ok(on.y >= list.y - 1 && on.y + on.height <= list.y + list.height + 1);
+  },
+
   async 'writes songs by chance, and keeps only the ones you want'(page) {
     const title = () => page.inputValue('.song-headline');
     const strip = (text) => page.click(`.way-back >> text=${text}`);
