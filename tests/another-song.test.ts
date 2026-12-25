@@ -107,6 +107,16 @@ describe('opening another song', () => {
     }
   });
 
+  it('lets nothing of the one before be heard if a call had stopped the sound', () => {
+    const engine = rung(slow);
+    // Nothing is rendered in between.
+    engine.paused = true;
+    engine.stop();
+    engine.paused = false;
+    engine.setSong(fast, { another: true });
+    expect(peak(play(engine, 0.5))).toBeLessThan(0.0001);
+  });
+
   it('keeps a key that is held down through a pause', () => {
     const engine = rung(slow);
     engine.liveNoteOn(1, 0, 69, 0.8);

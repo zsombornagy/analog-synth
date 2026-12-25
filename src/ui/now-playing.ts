@@ -34,15 +34,16 @@ function listenToButtons() {
     set('previoustrack', () => player.skip(-1, finishTyping));
   };
   claim();
-  // Not asked of the browser, as Safari says that it plays as soon as the silent track does.
-  let wasPlaying: boolean | null = null;
+  let wasPlaying = false;
   store.on('transport', () => {
     const { playing } = store.transport;
-    if (playing === wasPlaying) return;
+    const state = playing ? 'playing' : 'paused';
+    const isShown = mediaSession.playbackState === state;
+    if (!isShown) mediaSession.playbackState = state;
+    // Safari forgets the buttons that it is told about before the page has made its first sound. By then it may show
+    // that something plays without being told, because the silent track does.
+    if (playing && !(wasPlaying && isShown)) claim();
     wasPlaying = playing;
-    mediaSession.playbackState = playing ? 'playing' : 'paused';
-    // Safari forgets the buttons that it is told about before the page has made its first sound.
-    if (playing) claim();
   });
 }
 

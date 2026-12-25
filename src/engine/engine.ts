@@ -186,7 +186,8 @@ export class Engine {
   stop() {
     this.seq.stop();
     for (const s of this.strips) s.letGo();
-    if (!this.still) return;
+    // In the middle of the fade it would click. At its start, the phone has stopped the sound before.
+    if (!this.paused || (this.loudness > 0 && this.loudness < 1)) return;
     for (const s of this.strips) s.cut();
     this.going = [];
     this.endings = [];
