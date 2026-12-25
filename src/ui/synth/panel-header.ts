@@ -8,7 +8,7 @@ import { MODEL_START, defaultPatch } from '../../song/params';
 import type { Instrument } from '../../song/types';
 import { store } from '../../state/store';
 import { ARROW_LEFT, ARROW_RIGHT, button, h, textField } from '../dom';
-import { photoOf } from './rack';
+import { photo } from './photos';
 
 const NAME_LENGTH = 40;
 const DRUM_HELP = 'A click on a sound plays it and selects it for that drum. The drums on the keys are C kick, D snare, D# clap, E hat, F# open hat, F/G/A toms, C# rim, G# shaker, A# cowbell, B cymbal.';
@@ -36,7 +36,7 @@ function saveAsPreset(inst: Instrument) {
 export function panelHeader(inst: Instrument): HTMLElement {
   const machine = machineOf(inst);
   return h('div', { class: 'panel-head' },
-    h('img', { class: 'panel-photo', src: photoOf(machine), alt: '' }),
+    photo(machine, 'large'),
     h('div', { class: 'brand' },
       h('span', { class: 'brand-model' }, machine.name),
     ),

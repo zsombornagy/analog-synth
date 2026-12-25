@@ -3,6 +3,12 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.40.0 — 2026-12-25
+
+- The themes Amber and Nineties show pictures of the synths too, each in its own
+  style: photographs in warm light, and drawings in large pixels with few
+  colours. Plain has none, and no longer loads those of Magazine.
+
 ## 0.39.1 — 2026-12-25
 
 - A pause right after a song was started is no longer lost.

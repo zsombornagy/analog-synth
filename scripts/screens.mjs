@@ -98,7 +98,7 @@ const parts = {
 
   async themes(open) {
     // All of them, each on a page that shows it well.
-    const screens = await Promise.all([['magazine', 'F2'], ['amber', 'F2'], ['nineties', 'F1'], ['plain', 'F3']].map(async ([theme, key]) => {
+    const screens = await Promise.all([['magazine', 'F2'], ['amber', 'F2'], ['nineties', 'F2'], ['plain', 'F3']].map(async ([theme, key]) => {
       const page = await open();
       await powerOn(page);
       await page.click('.menu >> text=Theme');

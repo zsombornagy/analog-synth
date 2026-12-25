@@ -1,7 +1,8 @@
 """Models and photographs the props in the magazine look, as cut-outs on a clear background.
 
 Needs Blender as a Python module: pip install bpy (Python 3.13).
-Usage: python art/photograph.py outdir [name ...]
+Usage: python art/photograph.py outdir [--evening] [name ...]
+With --evening they stand in a dark room with a warm lamp, for the theme Amber.
 Then run art/reproduce.py to print them. Four at a time is comfortable on eight cores.
 """
 
@@ -13,6 +14,7 @@ import bpy
 from mathutils import Vector
 
 SAMPLES = 40
+EVENING = "--evening" in sys.argv
 
 # ── A small modelling kit ─────────────────────────────────────────────────
 
@@ -177,14 +179,20 @@ def shoot(at, target, lens, size, power=1.0, fill=0.35):
     cam.rotation_euler = (Vector(target) - Vector(at)).to_track_quat("-Z", "Y").to_euler()
     cam.data.lens = lens
     scene.camera = cam
-    light((-5, -4, 8), (0, 0, 0), 1.6, 1000 * power)
-    light((7, -5, 3), (0, 0, 0), 5, 230 * power * fill / 0.35)
-    light((2, 7, 5), (0, 0, 0), 3, 420 * power)
+    if EVENING:
+        # A lamp on the left, a little of it back from the wall, and the blue of a window behind.
+        light((-5, -3, 6), (0, 0, 0), 2.2, 900 * power, (1, 0.66, 0.36))
+        light((6, -6, 4), (0, 0, 0), 5, 200 * power * fill / 0.35, (1, 0.5, 0.26))
+        light((3, 7, 5), (0, 0, 0), 3, 330 * power, (0.55, 0.68, 1))
+    else:
+        light((-5, -4, 8), (0, 0, 0), 1.6, 1000 * power)
+        light((7, -5, 3), (0, 0, 0), 5, 230 * power * fill / 0.35)
+        light((2, 7, 5), (0, 0, 0), 3, 420 * power)
     scene.world = scene.world or bpy.data.worlds.new("World")
     scene.world.use_nodes = True
     background = next(n for n in scene.world.node_tree.nodes if n.type == "BACKGROUND")
-    background.inputs["Color"].default_value = (0.5, 0.52, 0.56, 1)
-    background.inputs["Strength"].default_value = 0.22
+    background.inputs["Color"].default_value = (0.5, 0.36, 0.26, 1) if EVENING else (0.5, 0.52, 0.56, 1)
+    background.inputs["Strength"].default_value = 0.16 if EVENING else 0.22
     r = scene.render
     r.engine = "CYCLES"
     scene.cycles.samples = SAMPLES
@@ -530,8 +538,9 @@ PROPS = [synth, cinema, heirloom, colossus, reverie, horizon, bedrock, crt, cass
 if __name__ == "__main__":
     out = Path(sys.argv[1]).resolve()
     out.mkdir(parents=True, exist_ok=True)
+    names = [name for name in sys.argv[2:] if name != "--evening"]
     for prop in PROPS:
-        if sys.argv[2:] and prop.__name__ not in sys.argv[2:]:
+        if names and prop.__name__ not in names:
             continue
         bpy.ops.wm.read_factory_settings(use_empty=True)
         prop()

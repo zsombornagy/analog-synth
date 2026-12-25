@@ -30,6 +30,31 @@ export const checks = {
     assert.equal(await header(), before);
   },
 
+  async 'shows the synths in the style of the theme, and loads only those'(page) {
+    await page.click('.tab >> text=Synth');
+    const folders = () => page.evaluate(() => [...new Set([...document.querySelectorAll('.synth-view img')].map((img) => (img.complete && img.naturalWidth ? img.src.split('/').at(-2) : 'missing')))]);
+    const count = () => page.locator('.synth-view img').count();
+    for (const [id, folder] of [['amber', 'amber'], ['nineties', 'nineties'], ['magazine', 'print']]) {
+      await choose(page, id);
+      await page.waitForFunction(() => [...document.querySelectorAll('.synth-view img')].every((img) => img.complete));
+      assert.deepEqual(await folders(), [folder]);
+      assert.equal(await count(), 8);
+    }
+    await choose(page, 'plain');
+    assert.equal(await count(), 0);
+    // From the start, and for every machine.
+    const loaded = () => page.evaluate(() => performance.getEntriesByType('resource').filter((r) => r.initiatorType === 'img').map((r) => r.name).filter((name) => /(cinema|heirloom|colossus|reverie|horizon|bedrock|drum-machine)(-small)?\.webp/.test(name)).map((name) => name.split('/').at(-2)));
+    await page.reload();
+    await powerOn(page);
+    await page.waitForTimeout(500);
+    assert.deepEqual(await loaded(), []);
+    await choose(page, 'amber');
+    await page.reload();
+    await powerOn(page);
+    await page.waitForFunction(() => performance.getEntriesByType('resource').filter((r) => r.initiatorType === 'img' && r.name.includes('photos/amber')).length >= 14);
+    assert.deepEqual([...new Set(await loaded())], ['amber']);
+  },
+
   async 'takes the first theme if the one that was kept is gone'(page) {
     await page.evaluate(() => localStorage.setItem('afterglow.theme', 'nonsense'));
     await page.reload();

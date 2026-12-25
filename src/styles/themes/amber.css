@@ -154,6 +154,9 @@ html[data-theme='amber'] .sw-btn.on {
   background: #4a3a2b;
   box-shadow: inset 0 3px 0 var(--model);
 }
+html[data-theme='amber'] :is(.panel-photo, .rack-btn img) {
+  filter: drop-shadow(0 8px 10px rgb(0 0 0 / 0.55));
+}
 html[data-theme='amber'] .rack-btn .rack-name {
   color: var(--c);
 }

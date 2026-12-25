@@ -10,6 +10,7 @@ import { store } from '../../state/store';
 import { control, knob } from '../controls';
 import { button, h, keepInView } from '../dom';
 import { instrumentLook } from '../instrument-look';
+import { onColours } from '../themes';
 import { envelopeGraph } from './envelope-graph';
 import { panelHeader } from './panel-header';
 import { rack } from './rack';
@@ -30,6 +31,8 @@ export class SynthView {
     store.on('instrument', () => this.render());
     store.on('song', () => this.render());
     store.on('view', () => this.render());
+    // Each theme has pictures of its own.
+    onColours(() => this.render());
     this.render();
   }
 

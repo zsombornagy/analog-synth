@@ -216,3 +216,27 @@ html[data-theme='nineties'] .k-ptr {
 html[data-theme='nineties'] .strip {
   border-top: 0;
 }
+
+/* ── The machines, in big pixels ── */
+html[data-theme='nineties'] :is(.panel-photo, .rack-btn img) {
+  image-rendering: pixelated;
+  filter: none;
+}
+/* As they are, since pixels of different sizes would show. */
+html[data-theme='nineties'] .rack-btn img {
+  object-fit: none;
+}
+html[data-theme='nineties'] .panel .panel-photo {
+  width: 318px;
+}
+@media (max-width: 900px) {
+  html[data-theme='nineties'] .panel .panel-photo {
+    top: -11px;
+    width: 159px;
+  }
+}
+@media (max-height: 500px) {
+  html[data-theme='nineties'] .panel .panel-photo {
+    width: 92px;
+  }
+}

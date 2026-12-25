@@ -138,6 +138,7 @@ A theme is a stylesheet in [`src/styles/themes/`](../src/styles/themes) and a li
 1. The stylesheet starts with a block for `[data-theme='name']` that sets the variables of [`tokens.css`](../src/styles/tokens.css): colours, fonts, and what a chosen button or a pattern row looks like. For many themes this is enough. [`plain.css`](../src/styles/themes/plain.css) is a good one to copy.
 2. Rules for shapes and pictures go below it and start with `html[data-theme='name']`. [`without-paper.css`](../src/styles/themes/without-paper.css) has already taken away the cut edges, photos and dots by then.
 3. The file is imported in [`index.css`](../src/styles/index.css), and the theme is added to the list in `themes.ts`. The dialog draws its card from the variables.
+4. A theme shows no pictures of the synths unless it has a folder with them in [`src/assets/photos/`](../src/assets/photos), which is named in [`photos.ts`](../src/ui/synth/photos.ts). They are photographed by [`photograph.py`](../art/photograph.py) and finished in the style of the theme by [`theme_photos.py`](../art/theme_photos.py). Only those of the theme that is chosen are loaded.
 
 `npm test` checks that no variable is missing and that the text has enough contrast. `npm run check-colours` prints which colours are hard to tell apart, also for people with colour blindness. The smoke test checks that the themes in [`scripts/smoke/themes.mjs`](../scripts/smoke/themes.mjs) fit in windows of several widths, and on a phone.
 
@@ -165,4 +166,4 @@ Everything that is needed is in the repository, apart from the key for pushing.
 1. Install Node 22.12 or newer, clone the repository, and run `npm install` and `npx playwright install chromium webkit`.
 2. To push, make a key with `ssh-keygen -t ed25519 -f ~/.ssh/afterglow_deploy`, and add the `.pub` file on GitHub under **Settings → Deploy keys**, with write access. The old key can be removed there.
 3. In `~/.ssh/config`, a block `Host github-afterglow` with `HostName github.com`, `User git`, `IdentityFile ~/.ssh/afterglow_deploy` and `IdentitiesOnly yes` makes git use it. The address of the repository is then `git@github-afterglow:zsombornagy/analog-synth.git`.
-4. The pictures of the synths are made with Blender and Python. What that needs is at the top of [`photograph.py`](../art/photograph.py) and [`reproduce.py`](../art/reproduce.py).
+4. The pictures of the synths are made with Blender and Python. What that needs is at the top of [`photograph.py`](../art/photograph.py), [`reproduce.py`](../art/reproduce.py) and [`theme_photos.py`](../art/theme_photos.py).

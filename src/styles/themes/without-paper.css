@@ -168,15 +168,23 @@ html[data-theme] .fx-row b {
 }
 
 /* ── Synth and mixer ── */
-html[data-theme] .panel-photo,
-html[data-theme] .rack-btn img {
-  display: none;
+/* A theme with pictures of the machines has them whole and upright. */
+html[data-theme] .panel .panel-photo {
+  transform: none;
 }
-html[data-theme] .panel .panel-head {
+@media (min-width: 901px) and (min-height: 501px) {
+  html[data-theme] .panel .panel-photo {
+    left: 0;
+    bottom: -12px;
+    width: 310px;
+  }
+}
+/* Without any, the head of the panel needs no room for one. */
+html[data-theme] .panel .panel-head:not(:has(.panel-photo)) {
   min-height: 0;
   padding: 0 0 14px;
 }
-html[data-theme] :is(.brand, .model-blurb) {
+html[data-theme] .panel-head:not(:has(.panel-photo)) :is(.brand, .model-blurb) {
   padding-right: 0;
 }
 html[data-theme] .brand-model {

@@ -21,6 +21,7 @@ What was decided while Afterglow was made, and why. It is meant for whoever work
 
 - **The magazine look is the default.** It began as an experiment in 0.4.0. The dark look before it is at commit `2b41c32`, and lives on as the theme Amber.
 - **Themes stay simple.** A theme is mostly a list of colours and fonts. One called Biomech, with drawn bones and pipes, was removed in 0.39.0, as it did not look good enough.
+- **Pictures of the synths suit their theme.** Magazine has them printed, Amber has photographs in warm light, and Nineties has large pixels. Plain has none, as having no decoration is its point.
 - **The yellow line in the tracker goes from row to row,** and does not glide.
 - **Writing patterns is for a computer.** The phone layout is for listening, playing and changing sounds.
 

@@ -1,3 +1,4 @@
+import { MACHINES } from '../song/machines';
 import { store } from '../state/store';
 import { createBackupStrip, suggestBackup } from './backup-strip';
 import { h } from './dom';
@@ -13,7 +14,7 @@ import { InstrumentList } from './sidebar/instrument-list';
 import { SongOrder } from './sidebar/song-order';
 import { openSharedSong } from './song-files';
 import { createStatusBar } from './status-bar';
-import { preparePhotos } from './synth/rack';
+import { preparePhotos } from './synth/photos';
 import { SynthView } from './synth/synth-view';
 import { TrackerView } from './tracker/tracker-view';
 import { prepareFonts, startThemes } from './themes';
@@ -40,7 +41,7 @@ export function startApp(root: HTMLElement) {
     h('footer', { class: 'footer' }, createMidiStrip(), createPiano(), createStatusBar()),
   );
   installShortcuts();
-  preparePhotos();
+  preparePhotos(MACHINES);
   prepareFonts();
   announceSong();
   const start = () => {

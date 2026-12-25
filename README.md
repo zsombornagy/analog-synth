@@ -139,7 +139,7 @@ A song can also be saved as a file, exported as a **WAV**, or shared with **Shar
 
 **Theme**, in the top bar, changes how the app looks. It has no effect on the sound, and the browser remembers the choice.
 
-![The four themes: Magazine with a printed photo of a synth, Amber with wooden sides, Nineties with grey buttons and pixel letters, and Plain in white and blue](docs/images/themes.jpg)
+![The four themes: Magazine with a printed photo of a synth, Amber with one in warm light, Nineties with one in large pixels, and Plain in white and blue without any](docs/images/themes.jpg)
 
 | Theme | |
 |---|---|
@@ -152,7 +152,7 @@ A song can also be saved as a file, exported as a **WAV**, or shared with **Shar
 
 The design follows computer and music magazines of the 1980s. The tracker looks like a program listing on striped printer paper, and the panels look like pages of coupons.
 
-The photos in the app are made from 3D models. [`art/photograph.py`](art/photograph.py) builds the seven machines, a cassette, a monitor and other objects in Blender and renders them. [`art/reproduce.py`](art/reproduce.py) then imitates magazine printing: it separates each picture into cyan, magenta, yellow and black, turns each colour into dots at a different angle, shifts them slightly against each other, and cuts out the object.
+The photos in the app are made from 3D models. [`art/photograph.py`](art/photograph.py) builds the seven machines, a cassette, a monitor and other objects in Blender and renders them. [`art/reproduce.py`](art/reproduce.py) then imitates magazine printing: it separates each picture into cyan, magenta, yellow and black, turns each colour into dots at a different angle, shifts them slightly against each other, and cuts out the object. For the themes Amber and Nineties, [`art/theme_photos.py`](art/theme_photos.py) makes photographs in warm light and drawings in large pixels from the same models.
 
 ## How it works
 
@@ -207,7 +207,7 @@ src/
   state/     the store: current song, undo, autosave, and the saved songs
   ui/        everything on screen
   styles/    one stylesheet per part of the screen, and one per theme
-  assets/    the printed photos
+  assets/    the pictures of the synths, printed for the magazine and in the styles of the themes
 docs/        the guides, and pages about the original instruments
 public/      the picture for shared links
 art/         the 3D models behind the photos, and how they are printed
