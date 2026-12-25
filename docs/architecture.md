@@ -57,6 +57,8 @@ Next to the song, the page plays [a silent audio element](../src/audio/silent-tr
 | `midi` | A MIDI keyboard was plugged in or out, split, or given another instrument | The strip above the piano, the piano |
 | `status` | There is something to tell the user | Status bar |
 
+The notes that someone plays by hand, and what a MIDI keyboard is set to, are in [`live-notes.ts`](../src/state/live-notes.ts), as `store.live`.
+
 There are two ways to change a song:
 
 - `store.change(fn)` for one-off edits. It records undo, runs `fn` on the song, and redraws.
@@ -119,7 +121,7 @@ sequenceDiagram
   participant G as grid.ts
   participant W as Audio thread
   K->>P: not a global shortcut, so pass it on
-  P->>S: noteOn(60)
+  P->>S: live.noteOn(60)
   S->>W: noteOn
   W-->>W: a voice starts in the next block
   P->>S: change(write C-4 into the cell)
@@ -191,6 +193,7 @@ Some things are promises to people's saved work, and must not change: the share-
 | [`presets`](../tests/presets.test.ts), [`scope`](../tests/scope.test.ts) | Saved presets do not overwrite each other, the oscilloscope names the right pitch |
 | [`generate`](../tests/generate.test.ts), [`reroll`](../tests/reroll.test.ts) | 150 generated songs are valid, singable and free of sour notes, and rolling one part leaves the others alone |
 | [`recorder`](../tests/recorder.test.ts), [`recorder-chance`](../tests/recorder-chance.test.ts) | What is played is written into the right rows, also in 600 performances made by dice |
+| [`live-notes`](../tests/live-notes.test.ts) | Keys let go of the instrument they started on, and a MIDI keyboard can be split |
 | [`playhead`](../tests/playhead.test.ts) | The pattern scrolls evenly and stays with the song |
 | [`architecture`](../tests/architecture.test.ts), [`changelog`](../tests/changelog.test.ts), [`docs`](../tests/docs.test.ts), [`names`](../tests/names.test.ts) | Layers, versions, that these pages match the code, and that the app names no other makers |
 | [`npm run safari`](../scripts/safari.mjs) | Playing, pausing and the lock screen, in the engine of Safari |

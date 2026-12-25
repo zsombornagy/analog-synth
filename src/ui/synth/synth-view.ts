@@ -116,8 +116,8 @@ function outputSection(inst: Instrument) {
 /** Plays a drum of the current kit once. */
 function strike(drum: number) {
   const note = parseNote('C-4') + drum;
-  void store.noteOn(note, 0.9);
-  setTimeout(() => store.noteOff(note), PAD_NOTE_MS);
+  void store.live.noteOn(note, 0.9);
+  setTimeout(() => store.live.noteOff(note), PAD_NOTE_MS);
 }
 
 /** A row of sounds for each drum. Clicking one picks it and plays it, and clicking it again plays it again. */

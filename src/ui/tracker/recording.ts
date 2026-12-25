@@ -72,7 +72,7 @@ export function followPlaying() {
   store.on('song', check);
   store.on('notes', () => {
     if (!running) return;
-    for (const key of recorder.keysDown) if (!store.held.has(key)) recorder.release(key, store.audio.heardTime);
+    for (const key of recorder.keysDown) if (!store.live.held.has(key)) recorder.release(key, store.audio.heardTime);
   });
 }
 

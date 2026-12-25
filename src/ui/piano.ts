@@ -36,11 +36,11 @@ export function createPiano(): HTMLElement {
   const board = h('div', { class: 'piano-keys', vars: { '--whites': String(whites) } }, ...keys.values());
   playWithPointers(board);
   store.on('notes', () => {
-    const held = new Set([...store.held.values()].map(({ note }) => note));
+    const held = new Set([...store.live.held.values()].map(({ note }) => note));
     keys.forEach((el, note) => el.classList.toggle('held', held.has(note)));
   });
   store.on('midi', () => {
-    const { midi, midiConnected, midiSplitting } = store;
+    const { midi, midiConnected, midiSplitting } = store.live;
     keys.forEach((el, note) => el.classList.toggle('split', midiConnected && midi.split && note === midi.splitAt));
     board.classList.toggle('splitting', midiSplitting);
   });
@@ -116,20 +116,20 @@ function playWithPointers(board: HTMLElement) {
     const note = playing.get(e.pointerId);
     playing.delete(e.pointerId);
     // Two fingers can share a key.
-    if (note !== undefined && ![...playing.values()].includes(note)) store.noteOff(note);
+    if (note !== undefined && ![...playing.values()].includes(note)) store.live.noteOff(note);
   };
   const play = (e: PointerEvent) => {
     const key = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('.pk');
     if (!key) return;
     const note = Number(key.dataset.note);
-    if (store.midiSplitting) return store.splitMidiAt(note);
+    if (store.live.midiSplitting) return store.live.splitMidiAt(note);
     if (note === playing.get(e.pointerId)) return;
     stop(e);
     // Lower on the key plays louder, like hitting it harder.
     const { top, height } = key.getBoundingClientRect();
     const depth = Math.min(1, Math.max(0, (e.clientY - top) / height));
     playing.set(e.pointerId, note);
-    void store.noteOn(note, 0.45 + 0.55 * depth);
+    void store.live.noteOn(note, 0.45 + 0.55 * depth);
   };
   board.addEventListener('pointerdown', (e) => {
     board.setPointerCapture(e.pointerId);

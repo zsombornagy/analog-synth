@@ -8,10 +8,10 @@ import { writeNote } from './tracker/pattern-keys';
 /** Lets a MIDI keyboard play. In edit mode, it also writes into the pattern. */
 export function startMidi() {
   return connectMidi({
-    connected: (any) => store.setMidiConnected(any),
-    noteOff: (key) => store.midiNoteOff(key),
+    connected: (any) => store.live.setMidiConnected(any),
+    noteOff: (key) => store.live.midiNoteOff(key),
     noteOn: (key, velocity) => {
-      const played = store.midiNoteOn(key, velocity);
+      const played = store.live.midiNoteOn(key, velocity);
       if (played && store.editing && store.view === 'tracker') writeNote(played.note, { velocity, ...played });
     },
   });
@@ -21,11 +21,11 @@ export function startMidi() {
 export function createMidiStrip(): HTMLElement {
   const left = half('left');
   const right = half('right');
-  const split = button('Split', 'Let the two halves of the MIDI keyboard play different instruments', () => store.setMidiSplit(!store.midi.split), 'btn sm toggle');
-  const at = button('', 'Change where the MIDI keyboard is split', () => store.askForMidiSplit(!store.midiSplitting), 'btn sm toggle midi-at');
+  const split = button('Split', 'Let the two halves of the MIDI keyboard play different instruments', () => store.live.setMidiSplit(!store.live.midi.split), 'btn sm toggle');
+  const at = button('', 'Change where the MIDI keyboard is split', () => store.live.askForMidiSplit(!store.live.midiSplitting), 'btn sm toggle midi-at');
   const el = h('div', { class: 'midi-strip' }, h('span', { class: 'midi-title' }, 'MIDI keyboard'), split, at, left.el, right.el);
   const show = () => {
-    const { midi, midiConnected, midiSplitting } = store;
+    const { midi, midiConnected, midiSplitting } = store.live;
     el.hidden = !midiConnected;
     if (!midiConnected) return;
     left.el.hidden = at.hidden = !midi.split;
@@ -53,7 +53,7 @@ function half(side: MidiSide) {
     title: 'What this part of the MIDI keyboard plays',
     on: {
       change: () => {
-        store.setMidiHalf(side, { instrument: choice.value === '' ? null : Number(choice.value) });
+        store.live.setMidiHalf(side, { instrument: choice.value === '' ? null : Number(choice.value) });
         // Or the computer keyboard would go on choosing from the list instead of playing.
         choice.blur();
       },
@@ -61,12 +61,12 @@ function half(side: MidiSide) {
   });
   const octave = h('span', { class: 'midi-octave', title: 'Octaves up or down' });
   const turn = (by: number) => () => {
-    const octaves = store.midi[side].octaves + by;
-    if (Math.abs(octaves) <= MAX_OCTAVES) store.setMidiHalf(side, { octaves });
+    const octaves = store.live.midi[side].octaves + by;
+    if (Math.abs(octaves) <= MAX_OCTAVES) store.live.setMidiHalf(side, { octaves });
   };
   let listed = '';
   const show = (text: string) => {
-    const { instrument, octaves } = store.midi[side];
+    const { instrument, octaves } = store.live.midi[side];
     label.textContent = text;
     label.hidden = !text;
     octave.textContent = octaves > 0 ? `+${octaves}` : String(octaves).replace('-', '−');

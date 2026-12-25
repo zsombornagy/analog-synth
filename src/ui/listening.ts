@@ -1,7 +1,8 @@
 // The screen for listening: the name of the song and a few big buttons, to use at a glance or from a distance.
 
 import { store } from '../state/store';
-import { ABOUT_PASSING, chooseStyle, earlier, goOnNonStop, hasEarlier, isPassing, keep, playNonStop, styleName, styleSelect } from './by-chance';
+import { ABOUT_PASSING, chooseStyle, earlier, goOnNonStop, hasEarlier, isPassing, keep, playNonStop, styleName } from './by-chance';
+import { styleSelect } from './by-chance-controls';
 import { ARROW_LEFT, button, h } from './dom';
 import { marked } from './marks';
 

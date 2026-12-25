@@ -128,7 +128,7 @@ function typeNote(e: KeyboardEvent): boolean {
 }
 
 interface Played {
-  /** The key that plays it, as in `store.held`. */
+  /** The key that plays it, as in `store.live.held`. */
   key?: number;
   /** Without one, the cell keeps its volume. */
   velocity?: number;

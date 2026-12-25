@@ -19,7 +19,7 @@ class LiveKeys {
     const note = this.noteFor(e);
     if (note === null || e.repeat) return note;
     this.down.set(e.code, note);
-    void store.noteOn(note);
+    void store.live.noteOn(note);
     return note;
   }
 
@@ -27,11 +27,11 @@ class LiveKeys {
     const note = this.down.get(e.code);
     if (note === undefined) return;
     this.down.delete(e.code);
-    store.noteOff(note);
+    store.live.noteOff(note);
   }
 
   releaseAll() {
-    for (const note of this.down.values()) store.noteOff(note);
+    for (const note of this.down.values()) store.live.noteOff(note);
     this.down.clear();
   }
 }

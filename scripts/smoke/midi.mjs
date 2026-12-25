@@ -23,7 +23,7 @@ async function plugIn(page) {
 const down = (page, key) => page.evaluate((k) => window.midi(0x90, k, 100), key);
 const up = (page, key) => page.evaluate((k) => window.midi(0x80, k, 0), key);
 /** What is held, as [instrument, note]. */
-const held = (page) => page.evaluate(() => import('/src/state/store.ts').then(({ store }) => [...store.held.values()].map(({ instrument, note }) => [instrument, note])));
+const held = (page) => page.evaluate(() => import('/src/state/store.ts').then(({ store }) => [...store.live.held.values()].map(({ instrument, note }) => [instrument, note])));
 const left = '.midi-half:nth-of-type(2)';
 const right = '.midi-half:nth-of-type(3)';
 

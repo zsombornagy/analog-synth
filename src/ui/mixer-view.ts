@@ -3,7 +3,7 @@ import { hex2 } from '../song/notes';
 import { isInstrumentAudible } from '../song/song';
 import type { GlobalFx, Instrument } from '../song/types';
 import { store } from '../state/store';
-import { bandButton, partDie } from './by-chance';
+import { bandButton, partDie } from './by-chance-controls';
 import { control, knob } from './controls';
 import { h, numberField, textField } from './dom';
 import { instrumentLook, tintClass } from './instrument-look';

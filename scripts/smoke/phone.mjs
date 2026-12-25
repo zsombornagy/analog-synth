@@ -102,7 +102,7 @@ export const checks = {
     await tapAside();
     assert.equal(await audio('(s) => s.audio.ctx === window.first'), true);
     // The song goes on in the same part, and a held note sounds on.
-    await audio('(s) => s.noteOn(60)');
+    await audio('(s) => s.live.noteOn(60)');
     await speakers(44100);
     await tapAside();
     await page.waitForFunction(() => window.first.state === 'closed');
@@ -121,8 +121,8 @@ export const checks = {
     assert.equal(await audio('(s) => s.transport.playing'), false);
     const voices = () => audio("(s) => new Promise((done) => { const off = s.on('meters', (m) => { done(m.voices); off?.(); }); })");
     assert.ok(await voices() > 0, 'the held note is gone');
-    await audio('(s) => s.noteOff(60)');
-    await until(page, (s) => s.held.size === 0);
+    await audio('(s) => s.live.noteOff(60)');
+    await until(page, (s) => s.live.held.size === 0);
   },
 
   async 'stops playing if the sound cannot be opened again'(page) {
@@ -142,7 +142,7 @@ export const checks = {
     await page.tap('.play');
     await page.waitForTimeout(300);
     await page.evaluate(() => window.reconnect());
-    await audio('(s) => s.noteOn(60).then(() => s.noteOff(60))');
+    await audio('(s) => s.live.noteOn(60).then(() => s.live.noteOff(60))');
     await page.waitForTimeout(400);
     assert.equal(await audio('(s) => s.audio.running && !s.transport.playing'), true);
     await page.tap('.play');

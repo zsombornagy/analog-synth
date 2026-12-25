@@ -18,13 +18,16 @@ export const songLink = (page) => page.evaluate(async () => {
   return encodeSong(SONGS[2].make());
 });
 
+/** Calls fn in the page with the store and `arg`, and returns what it returns. */
+export const inStore = (page, fn, arg) => page.evaluate(`import('/src/state/store.ts').then(({ store }) => (${fn})(store, ${JSON.stringify(arg)}))`);
+
 /**
  * Waits until fn, which gets the store and `arg`, returns something true. For page.waitForFunction, a promise is true at
  * once, so that cannot wait for anything that first has to be imported.
  */
 export async function until(page, fn, arg) {
   const end = Date.now() + 8000;
-  while (!(await page.evaluate(`import('/src/state/store.ts').then(({ store }) => (${fn})(store, ${JSON.stringify(arg)}))`))) {
+  while (!(await inStore(page, fn, arg))) {
     if (Date.now() > end) throw new Error(`Still not true after 8 seconds: ${fn}`);
     await page.waitForTimeout(30);
   }
