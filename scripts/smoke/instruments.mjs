@@ -102,7 +102,8 @@ export const checks = {
   },
 
   async 'has the photos of the synths before their page opens'(page) {
-    await page.waitForLoadState('networkidle');
+    // All seven, large and small. The network itself never rests, as the silent track counts as a download.
+    await page.waitForFunction(() => performance.getEntriesByType('resource').filter((r) => /print\/(cinema|heirloom|colossus|reverie|horizon|bedrock|drum-machine)/.test(r.name)).length >= 14);
     // A photo that is not there yet can not be complete in the same moment.
     const photos = await page.evaluate(async () => {
       const { store } = await import('/src/state/store.ts');

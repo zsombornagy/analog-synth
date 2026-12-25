@@ -487,6 +487,18 @@ export const checks = {
       await audio.ctx.resume();
     }));
     await sound(true, 'running');
+    // A pause right after the start counts too, before the audio thread has said that the song plays.
+    await page.evaluate(() => import('/src/state/store.ts').then(({ store }) => store.stop()));
+    await until(page, (s) => !s.transport.playing && !s.paused);
+    await page.evaluate(() => import('/src/state/store.ts').then(async ({ store }) => {
+      const started = store.play();
+      store.pause();
+      await started;
+    }));
+    await page.waitForTimeout(600);
+    assert.equal(await page.evaluate(() => import('/src/state/store.ts').then(({ store }) => store.transport.playing)), false, 'the song starts in spite of the pause');
+    await press('play');
+    await until(page, (s) => s.transport.playing);
     // Without a song the track stops again, also if the phone takes its time to switch on the sound.
     await press('pause');
     await sound(false, 'suspended');

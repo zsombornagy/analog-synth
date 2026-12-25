@@ -3,6 +3,10 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.39.1 — 2026-12-25
+
+- A pause right after a song was started is no longer lost.
+
 ## 0.39.0 — 2026-12-25
 
 - If there are songs that are not in a backup, a strip above the page suggests

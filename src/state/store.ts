@@ -666,10 +666,15 @@ class Store extends Emitter<Events> {
     this.emit('editing');
   }
 
+  /** Counts starts and stops, so that a start which had to wait for the sound knows whether it is still wanted. */
+  private wish = 0;
+
   private async start() {
+    const wish = ++this.wish;
     this.playsPattern = this.loopPattern;
     if (this.strayed && !this.transport.playing) this.setFollow(true);
     const sounds = await this.ensureAudio();
+    if (wish !== this.wish) return false;
     this.audio.play(this.loopPattern ? 'pattern' : 'song', this.orderPos, this.patternIndex);
     return sounds;
   }
@@ -685,11 +690,14 @@ class Store extends Emitter<Events> {
     this.pauseEditing();
     this.playsPattern = true;
     this.emit('transport');
+    const wish = ++this.wish;
     await this.ensureAudio();
+    if (wish !== this.wish) return;
     this.audio.play('pattern', this.orderPos, this.patternIndex, this.cursor.row);
   }
 
   stop() {
+    this.wish++;
     this.audio.stop();
     // It had not begun yet, so nothing will say that it stopped.
     if (!this.transport.playing) this.resumeEditing();
@@ -701,7 +709,17 @@ class Store extends Emitter<Events> {
   }
 
   pause() {
-    if (!this.transport.playing) return;
+    this.wish++;
+    if (this.paused) {
+      // It may have been about to go on.
+      this.resumeEditing();
+      return;
+    }
+    if (!this.audio.hasSong) {
+      // It may have been waiting for the sound.
+      this.stop();
+      return;
+    }
     this.pausedRecording = this.editing;
     this.audio.setPaused(true);
     this.transport = { ...this.transport, playing: false };
@@ -721,7 +739,8 @@ class Store extends Emitter<Events> {
     }
     // Who was recording goes on doing so. Otherwise it is as when a song starts.
     if (!this.pausedRecording) this.pauseEditing();
-    if (!(await this.ensureAudio()) || !this.paused) return;
+    const wish = ++this.wish;
+    if (!(await this.ensureAudio()) || !this.paused || wish !== this.wish) return;
     if (!this.audio.running) {
       this.resumeEditing();
       this.status('The sound cannot start at the moment. The song is still paused.');

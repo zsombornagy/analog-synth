@@ -294,6 +294,11 @@ export class AudioHost {
     this.followSong();
   }
 
+  /** Whether a song plays, stands still, or was just told to start. */
+  get hasSong() {
+    return !!this.playing;
+  }
+
   /** Whether the song or only the pattern goes on, without starting afresh. */
   setMode(mode: PlayMode) {
     if (this.playing) this.playing.mode = mode;
