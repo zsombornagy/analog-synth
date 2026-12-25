@@ -160,7 +160,7 @@ Before                     After
 - Notes and other effects are not changed. A row that has another effect already is left out.
 - A selection can have more than two values, for example up and down again. Every gap is filled by itself.
 - With the cursor in the volume column, the volumes are filled instead. A held note gets louder or quieter this way, if its sound follows the volume. On drums only the strokes get a volume, for example for a roll that gets louder.
-- After an end is changed, filling again writes new steps. Only what an earlier fill has written is replaced, and a value that was typed always stays. This is known until the page is closed or another song is opened. After that, the old steps have to be deleted first.
+- Only free rows are written, so filling again does not change anything. A click on **Fill** with **Shift** replaces the values between the first and the last with even steps, for example after one of the two was changed.
 - More rows between two values make smaller steps, which sound smoother.
 - One **Undo** takes back the whole fill.
 

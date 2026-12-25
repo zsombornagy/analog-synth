@@ -8,7 +8,7 @@ import { fill } from './pattern-keys';
 /** Which pattern is being edited, and its name, length and tracks. */
 export class PatternBar {
   readonly el = h('div', { class: 'pattern-bar wide-only' });
-  private readonly fill = button('Fill', 'Fill the rows between the first and the last value of the selection (⌘/Ctrl I)', fill, 'btn fill');
+  private readonly fill = button('Fill', 'Fill the free rows between the values of the selection (⌘/Ctrl I). With Shift, replace those between the first and the last', (e) => fill(e.shiftKey), 'btn fill');
 
   constructor(private readonly toggleEffects: () => void) {}
 

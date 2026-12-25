@@ -7,8 +7,9 @@ the app. Each change bumps it, and each heading carries the day it came out.
 
 - **Fill** writes the values between two others, for example to open the cutoff
   slowly. It needs the first and the last value and a selection from one to the
-  other. **⌘/Ctrl + I** or the button above the pattern then fills the rows
-  between them in even steps. It works for the effects that stay, such as cutoff
+  other. **⌘/Ctrl + I** or the button above the pattern then fills the free rows
+  between them in even steps. A click on the button with **Shift** also replaces
+  the values that are there. It works for the effects that stay, such as cutoff
   and pan, and for volumes when the cursor is in their column.
 
 ## 0.42.0 — 2026-12-25

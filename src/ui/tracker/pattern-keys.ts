@@ -1,5 +1,5 @@
 import { clearCells, copyCells, insertCell, pasteCells, transposeCells, type Region } from '../../song/edit';
-import { FilledSteps, fillBetween } from '../../song/fill';
+import { fillBetween } from '../../song/fill';
 import { knobFor } from '../../song/knobs';
 import { labelOf } from '../../song/param-spec';
 import { EFFECT_KEYS, EMPTY, NOTE_OFF, emptyCell, isKnobCommand, type Cell, type KnobCommand, type Pattern } from '../../song/types';
@@ -56,29 +56,26 @@ function selectAll() {
 
 const transpose = (semitones: number) => editPattern((p) => transposeCells(p, region(), semitones), 'transpose');
 
-/** What fills have written into the open song. */
-let filled = { song: store.songId, steps: new FilledSteps() };
-
-/** Fills the rows between the values of the selection: volumes if the cursor is in their column, and effects otherwise. */
-export function fill() {
-  const { cursor: { col }, patternIndex, pattern } = store;
+/**
+ * Fills the free rows between the values of the selection: volumes if the cursor is in their column, and effects
+ * otherwise. With `straight`, it also replaces the values between the first and the last.
+ */
+export function fill(straight = false) {
+  const { pattern, cursor: { col } } = store;
   const what = col >= COLUMN.vol && col < COLUMN.fx ? 'volumes' : 'effects';
-  if (filled.song !== store.songId) filled = { song: store.songId, steps: new FilledSteps() };
-  const { steps } = filled;
-  const { cells, hasEnds } = fillBetween(store.song, pattern, region(), what, (row, track) => steps.has(patternIndex, what, row, track, pattern.cells[row][track]));
-  const changed = cells.filter(({ row, track, cell }) => Object.entries(cell).some(([field, value]) => pattern.cells[row][track][field as keyof Cell] !== value));
-  if (changed.length === 0) {
+  const { cells, hasEnds } = fillBetween(store.song, pattern, region(), what, straight);
+  const changes = cells.filter(({ row, track, cell }) => Object.entries(cell).some(([field, value]) => pattern.cells[row][track][field as keyof Cell] !== value));
+  if (changes.length === 0) {
     popup('Fill', 'Nothing to fill');
-    if (hasEnds) return store.status(cells.length ? 'These rows are filled already' : 'No row between the values is free. Values that were typed, and rows with another effect, are not changed');
+    if (hasEnds) return store.status(straight
+      ? 'There is nothing to change between the first and the last value'
+      : 'No row between the values is free. Shift and a click on Fill replaces the values between the first and the last');
     return store.status(what === 'volumes'
       ? 'Fill needs a selection with a volume in its first and last row'
       : 'Fill needs a selection with the same effect in its first and last row, such as C40 and CFF. For volumes, the cursor has to be in their column');
   }
-  editPattern((p) => changed.forEach(({ row, track, cell }) => Object.assign(p.cells[row][track], cell)));
-  // The first change of a song that comes with the app makes it another one.
-  filled.song = store.songId;
-  for (const { row, track } of cells) steps.add(patternIndex, what, row, track, store.pattern.cells[row][track]);
-  const count = new Set(changed.map(({ row }) => row)).size;
+  editPattern((p) => changes.forEach(({ row, track, cell }) => Object.assign(p.cells[row][track], cell)));
+  const count = new Set(changes.map(({ row }) => row)).size;
   const rows = count === 1 ? '1 row' : `${count} rows`;
   popup('Filled', rows);
   store.status(`Filled the ${what} of ${rows}`);

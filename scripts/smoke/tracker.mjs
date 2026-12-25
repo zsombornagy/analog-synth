@@ -405,11 +405,13 @@ export const checks = {
     assert.match(await text(4), /C60$/);
     await button.click();
     assert.equal(await page.locator('.popup.shown').textContent(), 'FillNothing to fill');
-    // Another last value gives other steps.
+    // After the last value is changed, Shift replaces the steps.
     await type(8, 5, ['c', 'c', '0']);
     await cell(0, 5).click();
     await cell(8, 5).click({ modifiers: ['Shift'] });
     await button.click();
+    assert.match(await text(4), /C60$/);
+    await button.click({ modifiers: ['Shift'] });
     assert.match(await text(4), /C80$/);
   },
 
