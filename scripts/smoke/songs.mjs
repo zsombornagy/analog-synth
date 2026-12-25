@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { loadSong, powerOn } from '../browser.mjs';
-import { fillStorage, rename, songLink } from './helpers.mjs';
+import { fillStorage, playTheEnd, rename, songLink } from './helpers.mjs';
 
 export const checks = {
   async 'opens and closes every dialog'(page) {
@@ -110,7 +110,8 @@ export const checks = {
     await page.selectOption('.song-tools select', { label: 'My songs' });
     assert.deepEqual(await songs(), []);
     await cassette('My songs').click();
-    assert.deepEqual(await songs(), ['Owl', 'Zebra Crossing']);
+    // It comes last on the other one, wherever it was before.
+    assert.deepEqual(await songs(), ['Zebra Crossing', 'Owl']);
     await page.click('.song-row:has-text("Owl") .song-tools-btn');
     await page.click('.song-tools >> text=Delete');
     assert.deepEqual(await songs(), ['Zebra Crossing']);
@@ -124,6 +125,67 @@ export const checks = {
     await page.click('text=Delete for good');
     assert.deepEqual(await songs(), ['Zebra Crossing']);
     assert.equal(await page.locator('text=Trash (').count(), 0);
+  },
+
+  async 'puts the songs of a cassette in order, and plays it'(page) {
+    const songs = async () => (await page.locator('.song-list .song b').allTextContents()).join(' ');
+    const row = (title) => page.locator(`.song-row:has-text("${title}")`);
+    const playing = (title) => page.waitForFunction((t) => document.querySelector('.song-headline').value === t && document.querySelector('.play.on'), title);
+    const note = () => page.locator('.way-back-note').textContent();
+    await rename(page, 'One');
+    for (const title of ['Two', 'Three']) {
+      await page.click('.menu >> text=New');
+      await rename(page, title);
+    }
+    await page.click('.menu >> text=Songs');
+    assert.equal(await songs(), 'One Two Three');
+    // Dragging does not open the song that is let go.
+    await row('Three').hover();
+    await page.mouse.down();
+    const { x, y } = await row('One').boundingBox();
+    await page.mouse.move(x + 90, y + 6, { steps: 6 });
+    assert.match(await row('One').getAttribute('class'), /drop-before/);
+    // Escape lets go, and the window stays open.
+    await page.keyboard.press('Escape');
+    await page.mouse.up();
+    assert.equal(await songs(), 'One Two Three');
+    await row('Three').hover();
+    await page.mouse.down();
+    await page.mouse.move(x + 90, y + 6, { steps: 6 });
+    await page.mouse.up();
+    assert.equal(await songs(), 'Three One Two');
+    await row('One').locator('.song-tools-btn').click();
+    await page.click('.song-tools >> [title="Move down on this cassette"]');
+    assert.equal(await songs(), 'Three Two One');
+    assert.ok(await page.locator('.song-tools >> [title="Move down on this cassette"]').isDisabled());
+    // A cassette plays from its first song, and after the last it starts again.
+    await page.click('text=Play cassette');
+    await playing('Three');
+    assert.equal(await note(), 'My songs, song 1 of 3.');
+    await playTheEnd(page);
+    await playing('Two');
+    await page.click('.way-back >> text=Next');
+    await playing('One');
+    await playTheEnd(page);
+    await playing('Three');
+    await page.click('.way-back >> text=Previous');
+    await playing('One');
+    // Changing the song ends it: the song repeats.
+    await page.click('.pattern-bar >> text=New');
+    assert.equal(await page.locator('.way-back').isVisible(), false);
+    await page.reload();
+    await powerOn(page);
+    await page.click('.menu >> text=Songs');
+    assert.equal(await songs(), 'Three Two One');
+    // The ones that come with the app play the same way, and opening another song ends that too.
+    await page.click('.cassette >> text="Classics"');
+    await page.click('text=Play cassette');
+    await playing('Prelude in C');
+    await page.click('.way-back >> text=Next');
+    await playing('Gymnopédie No. 1');
+    assert.equal(await note(), 'Classics, song 2 of 5.');
+    await page.click('.back-to');
+    assert.equal(await page.locator('.way-back').isVisible(), false);
   },
 
   async 'suggests a backup now and then'(page) {

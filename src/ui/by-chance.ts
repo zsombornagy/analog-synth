@@ -8,6 +8,7 @@ import { MY_SONGS } from '../state/song-library';
 import { allowed } from '../state/storage';
 import { store } from '../state/store';
 import { storageKey } from '../version';
+import { afterSong } from './after-song';
 
 /** The numbers of the songs heard since the page was opened, to go back to one that was skipped too soon. */
 const heard: number[] = [];
@@ -140,23 +141,10 @@ export function keep() {
   kept = store.songId;
 }
 
-/** Whether someone is writing in a field. What they write is about the open song, or is lost if a window is drawn again. */
-function isTyping(): boolean {
-  const el = document.activeElement;
-  return el instanceof HTMLInputElement && (el.type === 'text' || el.type === 'number');
-}
-
-const TYPING_MS = 500;
-
-/** After the end of a song. */
-function goOn() {
-  if (!nonStop || store.transport.playing) return;
-  if (isTyping()) setTimeout(goOn, TYPING_MS);
+afterSong(() => {
   // Without room to save what is open, it stays. The store has said so, which is not to be written over.
-  else if (!surprise()) switchTo(false);
-}
-
-store.on('ended', goOn);
+  if (nonStop && !surprise()) switchTo(false);
+});
 // Someone who changes a song, or opens one of their own, would not want another to take its place.
 store.on('work', () => !keeping && setNonStop(false));
 store.on('library', () => {

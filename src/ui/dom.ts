@@ -1,6 +1,8 @@
 /** Arrows for buttons. The mark after each one asks for the plain character: phones would draw an emoji. */
 export const ARROW_LEFT = '◀\uFE0E';
 export const ARROW_RIGHT = '▶\uFE0E';
+export const ARROW_UP = '▲\uFE0E';
+export const ARROW_DOWN = '▼\uFE0E';
 
 type Child = Node | string | number | null | undefined | false;
 

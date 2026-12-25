@@ -148,7 +148,7 @@ A generated song can be edited like any other. The guide has [more about this](d
 
 ### Saving and sharing
 
-Songs are saved automatically in the browser. They are sorted into folders, called cassettes, in the **Songs** window.
+Songs are saved automatically in the browser. They are sorted into folders, called cassettes, in the **Songs** window. The songs on a cassette can be put in order and played one after another.
 
 ![The Songs window: a shelf of cassettes with names on their labels, and the songs on the chosen one](docs/images/songs.jpg)
 

@@ -103,3 +103,34 @@ select:focus {
   background: var(--marker);
   color: var(--on-marker);
 }
+
+/* A list whose items can be moved by dragging them, see drag-list.ts. */
+.picked {
+  opacity: 0.4;
+}
+.dragging,
+.dragging :is(.order-slot, .song) {
+  cursor: grabbing;
+}
+/* Where the item that is being dragged would go. */
+.drop-before::before,
+.drop-after::before {
+  content: '';
+  position: absolute;
+  inset: -2px 0 auto;
+  height: 4px;
+  z-index: 1;
+  background: var(--red);
+}
+.drop-after::before {
+  inset: auto 0 -2px;
+}
+.is-row > .drop-before::before,
+.is-row > .drop-after::before {
+  inset: 0 auto 0 -5px;
+  width: 4px;
+  height: auto;
+}
+.is-row > .drop-after::before {
+  inset: 0 -5px 0 auto;
+}

@@ -73,7 +73,7 @@ Undo keeps whole snapshots of the song. It is less clever than recording each ed
 | Key | Holds |
 |---|---|
 | `afterglow.songs.v1.<id>` | A song, its cassette, when it was made and changed, and when it went to the trash |
-| `afterglow.tapes.v1.<id>` | A cassette's name. My songs has an entry only once it is renamed |
+| `afterglow.tapes.v1.<id>` | A cassette's name, and the order of its songs once one was moved. My songs has an entry only once it is renamed or put in order |
 | `afterglow.open.v1` | The song to open next time, also kept per tab |
 | `afterglow.lastBackup.v1` | When the last backup was made |
 | `afterglow.song.v1` | The only song of versions before 0.14, moved into the list when found |
@@ -143,6 +143,8 @@ Plain DOM, with a small helper in [`dom.ts`](../src/ui/dom.ts): `h('div', { clas
 - [`grid.ts`](../src/ui/tracker/grid.ts) writes rows as HTML text, since a pattern can hold thousands of cells and this is much faster than building each element.
 - [`playhead.ts`](../src/ui/tracker/playhead.ts) works out where the song is between two rows, so the pattern can scroll smoothly although the audio thread only reports whole rows.
 - [`controls/`](../src/ui/controls) draws a knob or a switch from a parameter's description, so panels are lists of names rather than code.
+- [`by-chance.ts`](../src/ui/by-chance.ts) plays generated songs without end, and [`tape-player.ts`](../src/ui/tape-player.ts) the songs of a cassette. Only one of them is on at a time.
+- [`drag-list.ts`](../src/ui/drag-list.ts) moves the items of a list with the mouse, for the song order and for cassettes.
 - Dialogs are the browser's own `<dialog>`, which handles focus and Esc.
 - Colours, fonts and the scissor-cut outlines are variables in [`tokens.css`](../src/styles/tokens.css).
 - The stylesheets describe the magazine. The other [themes](extending.md#a-theme) are laid over it, each in one file, and the code does not know which one is on. Only [`scope.ts`](../src/ui/scope.ts), which draws on a canvas, asks for the colours again when the theme changes.

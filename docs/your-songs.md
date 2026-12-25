@@ -31,10 +31,21 @@ Cassettes are folders for songs.
 | Create one | **New cassette**, then a name |
 | Rename one | A click on its name above the list |
 | Start a song on one | **New song** or **Surprise me** while the cassette is selected |
-| Move a song | **•••** next to the song, then **On cassette** |
+| Move a song to another one | **•••** next to the song, then **On cassette** |
+| Change the order | Dragging a song up or down with the mouse, or **•••** and the arrows |
+| Play all its songs | **Play cassette** above the list |
 | Remove one | **Remove** while it is selected. Its songs move to **My songs** |
 
 **My songs** always exists and can also be renamed. **Demo tape**, **Classics** and **Disco Classics** hold the songs that come with Afterglow. Changing one of them creates a copy on another cassette. **From friends** appears when the first song is opened from a link.
+
+The songs on a cassette stay in the order they are put in. A new song comes last. The cassettes that come with Afterglow have an order that cannot be changed.
+
+**Play cassette** starts with the first song and goes on to the next when one ends. After the last one it starts again from the beginning. The yellow strip shows which song it is, with these buttons:
+
+- **Previous** and **Next** change the song. The skip buttons of a car, headphones or the lock screen do the same, if the browser passes them on.
+- **Only this song** ends the cassette. The song then repeats when it ends, as songs normally do.
+
+The cassette also ends when the song is changed or another one is opened, so that the next song does not come in between.
 
 ## Copying and deleting
 

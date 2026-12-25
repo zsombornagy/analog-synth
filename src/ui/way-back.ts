@@ -1,6 +1,7 @@
 import { store } from '../state/store';
 import { earlier, hasEarlier, isNonStop, isPassing, keep, setNonStop, surprise } from './by-chance';
 import { ARROW_LEFT, button, h } from './dom';
+import { changeTrack, playingTape, stopTape } from './tape-player';
 
 /** A strip above every page, while another song is open than the one being worked on, or one that was written by chance. */
 export function createWayBack(): HTMLElement {
@@ -16,7 +17,12 @@ export function createWayBack(): HTMLElement {
     keepIt,
     onAndOn,
   );
-  const el = h('div', { class: 'way-back' }, note, chance, go);
+  const tape = h('span', { class: 'by-chance' },
+    button(`${ARROW_LEFT} Previous`, 'The song before this one on the cassette', () => changeTrack(-1)),
+    button('Next', 'The next song on the cassette', () => changeTrack(1)),
+    button('Only this song', 'Stay with this song. It repeats when it ends.', stopTape),
+  );
+  const el = h('div', { class: 'way-back' }, note, chance, tape, go);
   let pressed = false;
   const show = () => {
     // The first turn of a fader ends the listening. If the page moved up under the finger then, the fader would jump.
@@ -24,14 +30,16 @@ export function createWayBack(): HTMLElement {
     const song = store.songToReturnTo;
     const passing = isPassing(store.song);
     const nonStop = isNonStop();
-    el.hidden = !song && !passing && !nonStop;
+    const cassette = playingTape();
+    el.hidden = !song && !passing && !nonStop && !cassette;
+    tape.hidden = !cassette;
     go.hidden = !song;
     chance.hidden = !passing && !nonStop;
     keepIt.hidden = !passing;
     onAndOn.classList.toggle('on', nonStop);
     onAndOn.setAttribute('aria-pressed', String(nonStop));
     last.hidden = !hasEarlier();
-    note.textContent = passing ? 'Generated song.' : nonStop ? 'Kept.' : 'Your song is safe.';
+    note.textContent = cassette ? `${cassette.name}, song ${cassette.number} of ${cassette.count}.` : passing ? 'Generated song.' : nonStop ? 'Kept.' : 'Your song is safe.';
     title.textContent = song?.title ?? '';
   };
   const press = (down: boolean) => () => {

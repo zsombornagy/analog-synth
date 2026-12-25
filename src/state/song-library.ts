@@ -13,6 +13,8 @@ export interface Tape {
   id: string;
   name: string;
   created: number;
+  /** The ids of its songs in the order they were put in. Those that are not in it come last, the newest at the end. */
+  order?: string[];
 }
 
 export interface SavedSong {
@@ -181,9 +183,13 @@ export class SongLibrary {
     this.write({ ...saved, id: newId(), created: now, updated: now, song: { ...saved.song, title: this.freeTitle(saved.song.title) } });
   }
 
+  /** Puts a song on another cassette, at the end. */
   move(id: string, tape: string) {
     const saved = this.find(id);
-    if (saved) this.write({ ...saved, tape });
+    if (!saved || this.tapeOf(saved) === tape) return;
+    const order = this.inOrder(tape).map((s) => s.id);
+    this.write({ ...saved, tape });
+    this.writeOrder(tape, [...order, id]);
   }
 
   trash(id: string) {
@@ -219,8 +225,39 @@ export class SongLibrary {
     return tapes.some((t) => t.id === saved.tape) ? saved.tape : MY_SONGS.id;
   }
 
-  addTape(name: string, id = newId()): string {
-    this.writeTape({ id, name: uniqueTitle(name, this.tapes().map((t) => t.name)), created: this.now() });
+  /** The songs on a cassette, in its order. */
+  songsOn(id: string): SavedSong[] {
+    return this.inOrder(id).filter((s) => !s.deleted);
+  }
+
+  /** With those in the trash, which come back to their places. */
+  private inOrder(id: string): SavedSong[] {
+    const tapes = this.tapes();
+    const order = tapes.find((t) => t.id === id)?.order ?? [];
+    const place = ({ id: song }: SavedSong) => (order.includes(song) ? order.indexOf(song) : order.length);
+    return this.everySong().filter((s) => this.tapeOf(s, tapes) === id).sort((a, b) => place(a) - place(b) || a.created - b.created);
+  }
+
+  private writeOrder(id: string, order: string[]) {
+    const tape = this.tapes().find((t) => t.id === id);
+    if (tape) this.writeTape({ ...tape, order });
+  }
+
+  /** Moves a song up or down on its cassette, to the place where the song `to` is. */
+  moveOnTape(id: string, to: string) {
+    const saved = this.find(id);
+    if (!saved || id === to) return;
+    const tape = this.tapeOf(saved);
+    const order = this.inOrder(tape).map((s) => s.id);
+    const [from, at] = [order.indexOf(id), order.indexOf(to)];
+    if (at < 0) return;
+    order.splice(from, 1);
+    order.splice(at, 0, id);
+    this.writeOrder(tape, order);
+  }
+
+  addTape(name: string, id = newId(), order?: string[]): string {
+    this.writeTape({ id, name: uniqueTitle(name, this.tapes().map((t) => t.name)), created: this.now(), ...(order ? { order } : {}) });
     return id;
   }
 
@@ -232,8 +269,10 @@ export class SongLibrary {
   /** Removes a cassette. Its songs are then on My songs. */
   removeTape(id: string) {
     if (id === MY_SONGS.id) return;
+    const order = [MY_SONGS.id, id].flatMap((tape) => this.inOrder(tape).map((s) => s.id));
     const songs = this.everySong().filter((s) => s.tape === id);
     for (const s of songs) this.write({ ...s, tape: MY_SONGS.id });
+    if (songs.length) this.writeOrder(MY_SONGS.id, order);
     this.storage.removeItem(TAPE_KEY + id);
   }
 
@@ -326,14 +365,17 @@ export class SongLibrary {
   }
 
   private restoreTapes(tapes: Tape[]) {
-    const here = new Set(this.tapes().map((t) => t.id));
+    const here = new Map(this.tapes().map((t) => [t.id, t]));
     for (const t of tapes) {
       if (!isTape(t)) continue;
       const name = t.name.slice(0, 24);
       try {
-        if (!here.has(t.id)) this.addTape(name, t.id);
+        const order = Array.isArray(t.order) ? t.order.filter((id) => typeof id === 'string') : undefined;
+        if (!here.has(t.id)) this.addTape(name, t.id, order);
         // My songs is always here, but may have got its name there.
         else if (t.id === MY_SONGS.id && this.tapes().some((mine) => mine.id === t.id && mine.name === MY_SONGS.name)) this.renameTape(t.id, name);
+        // Songs that were never put in order here get the one they had there.
+        if (order && here.has(t.id) && !here.get(t.id)!.order) this.writeOrder(t.id, order);
       } catch {
         // No room for a label. The songs then go on My songs.
       }

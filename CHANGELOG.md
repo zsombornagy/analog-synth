@@ -3,6 +3,15 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.44.0 — 2026-12-25
+
+- **Play cassette**, in the **Songs** window, plays all songs of a cassette one
+  after another, and starts again after the last. The skip buttons on the lock
+  screen, in a car or on headphones change the song.
+- The songs on a cassette keep a fixed order, with new ones at the end. They can
+  be dragged up and down, or moved with the arrows under **•••**. Before, the
+  song that was changed last was always on top.
+
 ## 0.43.0 — 2026-12-25
 
 - **Fill** writes the values between two others, for example to open the cutoff

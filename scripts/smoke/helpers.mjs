@@ -32,3 +32,10 @@ export async function until(page, fn, arg) {
     await page.waitForTimeout(30);
   }
 }
+
+/** Plays the last two rows of the open song. The last notes then ring for some seconds. */
+export const playTheEnd = (page) => page.evaluate(async () => {
+  const { store } = await import('/src/state/store.ts');
+  const { order, patterns } = store.song;
+  store.audio.play('song', order.length - 1, 0, patterns[order.at(-1)].rows - 2);
+});

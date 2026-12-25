@@ -4,6 +4,7 @@ import { builtInTape } from '../songs';
 import { MY_SONGS } from '../state/song-library';
 import { store } from '../state/store';
 import { earlier, hasEarlier, isNonStop, isPassing, surprise } from './by-chance';
+import { changeTrack, playingTape } from './tape-player';
 
 /** Where the open song is from, in the place of an album. */
 function album(): string {
@@ -27,11 +28,12 @@ function listenToButtons() {
   };
   set('play', () => void store.resume());
   set('pause', () => store.pause());
-  // Only among generated songs is there a next one. Other songs would be left by mistake.
+  // Only on a cassette that plays and among generated songs is there a next one. Other songs would be left by mistake.
   const showOthers = () => {
     const generated = isPassing(store.song) || isNonStop();
-    set('nexttrack', generated ? () => void surprise() : null);
-    set('previoustrack', generated && hasEarlier() ? earlier : null);
+    const onTape = playingTape() !== null;
+    set('nexttrack', onTape ? () => changeTrack(1) : generated ? () => void surprise() : null);
+    set('previoustrack', onTape ? () => changeTrack(-1) : generated && hasEarlier() ? earlier : null);
   };
   store.on('library', showOthers);
   showOthers();

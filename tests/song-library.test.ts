@@ -86,6 +86,65 @@ describe('the trash', () => {
   });
 });
 
+describe('the order on a cassette', () => {
+  const on = (tape: string = MY_SONGS.id, from = library) => from.songsOn(tape).map((s) => s.id).join(' ');
+  beforeEach(() => ['a', 'b', 'c'].forEach((id) => library.save(id, song(id.toUpperCase()))));
+
+  it('is the one they were made in, until they are moved', () => {
+    library.save('a', song('A, changed'));
+    expect(on()).toBe('a b c');
+    library.moveOnTape('c', 'a');
+    expect(on()).toBe('c a b');
+    library.moveOnTape('c', 'a');
+    expect(on()).toBe('a c b');
+    library.save('d', song('D'));
+    expect(on()).toBe('a c b d');
+    expect(on(MY_SONGS.id, open())).toBe('a c b d');
+  });
+
+  it('puts a song that comes from another cassette last', () => {
+    const tape = library.addTape('Sketches');
+    library.move('b', tape);
+    library.move('a', tape);
+    expect(on(tape)).toBe('b a');
+    library.move('b', MY_SONGS.id);
+    expect(on()).toBe('c b');
+    library.move('b', MY_SONGS.id);
+    library.moveOnTape('b', 'c');
+    library.removeTape(tape);
+    expect(on()).toBe('b c a');
+  });
+
+  it('gives a song from the trash its place back', () => {
+    library.moveOnTape('c', 'a');
+    library.trash('a');
+    expect(on()).toBe('c b');
+    library.moveOnTape('b', 'c');
+    library.restore('a');
+    expect(on().split(' ').sort()).toEqual(['a', 'b', 'c']);
+    library.moveOnTape('a', 'b');
+    library.trash('a');
+    library.restore('a');
+    expect(on()).toBe('a b c');
+  });
+
+  it('comes along in a backup, and leaves an order that is there already', () => {
+    const tape = library.addTape('Sketches');
+    for (const id of ['a', 'b']) library.move(id, tape);
+    library.save('d', song('D'));
+    library.moveOnTape('b', 'a');
+    library.moveOnTape('d', 'c');
+    const backup = JSON.parse(JSON.stringify(library.backup()));
+    storage = new MemoryStorage();
+    const other = open();
+    other.restoreBackup(backup);
+    expect([on(tape, other), on(MY_SONGS.id, other)]).toEqual(['b a', 'd c']);
+    other.moveOnTape('a', 'b');
+    other.restoreBackup(backup);
+    expect(on(tape, other)).toBe('a b');
+  });
+});
+
 describe('cassettes', () => {
   it('holds songs, and hands them to My songs when it goes', () => {
     const tape = library.addTape('Night drives');

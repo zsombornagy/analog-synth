@@ -4,11 +4,13 @@ import { TAPES, builtInTape, type BuiltInTape } from '../../songs';
 import { blankSong } from '../../songs/blank';
 import { MY_SONGS, type SavedSong, type Tape } from '../../state/song-library';
 import { store } from '../../state/store';
-import { button, h, textField } from '../dom';
+import { ARROW_DOWN, ARROW_UP, button, h, textField } from '../dom';
+import { DragList } from '../drag-list';
 import { surprise } from '../by-chance';
 import { styleSelect } from '../by-chance-controls';
 import { openListening } from '../listening';
 import { backUpSongs, openSongFile, saveSongFile } from '../song-files';
+import { playTape } from '../tape-player';
 import { openDialog } from './dialog';
 
 const TRASH = 'trash';
@@ -61,6 +63,11 @@ export function openSongs() {
 
   const note = h('p', { class: 'songs-note', attrs: { role: 'status' } });
   const content = h('div');
+  const songList = h('div', { class: 'song-list' });
+  /** The songs in the list that can be put in another order. */
+  let sortable: string[] = [];
+  const move = (from: number, to: number) => change(() => library.moveOnTape(sortable[from], sortable[to]));
+  const drag = new DragList(songList, { contents: () => String(sortable), move });
 
   const choose = (tape: string) => {
     chosen = tape;
@@ -114,14 +121,20 @@ export function openSongs() {
     return songButton(title, facts(song), mood, false, () => store.visit(song, `Listening to "${title}". Changing it creates a copy.`));
   });
 
-  const savedSong = (saved: SavedSong, tapes: Tape[]) => {
+  const savedSong = (saved: SavedSong, tapes: Tape[], place: number) => {
     const song = library.load(saved.id);
     const { title } = saved.song;
     const isOpen = saved.id === store.songId;
-    const move = h('select', { title: 'Move to another cassette', on: { change: () => change(() => library.move(saved.id, move.value)) } },
+    const onTape = h('select', { title: 'Move to another cassette', on: { change: () => change(() => library.move(saved.id, onTape.value)) } },
       ...tapes.map((t) => h('option', { value: t.id }, t.name)));
-    move.value = library.tapeOf(saved, tapes);
-    return h('div', { class: 'song-row' },
+    onTape.value = library.tapeOf(saved, tapes);
+    const step = (icon: string, about: string, to: number) => {
+      const el = button(icon, `${about} on this cassette`, () => move(place, to), 'btn');
+      el.disabled = to < 0 || to >= sortable.length;
+      return el;
+    };
+    const pickUp = (e: PointerEvent) => !(e.target as Element).closest('.song-tools, .song-tools-btn') && drag.pickUp(e, place);
+    return h('div', { class: 'song-row', title: sortable.length > 1 ? 'Click to open. Drag to move it.' : '', on: { pointerdown: pickUp } },
       songButton(title, song ? facts(song) : 'This song is damaged', `${isOpen ? 'Open now · ' : ''}changed ${when(saved.updated)}`, isOpen, () => store.openSaved(saved.id)),
       button('•••', `More for ${title}`, () => {
         unfolded = unfolded === saved.id ? '' : saved.id;
@@ -131,7 +144,9 @@ export function openSongs() {
         button('Copy', 'Make a copy', () => change(() => library.copy(saved.id))),
         song && button('Save', 'Save as a file', () => saveSongFile(isOpen ? store.song : song)),
         button('Delete', 'Move to the trash', () => change(() => store.trashSong(saved.id))),
-        h('label', null, 'On cassette ', move),
+        step(ARROW_UP, 'Move up', place - 1),
+        step(ARROW_DOWN, 'Move down', place + 1),
+        h('label', null, 'On cassette ', onTape),
       ),
     );
   };
@@ -150,32 +165,41 @@ export function openSongs() {
     const tapes = library.tapes();
     const songs = library.songs();
     const trashed = library.trashed();
-    const on = (id: string) => songs.filter((s) => library.tapeOf(s, tapes) === id);
+    const on = (id: string) => songs.filter((s) => library.tapeOf(s, tapes) === id).length;
     if (chosen === TRASH ? !trashed.length : ![...tapes, ...TAPES].some((t) => t.id === chosen)) chosen = MY_SONGS.id;
     const tape = tapes.find((t) => t.id === chosen);
     const ours = TAPES.find((t) => t.id === chosen);
 
     const nameField: HTMLInputElement | undefined = tape && textField(tape.name, () => renameTape(tape, nameField!), { class: 'tape-name', title: 'The cassette’s name. Click to change it.', attrs: { 'aria-label': 'Cassette name' } });
+    const saved = tape ? library.songsOn(tape.id) : [];
+    sortable = saved.map(({ id }) => id);
+    const playAll = button('Play cassette', 'Play all its songs, one after another', () => {
+      close();
+      playTape(chosen);
+    });
     const heading = tape
       ? h('div', { class: 'tape-head' },
           nameField,
-          tape.id !== MY_SONGS.id && button('Remove', 'Remove this cassette and keep its songs', () => removeTape(tape, on(tape.id).length), 'btn sm'),
+          saved.length > 0 && playAll,
+          tape.id !== MY_SONGS.id && button('Remove', 'Remove this cassette and keep its songs', () => removeTape(tape, saved.length)),
         )
-      : h('h3', null, ours?.name ?? 'Trash');
-    const list = tape ? on(tape.id).map((s) => savedSong(s, tapes)) : ours ? builtIn(ours) : trashed.map(trashedSong);
+      : h('div', { class: 'tape-head' }, h('h3', null, ours?.name ?? 'Trash'), ours && playAll);
+    const list = tape ? saved.map((s, place) => savedSong(s, tapes, place)) : ours ? builtIn(ours) : trashed.map(trashedSong);
     const hint = tape ? (list.length ? '' : 'Nothing on this cassette yet.')
       : ours ? `${ours.about} Opening one does not change your own song.` : '';
     const target = tape?.id ?? MY_SONGS.id;
 
+    songList.replaceChildren(...list);
+    drag.setItems(tape ? list : []);
     content.replaceChildren(
       h('div', { class: 'shelf' },
-        ...tapes.map((t, i) => cassette(t.id, t.name, on(t.id).length, TAPE_COLOURS[i % TAPE_COLOURS.length])),
+        ...tapes.map((t, i) => cassette(t.id, t.name, on(t.id), TAPE_COLOURS[i % TAPE_COLOURS.length])),
         ...TAPES.map((t, i) => cassette(t.id, t.name, t.songs.length, BUILT_IN_COLOURS[i])),
         h('button', { class: 'cassette blank', type: 'button', on: { click: addTape } }, '+ New cassette'),
       ),
       heading,
       hint && h('p', null, hint),
-      h('div', { class: 'song-list' }, ...list),
+      songList,
       h('div', { class: 'songs-actions' },
         button('New song', tape ? 'Start a new song on this cassette' : 'Start a new song', () => {
           close();

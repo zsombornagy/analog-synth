@@ -1,14 +1,7 @@
 // Generated songs: one by one, without end, in the style someone chose, and one part of a song again.
 import assert from 'node:assert/strict';
 import { loadSong, powerOn } from '../browser.mjs';
-import { inStore, rename, until } from './helpers.mjs';
-
-/** Plays the last two rows of the open song. The last notes then ring for some seconds. */
-const playTheEnd = (page) => page.evaluate(async () => {
-  const { store } = await import('/src/state/store.ts');
-  const { order, patterns } = store.song;
-  store.audio.play('song', order.length - 1, 0, patterns[order.at(-1)].rows - 2);
-});
+import { inStore, playTheEnd, rename, until } from './helpers.mjs';
 
 export const checks = {
   async 'stops writing songs when one that comes with the app is opened'(page) {

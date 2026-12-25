@@ -31,6 +31,7 @@ What was decided while Afterglow was made, and why. It is meant for whoever work
 - **A click in the song order always jumps there while a song plays,** whether Follow is on or not.
 - **The screen of a phone may switch off.** The music goes on when it is locked, so nothing keeps it awake.
 - **Songs are kept in `localStorage`.** The reasons are in [Architecture](architecture.md#why-localstorage). A reminder suggests a backup, at most every three days.
+- **A cassette keeps the order of its songs itself,** as a list of their ids. Moving one song then changes one small entry, and a song that is missing from the list still shows, at the end.
 - **The code is minified, but not hidden.** It is open source under the MIT licence.
 
 ## Texts

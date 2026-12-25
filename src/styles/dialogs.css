@@ -202,6 +202,10 @@ dialog.songs {
   gap: 10px;
   margin: 16px 0 8px;
 }
+.tape-head h3 {
+  flex: 1;
+  margin: 0;
+}
 input.tape-name {
   flex: 1;
   min-width: 0;
@@ -224,6 +228,9 @@ input.tape-name:focus {
   border-bottom: 1.5px solid var(--line);
 }
 .song-row {
+  position: relative;
+  -webkit-user-select: none; /* Dragging moves a song, and does not select text. */
+  user-select: none;
   display: grid;
   grid-template-columns: 1fr auto;
 }
