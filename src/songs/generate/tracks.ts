@@ -35,7 +35,6 @@ export const TRACKS_OF: Record<Role, number[]> = {
   kit: DRUMS,
 };
 
-/** The rows of a bar, of a beat, and of a pattern. */
-export const BAR = 16;
-export const BEAT = BAR / 4;
-export const ROWS = 8 * BAR;
+/** A pattern has eight bars, and a tune four phrases of two bars each. How many rows a bar has depends on the meter. */
+export const BARS = 8;
+export const PHRASES = 4;

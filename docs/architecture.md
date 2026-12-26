@@ -189,13 +189,16 @@ A song is JSON, described in [`types.ts`](../src/song/types.ts):
   }],                             // cells[row][track]; -1 is empty, note -2 is a note-off
   "order": [0],
   "fx": { "delayTime": 0.75, "reverbDecay": 4.5 }
+  // "meter": "7/8" if it is not in 4/4, and "tuning": { "id": "rast", "key": 2 } if it is not tuned like a piano.
   // Generated songs also have a "recipe", a "role" for each instrument and a "section" for each pattern.
 }
 ```
 
 Anything from outside goes through `validateSong`, which fills in what is missing and clamps what is out of range, so an old or hand-edited file still opens. A new parameter needs a sensible default and nothing else: older songs pick it up.
 
-Some things are promises to people's saved work, and must not change: the share-link format in [`link.ts`](../src/song/link.ts), the ids of parameters, and the `afterglow.*` keys in the browser's storage.
+Some things are promises to people's saved work, and must not change: the share-link format in [`link.ts`](../src/song/link.ts), the ids of parameters, [time signatures](../src/song/meter.ts) and [tunings](../src/song/tuning.ts), and the `afterglow.*` keys in the browser's storage.
+
+The tuning is applied in the voices of the synths, when a pitch becomes a frequency. Everything before that, such as the sequencer, the arpeggiator and the piano on the screen, counts in ordinary keys.
 
 ## Tests
 
@@ -209,7 +212,8 @@ Some things are promises to people's saved work, and must not change: the share-
 | [`song`](../tests/song.test.ts), [`edit`](../tests/edit.test.ts), [`fill`](../tests/fill.test.ts), [`history`](../tests/history.test.ts), [`compare`](../tests/compare.test.ts) | Files and links survive a round trip, editing, filling, undo, and what undo says |
 | [`machines`](../tests/machines.test.ts) | Switching back and forth loses nothing and does not click, and every panel has every control |
 | [`presets`](../tests/presets.test.ts), [`scope`](../tests/scope.test.ts) | Saved presets do not overwrite each other, the oscilloscope names the right pitch |
-| [`generate`](../tests/generate.test.ts), [`reroll`](../tests/reroll.test.ts) | 150 generated songs are valid, singable and free of sour notes, and rolling one part leaves the others alone |
+| [`generate`](../tests/generate.test.ts), [`reroll`](../tests/reroll.test.ts) | 200 generated songs are valid, singable and free of sour notes in every scale, tuning and time signature, and rolling one part leaves the others alone |
+| [`tuning`](../tests/tuning.test.ts) | Tunings are heard, bends stay smooth, drums and untuned songs are left alone, and the tracker draws its bars in the right places |
 | [`recorder`](../tests/recorder.test.ts), [`recorder-chance`](../tests/recorder-chance.test.ts) | What is played is written into the right rows, also in 600 performances made by dice |
 | [`player`](../tests/player.test.ts) | What follows a song, also after hundreds of actions in a random order |
 | [`live-notes`](../tests/live-notes.test.ts) | Keys let go of the instrument they started on, and a MIDI keyboard can be split |

@@ -12,6 +12,9 @@ export function noteName(n: number): string {
   return NAMES[n % 12] + (Math.floor(n / 12) - 1);
 }
 
+/** The name of a key without its octave, from 0 for C. */
+export const keyName = (key: number) => NAMES[key].replace('-', '');
+
 /** Parses "C-4", "C#4", "Db4", "c4" into a MIDI note number. */
 export function parseNote(s: string): number {
   const m = /^([A-Ga-g])([-#b]?)(-?\d)$/.exec(s.trim());

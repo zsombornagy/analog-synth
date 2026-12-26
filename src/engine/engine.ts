@@ -2,6 +2,7 @@ import { machineOf } from '../song/machines';
 import { inNewPlaces, type Moved } from '../song/moved';
 import type { Patch } from '../song/params';
 import { isInstrumentAudible } from '../song/song';
+import { centsOf } from '../song/tuning';
 import type { Instrument, Song } from '../song/types';
 import { StereoBus } from './bus';
 import { Effects } from './fx/effects';
@@ -109,6 +110,8 @@ export class Engine {
   setSong(song: Song, moved: Moved = {}) {
     if (moved.another) this.open(song);
     else this.change(song, moved);
+    const cents = centsOf(song.tuning);
+    for (const { engine } of this.strips) engine.tune?.(cents);
     this.seq.setSong(song, moved);
   }
 

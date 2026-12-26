@@ -3,7 +3,7 @@
 
 import { ABOUT_PASSING } from '../state/player';
 import { store } from '../state/store';
-import { styleName } from '../state/style-choice';
+import { kindOf } from '../state/style-choice';
 import { styleSelect } from './by-chance-controls';
 import { ARROW_LEFT, button, h } from './dom';
 import { marked } from './marks';
@@ -28,10 +28,10 @@ export function listenNonStop(tape?: string, picked = false) {
   if (!isOpen && (player.goOnNonStop(picked ? tape : undefined) || player.playNonStop(tape))) openListening();
 }
 
-/** What stands on the label under the title: the cassette and the number of the song, or the style of a generated one. */
+/** What stands on the label under the title: the cassette and the number of the song, or the style and scale of a generated one. */
 function whereFrom(): string {
   const tape = player.cassette;
-  return tape ? `${tape.name}, song ${tape.number} of ${tape.titles.length}` : (styleName(store.song) ?? '');
+  return tape ? `${tape.name}, song ${tape.number} of ${tape.titles.length}` : (kindOf(store.song) ?? '');
 }
 
 /** Shows what plays over the rest of the app. */

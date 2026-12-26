@@ -1,7 +1,8 @@
 // The kind of songs to generate, which the browser remembers.
 
-import type { Song } from '../song/types';
-import { GENERATOR, styleFor } from '../songs/generate/plan';
+import { keyName } from '../song/notes';
+import type { Recipe, Song } from '../song/types';
+import { GENERATOR, makePlan, styleFor } from '../songs/generate/plan';
 import { STYLES, hasKick, type Style } from '../songs/generate/styles';
 import { storageKey } from '../version';
 import { allowed } from './storage';
@@ -37,5 +38,12 @@ export function mayFollow(style: Style, last?: Style): boolean {
   return isWanted(style) && !(several && style === last);
 }
 
-/** The name of the style that a generated song is in. */
-export const styleName = ({ recipe }: Song): string | null => (recipe?.version === GENERATOR ? styleFor(recipe.seed).name : null);
+/** The scale and the time signature of a generated song: "Bayati on D · 7/8". */
+export function scaleOf(recipe: Recipe): string {
+  const { mood, tonic, meter } = makePlan(recipe);
+  // The spaces keep the last part together on a narrow screen.
+  return `${mood.label} on ${keyName(tonic)}\u00a0·\u00a0${meter.id}`;
+}
+
+/** What kind of song the generator made, if it was this version of it: its style, scale and time signature. */
+export const kindOf = ({ recipe }: Song): string | null => (recipe?.version === GENERATOR ? `${styleFor(recipe.seed).name} · ${scaleOf(recipe)}` : null);

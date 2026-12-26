@@ -44,7 +44,7 @@ The original has a single set of sliders for both brightness and loudness, and a
 | A simpler grid just for drums | |
 | More drums for Heartbeat, such as congas and claves | First see which of today's sounds people use |
 | Generating a single pattern, or only the chords and the mood, of a [generated song](extending.md#the-song-generator) | The dice change a part in the whole song now, which may be enough |
-| Other time signatures for generated songs, such as 3/4 | Drums, bass and melody are all written for bars of sixteen rows |
+| Choosing the scale or the time signature of generated songs, as the style can be chosen | First see whether anybody misses it |
 | Bedrock's release from its decay slider, and feedback taken from after the envelope | Close to the original, but small |
 | Cinema's high-pass following the envelope | The same |
 | Keys that react to how hard you keep pressing (aftertouch) | Very expressive on Cinema, but few keyboards send it |

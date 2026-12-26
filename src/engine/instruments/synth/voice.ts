@@ -1,3 +1,4 @@
+import { retune } from '../../../song/tuning';
 import { OnePole } from '../../dsp/filter';
 import { Osc, SAW } from '../../dsp/osc';
 import { Rng, Wander, clamp, mtof, tanh } from '../../dsp/util';
@@ -192,7 +193,7 @@ export class Voice {
   }
 
   /** Adds a short block to L and R. All that moves slowly is worked out once for the block, and the rest for each sample. */
-  render(L: Float32Array, R: Float32Array, off: number, n: number, P: VoiceParams, lfoNow: number, mods: Mods) {
+  render(L: Float32Array, R: Float32Array, off: number, n: number, P: VoiceParams, lfoNow: number, mods: Mods, cents: number[] | null = null) {
     const { sr, osc1, osc2, osc3, first, second, layered, velocity } = this;
     const model = CHARACTER[P.model];
     this.move(n, P.lfo.delay);
@@ -206,7 +207,10 @@ export class Voice {
     const cutoffDrift = this.driftCutoff.tick(n);
     const astray3 = astray(this.drift3);
     const vibrato = lfo * (P.lfo.pitch + mods.mod * 0.6) * 2;
-    const base = this.pitch + this.bend + this.offset + this.pitchErr + vibrato;
+    // The keys keep their numbers, and only the tone is moved. A chord made by an effect is in tune too.
+    const played = this.pitch + this.bend;
+    const tuned = cents ? played + retune(cents, played) : played;
+    const base = tuned + this.offset + this.pitchErr + vibrato;
     const brightness = first.advance(n);
     const perSample = (note: number) => Math.min(HIGHEST, mtof(note) / sr);
     const dt1 = perSample(base + P.osc1.octave * 12 + astray1 + P.envPitch * brightness);

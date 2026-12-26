@@ -1,6 +1,8 @@
 import { DELAY_BEATS, FX_PARAMS, FX_SECTIONS, STRIP_PARAMS, type StripParam } from '../song/mix-params';
-import { hex2 } from '../song/notes';
+import { METERS, meterOf, type MeterId } from '../song/meter';
+import { hex2, keyName } from '../song/notes';
 import { isInstrumentAudible } from '../song/song';
+import { TUNINGS, tuningKind } from '../song/tuning';
 import type { GlobalFx, Instrument } from '../song/types';
 import { store } from '../state/store';
 import { bandButton, partDie } from './by-chance-controls';
@@ -90,8 +92,37 @@ function songSection() {
     h('label', { class: 'field' }, h('span', null, 'Rows per beat'),
       numberField(lpb, 1, 16, (n) => store.change((s) => (s.lpb = n)), { class: 'num-input', title: 'Rows per beat: 4 makes each row a sixteenth note' }),
     ),
+    h('label', { class: 'field' }, h('span', null, 'Time signature'), meterSelect()),
+    h('label', { class: 'field' }, h('span', null, 'Tuning'), ...tuningSelects()),
     bandButton('btn'),
   );
+}
+
+/** Where the tracker draws its lines. The sound stays the same. */
+function meterSelect() {
+  const el = h('select', { title: 'Where the tracker draws the lines for bars and beats. It does not change the sound', on: { change: () => store.change((s) => {
+    if (el.value === METERS[0].id) delete s.meter;
+    else s.meter = el.value as MeterId;
+  }) } }, ...METERS.map(({ id }) => h('option', { value: id }, id)));
+  el.value = meterOf(store.song).id;
+  return el;
+}
+
+/** The tuning, and the key it is built on. */
+function tuningSelects() {
+  const { tuning } = store.song;
+  const kind = h('select', { title: tuningKind(tuning)?.about ?? 'How the twelve keys are tuned. Drums stay as they are', on: { change: () => store.change((s) => {
+    if (kind.value) s.tuning = { id: kind.value, key: s.tuning?.key ?? 0 };
+    else delete s.tuning;
+  }) } },
+    h('option', { value: '' }, 'Piano'),
+    ...TUNINGS.map(({ id, name, about }) => h('option', { value: id, title: about }, name)));
+  kind.value = tuning?.id ?? '';
+  if (!tuning) return [kind];
+  const key = h('select', { title: 'The key that the tuning is built on', attrs: { 'aria-label': 'Key of the tuning' }, on: { change: () => store.change((s) => (s.tuning = { id: tuning.id, key: Number(key.value) })) } },
+    ...Array.from({ length: 12 }, (_, i) => h('option', { value: String(i) }, `on ${keyName(i)}`)));
+  key.value = String(tuning.key);
+  return [kind, key];
 }
 
 function fxSection({ title, ids }: (typeof FX_SECTIONS)[number]) {

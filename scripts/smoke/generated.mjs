@@ -148,7 +148,7 @@ export const checks = {
     await page.waitForFunction((not) => !not.includes(document.querySelector('.listen-title').textContent), [first, second, third]);
     // Choosing a style goes to a song in it at once, but not if this one is in it.
     await page.selectOption('.listening select', { label: 'No beat' });
-    assert.equal(await page.locator('.listen-style').textContent(), 'No beat');
+    assert.match(await page.locator('.listen-style').textContent(), /^No beat · .+ on [A-G]#?\s·\s\d\/\d$/);
     const quiet = await title();
     await page.selectOption('.listening select', { label: 'Without a kick drum' });
     assert.equal(await title(), quiet);
@@ -334,7 +334,7 @@ export const checks = {
     await page.click('.songs-actions >> text=Surprise me');
     let before = '';
     for (let i = 0; i < 8; i++) {
-      const [, style] = (await message()).match(/style: ([^.]+)\./);
+      const [, style] = (await message()).match(/style: ([^,]+), scale: .+ on [A-G]/);
       assert.notEqual(style, 'band');
       assert.notEqual(style, before);
       before = style;

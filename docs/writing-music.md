@@ -9,6 +9,7 @@ This guide explains how music is written in the tracker, and ends with mixing. W
 - [Chords, note-offs and tracks](#chords-note-offs-and-tracks)
 - [Effects, with examples](#effects-with-examples)
 - [Building a song](#building-a-song)
+- [Other time signatures and tunings](#other-time-signatures-and-tunings)
 - [Generated songs](#generated-songs)
 - [Mixing](#mixing)
 - [Keys](#keys)
@@ -27,7 +28,7 @@ A tracker is similar to sheet music, but time runs down the page instead of acro
 
 The numbers in a tracker are **hexadecimal**. They count `0`–`9` and then `A`–`F` before a second digit is needed, so `A` is ten, `F` is fifteen and `10` is sixteen. Trackers have used this since the 80s, because every value then fits in two characters.
 
-It also suits music in 4/4. A bar is sixteen rows, so bars start on `00`, `10`, `20` and `30`, and the four beats of the first bar are `00`, `04`, `08` and `0C`.
+It also suits music in 4/4, where a bar has four beats. A bar is then sixteen rows, so bars start on `00`, `10`, `20` and `30`, and the four beats of the first bar are `00`, `04`, `08` and `0C`.
 
 ## A first loop
 
@@ -239,6 +240,35 @@ The demo songs under **Songs** show how a finished song is built. Single tracks 
 - In *Something Moves*, the middle part is in double time at the same tempo. The drums and the bass play twice as many notes.
 - The cassette **Classics** has well-known pieces, which makes it easier to compare the tracks with what is heard. [The classical pieces](classics.md) says what to listen for.
 
+## Other time signatures and tunings
+
+Both are in the mixer (**F3**), under **Song**.
+
+**Time signature** says how many beats a bar has. The tracker then draws its lines at the right rows, and nothing else changes: the sound depends only on the notes. It helps to give the pattern a number of rows that is a whole number of bars. These are the numbers with 4 rows per beat:
+
+| Time | Rows in a bar | Rows for 4 bars | Beats start on |
+|---|---|---|---|
+| **4/4** | 16 | 64 | `00` `04` `08` `0C` |
+| **3/4** | 12 | 48 | `00` `04` `08` |
+| **6/8** | 12 | 48 | `00` `06` |
+| **5/4** | 20 | 80 | `00` `04` `08` `0C` `10` |
+| **7/8** | 14 | 56 | `00` `04` `08`, and the last beat has six rows |
+| **9/8** | 18 | 72 | `00` `04` `08` `0C`, and the last beat has six rows |
+
+**Tuning** moves the twelve keys a little up or down, for music with notes that a piano does not have. The list next to it is the key that the tuning is built on, which is usually the first note of the scale. In *Rast* on D, for example, the notes F♯ and C♯ are a quarter of a tone lower than on a piano. They are played with the same keys and written in the same way. All synths of the song follow the tuning, and the drums do not.
+
+| Tuning | Where it is from |
+|---|---|
+| **Piano** | The usual one, with twelve equal steps |
+| **Rast**, **Bayati** | Arabic music, with notes halfway between two keys |
+| **Slendro**, **Pelog** | Javanese music. The scales are C D F G B♭ and C D♭ E♭ G A♭, if built on C |
+| **Overtones** | The tones that a string or a horn has by nature. The scale is C D E F♯ G A♭ B♭ |
+| **Blue** | Pure intervals, with the low third and seventh of the blues |
+| **Seven equal steps** | Close to Thai music. The scale is C D E♭ F G A B♭ |
+| **Pure** | Chords without the slight wavering that they have on a piano. This works in one key only |
+
+[How the generated songs are made](generated-songs.md#notes-between-the-keys) has the exact numbers.
+
 ## Generated songs
 
 **Songs → Surprise me** generates a complete song. **Keep it** saves it, and it can then be edited like any other song. **Non-stop**, also on the first page, plays generated songs one after another on a screen made for listening. **Tracker** on that screen shows the song in the tracker while it plays on. Non-stop switches itself off when a song is changed. [How the generated songs are made](generated-songs.md) explains every step in detail.
@@ -249,16 +279,22 @@ There are five styles. The list next to the two buttons chooses one of them, or 
 |---|---|---|
 | **Band** | A bass line, an arpeggio and a tune over a drummer, in many tempos | A full kit |
 | **Slow brass** | Broad brass tunes over strings, at 60 to 74 beats per minute. Inspired by Vangelis | Timpani and cymbals, no kick |
-| **Sequences** | Short patterns that repeat and interlock. A second one is three, five or six steps long, so it keeps shifting against the first. Inspired by Jean-Michel Jarre | A small rhythm box, no kick |
+| **Sequences** | Short patterns that repeat and interlock. A second one has another length, such as three or five steps, so it keeps shifting against the first. Inspired by Jean-Michel Jarre | A small rhythm box, no kick |
 | **Strings and voices** | Plucked chords and long bass notes, with a tune that a second voice joins from below. Inspired by Enya | None |
 | **No beat** | Slow pads, a few single notes and a quiet tune | None |
 
-Generated songs are also in one of six moods, each with its own scale, chords and range of tempos. Most of them also have one to three less usual turns:
+A song also gets one of 27 scales and one of six time signatures. The screen for listening shows both next to the style, such as *Bayati on D · 7/8*. There are three groups of scales:
+
+- **Familiar:** major, minor and four others that much of pop music uses. About one song in five.
+- **Modal:** scales with a strong character of their own, such as Phrygian dominant, Hungarian minor or the Japanese Hirajoshi. The chords change little, and the tune shows the scale. About half of the songs.
+- **Microtonal:** scales with notes between the keys of a piano, such as the Arabic Rast or the Javanese Slendro. About one song in three.
+
+[Key, scale and mood](generated-songs.md#key-scale-and-mood) lists all of them. Most songs also have one to three less usual turns:
 
 | Turn | What happens |
 |---|---|
-| **Key change** | The last big part and the ending are one to three semitones higher |
-| **Borrowed chord** | One chord comes from outside the key |
+| **Key change** | The last big part and the ending are one to three semitones higher. Not in microtonal songs |
+| **Borrowed chord** | One chord comes from outside the key. Only in the familiar scales |
 | **Stop** | Everything is silent for two beats before the loudest part |
 | **Late drums** | The loudest part starts without bass and drums, which come in two bars later |
 | **Two grooves** | Some parts have another drum pattern |

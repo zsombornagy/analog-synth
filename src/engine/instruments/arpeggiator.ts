@@ -121,6 +121,10 @@ export class Arpeggiator implements InstrumentEngine {
     }
   }
 
+  tune(cents: number[] | null) {
+    this.inner.tune?.(cents);
+  }
+
   noteOn(ch: number, note: number, vel: number, glide?: number) {
     if (this.mode === OFF) return this.inner.noteOn(ch, note, vel, glide);
     // To the end of the list, which is in the order they came.

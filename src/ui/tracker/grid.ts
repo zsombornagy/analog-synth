@@ -1,3 +1,4 @@
+import { rowMarks } from '../../song/meter';
 import { hex2 } from '../../song/notes';
 import { orderRegion } from '../../song/edit';
 import { store } from '../../state/store';
@@ -34,12 +35,11 @@ export class Grid {
   /** Builds everything again, for another pattern or a different shape. */
   build() {
     const { pattern, song } = store;
-    const { lpb } = song;
+    const marks = rowMarks(song);
     this.heads.replaceChildren(h('span', { class: 'rn' }), ...song.tracks.map(createTrackHead));
     this.rows = pattern.cells.map((_, r) => {
-      const bar = r % (lpb * 4) === 0 ? ' bar' : '';
-      const alt = Math.floor(r / lpb) % 2 === 0 ? ' alt' : '';
-      return h('div', { class: `row${bar}${alt}`, dataset: { r: String(r) }, innerHTML: this.rowHtml(r) });
+      const { bar, alt } = marks(r);
+      return h('div', { class: `row${bar ? ' bar' : ''}${alt ? ' alt' : ''}`, dataset: { r: String(r) }, innerHTML: this.rowHtml(r) });
     });
     this.body.replaceChildren(...this.rows);
     this.playRow = -1;

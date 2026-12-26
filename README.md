@@ -126,7 +126,7 @@ They are on the cassette **Classics**, next to the demo tape. Old music belongs 
 
 There are five styles: a band with drums, slow brass, interlocking sequences, strings and voices, and slow songs without a beat. Only the band has a kick drum. A list next to the button chooses the style. [The guide](docs/writing-music.md#generated-songs) describes them.
 
-Songs also differ in mood, tempo, form and instruments. Most of them also have one to three less usual turns, such as a key change, a chord from outside the key, a sudden stop or an ending that slows down.
+Songs also differ in scale, time signature, tempo, form and instruments. There are 27 scales: major, minor and other familiar ones, modes such as Phrygian dominant or Hungarian minor, and eight with notes between the keys of a piano, such as the Arabic Rast or the Javanese Slendro. The time signatures are 4/4, 3/4, 6/8, 5/4, 7/8 and 9/8. Most songs also have one to three less usual turns, such as a key change, a chord from outside the key, a sudden stop or an ending that slows down.
 
 - **Another one** generates the next song, and **Keep it** saves the current one. Songs that are not kept are discarded.
 - **Non-stop** starts a new song whenever one ends. It has a screen for listening, with a few big buttons on a phone and more on a laptop. **Play non-stop** on the first page opens it with one tap.

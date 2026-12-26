@@ -2,7 +2,7 @@
 // exist, Latin, other languages, stars and places, something from the studio, and a few whole sentences.
 
 import type { Dice } from './dice';
-import type { Mood } from './harmony';
+import type { Mood } from './moods';
 
 /** Some fit any song, others only a slow or a fast one. */
 interface Titles {

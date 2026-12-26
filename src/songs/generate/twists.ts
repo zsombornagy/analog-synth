@@ -1,11 +1,12 @@
 // The risks a generated song takes. The rest of the generator keeps to what is known to work; most songs also get one or
 // two of these, so that they surprise at least once. They are applied to patterns that are otherwise finished.
 
+import { barOf } from '../../song/meter';
 import { EMPTY, emptyCell, type Pattern } from '../../song/types';
 import { CYMBAL, KICK, off, put } from '../compose';
 import type { Dice } from './dice';
 import type { Plan, Section } from './plan';
-import { BAR, BEAT, DRUMS, ROWS, T_AIR, T_ARP, T_BASS, T_KICK, T_PERC } from './tracks';
+import { DRUMS, T_AIR, T_ARP, T_BASS, T_KICK, T_PERC } from './tracks';
 
 export type Twist =
   /** The last part and the ending are higher, by `Twists.lift` semitones. */
@@ -39,6 +40,7 @@ export function chooseTwists(dice: Dice, without: Twist[] = []): Set<Twist> {
   const kinds = KINDS.map((kind) => kind.filter((t) => !without.includes(t))).filter((kind) => kind.length > 0);
   const twists = new Set<Twist>();
   for (let left = dice.pick([0, 1, 1, 2, 2, 3]); left > 0; left--) {
+    if (!kinds.length) break;
     const [kind] = kinds.splice(dice.whole(0, kinds.length - 1), 1);
     twists.add(dice.pick(kind));
   }
@@ -63,11 +65,10 @@ function transpose(p: Pattern, semitones: number) {
   });
 }
 
-function slowDown(p: Pattern, bpm: number) {
+function slowDown(p: Pattern, bpm: number, bar: number) {
   // Little by little over the last two bars, to two thirds of the tempo.
-  for (let r = ROWS - 2 * BAR, i = 1; r < ROWS; r += BEAT, i++) {
-    put(p, r, T_AIR, null, EMPTY, EMPTY, 'F', Math.round(bpm * (1 - i / 24)));
-  }
+  const steps = (2 * bar) / 4;
+  for (let i = 1; i <= steps; i++) put(p, p.rows - 2 * bar + (i - 1) * 4, T_AIR, null, EMPTY, EMPTY, 'F', Math.round(bpm * (1 - i / (3 * steps))));
 }
 
 /** Where the song opens up. */
@@ -75,20 +76,22 @@ export const opensAt = (sections: Section[]) => sections.findIndex((s) => s.pad 
 
 export function applyTwists(patterns: Pattern[], plan: Plan, kit: number) {
   const { sections, twists } = plan;
+  const bar = barOf(plan.meter);
+  const { rows } = patterns[0];
   const open = opensAt(sections);
-  if (twists.has('stop')) silence(patterns[open - 1], patterns[0].cells[0].map((_, t) => t), ROWS - 2 * BEAT, ROWS);
+  if (twists.has('stop')) silence(patterns[open - 1], patterns[0].cells[0].map((_, t) => t), rows - 8, rows);
   if (twists.has('late drums')) {
     const p = patterns[open];
-    silence(p, [T_BASS, ...DRUMS], 0, 2 * BAR);
-    put(p, 2 * BAR, T_PERC, CYMBAL, kit, 0x56);
-    put(p, 2 * BAR, T_KICK, KICK, kit, 0x74);
+    silence(p, [T_BASS, ...DRUMS], 0, 2 * bar);
+    put(p, 2 * bar, T_PERC, CYMBAL, kit, 0x56);
+    put(p, 2 * bar, T_KICK, KICK, kit, 0x74);
   }
   if (twists.has('stutter')) {
     sections.forEach((s, i) => {
       if ((s.arp ?? 0) < 2) return;
-      for (let r = ROWS - 2 * BEAT; r < ROWS; r++) {
+      for (let r = rows - 8; r < rows; r++) {
         const c = patterns[i].cells[r][T_ARP];
-        if (c.note >= 0 && !c.fx) [c.fx, c.param] = ['R', r < ROWS - BEAT ? 3 : 2];
+        if (c.note >= 0 && !c.fx) [c.fx, c.param] = ['R', r < rows - 4 ? 3 : 2];
       }
     });
   }
@@ -96,5 +99,5 @@ export function applyTwists(patterns: Pattern[], plan: Plan, kit: number) {
     const from = sections.map((s) => s.pad).lastIndexOf(3);
     patterns.slice(from).forEach((p) => transpose(p, plan.lift));
   }
-  if (twists.has('slowing')) slowDown(patterns[patterns.length - 1], plan.bpm);
+  if (twists.has('slowing')) slowDown(patterns[patterns.length - 1], plan.bpm, bar);
 }

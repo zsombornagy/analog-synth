@@ -2,7 +2,9 @@
 
 import { cleanKnobs } from './knobs';
 import { cleanShelf, machineOf } from './machines';
+import { METERS } from './meter';
 import { normalisePatch } from './params';
+import { tuningKind, type Tuning } from './tuning';
 import {
   EFFECT_KEYS,
   EMPTY,
@@ -48,12 +50,17 @@ export function validateSong(data: unknown): Song {
   if (patterns.length === 0) patterns.push(emptyPattern(trackCount));
   const order = (Array.isArray(d.order) ? d.order : []).slice(0, MAX_SLOTS).map((p) => whole(p, 0, patterns.length - 1, 0));
   const recipe = cleanRecipe(d.recipe);
+  // What is the usual is left out.
+  const meter = METERS.slice(1).find(({ id }) => id === d.meter)?.id;
+  const tuning = cleanTuning(d.tuning);
   return {
     version: 1,
     title: text(d.title, 60, 'Untitled'),
     bpm: whole(d.bpm, MIN_BPM, 255, 100),
     lpb: whole(d.lpb, 1, 16, 4),
     tpr: whole(d.tpr, 1, 16, 6),
+    ...(meter && { meter }),
+    ...(tuning && { tuning }),
     tracks: Array.from({ length: trackCount }, (_, i) => cleanTrack(d.tracks?.[i], i)),
     instruments,
     patterns,
@@ -121,6 +128,13 @@ function cleanFx(data: unknown): GlobalFx {
     fx[id] = num(given[id], lo, hi, fx[id]);
   }
   return fx;
+}
+
+function cleanTuning(data: unknown): Tuning | null {
+  if (!data || typeof data !== 'object') return null;
+  const { id, key } = data as Partial<Tuning>;
+  const kind = tuningKind({ id: String(id), key: 0 });
+  return kind ? { id: kind.id, key: whole(key, 0, 11, 0) } : null;
 }
 
 function cleanRecipe(data: unknown): Recipe | null {

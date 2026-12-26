@@ -1,6 +1,7 @@
 // What the window with the songs says about them.
 
 import { songSeconds } from '../../song/song';
+import { tuningKind } from '../../song/tuning';
 import type { Song } from '../../song/types';
 
 function minutes(seconds: number): string {
@@ -9,8 +10,9 @@ function minutes(seconds: number): string {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
 }
 
-/** The length of a song, its tempo and how many instruments it has. */
-export const facts = (song: Song) => `${minutes(songSeconds(song))} · ${song.bpm} BPM · ${song.instruments.length} instruments`;
+/** The length of a song, its tempo and how many instruments it has. The time signature and the tuning, if they are not the usual ones. */
+export const facts = (song: Song) =>
+  [minutes(songSeconds(song)), `${song.bpm} BPM`, song.meter, `${song.instruments.length} instruments`, song.tuning && `${tuningKind(song.tuning)?.name} tuning`].filter(Boolean).join(' · ');
 
 export const count = (n: number) => `${n} ${n === 1 ? 'song' : 'songs'}`;
 

@@ -1,9 +1,8 @@
 // The kinds of songs: which parts there are, how fast, in what order they come in, and who plays them.
 // The default is a band with a drummer. The others have no kick, or no drums at all.
 
-import type { Mood } from './harmony';
 import type { ArpStyle, BassStyle } from './parts';
-import { BOX, TIMPANI, type Beat } from './percussion';
+import { BOX, TIMPANI, type Beats } from './percussion';
 import type { Section } from './plan';
 import type { Role } from './sounds';
 import type { Twist } from './twists';
@@ -16,15 +15,13 @@ export interface Style {
   about: string;
   /** How often it comes up, compared with the others. */
   share: number;
-  /** The moods it goes with. All of them if left out. */
-  moods?: Mood['name'][];
   /** The slowest and the fastest tempo, in place of the mood's own. */
   bpm?: [number, number];
   forms: Section[][];
   /** Names for the tracks of the drums. Without any, there are no drums. */
   drumTracks: string[];
   /** What the drums play, if they are not a kit with a kick. */
-  beats?: Beat[];
+  beats?: Beats;
   basses: BassStyle[];
   arps?: Pick<ArpStyle, 'rates' | 'grid'>[];
   /** What the bells do where they have a part: a few notes far apart, or a second sequence against the arpeggio. */
@@ -124,7 +121,6 @@ export const STYLES: Style[] = [
     name: 'Slow brass',
     about: 'Broad brass tunes over strings, with timpani and no kick',
     share: 4,
-    moods: ['dusk', 'home', 'sky', 'night', 'road'],
     bpm: [60, 74],
     forms: [
       [
@@ -163,7 +159,6 @@ export const STYLES: Style[] = [
     name: 'Sequences',
     about: 'Repeating patterns that interlock, with a small rhythm box and no kick',
     share: 4,
-    moods: ['dusk', 'road', 'chase', 'sky'],
     bpm: [102, 122],
     forms: [
       [
@@ -208,7 +203,6 @@ export const STYLES: Style[] = [
     name: 'Strings and voices',
     about: 'Plucked strings and layered voices, without drums',
     share: 4,
-    moods: ['home', 'sky', 'road', 'dusk'],
     bpm: [74, 92],
     forms: [
       [

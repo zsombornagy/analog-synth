@@ -1,19 +1,20 @@
 // Writes a whole song from a number. The choices are random, but only between things that work together:
 // they all follow the same plan. Start reading at plan.ts.
 
+import { barOf } from '../../song/meter';
 import { EMPTY, defaultFx, emptyCell, emptyPattern, type Pattern, type Song } from '../../song/types';
 import { off, put } from '../compose';
 import { Dice } from './dice';
 import { chooseGroove, drums, kickRows } from './drums';
 import { farewell, fit, hint, makeTheme, type Note } from './melody';
 import { alike } from './names';
-import { answers, arp, bass, bells, chooseArp, counter, drone, leftHand, pad, sweep, tune, voiceBelow } from './parts';
+import { answers, arp, bass, bells, chooseArp, counter, drone, leftHand, ornaments, pad, sweep, tune, voiceBelow } from './parts';
 import { chooseBeat, percussion } from './percussion';
-import { BAR, ROWS, makePlan, newRecipe, styleFor, type Level, type Part, type Plan, type Section } from './plan';
+import { makePlan, newRecipe, styleFor, type Level, type Part, type Plan, type Section } from './plan';
 import { ROLES, instruments } from './sounds';
 import type { Style } from './styles';
 import { applyTwists, hasOtherGroove } from './twists';
-import { T_AIR, T_ARP, T_BASS, T_BELLS, T_DRONE, T_KEYS, T_LEAD, T_LEFT, T_PAD, TRACKS } from './tracks';
+import { BARS, T_AIR, T_ARP, T_BASS, T_BELLS, T_DRONE, T_KEYS, T_LEAD, T_LEFT, T_PAD, TRACKS } from './tracks';
 
 const [PAD, BASS, ARP, LEAD, KEYS, BELLS, DRONE, AIR, KIT] = ROLES.keys();
 
@@ -44,31 +45,33 @@ export function newSeed(seen: string[], suits: (style: Style) => boolean = () =>
 }
 
 export function writeSong(plan: Plan): Song {
-  const { harmony, mood, tonic, band, style, recipe: { seed } } = plan;
+  const { harmony, meter, mood, tonic, band, style, recipe: { seed } } = plan;
+  const bar = barOf(meter);
   const names = [...TRACKS, ...style.drumTracks];
-  const groove = chooseGroove(plan.bpm, plan.dice('drums', 'groove'));
-  const otherGroove = chooseGroove(plan.bpm, plan.dice('drums', 'other groove'), groove);
-  const lightBeat = style.beats && chooseBeat(style.beats, plan.dice('drums', 'beat'));
+  const groove = chooseGroove(meter, plan.bpm, plan.dice('drums', 'groove'));
+  const otherGroove = chooseGroove(meter, plan.bpm, plan.dice('drums', 'other groove'), groove);
+  const lightBeat = style.beats && chooseBeat(style.beats, meter, plan.dice('drums', 'beat'));
   const melodyDice = plan.dice('tune', 'melody');
-  const themes = { main: makeTheme(melodyDice), other: makeTheme(melodyDice, 3) };
+  const themes = { main: makeTheme(melodyDice, meter, !!mood.spice, 0), other: makeTheme(melodyDice, meter, !!mood.spice, 3) };
   const bassStyle = plan.dice('bass', 'bass').pick(style.basses);
   const arpStyle = chooseArp(plan.dice('arp', 'arp'), style.arps);
 
   const write = (section: Section, index: number): Pattern => {
-    const p: Pattern = { ...emptyPattern(names.length, ROWS, section.name), section: index };
+    const p: Pattern = { ...emptyPattern(names.length, BARS * bar, section.name), section: index };
     const dice = (part: Part) => plan.dice(part, `${part} ${index}`);
     const h = harmony[section.chords];
     const ending = section.chords === 'ending';
     const beat = hasOtherGroove(plan, section) ? otherGroove : groove;
     const theme = section.chords === 'other' ? themes.other : themes.main;
     const told = ending ? farewell(theme) : section.keys === 'hint' ? hint(theme) : theme;
-    const notes: Note[] = fit(told, h, mood.five, tonic, CENTRE);
+    const notes: Note[] = fit(told, { harmony: h, mood, tonic, meter, centre: CENTRE });
 
     if (section.pad) pad(p, h, section.pad, PAD);
     if (section.bass) bass(p, plan, section, bassStyle, (b) => kickRows(beat, b), BASS, dice('bass'));
-    if (section.arp) arp(p, h, section.arp, arpStyle, !!section.late?.includes('arp'), ARP);
+    if (section.arp) arp(p, h, meter, section.arp, arpStyle, !!section.late?.includes('arp'), ARP);
     if (section.lead) {
       tune(p, notes, T_LEAD, LEAD, section.lead === 'double' ? 0x70 : 0x68, band.lead.octave);
+      if (plan.ornaments) ornaments(p, notes, T_LEAD, LEAD, plan, band.lead.octave ?? 0, dice('tune'));
       if (section.lead === 'double' && style.second === 'voice') {
         tune(p, voiceBelow(h, notes), T_BELLS, BELLS, 0x54);
       } else if (section.lead === 'double') {
@@ -80,17 +83,19 @@ export function writeSong(plan: Plan): Song {
     if (section.keys === 'melody' || section.keys === 'hint') {
       // Alone, the tune is played lower and softer, with only a left hand under it.
       tune(p, notes, T_KEYS, KEYS, 0x5a, -1);
-      leftHand(p, h, KEYS);
+      if (plan.ornaments) ornaments(p, notes, T_KEYS, KEYS, plan, -1, dice('tune'));
+      leftHand(p, h, meter, KEYS);
     }
     if (section.keys === 'answer') answers(p, h, notes, KEYS, dice('answers'));
-    if (section.bells && style.bells === 'sequence') counter(p, h, BELLS, dice('bells'));
-    else if (section.bells) bells(p, h, BELLS, 0x44, dice('bells'));
-    if (section.drone) drone(p, plan, DRONE);
+    const heard = section.lead || section.keys === 'melody' || section.keys === 'hint' ? notes : [];
+    if (section.bells && style.bells === 'sequence') counter(p, h, heard, bar, BELLS, dice('bells'));
+    else if (section.bells) bells(p, h, heard, BELLS, 0x44, dice('bells'));
+    if (section.drone) drone(p, h, DRONE);
     if (section.air) put(p, 0, T_AIR, 'C-4', AIR, 0x4c);
     const next = plan.sections[index + 1];
-    if (lightBeat) percussion(p, section, next, lightBeat, KIT, dice('drums'));
-    else if (style.drumTracks.length) drums(p, section, next, beat, KIT, dice('drums'));
-    if (ending) finish(p);
+    if (lightBeat) percussion(p, section, next, lightBeat, meter, KIT, dice('drums'));
+    else if (style.drumTracks.length) drums(p, section, next, beat, meter, KIT, dice('drums'));
+    if (ending) finish(p, bar);
 
     if (section.pad) sweep(p, T_PAD, PAD, ending ? [0x80, 0x60] : OPENING[section.pad]);
     if (section.arp) sweep(p, T_ARP, ARP, ending ? [0x74, 0x50] : OPENING[section.arp]);
@@ -113,6 +118,8 @@ export function writeSong(plan: Plan): Song {
     bpm: plan.bpm,
     lpb: 4,
     tpr: 6,
+    ...(meter.id !== '4/4' && { meter: meter.id }),
+    ...(plan.tuning && { tuning: plan.tuning }),
     tracks: names.map((name) => ({ name, mute: false, solo: false })),
     instruments: instruments(band, style.drumTracks.length > 0, plan.dice('band', 'knobs')),
     patterns,
@@ -133,14 +140,14 @@ export function writeSong(plan: Plan): Song {
 }
 
 /** The last chord: the machines stop, it rings under the end of the tune, and then the hall has it. */
-function finish(p: Pattern) {
+function finish(p: Pattern, bar: number) {
   const stop = (track: number, at: number) => {
-    for (let r = at; r < ROWS; r++) p.cells[r][track] = emptyCell();
+    for (let r = at; r < p.rows; r++) p.cells[r][track] = emptyCell();
     off(p, at, track);
   };
-  stop(T_ARP, ROWS - 2 * BAR);
-  for (const t of [T_BASS, T_DRONE]) stop(t, ROWS - BAR);
-  for (const t of [T_PAD, T_PAD + 1, T_PAD + 2]) stop(t, ROWS - BAR / 2);
+  stop(T_ARP, p.rows - 2 * bar);
+  for (const t of [T_BASS, T_DRONE]) stop(t, p.rows - bar);
+  for (const t of [T_PAD, T_PAD + 1, T_PAD + 2]) stop(t, p.rows - Math.floor(bar / 2));
 }
 
 /** Stops what is still sounding from the pattern before, on tracks that start this one empty. */

@@ -1,7 +1,7 @@
 {
   "name": "afterglow",
   "private": true,
-  "version": "0.46.3",
+  "version": "0.47.0",
   "description": "A vintage-style synthesizer and music tracker that run in the browser.",
   "type": "module",
   "scripts": {
@@ -17,6 +17,7 @@
     "measure-songs": "vite-node scripts/measure-songs.ts --",
     "compare-score": "vite-node scripts/compare-score.ts --",
     "song-statistics": "vite-node scripts/song-statistics.ts --",
+    "song-checksums": "vite-node scripts/song-checksums.ts --",
     "check-colours": "vite-node scripts/check-colours.ts",
     "smoke": "node scripts/smoke.mjs",
     "safari": "node scripts/safari.mjs",

@@ -73,18 +73,27 @@ Add it to the list in [`songs/index.ts`](../src/songs/index.ts) and it appears o
 |---|---|
 | Styles | [`styles.ts`](../src/songs/generate/styles.ts): for each one its tempo, its sections, how the bass and the arpeggio may play, and which sounds may be used. A new style is one more entry in the list |
 | Drums without a kick | [`percussion.ts`](../src/songs/generate/percussion.ts) |
-| Grooves and fills | [`drums.ts`](../src/songs/generate/drums.ts). They are drawn as grids of sixteen characters, so a new one can start as a copy of another |
-| Chords and moods | [`harmony.ts`](../src/songs/generate/harmony.ts) |
+| Grooves and fills | [`grooves.ts`](../src/songs/generate/grooves.ts). They are drawn as grids with one character for each sixteenth, so a new one can start as a copy of another. [`drums.ts`](../src/songs/generate/drums.ts) plays them |
+| Scales and chord progressions | [`moods.ts`](../src/songs/generate/moods.ts). A new scale is one more entry in the list. `share` says how often it comes up |
+| How chords are built and played | [`harmony.ts`](../src/songs/generate/harmony.ts) |
+| Rhythms and shapes of a tune | [`rhythms.ts`](../src/songs/generate/rhythms.ts), with a list of rhythms for each time signature |
+| How often each time signature comes up | `METER_SHARES` in [`plan.ts`](../src/songs/generate/plan.ts) |
 | How a tune is made | [`melody.ts`](../src/songs/generate/melody.ts): one short idea, repeated, varied and answered. Of all the ways to fit it to the chords, it takes the one that sings best |
 | Key changes, stops and other surprises | [`twists.ts`](../src/songs/generate/twists.ts). They change patterns that are otherwise finished, so most of them do not affect the other files |
 | Bass, arpeggio, bells | [`parts.ts`](../src/songs/generate/parts.ts) |
 | Who can play what | [`sounds.ts`](../src/songs/generate/sounds.ts). After adding a sound, run `npm run balance-sounds` to find its volume. A sound marked `guest` is used only by the styles that name it |
 
-`npm run render-song -- 7 out.wav` renders song number 7. `npm run measure-songs -- 1 12` prints the loudness and the bass of the first twelve, or of a built-in song if it gets a title, and `npm run song-statistics` counts what a thousand tunes have in common.
+`npm run render-song -- 7 out.wav` renders song number 7. `npm run measure-songs -- 1 12` prints the loudness and the bass of the first twelve, or of a built-in song if it gets a title, and `npm run song-statistics` counts what a thousand tunes have in common. `npm run song-checksums` prints a checksum of the sound of every built-in song. It is the same before and after a change that should not be heard.
 
 **Rolling a part again.** A generated song carries its `recipe`: the number, and how often each part was rolled. Each part has dice of its own, and each instrument has tracks of its own. So [`reroll.ts`](../src/songs/generate/reroll.ts) can write the song as it was and as it would be now, and copy over only the tracks that differ. Every instrument also remembers its `role`, and every pattern its `section`, so this works after someone has moved things around.
 
 **When you change the generator.** A part rolled again has to fit a song that was written earlier. Almost any change, even one more groove to choose from, makes the same number give other notes. So raise `GENERATOR` in [`plan.ts`](../src/songs/generate/plan.ts) with it: songs kept before then stay as they are and lose their dice, rather than getting parts that do not fit. A test fails until you do. Volumes and knobs in `sounds.ts` can change freely.
+
+## A time signature or a tuning
+
+1. Add it to `METERS` in [`meter.ts`](../src/song/meter.ts) or `TUNINGS` in [`tuning.ts`](../src/song/tuning.ts). It then appears in the mixer. A tuning is twelve numbers, which say how many cents each key is moved, counted from the key it is built on.
+2. The id is saved in songs, so it cannot change later.
+3. For the generator, a tuning needs a mood that names it. A time signature needs grooves, patterns for timpani and the rhythm box, and rhythms for the tune. The type checker says which are missing.
 
 ## An effect command
 

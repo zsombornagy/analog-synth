@@ -1,4 +1,6 @@
+import type { MeterId } from './meter';
 import type { InstrumentKind, Patch } from './params';
+import type { Tuning } from './tuning';
 
 /** Note values in a cell. 0..119 are MIDI notes (C-0 .. B-9). */
 export const EMPTY = -1;
@@ -93,6 +95,10 @@ export interface Song {
   lpb: number;
   /** Ticks per row, for effects. */
   tpr: number;
+  /** Left out in 4/4. It only draws the lines in the tracker. */
+  meter?: MeterId;
+  /** Left out if the synths are tuned like a piano. */
+  tuning?: Tuning;
   tracks: Track[];
   instruments: Instrument[];
   patterns: Pattern[];

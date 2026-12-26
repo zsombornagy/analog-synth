@@ -206,6 +206,26 @@ export const checks = {
     assert.equal(await silent(), 0);
   },
 
+  async 'sets the time signature and the tuning of a song'(page) {
+    const song = () => page.evaluate(() => import('/src/state/store.ts').then(({ store }) => ({ meter: store.song.meter, tuning: store.song.tuning })));
+    const bars = () => page.locator('.row.bar').evaluateAll((rows) => rows.slice(0, 3).map((row) => Number(row.dataset.r)));
+    assert.deepEqual(await bars(), [0, 16, 32]);
+    await page.click('.tab >> text=Mixer');
+    const [meter, tuning] = [page.locator('.song-sec select').nth(0), page.locator('.song-sec select').nth(1)];
+    await meter.selectOption('7/8');
+    await tuning.selectOption({ label: 'Rast' });
+    await page.locator('.song-sec select').nth(2).selectOption({ label: 'on D' });
+    assert.deepEqual(await song(), { meter: '7/8', tuning: { id: 'rast', key: 2 } });
+    await page.click('.tab >> text=Tracker');
+    assert.deepEqual(await bars(), [0, 14, 28]);
+    // Back to the usual ones, which a song does not mention.
+    await page.click('.tab >> text=Mixer');
+    await meter.selectOption('4/4');
+    await tuning.selectOption({ label: 'Piano' });
+    assert.equal(await page.locator('.song-sec select').count(), 2);
+    assert.deepEqual(await song(), { meter: undefined, tuning: undefined });
+  },
+
   async 'opens the mixer and its big scope from the small one'(page) {
     await page.click('.scope-wrap');
     // Space still plays, and does not press the scope again.

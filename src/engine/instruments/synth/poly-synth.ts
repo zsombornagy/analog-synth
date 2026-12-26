@@ -35,6 +35,7 @@ export class PolySynth implements InstrumentEngine {
   /** Samples played so far, and the last note of a shared crowd. */
   private time = 0;
   private last: { time: number; voice?: Voice } = { time: -1 };
+  private cents: number[] | null = null;
   mods: Mods = { cutoff: 0, reso: 0, mod: 0 };
   onStrike: InstrumentEngine['onStrike'] = null;
 
@@ -62,6 +63,10 @@ export class PolySynth implements InstrumentEngine {
     for (const v of this.voices.all) if (v.active) v.configureEnvelopes(P);
     this.chorus.setMode(P.chorus.mode);
     this.ring.set(P.ring.speed, P.ring.sweep, P.ring.attack, P.ring.decay);
+  }
+
+  tune(cents: number[] | null) {
+    this.cents = cents;
   }
 
   /** A crowd of voices that is divided over all the notes held. */
@@ -235,7 +240,7 @@ export class PolySynth implements InstrumentEngine {
   }
 
   render(L: Float32Array, R: Float32Array, off: number, n: number) {
-    const { P, sr, mods } = this;
+    const { P, sr, mods, cents } = this;
     let any = false;
     this.time += n;
     for (let pos = 0; pos < n; pos += CTRL) {
@@ -244,7 +249,7 @@ export class PolySynth implements InstrumentEngine {
       for (const v of this.voices.all) {
         if (!v.active) continue;
         any = true;
-        v.render(L, R, off + pos, m, P, lfo, mods);
+        v.render(L, R, off + pos, m, P, lfo, mods, cents);
       }
     }
     this.ring.process(L, R, off, n, P.ring.mix);

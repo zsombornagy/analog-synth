@@ -56,6 +56,8 @@ export function takeNotes(engine: InstrumentEngine, held: HeldNote[]) {
 export interface InstrumentEngine {
   readonly mods: Mods;
   setPatch(patch: Patch): void;
+  /** How far each key is from a piano, in cents, from C to B, or null. Drums have none. */
+  tune?(cents: number[] | null): void;
   noteOn(ch: number, note: number, vel: number, glide?: number): void;
   noteOff(ch: number): void;
   /** The note of this channel will be replaced by another before the row is over, for instruments that look ahead. */

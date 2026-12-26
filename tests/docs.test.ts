@@ -2,10 +2,13 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PRESETS } from '../src/presets/factory';
+import { barOf, meterOf, type MeterId } from '../src/song/meter';
 import { MODELS } from '../src/song/params';
+import { centsOf } from '../src/song/tuning';
 import { EFFECTS } from '../src/song/types';
 import { TAPES } from '../src/songs';
-import { MOODS } from '../src/songs/generate/harmony';
+import { MOODS } from '../src/songs/generate/moods';
+import { RHYTHMS } from '../src/songs/generate/rhythms';
 import { GENERATOR, makePlan, newRecipe } from '../src/songs/generate/plan';
 
 const ROOT = resolve(import.meta.dirname, '..');
@@ -69,7 +72,12 @@ describe('documentation', () => {
     const page = read('docs/chords-and-melodies.md');
     expect(page).toContain(`version ${GENERATOR} of the generator`);
     const names = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
-    for (const { name, scale, main, other } of MOODS) {
+    for (const { name, label, family, scale, main, other } of MOODS) {
+      const list = (progressions: number[][]) => progressions.map((steps) => steps.join(' ')).join('<br>');
+      if (family !== 'familiar') {
+        expect(page).toContain(`| **${label}** | ${list(main)} | ${list(other)} |`);
+        continue;
+      }
       // All of them in A or C.
       const home = scale[2] === 3 ? 9 : 0;
       const chord = (step: number) => {
@@ -79,9 +87,24 @@ describe('documentation', () => {
       const cell = (list: number[][]) => list.map((steps) => steps.map(chord).join(' ')).join('<br>');
       expect(page).toContain(`| **${name}** | ${cell(main)} | ${cell(other)} |`);
     }
-    const drawn = [...page.matchAll(/^ ?\d+  ([X.-]{16}) \| ([X.-]{16})$/gm)].map((m) => [...(m[1] + m[2]).matchAll(/X-*/g)].map((n) => `[${n.index}, ${n[0].length}]`).join(', '));
-    const listed = read('src/songs/generate/melody.ts').match(/RHYTHMS[^;]*;/)![0].match(/^ {2}\[.*\],$/gm)!.map((line) => line.trim().slice(1, -2));
-    expect(drawn).toEqual(listed);
+    const rhythm = (drawn: string) => [...drawn.replace(' | ', '').matchAll(/X-*/g)].map((n) => [n.index, n[0].length]);
+    expect([...page.matchAll(/^ ?\d+  ([X.-]{16} \| [X.-]{16})$/gm)].map((m) => rhythm(m[1]))).toEqual(RHYTHMS['4/4']);
+    const others = [...page.matchAll(/^(\d\/\d) {3}([X.-]+ \| [X.-]+)$/gm)];
+    expect(others).toHaveLength(3);
+    for (const [, meter, drawn] of others) {
+      expect(RHYTHMS[meter as MeterId], meter).toContainEqual(rhythm(drawn));
+      expect(drawn.length - 3, meter).toBe(2 * barOf(meterOf({ meter: meter as MeterId })));
+    }
+  });
+
+  it('lists the notes of every scale and the numbers of every tuning', () => {
+    const page = read('docs/generated-songs.md');
+    const names = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+    for (const { name, label, family, scale, tuning, bpm } of MOODS) {
+      const cents = centsOf(tuning ? { id: tuning, key: 0 } : undefined);
+      if (family === 'familiar') expect(page).toMatch(new RegExp(`\\| \\*\\*${name}\\*\\* \\| ${label}.* \\| ${bpm.join('–')} \\|`));
+      else expect(page).toContain(`| **${label}** | ${scale.map((s) => (cents ? s * 100 + cents[s] : names[s])).join(' ')} |`);
+    }
   });
 
   it('explains every effect', () => {

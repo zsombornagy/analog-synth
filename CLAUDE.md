@@ -6,7 +6,7 @@ Before changing anything, read [docs/decisions.md](docs/decisions.md) for what i
 
 ## Rules
 
-- Never change the `afterglow.*` storage keys, the `#song=` link format, the parameter ids, or the order of the drum sounds, models and filters. People's songs depend on them.
+- Never change the `afterglow.*` storage keys, the `#song=` link format, the ids of parameters, time signatures and tunings, or the order of the drum sounds, models and filters. People's songs depend on them.
 - Raise `GENERATOR` when the notes of generated songs change.
 - The layers in `src/` are enforced by `tests/architecture.test.ts`.
 - Files are in kebab-case. Comments and commits are in plain English: a sentence as the subject, and the reasons below it.

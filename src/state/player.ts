@@ -4,10 +4,10 @@
 import type { Song } from '../song/types';
 import { TAPES, builtInTape } from '../songs';
 import { generateSong, newSeed } from '../songs/generate';
-import { styleFor } from '../songs/generate/plan';
+import { newRecipe, styleFor } from '../songs/generate/plan';
 import { MY_SONGS } from './song-library';
 import type { Store } from './store';
-import { isWanted, mayFollow } from './style-choice';
+import { isWanted, mayFollow, scaleOf } from './style-choice';
 
 /** A new song has no word in common with this many titles before it. */
 const APART = 20;
@@ -269,7 +269,7 @@ export class Player {
   private listen(index: number, song?: Song): boolean {
     const { store, at: before } = this;
     const { seed, title, id } = this.heard[index];
-    const about = `a generated song, style: ${styleFor(seed).name.toLowerCase()}`;
+    const about = `a generated song, style: ${styleFor(seed).name.toLowerCase()}, scale: ${scaleOf(newRecipe(seed))}`;
     const message = this.nonStop
       ? `Now playing "${title}", ${about}. ${ABOUT_PASSING}`
       : `"${title}", ${about}. It is discarded when another one is opened, unless it is kept.`;

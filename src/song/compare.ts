@@ -2,10 +2,12 @@ import type { Region } from './edit';
 import { knobFor } from './knobs';
 import { machineOf } from './machines';
 import { DELAY_BEATS, FX_PARAMS, FX_SECTIONS, STRIP_PARAMS, type StripParam } from './mix-params';
-import { hex2, noteName } from './notes';
+import { meterOf } from './meter';
+import { hex2, keyName, noteName } from './notes';
 import { movedSlot } from './order';
 import { SPECS, sectionWith, specIn } from './panels';
 import { formatValue, labelOf, type ParamSpec } from './param-spec';
+import { tuningKind } from './tuning';
 import { EMPTY, KNOB_COMMANDS, type Cell, type GlobalFx, type Instrument, type Pattern, type Song } from './types';
 
 export type Page = 'tracker' | 'synth' | 'mixer';
@@ -73,12 +75,16 @@ function contents(before: Song, after: Song): Change {
   if (before.title !== after.title) changes.push({ text: `the title, ${before.title} → ${after.title}`, pages: [] });
   if (before.bpm !== after.bpm) changes.push({ text: `the tempo, ${before.bpm} → ${after.bpm}`, pages: [] });
   if (before.lpb !== after.lpb) changes.push({ text: `rows per beat, ${before.lpb} → ${after.lpb}`, pages: ['mixer'] });
+  if (before.meter !== after.meter) changes.push({ text: `the time signature, ${meterOf(before).id} → ${meterOf(after).id}`, pages: ['mixer'] });
+  if (!same(before.tuning, after.tuning)) changes.push({ text: `the tuning, ${tuningName(before)} → ${tuningName(after)}`, pages: ['mixer'] });
   const fx = (Object.keys(FX_PARAMS) as (keyof GlobalFx)[]).filter((id) => before.fx[id] !== after.fx[id]);
   if (fx.length) changes.push({ text: fx.map((id) => fxChange(id, before.fx[id], after.fx[id])).join(', '), pages: ['mixer'] });
 
   if (changes.length === 1) return changes[0];
   return { text: changes.map(({ text }) => text).join(', and ') || 'a change without any effect', pages: [] };
 }
+
+const tuningName = ({ tuning }: Song) => (tuning ? `${tuningKind(tuning)?.name} on ${keyName(tuning.key)}` : 'like a piano');
 
 function orderChange(before: Song, after: Song) {
   const move = movedSlot(before.order, after.order);

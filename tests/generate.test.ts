@@ -2,25 +2,35 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { renderSeconds } from '../src/engine/offline';
 import { Engine } from '../src/engine/engine';
+import { METERS, barOf } from '../src/song/meter';
 import { songSeconds } from '../src/song/song';
+import { TUNINGS, centsOf } from '../src/song/tuning';
 import { validateSong } from '../src/song/validate';
 import type { Song } from '../src/song/types';
 import { generateSong, newSeed } from '../src/songs/generate';
 import { chooseGroove } from '../src/songs/generate/drums';
 import { Dice } from '../src/songs/generate/dice';
-import { MOODS } from '../src/songs/generate/harmony';
+import { GROOVES } from '../src/songs/generate/grooves';
+import { MOODS } from '../src/songs/generate/moods';
 import { alike, title } from '../src/songs/generate/names';
-import { GENERATOR, ROWS, makePlan, newRecipe, styleFor } from '../src/songs/generate/plan';
+import { BOX, TIMPANI } from '../src/songs/generate/percussion';
+import { RHYTHMS, SHAPES } from '../src/songs/generate/rhythms';
+import { GENERATOR, makePlan, newRecipe, styleFor } from '../src/songs/generate/plan';
 import { STYLES, hasKick, type StyleId } from '../src/songs/generate/styles';
 import { T_AIR, T_ARP, T_BASS, T_KICK } from '../src/songs/generate/tracks';
 import { opensAt } from '../src/songs/generate/twists';
 import { SR, allFinite, peak } from './helpers';
 
-const songs = Array.from({ length: 150 }, (_, i) => ({ seed: i + 1, song: generateSong(i + 1) }));
+const songs = Array.from({ length: 200 }, (_, i) => ({ seed: i + 1, song: generateSong(i + 1), plan: makePlan(newRecipe(i + 1)) }));
 
-/** Every pair of held notes a semitone apart, or an octave and a semitone, that lasts longer than a passing moment. */
+/**
+ * Every pair of held notes a semitone apart, or an octave and a semitone, that lasts longer than a passing moment.
+ * In another tuning, up to three quarters of a whole tone count too.
+ */
 function sour(song: Song): string[] {
   const found: string[] = [];
+  const cents = centsOf(song.tuning) ?? Array<number>(12).fill(0);
+  const pitch = (note: number) => note * 100 + cents[note % 12];
   const held = song.tracks.map((t, i) => [t.name, i] as const).filter(([name]) => /Pad|Bass|Lead|Keys|Left|Bells|Drone/.test(name));
   for (const p of song.patterns) {
     const on = new Map<string, number>();
@@ -33,8 +43,8 @@ function sour(song: Song): string[] {
       const notes = [...on];
       notes.forEach(([a, x], i) => notes.slice(i + 1).forEach(([b, y]) => {
         const pair = `${a} and ${b}`;
-        const apart = Math.abs(x - y);
-        const rows = apart === 1 || apart === 13 ? (rubbing.get(pair) ?? 0) + 1 : 0;
+        const apart = Math.abs(pitch(x) - pitch(y));
+        const rows = apart > 0 && apart < 1300 + 65 && apart % 1200 > 35 && apart % 1200 < 165 ? (rubbing.get(pair) ?? 0) + 1 : 0;
         rubbing.set(pair, rows);
         if (rows === 6) found.push(`${pair} in ${p.name}, row ${r}`);
       }));
@@ -53,7 +63,74 @@ describe('generated songs', () => {
     // If this fails, songs people kept would get parts that do not fit when they roll the dice. Raise GENERATOR, then put
     // the new fingerprint here.
     const notes = songs.map(({ song }) => [song.bpm, song.instruments.map((i) => i.name), song.patterns.map((p) => p.cells)]);
-    expect([GENERATOR, createHash('sha256').update(JSON.stringify(notes)).digest('hex').slice(0, 16)]).toEqual([3, '5fd8c6b1e345c140']);
+    expect([GENERATOR, createHash('sha256').update(JSON.stringify(notes)).digest('hex').slice(0, 16)]).toEqual([4, 'cc632face5e347e1']);
+  });
+
+  it('come in every meter, scale and tuning, and mostly not in the usual ones', () => {
+    const plans = Array.from({ length: 1500 }, (_, seed) => makePlan(newRecipe(seed)));
+    const share = (has: (plan: (typeof plans)[number]) => boolean) => plans.filter(has).length / plans.length;
+    for (const { id } of METERS) expect(share(({ meter }) => meter.id === id), id).toBeGreaterThan(0.03);
+    for (const { name } of MOODS) expect(share(({ mood }) => mood.name === name), name).toBeGreaterThan(0.005);
+    for (const { id } of TUNINGS) expect(share(({ tuning }) => tuning?.id === id), id).toBeGreaterThan(0.01);
+    expect(share(({ meter }) => meter.id === '4/4')).toBeLessThan(0.45);
+    expect(share(({ mood }) => mood.family === 'familiar')).toBeLessThan(0.3);
+    expect(share(({ tuning }) => tuning !== undefined)).toBeGreaterThan(0.25);
+  });
+
+  it('say their meter and tuning, and have eight whole bars in each pattern', () => {
+    for (const { seed, song, plan: { meter, tuning } } of songs) {
+      expect(song.meter ?? '4/4', `song ${seed}`).toBe(meter.id);
+      expect(song.tuning, `song ${seed}`).toEqual(tuning);
+      expect(new Set(song.patterns.map((p) => p.rows)), `song ${seed}`).toEqual(new Set([8 * barOf(meter)]));
+    }
+  });
+
+  it('have grids and rhythms that are as long as a bar of their meter', () => {
+    for (const meter of METERS) {
+      const length = barOf(meter);
+      const grids = [
+        ...GROOVES[meter.id].flatMap((g) => [...g.kick, g.snare, g.ghosts, g.hats, g.wide, g.perc]),
+        ...[...TIMPANI[meter.id], ...BOX[meter.id]].flatMap((b) => b.lines.flatMap((l) => l.bars)),
+      ];
+      for (const grid of grids) expect(grid.length, `${meter.id} ${grid}`).toBe(length);
+      for (const rhythm of RHYTHMS[meter.id]) {
+        expect(SHAPES[rhythm.length], `${meter.id} ${rhythm}`).toBeDefined();
+        rhythm.forEach(([at, len], i) => expect(at + len, `${meter.id} ${rhythm}`).toBeLessThanOrEqual(rhythm[i + 1]?.[0] ?? 2 * length - 3));
+      }
+    }
+  });
+
+  it('have three notes in every chord of the pad, and something for the tune to rest on', () => {
+    for (let seed = 0; seed < 1500; seed++) {
+      const { harmony, mood, tonic } = makePlan(newRecipe(seed));
+      for (const { chords, drone, rubs } of Object.values(harmony)) for (const { voicing, stable, tones, bass, root } of chords) {
+        const about = `${mood.name} on ${tonic}, song ${seed}, ${root}`;
+        expect(voicing, about).toHaveLength(3);
+        expect(tones.some((t) => stable.includes(t)), about).toBe(true);
+        if (drone !== null) expect([...voicing, bass].some((n) => rubs(n, drone)), about).toBe(false);
+      }
+    }
+  });
+
+  it('let the tune go through the notes that make a scale what it is', () => {
+    const heard = new Map<string, [spice: number, all: number]>();
+    for (let seed = 0; seed < 600; seed++) {
+      const { mood, tonic } = makePlan(newRecipe(seed));
+      if (!mood.spice?.length) continue;
+      const song = generateSong(seed);
+      const count = heard.get(mood.name) ?? [0, 0];
+      const lead = song.tracks.findIndex((t) => t.name === 'Lead');
+      for (const { cells } of song.patterns) for (const row of cells) {
+        const { note } = row[lead];
+        if (note < 0) continue;
+        count[1]++;
+        if (mood.spice.includes((note - tonic + 120) % 12)) count[0]++;
+      }
+      heard.set(mood.name, count);
+    }
+    expect(heard.size).toBe(MOODS.filter((m) => m.spice?.length).length);
+    // One in ten is enough to tell a scale from others. With more, it would sound like nothing but the odd notes.
+    for (const [name, [spice, all]] of heard) expect(spice / all, name).toBeGreaterThan(0.1);
   });
 
   it('do not get titles like the ones just before', () => {
@@ -104,19 +181,21 @@ describe('generated songs', () => {
 
   it('take the risks that their plan says', () => {
     const used = new Set<string>();
-    for (const { seed, song } of songs) {
-      const { twists, sections } = makePlan(newRecipe(seed));
+    for (const { seed, song, plan } of songs) {
+      const { twists, sections, meter } = plan;
       const open = opensAt(sections);
+      const rows = song.patterns[0].rows;
+      const bar = barOf(meter);
       const notes = (pattern: number, from: number, to: number, tracks = song.tracks.map((_, t) => t)) =>
         song.patterns[pattern].cells.slice(from, to).flatMap((row) => tracks.filter((t) => row[t].note >= 0)).length;
-      if (twists.has('stop')) expect(notes(open - 1, ROWS - 8, ROWS), `song ${seed}`).toBe(0);
+      if (twists.has('stop')) expect(notes(open - 1, rows - 8, rows), `song ${seed}`).toBe(0);
       if (twists.has('late drums')) {
-        expect(notes(open, 0, 32, [T_KICK, T_BASS]), `song ${seed}`).toBe(0);
-        expect(notes(open, 32, ROWS, [T_KICK, T_BASS]), `song ${seed}`).toBeGreaterThan(0);
+        expect(notes(open, 0, 2 * bar, [T_KICK, T_BASS]), `song ${seed}`).toBe(0);
+        expect(notes(open, 2 * bar, rows, [T_KICK, T_BASS]), `song ${seed}`).toBeGreaterThan(0);
       }
       const tempos = song.patterns[song.patterns.length - 1].cells.map((row) => row[T_AIR]).filter((c) => c.fx === 'F').map((c) => c.param);
-      expect(tempos.length, `song ${seed}`).toBe(twists.has('slowing') ? 8 : 0);
-      if (tempos.length) expect(tempos[7] / song.bpm, `song ${seed}`).toBeCloseTo(2 / 3, 1);
+      expect(tempos.length, `song ${seed}`).toBe(twists.has('slowing') ? bar / 2 : 0);
+      if (tempos.length) expect(tempos.at(-1)! / song.bpm, `song ${seed}`).toBeCloseTo(2 / 3, 1);
       const stutters = song.patterns.some((p) => p.cells.some((row) => row[T_ARP].fx === 'R'));
       expect(stutters, `song ${seed}`).toBe(twists.has('stutter'));
       twists.forEach((t) => used.add(t));
@@ -166,7 +245,7 @@ describe('generated songs', () => {
   });
 
   it('do not play a kick on every beat when it would drag', () => {
-    const slow = Array.from({ length: 200 }, (_, i) => chooseGroove(76, new Dice(i, 'groove')).name);
+    const slow = Array.from({ length: 200 }, (_, i) => chooseGroove(METERS[0], 76, new Dice(i, 'groove')).name);
     expect(slow).not.toContain('Night drive');
   });
 

@@ -3,6 +3,25 @@
 The version shows next to the name in the top bar; click it to read this in
 the app. Each change bumps it, and each heading carries the day it came out.
 
+## 0.47.0 — 2026-12-26
+
+- **Surprise me** and **Non-stop** write songs in many more scales. Next to
+  major and minor there are 13 with a character of their own, such as Phrygian
+  dominant, Hungarian minor, whole tone or the Japanese Hirajoshi. In these, the
+  chords change little and the tune brings out the scale.
+- Eight more scales have notes that a piano does not have, among them the Arabic
+  Rast and Bayati, the Javanese Slendro and Pelog, and the natural overtones of
+  a string. About one song in three uses one of them.
+- Generated songs are no longer always in 4/4. They can also be in 3/4, 6/8,
+  5/4, 7/8 and 9/8, with drum patterns, bass lines and tunes written for each.
+- The screen for listening shows the scale and the time signature of a generated
+  song, such as *Bayati on D · 7/8*.
+- The mixer has two new settings under **Song**, for songs of your own. **Time
+  signature** says where the tracker draws its lines, and **Tuning** moves the
+  twelve keys of all synths. The guide explains both.
+- Generated songs from before this version still play and can be edited as they
+  are. The dice for rolling a part again only work on new ones.
+
 ## 0.46.3 — 2026-12-25
 
 - When another song was opened, the echoes of the one before could bend up or
