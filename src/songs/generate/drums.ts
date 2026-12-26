@@ -1,7 +1,7 @@
 // The drummer. Grooves and fills are written out in grooves.ts, and chance only chooses between them and varies the
 // details, as a player would.
 
-import { barOf, startsOf, type Meter } from '../../song/meter';
+import { barOf, closingOf, startsOf, type Meter } from '../../song/meter';
 import { emptyCell, type Pattern } from '../../song/types';
 import { CYMBAL, HAT, KICK, OPEN_HAT, RIM, SHAKER, SNARE, TOM_H, TOM_L, TOM_M, put } from '../compose';
 import type { Dice } from './dice';
@@ -103,8 +103,9 @@ export function drums(p: Pattern, section: Section, next: Section | undefined, g
   if (level === 1 && rising) build(p, end, fitEnd(dice.pick(BUILDS), length), kit);
   else if (level > 1 && changing) fill(p, end, fitEnd(dice.pick(fillsFor(meter)), length), kit, force);
   else if (level > 1) {
-    // Something quiet follows. Leave it the last two beats.
-    for (let r = p.rows - 8; r < p.rows; r++) for (const t of [T_KICK, T_SNARE, T_HATS, T_PERC]) p.cells[r][t] = emptyCell();
-    put(p, p.rows - 8, T_KICK, KICK, kit, 0x60);
+    // Something quiet follows. Leave it the last beats.
+    const stop = p.rows - closingOf(meter);
+    for (let r = stop; r < p.rows; r++) for (const t of [T_KICK, T_SNARE, T_HATS, T_PERC]) p.cells[r][t] = emptyCell();
+    put(p, stop, T_KICK, KICK, kit, 0x60);
   }
 }

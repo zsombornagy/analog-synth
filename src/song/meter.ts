@@ -29,11 +29,17 @@ export const barOf = ({ beats }: Meter) => beats.reduce((sum, rows) => sum + row
 /** The rows at which the beats of a bar start, if a row is a sixteenth. */
 export const startsOf = ({ beats }: Meter) => beats.map((_, i) => beats.slice(0, i).reduce((sum, rows) => sum + rows, 0));
 
+/**
+ * The rows of the beats that end a bar, for a stop that starts on a beat: the last two, or only the last one where that is
+ * longer than the others.
+ */
+export const closingOf = ({ beats }: Meter) => (beats.at(-1)! > 4 ? beats.at(-1)! : beats.at(-1)! + beats.at(-2)!);
+
 /** Which rows of a pattern start a bar, and which belong to every second beat of it. For drawing lines. */
 export function rowMarks({ meter, lpb }: { meter?: MeterId; lpb: number }): (row: number) => { bar: boolean; alt: boolean } {
-  let beats = meterOf({ meter }).beats.map((rows) => (rows * lpb) / 4);
-  // Half a row cannot be marked.
-  if (!beats.every(Number.isInteger)) beats = [lpb, lpb, lpb, lpb];
-  const marks = beats.flatMap((rows, beat) => Array.from({ length: rows }, (_, r) => ({ bar: beat === 0 && r === 0, alt: beat % 2 === 0 })));
+  // A bar that ends between two rows cannot be drawn.
+  const drawn = Number.isInteger((barOf(meterOf({ meter })) * lpb) / 4) ? meterOf({ meter }) : METERS[0];
+  const starts = startsOf(drawn).map((row) => (row * lpb) / 4);
+  const marks = Array.from({ length: (barOf(drawn) * lpb) / 4 }, (_, row) => ({ bar: row === 0, alt: starts.filter((start) => start <= row).length % 2 === 1 }));
   return (row) => marks[row % marks.length];
 }

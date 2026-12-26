@@ -231,7 +231,7 @@ A row of random notes from the right scale is not a tune, even if no note is wro
 
 **1. The idea.** It lasts two bars and has two halves that are chosen separately:
 
-- A **rhythm**, from a list for the time signature. The one for 4/4 has fourteen. It says when each of three to five notes starts and how long it lasts. All of them leave a pause at the end, like a singer taking a breath.
+- A **rhythm**, from a list for the time signature. The one for 4/4 has fourteen. It says when each of three to six notes starts and how long it lasts. All of them leave a pause at the end, like a singer taking a breath.
 - A **shape**, from a list of twenty-six. It says how the notes go up and down, as steps on the scale of the tune. `0 2 1` goes up two steps and then down one.
 
 **2. The arrangement.** A section has room for four phrases of two bars. There are four ways to fill them:
@@ -340,7 +340,7 @@ What is played depends on the level:
 
 Now and then a kick is added or a hat left out, so that not all bars are the same. In some level 2 sections of the contrasting chords, the kick waits for four bars.
 
-**The last bar** depends on what follows, which the drums can read in the plan. Before a loud section there is a fill. The hats stop for it, because a drummer has only two hands. From a quiet section into a loud one, a snare or tom roll grows over the bar. If something quiet follows, the drums stop two beats early.
+**The last bar** depends on what follows, which the drums can read in the plan. Before a loud section there is a fill. The hats stop for it, because a drummer has only two hands. From a quiet section into a loud one, a snare or tom roll grows over the bar. If something quiet follows, the drums stop two beats early, or one beat where the last one is longer than the others.
 
 **Without a kick.** *Slow brass* has patterns for timpani and *Sequences* has some for a small rhythm box, four each in 4/4 and two in the other time signatures. They are drawn in the same way. Here the lines are added one by one: each has a level from which it plays.
 
@@ -355,7 +355,7 @@ They are in four groups, and a song takes at most one from each, because two of 
 | Group | Turns |
 |---|---|
 | Harmony | The last loud section and everything after it are one to three semitones higher, or one chord comes from outside the key |
-| The loudest moment | Everything stops for two beats before it, or it starts without bass and drums |
+| The loudest moment | Everything stops for the last one or two beats before it, or it starts without bass and drums |
 | Time | Some sections have a second groove, or the tempo falls over the last two bars |
 | Sound | The arpeggio stutters before a new section, the pitch wavers like on a worn tape, or the echoes are long |
 

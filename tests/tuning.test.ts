@@ -3,7 +3,7 @@ import { renderSong } from '../src/engine/offline';
 import { PolySynth } from '../src/engine/instruments/synth/poly-synth';
 import { compareSongs } from '../src/song/compare';
 import { decodeSong, encodeSong } from '../src/song/link';
-import { METERS, barOf, rowMarks, startsOf } from '../src/song/meter';
+import { METERS, barOf, closingOf, rowMarks, startsOf } from '../src/song/meter';
 import { TUNINGS, centsOf, retune } from '../src/song/tuning';
 import type { Song } from '../src/song/types';
 import { validateSong } from '../src/song/validate';
@@ -74,6 +74,8 @@ describe('time signatures', () => {
   it('have beats that fill the bar, and a second strong beat among them', () => {
     expect(METERS.map((m) => barOf(m))).toEqual([16, 12, 12, 20, 14, 18]);
     for (const meter of METERS) expect(startsOf(meter), meter.id).toContain(meter.half);
+    for (const meter of METERS) expect(startsOf(meter), meter.id).toContain(barOf(meter) - closingOf(meter));
+    expect(METERS.map(closingOf)).toEqual([8, 8, 6, 8, 6, 6]);
   });
 
   it('say where the tracker draws lines', () => {
@@ -85,7 +87,10 @@ describe('time signatures', () => {
     expect(bars({ lpb: 3 })).toEqual([0, 12, 24, 36, 48, 60]);
     expect(bars({ lpb: 4, meter: '7/8' })).toEqual([0, 14, 28, 42, 56]);
     expect(bars({ lpb: 8, meter: '3/4' })).toEqual([0, 24, 48]);
-    // In thirds of a beat there is no row in the middle of one.
+    // Beats of one and a half rows, in bars of three.
+    expect(bars({ lpb: 1, meter: '6/8' }).slice(0, 4)).toEqual([0, 3, 6, 9]);
+    expect(bars({ lpb: 3, meter: '6/8' }).slice(0, 4)).toEqual([0, 9, 18, 27]);
+    // A bar of ten and a half rows cannot be drawn.
     expect(bars({ lpb: 3, meter: '7/8' })).toEqual([0, 12, 24, 36, 48, 60]);
     const marks = rowMarks({ lpb: 4, meter: '7/8' });
     expect([0, 3, 4, 7, 8, 13, 14].map((r) => marks(r).alt)).toEqual([true, true, false, false, true, true, true]);

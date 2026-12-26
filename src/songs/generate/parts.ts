@@ -1,7 +1,7 @@
 // What everyone but the drummer plays.
 
 import { barOf, startsOf, type Meter } from '../../song/meter';
-import { EMPTY, type Pattern } from '../../song/types';
+import { EMPTY, NOTE_OFF, emptyCell, type Pattern } from '../../song/types';
 import { off, put } from '../compose';
 import type { Dice } from './dice';
 import { above, chordAt, changes, nearest, type Harmony } from './harmony';
@@ -40,6 +40,8 @@ export function bass(p: Pattern, plan: Plan, section: Section, style: BassStyle,
   const first = section.late?.includes('bass') ? p.rows / 2 : 0;
   const hit = (row: number, note: number, len: number, vol: number) => {
     put(p, row, T_BASS, note, inst, vol);
+    // The end of a longer note before it no longer counts.
+    for (let r = row + 1; r < Math.min(row + len, p.rows); r++) if (p.cells[r][T_BASS].note === NOTE_OFF) p.cells[r][T_BASS] = emptyCell();
     if (row + len < p.rows && p.cells[row + len][T_BASS].note === EMPTY) off(p, row + len, T_BASS);
   };
   // The same in every part of the song, so that it can be recognised.

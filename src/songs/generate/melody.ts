@@ -115,6 +115,8 @@ export function fit(theme: Theme, { harmony, mood, tonic, meter, centre }: Setti
     /** The most that the notes still to come can win. */
     const hope = (left: number) => HOME + (spice.length ? SPICE * left : 0);
 
+    /** How far from its shape the tune may go, in semitones. */
+    let reach = 4;
     /** Tries every note that would do in each place, starting from one rung of the scale. `passing` is whether the last one clashes. */
     const search = (rung: number, chosen: number[], cost: number, passing: boolean) => {
       const k = chosen.length;
@@ -130,7 +132,7 @@ export function fit(theme: Theme, { harmony, mood, tonic, meter, centre }: Setti
       const held = final || len >= 6 || at % bar === 0 || at % bar === meter.half;
       const next = phrase.rhythm[k + 1];
       const mayPass = !held && len <= PASSING.rows && next !== undefined && next[0] - at <= PASSING.rows;
-      for (let n = Math.max(lowest, wanted - 4); n <= Math.min(highest, wanted + 4); n++) {
+      for (let n = Math.max(lowest, wanted - reach); n <= Math.min(highest, wanted + reach); n++) {
         if (passing && (n === chosen[k - 1] || Math.abs(n - chosen[k - 1]) > PASSING.step)) continue;
         const known = spice.includes(n % 12);
         const clashes = !held && sour(n, chord, harmony);
@@ -140,7 +142,8 @@ export function fit(theme: Theme, { harmony, mood, tonic, meter, centre }: Setti
         search(rung, [...chosen, n], cost + sings + Math.abs(n - wanted) * 0.6 - (final && n % 12 === tonic ? HOME : 0) - (known ? SPICE : 0), clashes);
       }
     };
-    steps.forEach((_, rung) => search(rung, [], 0, false));
+    // A few chords carry only one or two notes of their scale, and those may be further away.
+    for (; !best.length && reach <= 12; reach += 4) steps.forEach((_, rung) => search(rung, [], 0, false));
 
     best.forEach((note, k) => {
       const row = rows[k];

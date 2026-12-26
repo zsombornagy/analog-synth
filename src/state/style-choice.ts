@@ -1,8 +1,9 @@
 // The kind of songs to generate, which the browser remembers.
 
+import { meterOf } from '../song/meter';
 import { keyName } from '../song/notes';
 import type { Recipe, Song } from '../song/types';
-import { GENERATOR, makePlan, styleFor } from '../songs/generate/plan';
+import { GENERATOR, makePlan } from '../songs/generate/plan';
 import { STYLES, hasKick, type Style } from '../songs/generate/styles';
 import { storageKey } from '../version';
 import { allowed } from './storage';
@@ -45,5 +46,14 @@ export function scaleOf(recipe: Recipe): string {
   return `${mood.label} on ${keyName(tonic)}\u00a0·\u00a0${meter.id}`;
 }
 
-/** What kind of song the generator made, if it was this version of it: its style, scale and time signature. */
-export const kindOf = ({ recipe }: Song): string | null => (recipe?.version === GENERATOR ? `${styleFor(recipe.seed).name} · ${scaleOf(recipe)}` : null);
+/**
+ * What kind of song the generator made, if it was this version of it: its style, scale and time signature. The last two are
+ * left out once somebody has given it another tuning or time signature.
+ */
+export function kindOf(song: Song): string | null {
+  const { recipe } = song;
+  if (recipe?.version !== GENERATOR) return null;
+  const { style, meter, tuning } = makePlan(recipe);
+  const changed = meterOf(song) !== meter || song.tuning?.id !== tuning?.id || song.tuning?.key !== tuning?.key;
+  return changed ? style.name : `${style.name} · ${scaleOf(recipe)}`;
+}

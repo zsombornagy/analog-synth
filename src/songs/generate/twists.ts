@@ -1,7 +1,7 @@
 // The risks a generated song takes. The rest of the generator keeps to what is known to work; most songs also get one or
 // two of these, so that they surprise at least once. They are applied to patterns that are otherwise finished.
 
-import { barOf } from '../../song/meter';
+import { barOf, closingOf } from '../../song/meter';
 import { EMPTY, emptyCell, type Pattern } from '../../song/types';
 import { CYMBAL, KICK, off, put } from '../compose';
 import type { Dice } from './dice';
@@ -13,7 +13,7 @@ export type Twist =
   | 'lift'
   /** One chord comes from outside the key. */
   | 'borrowed'
-  /** Everything stops for two beats before the song opens up. */
+  /** Everything stops for the last beats before the song opens up. */
   | 'stop'
   /** The song opens up without bass and drums, which come in two bars later. */
   | 'late drums'
@@ -78,8 +78,9 @@ export function applyTwists(patterns: Pattern[], plan: Plan, kit: number) {
   const { sections, twists } = plan;
   const bar = barOf(plan.meter);
   const { rows } = patterns[0];
+  const closing = rows - closingOf(plan.meter);
   const open = opensAt(sections);
-  if (twists.has('stop')) silence(patterns[open - 1], patterns[0].cells[0].map((_, t) => t), rows - 8, rows);
+  if (twists.has('stop')) silence(patterns[open - 1], patterns[0].cells[0].map((_, t) => t), closing, rows);
   if (twists.has('late drums')) {
     const p = patterns[open];
     silence(p, [T_BASS, ...DRUMS], 0, 2 * bar);
@@ -89,7 +90,7 @@ export function applyTwists(patterns: Pattern[], plan: Plan, kit: number) {
   if (twists.has('stutter')) {
     sections.forEach((s, i) => {
       if ((s.arp ?? 0) < 2) return;
-      for (let r = rows - 8; r < rows; r++) {
+      for (let r = closing; r < rows; r++) {
         const c = patterns[i].cells[r][T_ARP];
         if (c.note >= 0 && !c.fx) [c.fx, c.param] = ['R', r < rows - 4 ? 3 : 2];
       }

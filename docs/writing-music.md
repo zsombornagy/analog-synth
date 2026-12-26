@@ -255,6 +255,8 @@ Both are in the mixer (**F3**), under **Song**.
 | **7/8** | 14 | 56 | `00` `04` `08`, and the last beat has six rows |
 | **9/8** | 18 | 72 | `00` `04` `08` `0C`, and the last beat has six rows |
 
+With some other numbers of rows per beat, such as 3 in 7/8, a bar would end between two rows. The lines are then drawn as in 4/4.
+
 **Tuning** moves the twelve keys a little up or down, for music with notes that a piano does not have. The list next to it is the key that the tuning is built on, which is usually the first note of the scale. In *Rast* on D, for example, the notes F♯ and C♯ are a quarter of a tone lower than on a piano. They are played with the same keys and written in the same way. All synths of the song follow the tuning, and the drums do not.
 
 | Tuning | Where it is from |
@@ -295,7 +297,7 @@ A song also gets one of 27 scales and one of six time signatures. The screen for
 |---|---|
 | **Key change** | The last big part and the ending are one to three semitones higher. Not in microtonal songs |
 | **Borrowed chord** | One chord comes from outside the key. Only in the familiar scales |
-| **Stop** | Everything is silent for two beats before the loudest part |
+| **Stop** | Everything is silent for the last one or two beats before the loudest part |
 | **Late drums** | The loudest part starts without bass and drums, which come in two bars later |
 | **Two grooves** | Some parts have another drum pattern |
 | **Slow ending** | The tempo falls over the last two bars |
@@ -310,7 +312,7 @@ The die next to an instrument, in the list and in the mixer, generates its part 
 | **Drums** | Another groove, with its own fills. Songs without drums do not have this die |
 | **Bass** | Another way of playing that fits the style, such as long notes, octaves, a walking bass, or the rhythm of the kick |
 | **Arpeggio** | Another figure, and maybe another speed |
-| **Lead** | Another tune. The keys and bells also play it in places, so they change too |
+| **Lead** | Another tune. The keys and bells also play it in places, or choose notes that go with it, so they change too |
 | **Keys** | Other answers in the gaps of the tune |
 | **Bells** | Other notes in the part before the tune comes in |
 

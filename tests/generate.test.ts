@@ -2,11 +2,11 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { renderSeconds } from '../src/engine/offline';
 import { Engine } from '../src/engine/engine';
-import { METERS, barOf } from '../src/song/meter';
+import { METERS, barOf, closingOf } from '../src/song/meter';
 import { songSeconds } from '../src/song/song';
 import { TUNINGS, centsOf } from '../src/song/tuning';
 import { validateSong } from '../src/song/validate';
-import type { Song } from '../src/song/types';
+import { NOTE_OFF, type Song } from '../src/song/types';
 import { generateSong, newSeed } from '../src/songs/generate';
 import { chooseGroove } from '../src/songs/generate/drums';
 import { Dice } from '../src/songs/generate/dice';
@@ -18,7 +18,9 @@ import { RHYTHMS, SHAPES } from '../src/songs/generate/rhythms';
 import { GENERATOR, makePlan, newRecipe, styleFor } from '../src/songs/generate/plan';
 import { STYLES, hasKick, type StyleId } from '../src/songs/generate/styles';
 import { T_AIR, T_ARP, T_BASS, T_KICK } from '../src/songs/generate/tracks';
+import { fit, makeTheme } from '../src/songs/generate/melody';
 import { opensAt } from '../src/songs/generate/twists';
+import { kindOf } from '../src/state/style-choice';
 import { SR, allFinite, peak } from './helpers';
 
 const songs = Array.from({ length: 200 }, (_, i) => ({ seed: i + 1, song: generateSong(i + 1), plan: makePlan(newRecipe(i + 1)) }));
@@ -63,7 +65,7 @@ describe('generated songs', () => {
     // If this fails, songs people kept would get parts that do not fit when they roll the dice. Raise GENERATOR, then put
     // the new fingerprint here.
     const notes = songs.map(({ song }) => [song.bpm, song.instruments.map((i) => i.name), song.patterns.map((p) => p.cells)]);
-    expect([GENERATOR, createHash('sha256').update(JSON.stringify(notes)).digest('hex').slice(0, 16)]).toEqual([4, 'cc632face5e347e1']);
+    expect([GENERATOR, createHash('sha256').update(JSON.stringify(notes)).digest('hex').slice(0, 16)]).toEqual([4, '74ea0ebdb5a52aca']);
   });
 
   it('come in every meter, scale and tuning, and mostly not in the usual ones', () => {
@@ -110,6 +112,31 @@ describe('generated songs', () => {
         if (drone !== null) expect([...voicing, bass].some((n) => rubs(n, drone)), about).toBe(false);
       }
     }
+  });
+
+  it('leave no part of the tune out, whatever the chords', () => {
+    for (let seed = 0; seed < 1500; seed++) {
+      const { dice, harmony, mood, tonic, meter } = makePlan(newRecipe(seed));
+      const theme = makeTheme(dice('tune', 'melody'), meter, !!mood.spice);
+      const starts = new Set(fit(theme, { harmony: harmony.main, mood, tonic, meter, centre: 70 }).map(({ row }) => Math.floor(row / (2 * barOf(meter)))));
+      expect([...starts], `${mood.name}, song ${seed}`).toEqual(theme.flatMap((phrase, i) => (phrase ? [i] : [])));
+    }
+  });
+
+  it('do not cut a bass note short with the end of the one before', () => {
+    // In 3/4, the last note of this bass starts before the one on the third beat would have ended.
+    const song = generateSong(768);
+    const bar = song.patterns.find(({ name }) => name === 'Theme')!.cells.slice(0, 12).map((row) => row[T_BASS].note);
+    expect(bar[10]).toBeGreaterThan(0);
+    expect(bar[11]).not.toBe(NOTE_OFF);
+  });
+
+  it('say what they are, until somebody changes it', () => {
+    const { song, plan } = songs.find(({ plan }) => plan.tuning && plan.meter.id === '7/8')!;
+    expect(kindOf(song)).toMatch(new RegExp(`^${plan.style.name} · ${plan.mood.label} on .+7/8$`));
+    expect(kindOf({ ...song, meter: undefined })).toBe(plan.style.name);
+    expect(kindOf({ ...song, tuning: undefined })).toBe(plan.style.name);
+    expect(kindOf({ ...song, recipe: undefined })).toBeNull();
   });
 
   it('let the tune go through the notes that make a scale what it is', () => {
@@ -188,7 +215,7 @@ describe('generated songs', () => {
       const bar = barOf(meter);
       const notes = (pattern: number, from: number, to: number, tracks = song.tracks.map((_, t) => t)) =>
         song.patterns[pattern].cells.slice(from, to).flatMap((row) => tracks.filter((t) => row[t].note >= 0)).length;
-      if (twists.has('stop')) expect(notes(open - 1, rows - 8, rows), `song ${seed}`).toBe(0);
+      if (twists.has('stop')) expect(notes(open - 1, rows - closingOf(meter), rows), `song ${seed}`).toBe(0);
       if (twists.has('late drums')) {
         expect(notes(open, 0, 2 * bar, [T_KICK, T_BASS]), `song ${seed}`).toBe(0);
         expect(notes(open, 2 * bar, rows, [T_KICK, T_BASS]), `song ${seed}`).toBeGreaterThan(0);

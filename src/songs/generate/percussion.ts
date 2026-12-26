@@ -1,5 +1,5 @@
 // Drums without a kick: timpani for slow songs, and the small rhythm box of an organ for sequences.
-// Written out like the grooves in drums.ts, one character for each sixteenth.
+// Written out like the grooves in grooves.ts, one character for each sixteenth.
 
 import { barOf, type Meter, type MeterId } from '../../song/meter';
 import type { Pattern } from '../../song/types';

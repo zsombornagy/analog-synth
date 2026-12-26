@@ -260,7 +260,7 @@ The ending has one, two or three notes, and the last one is long:
 
 The plan now says something like "start near C5, go up two steps, down one, down two, in this rhythm". The chords below may not allow that. So the generator looks for the notes that come closest.
 
-It tries every starting point on the scale of the tune. For each note of the phrase it then tries everything up to four semitones around the wish. The range goes from D4 to A5, about one and a half octaves, which somebody could sing.
+It tries every starting point on the scale of the tune. For each note of the phrase it then tries everything up to four semitones around the wish, or further if nothing there is allowed. The range goes from D4 to A5, about one and a half octaves, which somebody could sing.
 
 **Some notes are not allowed:**
 

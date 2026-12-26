@@ -10,7 +10,7 @@ import { TRACKS_OF } from './tracks';
 /** What the dice on each instrument roll. A pad, a drone and static only hold the chords, so they have none. */
 const PART_OF: Partial<Record<Role, Part>> = { kit: 'drums', bass: 'bass', arp: 'arp', lead: 'tune', keys: 'answers', bells: 'bells' };
 
-/** Who plays each part. The keys and bells play the tune too, at times. */
+/** Who plays each part. The keys and bells play the tune too, at times, or choose notes that go with it. */
 const PLAYERS: Record<Exclude<Part, 'band'>, Role[]> = {
   drums: ['kit'],
   bass: ['bass'],
